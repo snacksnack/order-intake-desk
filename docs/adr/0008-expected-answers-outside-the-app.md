@@ -1,6 +1,6 @@
 # 8. Expected answers live outside the application
 
-Status: Proposed (RC1-740, 2026-12-08).
+Status: Accepted (RC1-740, 2026-12-08; Gate 0a, baseline ad9e8da).
 
 ## Decision
 Canonical expected orders and exception annotations are written by hand in `eval/canonical/` before any document

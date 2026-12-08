@@ -1,6 +1,6 @@
 # Gate 0: contract freeze
 
-Status: **Proposed** (RC1-740, 2026-12-08). Approval happens in two steps; see "Approval stages" below. After a
+Status: **Gate 0a approved** (RC1-740, 2026-12-08, baseline ad9e8da); Gate 0 complete pending the spike. Approval happens in two steps; see "Approval stages" below. After a
 step is approved, a change to anything it covers is a versioned decision with a reason, recorded in the change log,
 never a silent edit after results are known (PRD section 1).
 
@@ -165,4 +165,5 @@ uncertain prior outcome.
   price table completed; targets made machine-readable; baseline pinned by `tests/test_freeze.py`.
 - 2026-12-08: second review. The $0.25 ceiling is case-wide across all runs, as in PRD 2.1 (the previous draft
   had made it per run); the cost target is a maximum, not a p95. §7 boundary wording matches ADR 0008.
-- Gate 0a approval: _pending; record the approving commit SHA here._
+- 2026-12-08: Gate 0a approved on review of PR #1. Reviewed baseline: ad9e8da681eb70968d3132f78510f8a1ce415faf.
+  ADRs 0007 and 0008 accepted; ADR 0009 and `config/targets.yaml` stay Proposed until the RC1-742 spike.

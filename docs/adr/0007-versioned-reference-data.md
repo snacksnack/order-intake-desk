@@ -1,6 +1,6 @@
 # 7. Reference data as versioned files with an integrity gate
 
-Status: Proposed (RC1-740, 2026-12-08).
+Status: Accepted (RC1-740, 2026-12-08; Gate 0a, baseline ad9e8da).
 
 ## Context
 Both the application and the sandbox ERP need the same catalog, customer directory, prices, packaging and stock.
