@@ -1,0 +1,129 @@
+{
+  "case_id": "SD-05",
+  "split": "heldout",
+  "customer_id": "CUS-1002",
+  "format": "xlsx",
+  "layout": "xlsx-template",
+  "alias_families": [
+    "cv-art"
+  ],
+  "categories": [
+    "clean",
+    "customer-item-codes",
+    "leading-zero-po"
+  ],
+  "synthetic": true,
+  "source": {
+    "rows": [
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000460",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "2027-01-20",
+        "customer_item_reference": "CV-007101",
+        "description": "Tempera paint 6 color",
+        "quantity": "3",
+        "unit": "set",
+        "quoted_unit_price": "20.40",
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000460",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "2027-01-20",
+        "customer_item_reference": "CV-007102",
+        "description": "Watercolor sets",
+        "quantity": "36",
+        "unit": "set",
+        "quoted_unit_price": "2.04",
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000460",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "2027-01-20",
+        "customer_item_reference": "CV-007104",
+        "description": "Drawing paper 9x12",
+        "quantity": "2",
+        "unit": "ream",
+        "quoted_unit_price": "19.38",
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000460",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "2027-01-20",
+        "customer_item_reference": "CV-007105",
+        "description": "Modeling clay 4 color",
+        "quantity": "12",
+        "unit": "set",
+        "quoted_unit_price": "6.12",
+        "currency": "USD"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1002",
+      "po_number": "000460",
+      "ship_to_address_id": "ADR-1002-03",
+      "requested_date": "2027-01-20"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9101",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "20.40",
+        "price_unit": "set",
+        "line_amount": "61.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ART-9102",
+        "order_unit": "set",
+        "order_qty": "36",
+        "base_unit": "set",
+        "base_qty": 36,
+        "unit_price": "2.04",
+        "price_unit": "set",
+        "line_amount": "73.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 2,
+        "unit_price": "19.38",
+        "price_unit": "ream",
+        "line_amount": "38.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "12",
+        "base_unit": "set",
+        "base_qty": 12,
+        "unit_price": "6.12",
+        "price_unit": "set",
+        "line_amount": "73.44",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "246.84",
+    "exceptions": []
+  }
+}

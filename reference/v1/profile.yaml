@@ -1,0 +1,38 @@
+# Supported release profile (PRD sections 3, 7, 12, 13). Hand-authored. Synthetic data.
+# Changing any value here is a material change: bump profile_version and record it in docs/gate-0.md.
+profile_version: v1.1
+distributor:
+  id: DST-01
+  name: Harbor Office Supply
+  synthetic: true
+warehouse:
+  id: WH-01
+  name: Harbor Office Supply main warehouse
+currency: USD
+money:
+  arithmetic: decimal            # never binary floating point
+  unit_price_max_places: 4       # quoted and authoritative unit prices
+  amount_places: 2               # line amounts and subtotal
+  line_rounding: half_up         # each final line amount, once; intermediate pack conversions are never rounded
+  subtotal: sum_of_rounded_lines
+  total_tolerance: "0.01"        # TOTAL_MISMATCH when the stated subtotal differs by more than this
+quantity:
+  max_base_units_per_line: 100000
+  fractional_packs: catalog_flag # allowed only where the packaging row sets allow_fractional
+supported_charges: merchandise_subtotal_only   # nonzero tax, freight, fees or discounts block (UNSUPPORTED_TERMS)
+freshness:
+  max_reference_age_seconds: 300               # catalog, price and stock facts at approval (SU-04)
+intake_limits:                                 # IN-02 proposed limits
+  max_file_bytes: 10485760
+  max_case_bytes: 26214400
+  max_attachments: 5
+  max_pdf_pages: 25
+  max_order_lines: 100
+  max_xlsx_decompressed_bytes: 52428800
+dispatch_retry:                                # SU-08
+  initial_backoff_seconds: 5
+  max_backoff_seconds: 300
+  max_attempts: 8
+  max_window_seconds: 1800
+# Model choice, token caps and cost budget are experiment parameters, not business rules: see
+# config/model_budget.yaml (proposed until the Gate 0 spike).

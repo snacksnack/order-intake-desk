@@ -1,0 +1,23 @@
+# Release quality targets (PRD 2.1), machine-readable so RC1-751 scores against these values, not prose.
+# Status: PROPOSED. Frozen at Gate 0 completion (docs/gate-0.md); after that a change is a recorded decision.
+# The 15 seed cases do not establish any of these; release quality is judged on the held-out corpus at G4.
+targets_version: "0.1-proposed"
+targets:
+  field_extraction:
+    exact_normalized_accuracy_min: "0.98"   # required observable header and line fields; per-field scores published
+    unsupported_fills_count_as_errors: true
+  product_resolution:
+    top_candidate_accuracy_min: "0.95"      # resolvable lines
+    unambiguous_precision_min: "0.99"
+  blocking_exceptions:
+    must_pass_recall_min: "1.00"
+    heldout_recall_min: "0.95"
+  submission:
+    unapproved_divergent_or_duplicate_creates_max: 0
+  outcome_truthfulness:
+    submitted_without_verified_receipt_max: 0
+  operational:
+    intake_to_review_p95_seconds_max: 60     # 10-line, 5-page intake
+    cost_per_intake_max_usd: "0.25"          # every reference-size intake, all runs; see config/model_budget.yaml
+  user_experience:
+    keyboard_operable_review_actions: all

@@ -1,0 +1,154 @@
+{
+  "case_id": "SD-01",
+  "split": "dev",
+  "customer_id": "CUS-1002",
+  "format": "xlsx",
+  "layout": "xlsx-template",
+  "alias_families": [
+    "cv-core"
+  ],
+  "categories": [
+    "clean",
+    "customer-item-codes",
+    "leading-zero-po",
+    "derived-price"
+  ],
+  "synthetic": true,
+  "source": {
+    "rows": [
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000451",
+        "ship_to_reference": "CV-RMS",
+        "requested_date": "2027-01-05",
+        "customer_item_reference": "CV-000112",
+        "description": "Copy paper letter white",
+        "quantity": "3",
+        "unit": "carton",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000451",
+        "ship_to_reference": "CV-RMS",
+        "requested_date": "2027-01-05",
+        "customer_item_reference": "CV-000207",
+        "description": "Pencils #2 yellow",
+        "quantity": "10",
+        "unit": "dozen",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000451",
+        "ship_to_reference": "CV-RMS",
+        "requested_date": "2027-01-05",
+        "customer_item_reference": "CV-000233",
+        "description": "Dry erase markers black",
+        "quantity": "4",
+        "unit": "box",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000451",
+        "ship_to_reference": "CV-RMS",
+        "requested_date": "2027-01-05",
+        "customer_item_reference": "CV-000302",
+        "description": "Composition notebooks wide ruled",
+        "quantity": "48",
+        "unit": "notebook",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000451",
+        "ship_to_reference": "CV-RMS",
+        "requested_date": "2027-01-05",
+        "customer_item_reference": "CV-000415",
+        "description": "Glue sticks",
+        "quantity": "60",
+        "unit": "stick",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1002",
+      "po_number": "000451",
+      "ship_to_address_id": "ADR-1002-02",
+      "requested_date": "2027-01-05"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "51.00",
+        "price_unit": "carton",
+        "line_amount": "153.00",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "10",
+        "base_unit": "pencil",
+        "base_qty": 120,
+        "unit_price": "3.06",
+        "price_unit": "dozen",
+        "line_amount": "30.60",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "marker",
+        "base_qty": 48,
+        "unit_price": "12.24",
+        "price_unit": "box",
+        "line_amount": "48.96",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "48",
+        "base_unit": "notebook",
+        "base_qty": 48,
+        "unit_price": "1.57",
+        "price_unit": "notebook",
+        "line_amount": "75.36",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "SCH-9003",
+        "order_unit": "stick",
+        "order_qty": "60",
+        "base_unit": "stick",
+        "base_qty": 60,
+        "unit_price": "0.3613",
+        "price_unit": "stick",
+        "line_amount": "21.68",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "329.60",
+    "exceptions": []
+  }
+}

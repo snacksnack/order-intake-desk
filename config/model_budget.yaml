@@ -1,0 +1,76 @@
+# Model budget and caps (ADR 0009). Status: PROPOSED. These are the spike's starting values, not frozen:
+# the Gate 0 spike calibrates the token caps from measured distributions (see calibration below), and the final
+# Gate 0 freeze records the accepted values. Business rules live in reference/v1 and are not affected.
+budget_version: "0.1-proposed"
+price_table: config/model_prices/2026-12-08.yaml
+
+reference_intake: {lines: 10, pages: 5}
+ceiling_usd: "0.25"          # per reference-size intake (PRD 2.1): one case budget for all runs, retries and cache
+
+scaling:
+  # Larger intakes get a proportionally larger case cap and proportionally larger variable-input and output caps:
+  # factor = max(1, pages / 5, lines / 10), so the IN-02 envelope (25 pages, 100 lines) tops out at 10x.
+  max_factor: 10
+  # The $0.25 PRD target is a maximum for reference-size intakes (<= 10 lines, <= 5 pages). Scaling is our
+  # addition: larger intakes are capped by the scaled ceiling and reported by size band.
+
+calls:
+  extraction:
+    model: claude-sonnet-5-5
+    effort: medium           # the spike measures low vs medium
+    cache_ttl: 5m
+    max_prefix_tokens: 4000  # system prompt + schema, cacheable
+    max_input_tokens: 20000  # variable input: extracted text with locators (scaled)
+    max_output_tokens: 10000 # includes thinking (scaled)
+    max_attempts: 2
+  ranking:
+    model: claude-haiku-5-5
+    effort: low
+    cache_ttl: 5m
+    max_prefix_tokens: 2000
+    max_input_tokens: 10000  # bounded candidates for unresolved lines (scaled)
+    max_output_tokens: 2000
+    max_passes_per_batch: 1
+
+allocation:
+  # Pre-call guard: a call is sent only if its worst case (prefix billed as a cache write, every input and output
+  # token at its cap) fits in what is left of the case cap. A retry's max_output_tokens is lowered to fit; if fewer
+  # than min_retry_output_tokens remain, the retry is not sent and the case goes to technical hold.
+  # The ranking pass is reserved at its own worst case for the intake size (Haiku switches to its higher price
+  # tier when a scaled prompt passes 100K tokens), so the reserve grows with the intake.
+  ranking_reserve: worst_case
+  min_retry_output_tokens: 3000
+  # Invariant (tests/test_cost.py): worst first extraction + ranking reserve + worst retry at the minimum output
+  # fits within the ceiling, so a retry stays possible after a worst-case first attempt.
+
+runs:
+  # A processing run is one pass through extraction, matching and validation for one revision.
+  # - Every run draws on one case budget (the scaled ceiling); there is no fresh allowance per run.
+  # - Resume from technical hold continues the same run; it never starts a new one.
+  # - New evidence or an answered clarification starts a new run against what remains of the case budget.
+  #   Its extraction output cap shrinks to fit, like a retry; if fewer than min_retry_output_tokens fit, no
+  #   call is sent and the case goes to review for manual completion.
+  # - At most 3 model-processing runs per case; a fourth needs technical intervention.
+  # - Cost per intake sums every run for the case and never exceeds the case cap.
+  max_runs_per_case: 3
+
+calibration:
+  # At the spike: run each dev case 3 times per model and effort. Set each cap to the measured p99 + 20%.
+  # If the calibrated caps break the allocation invariant, the ceiling or the scope changes by a recorded
+  # decision; the caps are never raised silently.
+  repeats: 3
+  cap_rule: p99_plus_20_percent
+
+evaluation_spend:
+  # Paid model runs during development and evaluation (PRD 17.2). Every paid call goes to a ledger; a call whose
+  # worst case would cross a cap is refused before it is sent. Held-out evaluation budgets are set in RC1-751.
+  gate0_spike_total_usd: "10.00"
+  per_invocation_usd: "2.00"
+
+monitoring:
+  # RC1-754. Any reference-size intake above the ceiling alerts at once: the guard should make it impossible.
+  # p50/p95 over a trailing 7 days track efficiency, evaluated only with >= 20 intakes; below that the
+  # dashboard reports insufficient sample.
+  max_per_intake_alert_usd: "0.25"
+  window_days: 7
+  min_sample: 20

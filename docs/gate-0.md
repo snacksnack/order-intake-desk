@@ -1,0 +1,169 @@
+# Gate 0: contract freeze
+
+Status: **Gate 0a approved** (RC1-740, 2026-12-08, baseline ad9e8da); Gate 0 complete pending the spike. Approval happens in two steps; see "Approval stages" below. After a
+step is approved, a change to anything it covers is a versioned decision with a reason, recorded in the change log,
+never a silent edit after results are known (PRD section 1).
+
+## Approval stages
+
+**Gate 0a: business rules and experiment design (approve on RC1-740).** Covers sections 1-3, 4, 7 and 8, the
+reference baseline `reference/v1`, the seed corpus and split, and the spike protocol and decision rules in section
+5 and ADR 0009. Approval freezes these. `tests/test_freeze.py` pins the reference manifest and both split manifests
+by SHA-256, and the approving commit is recorded in the change log so the baseline stays retrievable.
+
+**Gate 0 complete (after the spike).** Needs this evidence, none of which exists yet:
+
+| Evidence | Owner |
+|---|---|
+| Spike report on the 12 dev cases, 3 repeats per model and effort: field accuracy, evidence validity, false fills and abstentions, must-pass exceptions, latency p50/p95, token distributions, cost per intake p50/p95/max | RC1-742 |
+| Token caps calibrated from that report (p99 + 20%) with the allocation invariant still holding | RC1-742 |
+| ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid |
+| Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742 |
+| Extraction contract schema examples (EX-01) | RC1-742 |
+| Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748 |
+| `config/targets.yaml` and `config/model_budget.yaml` moved from proposed to frozen | Reid |
+| Full corpus design (160 dev + 80 held out, categories, layouts) frozen before any held-out run | RC1-751 |
+
+The 15 seed cases exercise the rules and the pipeline. They are too few to establish any release-quality target;
+release quality is judged on the full held-out corpus at G4.
+
+Everything in this repository is synthetic: Harbor Office Supply, its customers, people, addresses, catalog,
+prices and stock are fictional. Targets below are proposed release requirements, not measured results.
+
+## 1. Supported profile
+
+| Item | Choice | Where |
+|---|---|---|
+| Distributor / warehouse / currency | Harbor Office Supply, WH-01, USD | `reference/v1/profile.yaml` |
+| Customers | 3: law firm (PDF), school district (.xlsx), dental group (.eml) | `reference/v1/customers.yaml` |
+| Catalog | 110 active, 6 discontinued, explicit packaging per product | `reference/v1/catalog.yaml` |
+| Prices | one authoritative price per customer and active SKU, per the product's price unit | `reference/v1/prices.yaml` |
+| Inventory | one snapshot, base units on hand | `reference/v1/inventory.yaml` |
+| Reference versions and hashes | pinned | `reference/v1/MANIFEST.json` |
+
+## 2. Commercial and reference semantics
+
+- Money is decimal end to end; binary floats are refused. Unit prices have at most 4 decimal places; amounts 2.
+- A line amount is `unit_price x base_qty / price_unit_size`, computed exactly, then rounded half-up to the cent
+  once. The subtotal is the sum of rounded lines. Extra precision is rejected, never truncated. AT-11 reproduces
+  the PRD example: 2 cartons + 3 boxes = 20 reams + 36 pens = $108.00 + $28.80 = **$136.80**.
+- A unit means only what the selected product's packaging says. "Box" is 12 for every pen; only PEN-2001 and
+  PEN-2002 have a "case". Fractional packs are allowed only where the packaging row sets `allow_fractional`.
+- Quantities normalize to whole base units, at most 100,000 per line.
+- **Document arithmetic (TOTAL_MISMATCH)** uses only what the document states, in two steps
+  (`harbor.money.check_document_arithmetic`):
+  1. Each stated line amount is checked against quantity x quoted price, computed exactly and rounded half-up.
+     When the quantity and price are in different units (3 boxes at $0.80 per pen), both convert through the
+     product's packaging first. A line off by more than $0.01 is TOTAL_MISMATCH on that line, so "2 x $10 = $30;
+     subtotal $30" is caught even though its subtotal agrees.
+  2. The stated subtotal is reconciled against the sum of the stated line amounts (a line with no stated amount
+     contributes its calculated amount). A difference over $0.01 is TOTAL_MISMATCH on the header, which is also
+     how an omitted line shows up. If any line has neither a price nor an amount, the subtotal is unverifiable,
+     and unverifiable is not a pass.
+- **Authoritative pricing (PRICE_MISMATCH)** is separate: a quoted price that differs from the customer's price is
+  PRICE_MISMATCH only. A stale quote with correct arithmetic raises one blocker, not two. Expected orders always
+  carry the authoritative price; `price_source` records whether it was quoted, derived (no quote) or authoritative
+  (after a mismatch).
+- A missing quote uses the authoritative price, labeled derived. Merchandise subtotal is the only supported total;
+  a nonzero freight, tax, fee or discount is UNSUPPORTED_TERMS. Zero-value charges are kept as evidence.
+- A missing requested date is allowed and stays absent. Date-only values are dates; timestamps are UTC.
+- Reference facts older than 300 seconds at approval are stale (VALIDATION_STALE).
+
+## 3. Input contracts
+
+- **Spreadsheet template:** `fixtures/templates/harbor-order-template.xlsx`. One sheet named `Order`, one header
+  row, ten columns: Customer Reference, PO Number, Ship-To Reference, Requested Date, Customer Item Reference,
+  Description, Quantity, Unit, Quoted Unit Price, Currency. Identifiers are text cells so leading zeros survive.
+  Order-level columns must agree across populated rows. Blank price and date are allowed. A formula in a required
+  column rejects the file (AT-05); its cached value is never trusted.
+- **PDF:** text-based only, parsed with pdfplumber; character boxes are the page locators. Image-only and
+  encrypted PDFs are rejected before any model call.
+- **Email:** stdlib `email` for .eml; locators are character offsets in the decoded body.
+- **Limits** (IN-02): 10 MiB per file, 25 MiB per case, 5 attachments, 25 PDF pages, 100 lines, 50 MiB
+  decompressed .xlsx. Values live in `reference/v1/profile.yaml`.
+
+## 4. Stack, hosting and auth
+
+Recorded as ADRs 0001-0006 from the epic decision log: React/TypeScript, FastAPI/Pydantic, Postgres (Neon) on
+Fly.io; Okta OIDC; S3 (MinIO locally); a Postgres jobs table with SKIP LOCKED; a separate sandbox ERP service and
+database; stdlib email / pdfplumber / openpyxl with a Python check on every quoted evidence span.
+
+## 5. Model, cost budget and cost KPIs (experiment design; values proposed)
+
+Values live in `config/model_budget.yaml` and are executable: `harbor/cost.py` computes cost per call and runs the
+pre-call guard, and `tests/test_cost.py` checks the allocation. Prices: `config/model_prices/2026-12-08.yaml`,
+verified against Anthropic's pricing page on 2026-12-08, including cache writes, cache reads and Haiku's
+long-context tier.
+
+- **Models:** Sonnet 5.5 extracts; Haiku 5.5 ranks bounded candidates. Whether Haiku 5.5 can extract is decided by
+  ADR 0009's rule on all the quality criteria, not aggregate accuracy alone.
+- **Ceiling:** at most $0.25 per reference-size intake (10 lines, 5 pages), as PRD 2.1 states: one case budget
+  covering every run, attempt, retry and cache write for that case. It is a hard cap, not a percentile target.
+  Larger intakes scale the case cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100 lines);
+  the scaling is our addition, outside the PRD target, and larger intakes are reported by size band.
+- **Per-call caps (proposed, calibrated at the spike):** extraction prefix 4K, input 20K, output 10K tokens
+  including thinking; ranking prefix 2K, input 10K, output 2K. Input and output caps scale with the intake.
+- **Allocation and guard:** a call is sent only if its worst case (prefix billed as a cache write, every token at
+  its cap) fits in what remains of the case cap. The ranking pass is reserved at its own worst case. A retry's
+  output cap shrinks to fit, and if fewer than 3,000 output tokens fit, the case goes to technical hold. The
+  invariant is that a worst-case first attempt ($0.150) plus the ranking reserve ($0.00225) plus a minimum retry
+  ($0.080) fits under $0.25.
+- **Runs:** a resume from technical hold continues the same run. New evidence or an answered clarification
+  starts a new run, which draws on what remains of the same case budget; there is no fresh allowance per run.
+  At most 3 runs per case. A later run's extraction shrinks its output cap to fit, like a retry; if not even
+  3,000 output tokens fit, no call is sent and the case goes to review for manual completion, with the reason
+  recorded. How often that happens is a spike
+  measurement.
+- **Estimate, not a result:** about $0.08-0.14 per Sonnet attempt for the reference intake, mostly output and
+  thinking tokens.
+- **KPIs** (RC1-754; the application's own per-attempt cost record is the source of truth): *cost per intake*, p50
+  and p95 tracked for efficiency over a trailing 7 days with at least 20 intakes, and any reference-size intake
+  above $0.25 alerting at once as a guard defect; *cost per confirmed order*, total model
+  spend divided by orders confirmed in the sandbox ERP.
+- **Evaluation spend:** $10 total for the Gate 0 spike, $2 per invocation, enforced by a ledger that refuses a call
+  whose worst case would cross either cap.
+- **Efficiency levers, each measured at the spike:** text with locators instead of page images; prompt caching of
+  the system prompt and schema; explicit effort; the retry cap; Haiku vs Sonnet extraction.
+
+## 6. Proposed release targets (PRD 2.1; machine-readable in `config/targets.yaml`)
+
+| Measure | Target |
+|---|---|
+| Field extraction | >= 98% exact normalized accuracy on required observable fields, per-field scores published |
+| Product resolution | >= 95% correct top candidate on resolvable lines; >= 99% precision when presented as unambiguous |
+| Blocking exceptions | 100% recall on must-pass fixtures; >= 95% on the broader held-out set |
+| Submission correctness | 0 unapproved, payload-divergent or duplicate remote creates in the fault suite |
+| Outcome truthfulness | nothing shown as submitted without a confirmed destination ID and matching receipt |
+| Operational budget | p95 intake-to-review under 60 s; at most $0.25 per 10-line, 5-page intake, every intake, all runs included |
+| User experience | every required review action keyboard-operable |
+
+## 7. Corpus and split
+
+- RC1-740 ships 15 representative canonical cases (5 per customer; 12 development, 3 held out) covering clean,
+  ambiguous and invalid outcomes. The full 160 + 80 corpus is RC1-751's.
+- Canonical expected orders are written first, by hand, in `eval/canonical/`; documents are rendered from them
+  into `fixtures/` by `scripts/render_fixtures.py`. Manifests in `eval/manifests/` pin every case and artifact by
+  SHA-256 and are frozen as of 2026-12-08.
+- **Held out:** layouts `po-compact` (PDF) and `reply-thread` (email); alias family `cv-art` (the district's
+  art-supply codes). None appear in development cases or prompt tuning. If a held-out case informs a prompt
+  change, it moves to development and a new held-out replacement is written; its original result is kept.
+- No application source refers to `eval/` (`tests/test_boundary.py`, a source guard, not proof of isolation).
+  Excluding `eval/` from application images and mounts is a packaging requirement checked on the built image
+  (ADR 0008, RC1-741).
+
+## 8. Retry contract (SU-08, unchanged)
+
+Backoff starts at 5 s, doubles with jitter, caps at 300 s; 8 dispatch attempts within 30 minutes, then technical
+hold with the known or unknown outcome preserved. Retry-After is honored. A new key is never minted for an
+uncertain prior outcome.
+
+## Change log
+
+- 2026-12-08: initial proposal (RC1-740).
+- 2026-12-08: review changes on PR #1. Two-step document arithmetic; Gate 0a vs Gate 0 complete; model budget moved
+  out of the business profile into `config/model_budget.yaml` with token caps, allocation, scaling and run rules;
+  price table completed; targets made machine-readable; baseline pinned by `tests/test_freeze.py`.
+- 2026-12-08: second review. The $0.25 ceiling is case-wide across all runs, as in PRD 2.1 (the previous draft
+  had made it per run); the cost target is a maximum, not a p95. §7 boundary wording matches ADR 0008.
+- 2026-12-08: Gate 0a approved on review of PR #1. Reviewed baseline: ad9e8da681eb70968d3132f78510f8a1ce415faf.
+  ADRs 0007 and 0008 accepted; ADR 0009 and `config/targets.yaml` stay Proposed until the RC1-742 spike.

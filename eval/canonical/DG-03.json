@@ -1,0 +1,76 @@
+{
+  "case_id": "DG-03",
+  "split": "dev",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "email-forward",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "clean",
+    "forwarded"
+  ],
+  "synthetic": true,
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261203-0812@brightharbordental.example>",
+        "date": "Thu, 03 Dec 2026 08:12:00 -0500",
+        "from": "Dr. Kenji Moreau <k.moreau@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Fwd: monthly order",
+        "body": "Please process the order below. -KM\n\n---------- Forwarded message ---------\nFrom: Dana Whitfield <dana.whitfield@brightharbordental.example>\nDate: Wed, Dec 2, 2026 at 5:40 PM\nSubject: monthly order\nTo: Kenji Moreau <k.moreau@brightharbordental.example>\n\nHere's this month's list for Harbor Street, PO BHD-PO-1188:\n\n2 cases patient bibs\n1 box appointment cards\n3 boxes medium gloves\n\nDana\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-1188",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bib",
+        "base_qty": 1000,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "68.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "19.95",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "27.93",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "116.28",
+    "exceptions": []
+  }
+}

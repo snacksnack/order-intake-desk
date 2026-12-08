@@ -1,0 +1,20 @@
+{
+  "reference_version": "v1",
+  "synthetic": true,
+  "versions": {
+    "profile": "v1.1",
+    "directory": "v1.1",
+    "mapping": "v1.1",
+    "catalog": "v1.1",
+    "price_list": "v1.1",
+    "inventory": "INV-v1-2026-12-08T14:00:00Z"
+  },
+  "files": {
+    "profile.yaml": "d6e92da3058247a4b263c3dcbefcde0ee0a5deaca1e0bf398a413d4a576805f0",
+    "customers.yaml": "d5036a1e4d988861e47b0245d4adf9dfe229f701394b62d30b43935a246eebf7",
+    "customer_items.yaml": "9c07cdda6f25538aeefbbb39e81b09f47ad60e415c1ca356173217abd74b905a",
+    "catalog.yaml": "247317d37f54b1905f6dfac1f0c655941f9fb4b1c6672c35e2fd0ecc34e26850",
+    "prices.yaml": "1eb02be74508b220a37ee62749fabab865d17dad27350100e0ea869e077a7d9d",
+    "inventory.yaml": "5333db1fb0e44dc276afd17ce80e39873f2b84a435db27d9517345d77bd30559"
+  }
+}

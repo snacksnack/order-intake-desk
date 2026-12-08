@@ -1,0 +1,91 @@
+{
+  "manifest_version": "1",
+  "split": "heldout",
+  "frozen": "2026-12-08",
+  "synthetic": true,
+  "reference_version": "v1",
+  "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457",
+  "layouts": [
+    "po-compact",
+    "reply-thread",
+    "xlsx-template"
+  ],
+  "alias_families": [
+    "bhd-core",
+    "cv-art"
+  ],
+  "held_out_layouts": [
+    "po-compact",
+    "reply-thread"
+  ],
+  "held_out_alias_families": [
+    "cv-art"
+  ],
+  "case_count": 3,
+  "cases": [
+    {
+      "case_id": "DG-05",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "quantity"
+      ],
+      "canonical_path": "eval/canonical/DG-05.json",
+      "canonical_sha256": "1cf2620e68470c8a005bc8b50712cccdbe3353b3a87fb8923f7b3bc86cafa873",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-05/message-1.eml",
+          "sha256": "44fdc1278a2e903c702fd2b821ffc9dbfc06f8e41755a4198d01a3e9f32a2ccb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-05",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-05.json",
+      "canonical_sha256": "969ccc4881b539ae04eee9d923132aca9a701a6a8dfdc86d7bed580b06fb38fd",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-05/WM-PO-24-0201.pdf",
+          "sha256": "479dfb8574c836b85d1d7e905d8ef449646d0ecf494d6dee92f1db383b020d13",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "SD-05",
+      "customer_id": "CUS-1002",
+      "format": "xlsx",
+      "layout": "xlsx-template",
+      "alias_families": [
+        "cv-art"
+      ],
+      "categories": [
+        "clean",
+        "customer-item-codes",
+        "leading-zero-po"
+      ],
+      "canonical_path": "eval/canonical/SD-05.json",
+      "canonical_sha256": "e36f953b8e51bef4b13c46967e469fac36c0262e1846f8fc12214d1bfc2d267a",
+      "artifacts": [
+        {
+          "path": "fixtures/SD-05/CVUSD-PO-000460.xlsx",
+          "sha256": "65742e12f59087feff5e5c2e4b9a7b06f170b133ef857b793203d1ab51d46d2e",
+          "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+      ]
+    }
+  ]
+}

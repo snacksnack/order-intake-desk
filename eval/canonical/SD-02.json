@@ -1,0 +1,90 @@
+{
+  "case_id": "SD-02",
+  "split": "dev",
+  "customer_id": "CUS-1002",
+  "format": "xlsx",
+  "layout": "xlsx-template",
+  "alias_families": [
+    "cv-core"
+  ],
+  "categories": [
+    "source-conflict",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "source": {
+    "rows": [
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000452",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "2027-01-08",
+        "customer_item_reference": "CV-000410",
+        "description": "Construction paper 9x12 assorted",
+        "quantity": "20",
+        "unit": "pack",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000452",
+        "ship_to_reference": "CV-BES",
+        "requested_date": "2027-01-08",
+        "customer_item_reference": "CV-000420",
+        "description": "Crayons 24 ct",
+        "quantity": "24",
+        "unit": "box",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1002",
+      "po_number": "000452",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-08"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9001",
+        "order_unit": "pack",
+        "order_qty": "20",
+        "base_unit": "pack",
+        "base_qty": 20,
+        "unit_price": "2.72",
+        "price_unit": "pack",
+        "line_amount": "54.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "24",
+        "base_unit": "box",
+        "base_qty": 24,
+        "unit_price": "1.23",
+        "price_unit": "box",
+        "line_amount": "29.52",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "83.92",
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": null,
+        "field": "ship_to",
+        "values": [
+          "CV-AES",
+          "CV-BES"
+        ]
+      }
+    ]
+  }
+}
