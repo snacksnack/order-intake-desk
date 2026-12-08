@@ -18,6 +18,6 @@ targets:
     submitted_without_verified_receipt_max: 0
   operational:
     intake_to_review_p95_seconds_max: 60     # 10-line, 5-page intake
-    cost_per_intake_p95_usd_max: "0.25"      # reference-size intakes; see config/model_budget.yaml
+    cost_per_intake_max_usd: "0.25"          # every reference-size intake, all runs; see config/model_budget.yaml
   user_experience:
     keyboard_operable_review_actions: all

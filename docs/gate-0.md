@@ -97,29 +97,35 @@ long-context tier.
 
 - **Models:** Sonnet 5.5 extracts; Haiku 5.5 ranks bounded candidates. Whether Haiku 5.5 can extract is decided by
   ADR 0009's rule on all the quality criteria, not aggregate accuracy alone.
-- **Ceiling:** $0.25 per processing run for a reference-size intake (10 lines, 5 pages), retries and cache
-  included. Larger intakes scale the run cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100
-  lines); they are reported by size band and do not count toward the $0.25 KPI target.
+- **Ceiling:** at most $0.25 per reference-size intake (10 lines, 5 pages), as PRD 2.1 states: one case budget
+  covering every run, attempt, retry and cache write for that case. It is a hard cap, not a percentile target.
+  Larger intakes scale the case cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100 lines);
+  the scaling is our addition, outside the PRD target, and larger intakes are reported by size band.
 - **Per-call caps (proposed, calibrated at the spike):** extraction prefix 4K, input 20K, output 10K tokens
   including thinking; ranking prefix 2K, input 10K, output 2K. Input and output caps scale with the intake.
 - **Allocation and guard:** a call is sent only if its worst case (prefix billed as a cache write, every token at
-  its cap) fits in what remains of the run cap. The ranking pass is reserved at its own worst case. A retry's
+  its cap) fits in what remains of the case cap. The ranking pass is reserved at its own worst case. A retry's
   output cap shrinks to fit, and if fewer than 3,000 output tokens fit, the case goes to technical hold. The
   invariant is that a worst-case first attempt ($0.150) plus the ranking reserve ($0.00225) plus a minimum retry
   ($0.080) fits under $0.25.
-- **Runs:** a resume from technical hold continues the same run and budget. New evidence or an answered
-  clarification starts a new run. At most 3 runs per case; cost per intake sums them all.
+- **Runs:** a resume from technical hold continues the same run. New evidence or an answered clarification
+  starts a new run, which draws on what remains of the same case budget; there is no fresh allowance per run.
+  At most 3 runs per case. A later run's extraction shrinks its output cap to fit, like a retry; if not even
+  3,000 output tokens fit, no call is sent and the case goes to review for manual completion, with the reason
+  recorded. How often that happens is a spike
+  measurement.
 - **Estimate, not a result:** about $0.08-0.14 per Sonnet attempt for the reference intake, mostly output and
   thinking tokens.
 - **KPIs** (RC1-754; the application's own per-attempt cost record is the source of truth): *cost per intake*, p50
-  and p95 against $0.25 over a trailing 7 days with at least 20 intakes; *cost per confirmed order*, total model
+  and p95 tracked for efficiency over a trailing 7 days with at least 20 intakes, and any reference-size intake
+  above $0.25 alerting at once as a guard defect; *cost per confirmed order*, total model
   spend divided by orders confirmed in the sandbox ERP.
 - **Evaluation spend:** $10 total for the Gate 0 spike, $2 per invocation, enforced by a ledger that refuses a call
   whose worst case would cross either cap.
 - **Efficiency levers, each measured at the spike:** text with locators instead of page images; prompt caching of
   the system prompt and schema; explicit effort; the retry cap; Haiku vs Sonnet extraction.
 
-## 6. Proposed release targets (PRD 2.1, unchanged; machine-readable in `config/targets.yaml`)
+## 6. Proposed release targets (PRD 2.1; machine-readable in `config/targets.yaml`)
 
 | Measure | Target |
 |---|---|
@@ -128,7 +134,7 @@ long-context tier.
 | Blocking exceptions | 100% recall on must-pass fixtures; >= 95% on the broader held-out set |
 | Submission correctness | 0 unapproved, payload-divergent or duplicate remote creates in the fault suite |
 | Outcome truthfulness | nothing shown as submitted without a confirmed destination ID and matching receipt |
-| Operational budget | p95 intake-to-review under 60 s and at most $0.25 per 10-line, 5-page intake |
+| Operational budget | p95 intake-to-review under 60 s; at most $0.25 per 10-line, 5-page intake, every intake, all runs included |
 | User experience | every required review action keyboard-operable |
 
 ## 7. Corpus and split
@@ -141,7 +147,9 @@ long-context tier.
 - **Held out:** layouts `po-compact` (PDF) and `reply-thread` (email); alias family `cv-art` (the district's
   art-supply codes). None appear in development cases or prompt tuning. If a held-out case informs a prompt
   change, it moves to development and a new held-out replacement is written; its original result is kept.
-- Application code cannot read `eval/` (`tests/test_boundary.py`).
+- No application source refers to `eval/` (`tests/test_boundary.py`, a source guard, not proof of isolation).
+  Excluding `eval/` from application images and mounts is a packaging requirement checked on the built image
+  (ADR 0008, RC1-741).
 
 ## 8. Retry contract (SU-08, unchanged)
 
@@ -155,4 +163,6 @@ uncertain prior outcome.
 - 2026-12-08: review changes on PR #1. Two-step document arithmetic; Gate 0a vs Gate 0 complete; model budget moved
   out of the business profile into `config/model_budget.yaml` with token caps, allocation, scaling and run rules;
   price table completed; targets made machine-readable; baseline pinned by `tests/test_freeze.py`.
+- 2026-12-08: second review. The $0.25 ceiling is case-wide across all runs, as in PRD 2.1 (the previous draft
+  had made it per run); the cost target is a maximum, not a p95. §7 boundary wording matches ADR 0008.
 - Gate 0a approval: _pending; record the approving commit SHA here._

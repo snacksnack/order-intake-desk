@@ -1,7 +1,7 @@
 """Cost per call and the pre-call budget guard (ADR 0009, config/model_budget.yaml).
 
 Costs are exact decimals from token counts and a versioned price table. The guard sends a call only when its
-worst case fits in what remains of the run cap, and lowers a retry's output cap to fit.
+worst case fits in what remains of the case cap, and lowers a retry's output cap to fit.
 """
 
 from dataclasses import dataclass
@@ -75,7 +75,8 @@ class Budget:
         f = max(Decimal(1), Decimal(pages) / self.ref_pages, Decimal(lines) / self.ref_lines)
         return min(f, Decimal(self.max_factor))
 
-    def run_cap(self, pages: int, lines: int) -> Decimal:
+    def case_cap(self, pages: int, lines: int) -> Decimal:
+        """One budget for the whole case: every run, attempt and retry draws on it."""
         return self.ceiling * self.factor(pages, lines)
 
     def caps(self, call: str, pages: int = 5, lines: int = 10) -> CallCaps:

@@ -40,13 +40,13 @@ def test_allocation_invariant_holds_when_scaled(budget, pages, lines):
     ext = budget.caps("extraction", pages, lines)
     total = (budget.prices.worst_case(ext) + budget.ranking_reserve(pages, lines)
              + budget.prices.worst_case(ext, output_tokens=budget.min_retry_output))
-    assert total <= budget.run_cap(pages, lines)
+    assert total <= budget.case_cap(pages, lines)
 
 
 def test_scaling_tops_out_at_the_envelope(budget):
-    assert budget.run_cap(5, 10) == Decimal("0.25")
-    assert budget.run_cap(25, 100) == Decimal("2.50")
-    assert budget.run_cap(1, 3) == Decimal("0.25")
+    assert budget.case_cap(5, 10) == Decimal("0.25")
+    assert budget.case_cap(25, 100) == Decimal("2.50")
+    assert budget.case_cap(1, 3) == Decimal("0.25")
 
 
 def test_guard_shrinks_or_refuses_a_retry(budget):
@@ -62,3 +62,15 @@ def test_guard_shrinks_or_refuses_a_retry(budget):
 def test_ranking_reserve_follows_the_haiku_price_tier(budget):
     assert budget.ranking_reserve() == Decimal("0.00225")
     assert budget.ranking_reserve(25, 100) == Decimal("0.10125")  # scaled prompt crosses 100K tokens
+
+
+def test_later_runs_share_the_case_budget(budget):
+    """A second run gets what the first left, never a fresh $0.25: total case spend stays under the ceiling."""
+    ext = budget.caps("extraction")
+    typical_first_run = Decimal("0.12")
+    remaining = budget.case_cap(5, 10) - typical_first_run - budget.ranking_reserve()
+    allowance = budget.retry_output_allowance(ext, remaining)
+    assert 0 < allowance < ext.max_output_tokens
+    assert typical_first_run + budget.prices.worst_case(ext, output_tokens=allowance) <= budget.ceiling
+    heavy_first_run = Decimal("0.23")  # first attempt plus a retry, both near their caps
+    assert budget.retry_output_allowance(ext, budget.case_cap(5, 10) - heavy_first_run) == 0  # manual review

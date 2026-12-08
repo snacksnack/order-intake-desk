@@ -5,14 +5,14 @@ budget_version: "0.1-proposed"
 price_table: config/model_prices/2026-12-08.yaml
 
 reference_intake: {lines: 10, pages: 5}
-ceiling_usd: "0.25"          # per processing run for a reference-size intake, retries and cache included
+ceiling_usd: "0.25"          # per reference-size intake (PRD 2.1): one case budget for all runs, retries and cache
 
 scaling:
-  # Larger intakes get a proportionally larger run cap and proportionally larger variable-input and output caps:
+  # Larger intakes get a proportionally larger case cap and proportionally larger variable-input and output caps:
   # factor = max(1, pages / 5, lines / 10), so the IN-02 envelope (25 pages, 100 lines) tops out at 10x.
   max_factor: 10
-  # The $0.25 p95 KPI target applies to reference-size intakes (<= 10 lines, <= 5 pages). Larger intakes are
-  # capped by the scaled ceiling and reported by size band, not averaged into the target.
+  # The $0.25 PRD target is a maximum for reference-size intakes (<= 10 lines, <= 5 pages). Scaling is our
+  # addition: larger intakes are capped by the scaled ceiling and reported by size band.
 
 calls:
   extraction:
@@ -34,7 +34,7 @@ calls:
 
 allocation:
   # Pre-call guard: a call is sent only if its worst case (prefix billed as a cache write, every input and output
-  # token at its cap) fits in what is left of the run cap. A retry's max_output_tokens is lowered to fit; if fewer
+  # token at its cap) fits in what is left of the case cap. A retry's max_output_tokens is lowered to fit; if fewer
   # than min_retry_output_tokens remain, the retry is not sent and the case goes to technical hold.
   # The ranking pass is reserved at its own worst case for the intake size (Haiku switches to its higher price
   # tier when a scaled prompt passes 100K tokens), so the reserve grows with the intake.
@@ -45,10 +45,13 @@ allocation:
 
 runs:
   # A processing run is one pass through extraction, matching and validation for one revision.
-  # - Resume from technical hold continues the same run with its remaining budget; it never starts a new one.
-  # - New evidence or an answered clarification starts a new run with its own cap.
+  # - Every run draws on one case budget (the scaled ceiling); there is no fresh allowance per run.
+  # - Resume from technical hold continues the same run; it never starts a new one.
+  # - New evidence or an answered clarification starts a new run against what remains of the case budget.
+  #   Its extraction output cap shrinks to fit, like a retry; if fewer than min_retry_output_tokens fit, no
+  #   call is sent and the case goes to review for manual completion.
   # - At most 3 model-processing runs per case; a fourth needs technical intervention.
-  # - Cost per intake (KPI) sums every run for the case.
+  # - Cost per intake sums every run for the case and never exceeds the case cap.
   max_runs_per_case: 3
 
 calibration:
@@ -65,8 +68,9 @@ evaluation_spend:
   per_invocation_usd: "2.00"
 
 monitoring:
-  # RC1-754. p95 cost per reference-size intake over a trailing 7 days, evaluated only with >= 20 intakes;
-  # below that it reports insufficient sample instead of alerting.
+  # RC1-754. Any reference-size intake above the ceiling alerts at once: the guard should make it impossible.
+  # p50/p95 over a trailing 7 days track efficiency, evaluated only with >= 20 intakes; below that the
+  # dashboard reports insufficient sample.
+  max_per_intake_alert_usd: "0.25"
   window_days: 7
   min_sample: 20
-  p95_threshold_usd: "0.25"
