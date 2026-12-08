@@ -1,0 +1,54 @@
+{
+  "case_id": "SD-03",
+  "split": "dev",
+  "customer_id": "CUS-1002",
+  "format": "xlsx",
+  "layout": "xlsx-template",
+  "alias_families": [
+    "cv-core"
+  ],
+  "categories": [
+    "invalid",
+    "formula"
+  ],
+  "synthetic": true,
+  "source": {
+    "rows": [
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000453",
+        "ship_to_reference": "CV-HS",
+        "requested_date": "2027-01-12",
+        "customer_item_reference": "CV-000118",
+        "description": "Copy paper legal",
+        "quantity": "=2*5",
+        "unit": "carton",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000453",
+        "ship_to_reference": "CV-HS",
+        "requested_date": "2027-01-12",
+        "customer_item_reference": "CV-000512",
+        "description": "Rulers 12 in",
+        "quantity": "24",
+        "unit": "ruler",
+        "quoted_unit_price": null,
+        "currency": "USD"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "rejected_input",
+    "rejection": {
+      "code": "FORMULA_IN_REQUIRED_COLUMN",
+      "cell": "Order!G2"
+    },
+    "header": null,
+    "lines": [],
+    "subtotal": null,
+    "exceptions": []
+  }
+}

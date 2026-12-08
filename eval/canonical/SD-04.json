@@ -1,0 +1,85 @@
+{
+  "case_id": "SD-04",
+  "split": "dev",
+  "customer_id": "CUS-1002",
+  "format": "xlsx",
+  "layout": "xlsx-template",
+  "alias_families": [
+    "cv-core"
+  ],
+  "categories": [
+    "discontinued",
+    "no-substitution"
+  ],
+  "synthetic": true,
+  "source": {
+    "rows": [
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000454",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "",
+        "customer_item_reference": "CV-000512",
+        "description": "Rulers 12 in clear",
+        "quantity": "30",
+        "unit": "ruler",
+        "quoted_unit_price": "0.81",
+        "currency": "USD"
+      },
+      {
+        "customer_reference": "CVUSD-0042",
+        "po_number": "000454",
+        "ship_to_reference": "CV-AES",
+        "requested_date": "",
+        "customer_item_reference": "CV-004410",
+        "description": "Construction paper 9x12 (budget)",
+        "quantity": "15",
+        "unit": "pack",
+        "quoted_unit_price": "2.38",
+        "currency": "USD"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1002",
+      "po_number": "000454",
+      "ship_to_address_id": "ADR-1002-03",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "30",
+        "base_unit": "ruler",
+        "base_qty": 30,
+        "unit_price": "0.81",
+        "price_unit": "ruler",
+        "line_amount": "24.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "SCH-9090",
+          "SCH-9001"
+        ]
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "reason": "discontinued",
+        "discontinued_sku": "SCH-9090",
+        "replaced_by": "SCH-9001"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-01",
+  "split": "dev",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-standard",
+  "alias_families": [],
+  "categories": [
+    "clean",
+    "pack-conversion",
+    "prd-example"
+  ],
+  "synthetic": true,
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-24-0187",
+    "po_date": "2026-11-30",
+    "requested_date": "2026-12-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter, 20 lb, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "108.00"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium, blue, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "28.80"
+      }
+    ],
+    "stated_subtotal": "136.80",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "0.00"
+      }
+    ],
+    "notes": null
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-24-0187",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2026-12-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "108.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "136.80",
+    "exceptions": []
+  }
+}

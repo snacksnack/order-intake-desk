@@ -1,0 +1,72 @@
+{
+  "case_id": "DG-05",
+  "split": "heldout",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict",
+    "quantity"
+  ],
+  "synthetic": true,
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261207-1120@brightharbordental.example>",
+        "date": "Mon, 07 Dec 2026 11:20:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: Westside restock PO BHD-PO-1203",
+        "body": "Actually we're lower than I thought, make the gloves 10.\n\nOn Mon, Dec 7, 2026 at 9:05 AM Kenji Moreau wrote:\n> Looks fine to me.\n>\n> On Mon, Dec 7, 2026 at 8:48 AM Dana Whitfield wrote:\n>> Westside restock, PO BHD-PO-1203:\n>> 6 boxes medium gloves\n>> 1 case table paper\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-1203",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": null,
+        "quantity_candidates": [
+          "6",
+          "10"
+        ]
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "55.10",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": 1,
+        "field": "quantity",
+        "values": [
+          "6",
+          "10"
+        ]
+      }
+    ]
+  }
+}

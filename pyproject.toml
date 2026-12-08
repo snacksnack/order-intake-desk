@@ -1,0 +1,36 @@
+[project]
+name = "order-intake-desk"
+version = "0.1.0"
+description = "Order Intake & Exception Desk for Harbor Office Supply (synthetic demo, RC1-738)"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+# Builds and verifies the committed document fixtures; never installed into the application image.
+fixtures = [
+    "openpyxl>=3.1.5",
+    "pdfplumber>=0.11",
+    "reportlab>=4.2",
+]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The catalog is a data table; one product per line reads better than wrapped rows.
+"scripts/gen_reference.py" = ["E501"]

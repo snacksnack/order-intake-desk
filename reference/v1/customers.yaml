@@ -1,0 +1,41 @@
+# Customer directory (EX-04). Hand-authored. Synthetic: every organization, person and address is fictional.
+# Sender domains narrow candidates only; they never prove identity or ordering authority.
+directory_version: v1.1
+customers:
+  - id: CUS-1001
+    account_number: WM-20417
+    name: Whitlock & Marsh LLP
+    segment: law_firm
+    input_format: pdf
+    aliases: ["Whitlock & Marsh", "Whitlock and Marsh LLP", "W&M LLP"]
+    sender_domains: [whitlockmarsh.example]
+    addresses:
+      - id: ADR-1001-01
+        label: Main office
+        lines: ["Whitlock & Marsh LLP", "Attn: Office Services", "200 Wharf Street, Suite 1400"]
+        city: Port Calder
+        state: MA
+        postal_code: "01999"
+  - id: CUS-1002
+    account_number: CVUSD-0042
+    name: Calder Valley Unified School District
+    segment: school_district
+    input_format: xlsx
+    aliases: ["Calder Valley USD", "CVUSD", "Calder Valley Unified"]
+    sender_domains: [cvusd.example]
+    addresses:
+      - {id: ADR-1002-00, ship_to_ref: CV-DO, label: District office, lines: ["Calder Valley USD", "Purchasing", "40 Commons Road"], city: Calder Valley, state: MA, postal_code: "01998"}
+      - {id: ADR-1002-01, ship_to_ref: CV-HS, label: Calder Valley High School, lines: ["Calder Valley High School", "Receiving", "1 Falcon Way"], city: Calder Valley, state: MA, postal_code: "01998"}
+      - {id: ADR-1002-02, ship_to_ref: CV-RMS, label: Ridgeline Middle School, lines: ["Ridgeline Middle School", "Main Office", "85 Ridgeline Drive"], city: Calder Valley, state: MA, postal_code: "01998"}
+      - {id: ADR-1002-03, ship_to_ref: CV-AES, label: Alder Elementary School, lines: ["Alder Elementary School", "Main Office", "12 Alder Lane"], city: Calder Valley, state: MA, postal_code: "01998"}
+      - {id: ADR-1002-04, ship_to_ref: CV-BES, label: Brookside Elementary School, lines: ["Brookside Elementary School", "Main Office", "300 Brook Street"], city: North Calder, state: MA, postal_code: "01997"}
+  - id: CUS-1003
+    account_number: BHD-311
+    name: Bright Harbor Dental Group
+    segment: dental_group
+    input_format: eml
+    aliases: ["Bright Harbor Dental", "BH Dental"]
+    sender_domains: [brightharbordental.example]
+    addresses:
+      - {id: ADR-1003-01, label: Harbor Street office, lines: ["Bright Harbor Dental Group", "18 Harbor Street"], city: Port Calder, state: MA, postal_code: "01999"}
+      - {id: ADR-1003-02, label: Westside office, lines: ["Bright Harbor Dental - Westside", "702 Mill Road, Unit B"], city: Port Calder, state: MA, postal_code: "01999"}

@@ -1,0 +1,36 @@
+# Customer item references and customer-specific aliases (EX-05/06). Hand-authored. Synthetic.
+# Each reference resolves to exactly one SKU and one order unit. A family tags which alias set a
+# reference belongs to; families listed as held out in eval/manifests never appear in development cases.
+mapping_version: v1.1
+customer_items:
+  # Calder Valley USD's own item codes. Leading zeros are significant: codes are strings.
+  - {customer_id: CUS-1002, ref: "CV-000112", sku: PAP-1001, unit: carton, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000118", sku: PAP-1003, unit: carton, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000207", sku: PCL-2101, unit: dozen, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000215", sku: PEN-2001, unit: box, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000233", sku: MKR-2201, unit: box, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000240", sku: MKR-2206, unit: set, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000301", sku: NTE-2306, unit: notebook, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000302", sku: SCH-9008, unit: notebook, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000410", sku: SCH-9001, unit: pack, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-004410", sku: SCH-9090, unit: pack, family: cv-core}   # discontinued SKU
+  - {customer_id: CUS-1002, ref: "CV-000415", sku: SCH-9003, unit: stick, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000420", sku: SCH-9004, unit: box, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000431", sku: SCH-9007, unit: pack, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000512", sku: DSK-8006, unit: ruler, family: cv-core}
+  - {customer_id: CUS-1002, ref: "CV-000520", sku: FIL-3001, unit: box, family: cv-core}
+  # Art-supply codes: held-out alias family (never used in development fixtures or prompt tuning).
+  - {customer_id: CUS-1002, ref: "CV-007101", sku: ART-9101, unit: set, family: cv-art}
+  - {customer_id: CUS-1002, ref: "CV-007102", sku: ART-9102, unit: set, family: cv-art}
+  - {customer_id: CUS-1002, ref: "CV-007103", sku: ART-9103, unit: set, family: cv-art}
+  - {customer_id: CUS-1002, ref: "CV-007104", sku: ART-9104, unit: ream, family: cv-art}
+  - {customer_id: CUS-1002, ref: "CV-007105", sku: ART-9105, unit: set, family: cv-art}
+customer_aliases:
+  # Bright Harbor Dental's recurring wording. Deliberately absent: "the usual blue pens" (ambiguous on purpose).
+  - {customer_id: CUS-1003, alias: "medium gloves", sku: GLV-7102, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "small gloves", sku: GLV-7101, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "large gloves", sku: GLV-7103, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "table paper", sku: MED-9201, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "patient bibs", sku: MED-9202, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "sign-in sheets", sku: MED-9203, family: bhd-core}
+  - {customer_id: CUS-1003, alias: "appointment cards", sku: DSK-8011, family: bhd-core}

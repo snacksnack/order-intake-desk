@@ -1,0 +1,113 @@
+{
+  "case_id": "LF-03",
+  "split": "dev",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-standard",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-24-0196",
+    "po_date": "2026-12-02",
+    "requested_date": "2026-12-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal, 20 lb, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "68.00",
+        "amount": "68.00"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, 3.5 in, redrope",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "57.60"
+      }
+    ],
+    "stated_subtotal": "125.60",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "0.00"
+      }
+    ],
+    "notes": "Pricing per our 2025 quote."
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-24-0196",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2026-12-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "70.20",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pocket",
+        "base_qty": 20,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "127.80",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "quoted": "68.00",
+        "authoritative": "70.20"
+      }
+    ]
+  }
+}

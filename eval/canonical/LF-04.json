@@ -1,0 +1,135 @@
+{
+  "case_id": "LF-04",
+  "split": "dev",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-standard",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms",
+    "invalid"
+  ],
+  "synthetic": true,
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-24-0198",
+    "po_date": "2026-12-03",
+    "requested_date": "2026-12-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "NTE-2301",
+        "description": "Sticky notes 3x3 yellow, 12-pack",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "51.30"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8002",
+        "description": "Staples, standard, box/5000",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "12.24"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "14.04"
+      }
+    ],
+    "stated_subtotal": "77.58",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "12.50"
+      }
+    ],
+    "notes": "Rush delivery. Freight per phone quote."
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-24-0198",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2026-12-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 60,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "51.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "12.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "clip",
+        "base_qty": 72,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "14.04",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "77.58",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "charge": "Freight",
+        "amount": "12.50"
+      }
+    ]
+  }
+}

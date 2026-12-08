@@ -1,0 +1,175 @@
+{
+  "case_id": "LF-02",
+  "split": "dev",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-standard",
+  "alias_families": [],
+  "categories": [
+    "clean",
+    "multi-line",
+    "no-requested-date",
+    "zero-charge"
+  ],
+  "synthetic": true,
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Okafor"
+    },
+    "po_number": "WM-PO-24-0193",
+    "po_date": "2026-12-01",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "NTE-2304",
+        "description": "Legal pad, yellow, 8.5x11.75",
+        "qty": "4",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "60.48"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3 cut",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "13.05",
+        "amount": "39.15"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers 1-25",
+        "qty": "10",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "62.10"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6001",
+        "description": "Laser toner HT-26 black",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "151.20"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5001",
+        "description": "#10 envelopes, white, box/500",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "19.35"
+      }
+    ],
+    "stated_subtotal": "332.28",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "0.00"
+      },
+      {
+        "label": "Sales tax",
+        "amount": "0.00"
+      }
+    ],
+    "notes": null
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-24-0193",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 48,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "folder",
+        "base_qty": 300,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "39.15",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "10",
+        "base_unit": "set",
+        "base_qty": 10,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "62.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "151.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "19.35",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "332.28",
+    "exceptions": []
+  }
+}

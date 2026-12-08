@@ -1,0 +1,18 @@
+# Model price table used to compute cost per call (EX-07 cost basis). USD per million tokens.
+# Source: Anthropic first-party API list prices as cached 2026-11-03; re-verify against the live pricing page
+# at the Gate 0 spike. A new table is a new file; never edit a table after costs have been recorded against it.
+price_table_version: "2026-12-08"
+currency: USD
+models:
+  claude-sonnet-5-5:
+    input: "2.00"
+    output: "10.00"          # thinking tokens bill as output
+    cache_read: "0.10"
+  claude-haiku-5-5:
+    input: "0.10"            # prompts up to 100K tokens
+    output: "0.50"
+    input_over_100k: "0.50"
+    output_over_100k: "2.50"
+notes:
+  - Cache-write pricing is confirmed at the spike from the live pricing page before any cost is recorded.
+  - PDFs are sent as extracted text with locators, not as document blocks, so no per-page image tokens apply.

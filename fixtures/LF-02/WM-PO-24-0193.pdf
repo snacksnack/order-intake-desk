@@ -1,0 +1,164 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (Synthetic fixture) /CreationDate (D:20000101000000+00'00') /Creator (order-intake-desk scripts/render_fixtures.py) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (Purchase Order WM-PO-24-0193) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 3558
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 15 Tf 18 TL ET
+BT 1 0 0 1 54 740 Tm (Whitlock & Marsh LLP) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 434.5 740 Tm (PURCHASE ORDER) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 437.472 724 Tm (PO Number: WM-PO-24-0193) Tj T* ET
+BT 1 0 0 1 472.455 712 Tm (PO Date: 2026-12-01) Tj T* ET
+BT 1 0 0 1 476.469 700 Tm (Account: WM-20417) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 680 Tm (Vendor) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 668 Tm (Harbor Office Supply) Tj T* ET
+BT 1 0 0 1 54 656 Tm (Order Desk) Tj T* ET
+BT 1 0 0 1 54 644 Tm (9 Quarry Road) Tj T* ET
+BT 1 0 0 1 54 632 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 230 680 Tm (Ship To) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 230 668 Tm (Whitlock & Marsh LLP) Tj T* ET
+BT 1 0 0 1 230 656 Tm (Attn: Office Services) Tj T* ET
+BT 1 0 0 1 230 644 Tm (200 Wharf Street, Suite 1400) Tj T* ET
+BT 1 0 0 1 230 632 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 406 680 Tm (Bill To) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 406 668 Tm (Whitlock & Marsh LLP) Tj T* ET
+BT 1 0 0 1 406 656 Tm (Accounts Payable) Tj T* ET
+BT 1 0 0 1 406 644 Tm (200 Wharf Street, Suite 1400) Tj T* ET
+BT 1 0 0 1 406 632 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 590 Tm (Item #) Tj T* ET
+BT 1 0 0 1 114 590 Tm (Description) Tj T* ET
+BT 1 0 0 1 350 590 Tm (Qty) Tj T* ET
+BT 1 0 0 1 385 590 Tm (Unit) Tj T* ET
+BT 1 0 0 1 450 590 Tm (Unit Price) Tj T* ET
+BT 1 0 0 1 520 590 Tm (Amount) Tj T* ET
+n 54 586 m 558 586 l S
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 574 Tm (NTE-2304) Tj T* ET
+BT 1 0 0 1 114 574 Tm (Legal pad, yellow, 8.5x11.75) Tj T* ET
+BT 1 0 0 1 364.996 574 Tm (4) Tj T* ET
+BT 1 0 0 1 385 574 Tm (dozen) Tj T* ET
+BT 1 0 0 1 472.478 574 Tm ($15.12) Tj T* ET
+BT 1 0 0 1 530.478 574 Tm ($60.48) Tj T* ET
+BT 1 0 0 1 54 558 Tm (FIL-3001) Tj T* ET
+BT 1 0 0 1 114 558 Tm (File folder, letter, manila, 1/3 cut) Tj T* ET
+BT 1 0 0 1 364.996 558 Tm (3) Tj T* ET
+BT 1 0 0 1 385 558 Tm (box) Tj T* ET
+BT 1 0 0 1 472.478 558 Tm ($13.05) Tj T* ET
+BT 1 0 0 1 530.478 558 Tm ($39.15) Tj T* ET
+BT 1 0 0 1 54 542 Tm (BND-4008) Tj T* ET
+BT 1 0 0 1 114 542 Tm (Exhibit tab dividers 1-25) Tj T* ET
+BT 1 0 0 1 359.992 542 Tm (10) Tj T* ET
+BT 1 0 0 1 385 542 Tm (set) Tj T* ET
+BT 1 0 0 1 477.482 542 Tm ($6.21) Tj T* ET
+BT 1 0 0 1 530.478 542 Tm ($62.10) Tj T* ET
+BT 1 0 0 1 54 526 Tm (TON-6001) Tj T* ET
+BT 1 0 0 1 114 526 Tm (Laser toner HT-26 black) Tj T* ET
+BT 1 0 0 1 364.996 526 Tm (2) Tj T* ET
+BT 1 0 0 1 385 526 Tm (cartridge) Tj T* ET
+BT 1 0 0 1 472.478 526 Tm ($75.60) Tj T* ET
+BT 1 0 0 1 525.474 526 Tm ($151.20) Tj T* ET
+BT 1 0 0 1 54 510 Tm (ENV-5001) Tj T* ET
+BT 1 0 0 1 114 510 Tm (#10 envelopes, white, box/500) Tj T* ET
+BT 1 0 0 1 364.996 510 Tm (1) Tj T* ET
+BT 1 0 0 1 385 510 Tm (box) Tj T* ET
+BT 1 0 0 1 472.478 510 Tm ($19.35) Tj T* ET
+BT 1 0 0 1 530.478 510 Tm ($19.35) Tj T* ET
+n 54 504 m 558 504 l S
+BT 1 0 0 1 466.979 488 Tm (Subtotal) Tj T* ET
+BT 1 0 0 1 525.474 488 Tm ($332.28) Tj T* ET
+BT 1 0 0 1 471.992 475 Tm (Freight) Tj T* ET
+BT 1 0 0 1 535.482 475 Tm ($0.00) Tj T* ET
+BT 1 0 0 1 462.983 462 Tm (Sales tax) Tj T* ET
+BT 1 0 0 1 535.482 462 Tm ($0.00) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 478.499 447 Tm (Total) Tj T* ET
+BT 1 0 0 1 525.474 447 Tm ($332.28) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 110 Tm (Authorized by: Priya Okafor) Tj T* ET
+BT /F3 7 Tf 8.4 TL ET
+BT 1 0 0 1 54 60 Tm (SYNTHETIC DEMO DOCUMENT - fictional organizations, products and prices.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000446 00000 n 
+0000000639 00000 n 
+0000000707 00000 n 
+0000001031 00000 n 
+0000001090 00000 n 
+trailer
+<<
+/ID 
+[<3b3ed34cb5c2968a62a92754ca167129><3b3ed34cb5c2968a62a92754ca167129>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+4699
+%%EOF
