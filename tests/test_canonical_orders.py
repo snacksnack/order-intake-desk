@@ -8,7 +8,7 @@ from decimal import Decimal
 
 import pytest
 
-from harbor.money import line_amount, subtotal
+from harbor.money import DocLine, check_document_arithmetic, line_amount, subtotal
 from harbor.units import normalize
 from tests.conftest import canonical_cases
 
@@ -74,11 +74,12 @@ def test_case_is_internally_consistent(ref, case):
 
 @pytest.mark.parametrize("case", [c for c in CASES if c["format"] == "pdf"], ids=lambda c: c["case_id"])
 def test_pdf_source_arithmetic(case):
-    """Reference semantics (Gate 0): TOTAL_MISMATCH checks the document's own arithmetic on quoted prices;
-    a quoted price that differs from the customer's price is PRICE_MISMATCH, not also TOTAL_MISMATCH."""
+    """Gate 0 section 2: document arithmetic (each line, then the subtotal) is checked on the document's own
+    quoted prices. A stale quote is PRICE_MISMATCH only; none of the seed PDFs has an arithmetic error."""
     src = case["source"]
-    quoted = [Decimal(line["amount"]) for line in src["lines"]]
-    assert subtotal(quoted) == Decimal(src["stated_subtotal"])
+    lines = [DocLine(i, Decimal(x["qty"]), Decimal(x["unit_price"]), Decimal(x["amount"]))
+             for i, x in enumerate(src["lines"], start=1)]
+    assert check_document_arithmetic(lines, Decimal(src["stated_subtotal"])) == []
     mismatched = {x["line"] for x in case["expected"]["exceptions"] if x["code"] == "PRICE_MISMATCH"}
     for i, (line, exp) in enumerate(zip(src["lines"], case["expected"]["lines"], strict=True), start=1):
         assert (line["unit_price"] != exp["unit_price"]) == (i in mismatched)

@@ -34,7 +34,5 @@ dispatch_retry:                                # SU-08
   max_backoff_seconds: 300
   max_attempts: 8
   max_window_seconds: 1800
-model_budget:                                  # EX-03, Gate 0 cost ceiling (docs/gate-0.md)
-  max_extraction_attempts: 2
-  max_matching_passes_per_batch: 1
-  max_cost_usd_per_intake: "0.25"
+# Model choice, token caps and cost budget are experiment parameters, not business rules: see
+# config/model_budget.yaml (proposed until the Gate 0 spike).

@@ -1,18 +1,33 @@
-# Model price table used to compute cost per call (EX-07 cost basis). USD per million tokens.
-# Source: Anthropic first-party API list prices as cached 2026-11-03; re-verify against the live pricing page
-# at the Gate 0 spike. A new table is a new file; never edit a table after costs have been recorded against it.
+# Model price table for cost per call (EX-07 cost basis). USD per million tokens.
+# Verified 2026-12-08 against https://platform.claude.com/docs/en/about-claude/pricing.md (the page shows no
+# as-of date). A new table is a new file; never edit a table after costs have been recorded against it.
+# Thinking tokens: assumed billed as output tokens (the pricing page does not say); the spike confirms this from
+# response usage before any cost is reported.
 price_table_version: "2026-12-08"
 currency: USD
+source: https://platform.claude.com/docs/en/about-claude/pricing.md
 models:
   claude-sonnet-5-5:
-    input: "2.00"
-    output: "10.00"          # thinking tokens bill as output
-    cache_read: "0.10"
+    tiers:
+      - max_prompt_tokens: null
+        input: "2.00"
+        cache_write_5m: "2.50"
+        cache_write_1h: "4.00"
+        cache_read: "0.10"
+        output: "10.00"
   claude-haiku-5-5:
-    input: "0.10"            # prompts up to 100K tokens
-    output: "0.50"
-    input_over_100k: "0.50"
-    output_over_100k: "2.50"
-notes:
-  - Cache-write pricing is confirmed at the spike from the live pricing page before any cost is recorded.
-  - PDFs are sent as extracted text with locators, not as document blocks, so no per-page image tokens apply.
+    # Priced by prompt length: input + cache writes + cache reads. Over the threshold, the whole request pays the
+    # higher tier, cache hits included.
+    tiers:
+      - max_prompt_tokens: 100000
+        input: "0.10"
+        cache_write_5m: "0.125"
+        cache_write_1h: "0.20"
+        cache_read: "0.01"
+        output: "0.50"
+      - max_prompt_tokens: null
+        input: "0.50"
+        cache_write_5m: "0.625"
+        cache_write_1h: "1.00"
+        cache_read: "0.05"
+        output: "2.50"

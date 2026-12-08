@@ -7,6 +7,7 @@ once, and the subtotal is the sum of the rounded lines. Binary floats are refuse
 
 import re
 from collections.abc import Iterable
+from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 
@@ -84,3 +85,63 @@ def format_price(price: Decimal) -> str:
     text = f"{price.quantize(Decimal('0.0001'))}"
     whole, frac = text.split(".")
     return f"{whole}.{frac.rstrip('0').ljust(AMOUNT_PLACES, '0')}"
+
+
+# ---------- Document arithmetic (Gate 0 section 2) ----------
+# These checks use only what the document states. They are separate from authoritative pricing: a stale quote
+# with correct arithmetic passes here and is caught as PRICE_MISMATCH elsewhere.
+
+LINE_TOLERANCE = _CENT
+
+
+@dataclass(frozen=True)
+class DocLine:
+    """One line as the document states it. Sizes convert the stated quantity unit and the stated price unit to
+    a common base when they differ (e.g. 3 boxes at $0.80 per pen); both default to 1 for same-unit lines."""
+
+    line: int
+    qty: Decimal
+    quoted_price: Decimal | None
+    stated_amount: Decimal | None
+    qty_unit_size: int = 1
+    price_unit_size: int = 1
+
+
+@dataclass(frozen=True)
+class ArithmeticIssue:
+    code: str  # always TOTAL_MISMATCH: PRD section 9 covers omitted lines, units and arithmetic
+    line: int | None
+    stated: Decimal
+    calculated: Decimal
+
+
+def document_line_amount(line: DocLine) -> Decimal | None:
+    if line.quoted_price is None:
+        return None
+    exact = Fraction(line.qty) * line.qty_unit_size * Fraction(line.quoted_price) / line.price_unit_size
+    return round_half_up_cents(exact)
+
+
+def check_document_arithmetic(lines: list[DocLine], stated_subtotal: Decimal | None) -> list[ArithmeticIssue]:
+    """Check each stated line amount against quantity x quoted price, then reconcile the stated subtotal.
+
+    A line with no stated amount contributes its calculated amount to the reconciliation; a line with neither a
+    quoted price nor a stated amount cannot be reconciled, so a stated subtotal is then unverifiable and reported.
+    """
+    issues: list[ArithmeticIssue] = []
+    running = Decimal("0.00")
+    verifiable = True
+    for line in lines:
+        calculated = document_line_amount(line)
+        if line.stated_amount is not None and calculated is not None:
+            if not within_tolerance(line.stated_amount, calculated, LINE_TOLERANCE):
+                issues.append(ArithmeticIssue("TOTAL_MISMATCH", line.line, line.stated_amount, calculated))
+        amount = line.stated_amount if line.stated_amount is not None else calculated
+        if amount is None:
+            verifiable = False
+        else:
+            running += amount
+    if stated_subtotal is not None:
+        if not verifiable or not within_tolerance(stated_subtotal, running):
+            issues.append(ArithmeticIssue("TOTAL_MISMATCH", None, stated_subtotal, running))
+    return issues

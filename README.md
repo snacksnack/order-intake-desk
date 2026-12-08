@@ -21,12 +21,12 @@ customers, each with its own input format and typical failure:
 ## Layout
 
 ```
-harbor/              domain core: reference loader and integrity rules, decimal money, unit normalization
+harbor/              domain core: reference loader, money and document arithmetic, units, cost guard
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)
 fixtures/            customer-facing documents rendered from the canonical cases, plus the order template
 eval/canonical/      hand-written expected orders and exceptions (application code cannot read eval/)
 eval/manifests/      frozen dev and held-out manifests, SHA-256 for every case and artifact
-config/model_prices/ versioned model price tables for cost per call
+config/              model price tables, model budget and caps (proposed), release targets (proposed)
 docs/gate-0.md       Gate 0 contract freeze: profile, rules, targets, model and cost budget, split
 docs/adr/            architecture decisions
 scripts/             reference generator and fixture renderer

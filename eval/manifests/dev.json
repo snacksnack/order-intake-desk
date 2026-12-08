@@ -4,7 +4,7 @@
   "frozen": "2026-12-08",
   "synthetic": true,
   "reference_version": "v1",
-  "reference_manifest_sha256": "0f516886b35f06f8b8a58d181e98f4776a76eb67b4c491808a5c5638069272c8",
+  "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457",
   "layouts": [
     "email-direct",
     "email-forward",
