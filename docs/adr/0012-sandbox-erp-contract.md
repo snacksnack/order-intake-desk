@@ -1,6 +1,6 @@
 # 12. Sandbox ERP: one-transaction create, stored results, datasets
 
-Status: Proposed (RC1-748, 2026-12-08).
+Status: Accepted (RC1-748, 2026-12-09; PR #8, merged fda056b).
 
 ## Context
 PRD section 12 needs a destination that accepts an order atomically, never creates a second order for one logical
