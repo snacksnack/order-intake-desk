@@ -1,6 +1,6 @@
 # 16. Live ERP facts and revalidation
 
-Status: Proposed (RC1-759, 2026-12-09).
+Status: Accepted (RC1-759, 2026-12-09; PR #17 merged bb1dd07).
 
 ## Context
 ADR 0015 put prices and stock behind `FactsSource` and shipped only `SnapshotFacts`, which is never fresh. Every report
