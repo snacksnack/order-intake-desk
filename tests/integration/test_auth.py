@@ -188,11 +188,14 @@ def test_cookies_are_secure_on_an_https_origin(okta_settings, store):
 
 @pytest.mark.parametrize("tamper", ["issuer", "audience", "expired", "nonce", "no-sub", "signature", "hs256", "none",
                                     "no-id-token"])
-def test_an_unverifiable_id_token_creates_no_session(app, idp, okta_settings, tamper):
+def test_an_unverifiable_id_token_creates_no_session(app, idp, okta_settings, tamper, caplog):
     before = count(okta_settings, "sessions")
     c = browser(app)
-    r = sign_in(c, idp, user("harbor-administrator"), tamper)
+    with caplog.at_level("WARNING", logger="harbor.auth"):
+        r = sign_in(c, idp, user("harbor-administrator"), tamper)
     assert r.status_code == 401 and r.json()["error"]["code"] == "SIGN_IN_FAILED"
+    # The operator can see why; the browser cannot.
+    assert any(m.startswith("sign-in failed") for m in caplog.messages), caplog.messages
     assert "harbor_session" not in c.cookies
     assert count(okta_settings, "sessions") == before
     assert c.get("/api/me").status_code == 401

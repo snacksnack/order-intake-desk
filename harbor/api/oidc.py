@@ -8,6 +8,7 @@ role or no session is created; and the session itself lives in Postgres behind a
 are enforced on the server.
 """
 
+import logging
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -27,6 +28,7 @@ TXN_COOKIE = "harbor_signin"
 TXN_SECONDS = 600
 LEEWAY_SECONDS = 60
 AFTER_SIGN_IN = "/api/me"
+log = logging.getLogger("harbor.auth")
 
 
 def _signin_failed(status: int, message: str) -> HTTPException:
@@ -69,17 +71,23 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
                 claims_options={"iss": {"essential": True, "value": settings.oidc_issuer},
                                 "sub": {"essential": True}})
         except httpx2.HTTPError as exc:
+            log.warning("sign-in failed: identity provider unreachable: %s", type(exc).__name__)
             raise _signin_failed(503, "The identity provider could not be reached.") from exc
         except (OAuthError, JoseError) as exc:
+            # The reason goes to the server log only (never tokens or codes); the browser gets a generic answer.
+            log.warning("sign-in failed: %s: %s %s", type(exc).__name__, getattr(exc, "error", ""),
+                        getattr(exc, "description", "") or "")
             raise _signin_failed(401, "Sign-in could not be verified. Start again.") from exc
         finally:
             request.session.clear()
         claims = token.get("userinfo")
         if not claims or not claims.get("sub"):
             # Authlib only validates an ID token when one is returned; without it there is no verified identity.
+            log.warning("sign-in failed: no verified ID token in the token response")
             raise _signin_failed(401, "The identity provider returned no verified ID token.")
         roles = roles_from_groups(claims.get("groups"), settings.groups)
         if not roles:
+            log.warning("sign-in refused: subject %s holds no Harbor group", claims["sub"])
             raise _signin_failed(403, "Your account is not in a Harbor group. Ask an administrator for access.")
         session_token = secrets.token_urlsafe(32)
         now = datetime.now(UTC)
