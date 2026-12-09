@@ -57,4 +57,10 @@ ID or a forged role changes nothing.
   writes and cross-scope reads.
 - Mutation check: removing the issuer pin, the ID-token check, the cross-site guard or the sign-out filter each
   fails its test.
-- Live Okta tenant: pending. It needs the Okta app (see README, "Sign-in"), which the owner creates.
+- **Live Okta tenant: PASSED 2026-12-09.** The owner created the app and the four groups in the Okta admin console
+  and signed in locally (`http://localhost:8001`). `/api/me` returned the Okta subject, `via: okta`, scope `harbor`,
+  all four roles and their five capabilities. Three setup mistakes were each refused rather than worked around: an
+  issuer set to the `-admin` console host failed the issuer pin, a callback reopened after a restart failed the
+  state check, and a groups filter of *Starts with* `^harbor-.*` produced no groups claim, so no session. The server
+  log named each cause, which led to the sign-in failure logging added during the check. The README steps now
+  carry these fixes.

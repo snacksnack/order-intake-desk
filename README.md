@@ -54,11 +54,16 @@ site (browsers send it).
 Okta app (created by the tenant owner in the Okta admin console):
 - Applications > Create App Integration > OIDC > **Web Application**. Grant type: Authorization Code. Under client
   authentication, also tick **Require PKCE as additional verification**.
-- Sign-in redirect URI `http://localhost:8000/auth/callback` (add the deployed origin's `/auth/callback` later).
-- Sign On tab > OpenID Connect ID Token > **Groups claim**: name `groups`, filter *Matches regex* `^harbor-.*`.
+- Sign-in redirect URI `<HARBOR_PUBLIC_ORIGIN>/auth/callback`, e.g. `http://localhost:8000/auth/callback`; it must
+  match the public origin exactly (add the deployed origin's later).
+- Sign On tab > OpenID Connect ID Token: set **Issuer** to **Okta URL**, not Dynamic. Then **Show legacy
+  configuration** > Group Claims: type **Filter**, name `groups`, **Starts with** `harbor-`. Leave *Token claims*
+  empty: that dialog reserves the name `groups`. Okta leaves the claim out entirely when no group matches, so a typo
+  here shows up as "groups claim absent" in the server log.
 - Groups `harbor-viewer`, `harbor-reviewer`, `harbor-approver`, `harbor-administrator`, each assigned to the
   app, with users added to them. A user in none of them is refused at sign-in.
-- Put the issuer (`https://<tenant>.okta.com`), client ID and client secret in `.env`, set `HARBOR_AUTH_MODE=okta`,
+- Put the issuer (`https://<tenant>.okta.com`: the org URL, not the `-admin` console URL, which fails the issuer
+  check), client ID and client secret in `.env`, set `HARBOR_AUTH_MODE=okta`,
   `HARBOR_PUBLIC_ORIGIN=http://localhost:8000` and `HARBOR_SESSION_SECRET`, then start the API on port 8000.
 
 ## Commands
