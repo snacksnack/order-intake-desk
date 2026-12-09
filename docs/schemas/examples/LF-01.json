@@ -1,0 +1,327 @@
+{
+  "_about": "LF-01: clean PDF, every field present with cited segments. Real output from the Gate 0 spike (claude-haiku-5-5, effort medium, repeat 1, prompt 5f32fbfab9b662cf); synthetic data.",
+  "extraction": {
+    "charges": [
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "$0.00",
+              "segment": "a1.p1.l15.c2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "$0.00"
+        },
+        "label": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Freight",
+              "segment": "a1.p1.l15.c1"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "Freight"
+        }
+      }
+    ],
+    "header": {
+      "bill_to": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Whitlock & Marsh LLP",
+            "segment": "a1.p1.l7.c3"
+          },
+          {
+            "quote": "Accounts Payable",
+            "segment": "a1.p1.l8.c3"
+          },
+          {
+            "quote": "200 Wharf Street, Suite 1400",
+            "segment": "a1.p1.l9.c3"
+          },
+          {
+            "quote": "Port Calder, MA 01999",
+            "segment": "a1.p1.l10.c3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Whitlock & Marsh LLP, Accounts Payable, 200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+      },
+      "buyer_account": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Account: WM-20417",
+            "segment": "a1.p1.l4.c1"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "WM-20417"
+      },
+      "buyer_name": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Whitlock & Marsh LLP",
+            "segment": "a1.p1.l1.c1"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Whitlock & Marsh LLP"
+      },
+      "currency": {
+        "candidates": [],
+        "evidence": [],
+        "note": "Only the $ symbol appears; no currency is stated.",
+        "status": "missing",
+        "value": null
+      },
+      "po_date": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "PO Date: 2026-11-30",
+            "segment": "a1.p1.l3.c1"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "2026-11-30"
+      },
+      "po_number": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "PO Number: WM-PO-24-0187",
+            "segment": "a1.p1.l2.c1"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "WM-PO-24-0187"
+      },
+      "requested_date": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Requested Delivery: 2026-12-14",
+            "segment": "a1.p1.l5.c1"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "2026-12-14"
+      },
+      "ship_to": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Whitlock & Marsh LLP",
+            "segment": "a1.p1.l7.c2"
+          },
+          {
+            "quote": "Attn: Office Services",
+            "segment": "a1.p1.l8.c2"
+          },
+          {
+            "quote": "200 Wharf Street, Suite 1400",
+            "segment": "a1.p1.l9.c2"
+          },
+          {
+            "quote": "Port Calder, MA 01999",
+            "segment": "a1.p1.l10.c2"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Whitlock & Marsh LLP, Attn: Office Services, 200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+      },
+      "stated_subtotal": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "$136.80",
+            "segment": "a1.p1.l14.c2"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "$136.80"
+      }
+    },
+    "instructions_in_document": [],
+    "lines": [
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "$108.00",
+              "segment": "a1.p1.l12.c6"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "$108.00"
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Copy paper, letter, 20 lb, white",
+              "segment": "a1.p1.l12.c2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "Copy paper, letter, 20 lb, white"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "PAP-1001",
+              "segment": "a1.p1.l12.c1"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "PAP-1001"
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "2",
+              "segment": "a1.p1.l12.c3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "2"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "carton",
+              "segment": "a1.p1.l12.c4"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "carton"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "$54.00",
+              "segment": "a1.p1.l12.c5"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "$54.00"
+        }
+      },
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "$28.80",
+              "segment": "a1.p1.l13.c6"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "$28.80"
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Ballpoint pen, medium, blue, stick",
+              "segment": "a1.p1.l13.c2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "Ballpoint pen, medium, blue, stick"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "PEN-2001",
+              "segment": "a1.p1.l13.c1"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "PEN-2001"
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "3",
+              "segment": "a1.p1.l13.c3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "3"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "box",
+              "segment": "a1.p1.l13.c4"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "box"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "$9.60",
+              "segment": "a1.p1.l13.c5"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "$9.60"
+        }
+      }
+    ]
+  }
+}

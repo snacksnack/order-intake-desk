@@ -20,4 +20,5 @@ jobs:
       # Fails on a hand-edited generated file, a stale manifest, or a fixture that no longer renders identically.
       - run: uv run python scripts/gen_reference.py --check
       - run: uv run python scripts/render_fixtures.py --check
+      - run: uv run python scripts/gen_extraction_gold.py --check
       - run: uv run pytest -q

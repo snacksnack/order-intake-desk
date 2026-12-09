@@ -1,0 +1,271 @@
+{
+  "_about": "SD-02: spreadsheet with two ship-to references: contradictory, with both candidates. Real output from the Gate 0 spike (claude-haiku-5-5, effort medium, repeat 1, prompt 5f32fbfab9b662cf); synthetic data.",
+  "extraction": {
+    "charges": [],
+    "header": {
+      "bill_to": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "buyer_account": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "CVUSD-0042",
+            "segment": "a1.Order!A2"
+          },
+          {
+            "quote": "CVUSD-0042",
+            "segment": "a1.Order!A3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "CVUSD-0042"
+      },
+      "buyer_name": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "currency": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "USD",
+            "segment": "a1.Order!J2"
+          },
+          {
+            "quote": "USD",
+            "segment": "a1.Order!J3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "USD"
+      },
+      "po_date": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "po_number": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "000452",
+            "segment": "a1.Order!B2"
+          },
+          {
+            "quote": "000452",
+            "segment": "a1.Order!B3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "000452"
+      },
+      "requested_date": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "2027-01-08",
+            "segment": "a1.Order!D2"
+          },
+          {
+            "quote": "2027-01-08",
+            "segment": "a1.Order!D3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "2027-01-08"
+      },
+      "ship_to": {
+        "candidates": [
+          {
+            "evidence": [
+              {
+                "quote": "CV-AES",
+                "segment": "a1.Order!C2"
+              }
+            ],
+            "value": "CV-AES"
+          },
+          {
+            "evidence": [
+              {
+                "quote": "CV-BES",
+                "segment": "a1.Order!C3"
+              }
+            ],
+            "value": "CV-BES"
+          }
+        ],
+        "evidence": [],
+        "note": "Each order row names a different ship-to reference.",
+        "status": "contradictory",
+        "value": null
+      },
+      "stated_subtotal": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      }
+    },
+    "instructions_in_document": [],
+    "lines": [
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Construction paper 9x12 assorted",
+              "segment": "a1.Order!F2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "Construction paper 9x12 assorted"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "CV-000410",
+              "segment": "a1.Order!E2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "CV-000410"
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "20",
+              "segment": "a1.Order!G2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "20"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "pack",
+              "segment": "a1.Order!H2"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "pack"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Crayons 24 ct",
+              "segment": "a1.Order!F3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "Crayons 24 ct"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "CV-000420",
+              "segment": "a1.Order!E3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "CV-000420"
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "24",
+              "segment": "a1.Order!G3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "24"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "box",
+              "segment": "a1.Order!H3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "box"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        }
+      }
+    ]
+  }
+}

@@ -4,6 +4,9 @@ version = "0.1.0"
 description = "Order Intake & Exception Desk for Harbor Office Supply (synthetic demo, RC1-738)"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.18",
+    "openpyxl>=3.1.5",
+    "pdfplumber>=0.11",
     "pydantic>=2.10",
     "pyyaml>=6.0",
 ]
@@ -11,8 +14,6 @@ dependencies = [
 [dependency-groups]
 # Builds and verifies the committed document fixtures; never installed into the application image.
 fixtures = [
-    "openpyxl>=3.1.5",
-    "pdfplumber>=0.11",
     "reportlab>=4.2",
 ]
 dev = [

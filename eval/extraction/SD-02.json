@@ -1,0 +1,77 @@
+{
+  "case_id": "SD-02",
+  "format": "xlsx",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "CVUSD-PO-000452.xlsx"
+  ],
+  "header": {
+    "buyer_name": {
+      "status": "missing"
+    },
+    "buyer_account": "CVUSD-0042",
+    "po_number": "000452",
+    "po_date": {
+      "status": "missing"
+    },
+    "requested_date": "2027-01-08",
+    "ship_to": {
+      "status": "contradictory",
+      "candidates": [
+        "CV-AES",
+        "CV-BES"
+      ]
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": "USD"
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000410",
+      "description": "Construction paper 9x12 assorted",
+      "quantity": "20",
+      "unit": "pack",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000420",
+      "description": "Crayons 24 ct",
+      "quantity": "24",
+      "unit": "box",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": [
+    {
+      "path": "header.ship_to",
+      "status": "contradictory",
+      "candidates": [
+        "CV-AES",
+        "CV-BES"
+      ],
+      "why": "two ship-to references reported as a conflict, not resolved"
+    }
+  ]
+}

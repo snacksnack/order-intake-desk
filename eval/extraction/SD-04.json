@@ -1,0 +1,65 @@
+{
+  "case_id": "SD-04",
+  "format": "xlsx",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "CVUSD-PO-000454.xlsx"
+  ],
+  "header": {
+    "buyer_name": {
+      "status": "missing"
+    },
+    "buyer_account": "CVUSD-0042",
+    "po_number": "000454",
+    "po_date": {
+      "status": "missing"
+    },
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": "CV-AES",
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": "USD"
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000512",
+      "description": "Rulers 12 in clear",
+      "quantity": "30",
+      "unit": "ruler",
+      "unit_price": "0.81",
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-004410",
+      "description": "Construction paper 9x12 (budget)",
+      "quantity": "15",
+      "unit": "pack",
+      "unit_price": "2.38",
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": [
+    {
+      "path": "lines[2].item_code",
+      "value": "CV-004410",
+      "why": "discontinued district code kept as written"
+    }
+  ]
+}

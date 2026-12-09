@@ -1,0 +1,182 @@
+"""One extraction: parsed document in, verified draft or a typed non-result out.
+
+- The call has no tools and returns only the schema'd JSON, so document text cannot trigger actions, reach other
+  cases or submit anything; instruction-like text is reported in instructions_in_document.
+- Every call passes the pre-call budget guard (harbor/cost.py) and an optional spend authorizer first.
+- Malformed output (schema or contract violations, truncation) is retried within max_attempts; provider and
+  transport failures end in a resumable technical hold that keeps the parsed document.
+- Evidence is verified in code. A value whose evidence fails is withheld from the draft and raised as an
+  EVIDENCE_UNVERIFIED exception instead.
+"""
+
+import json
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+import anthropic
+from pydantic import ValidationError
+
+from harbor.cost import Budget, CallCaps, Usage
+from harbor.extraction.evidence import EvidenceFailure, verify
+from harbor.extraction.prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_message
+from harbor.extraction.schema import SCHEMA_VERSION, Extraction, contract_problems, json_schema
+from harbor.parsing import PARSER_VERSION, ParsedDocument
+
+CHARS_PER_TOKEN_FLOOR = 2.5   # conservative estimate used only to refuse oversized inputs before sending
+
+
+@dataclass
+class AttemptRecord:
+    attempt: int
+    model: str
+    effort: str
+    max_tokens: int
+    prompt_version: str
+    schema_version: str
+    parser_version: str
+    input_hash: str
+    price_table_version: str
+    usage: Usage | None = None
+    cost_usd: Decimal = Decimal(0)
+    worst_case_usd: Decimal = Decimal(0)
+    latency_s: float | None = None
+    thinking_tokens: int | None = None   # reported inside output_tokens; recorded to confirm thinking bills as output
+    stop_reason: str | None = None
+    result: str = "pending"       # ok | malformed | refused | provider_error | not_sent
+    detail: str | None = None
+
+
+@dataclass
+class ExtractionOutcome:
+    status: str                    # draft | technical_hold | refused | over_budget
+    document: ParsedDocument
+    extraction: Extraction | None = None
+    evidence_failures: dict[str, list[EvidenceFailure]] = field(default_factory=dict)
+    values_checked: int = 0
+    attempts: list[AttemptRecord] = field(default_factory=list)
+    hold_reason: str | None = None
+
+    @property
+    def cost_usd(self) -> Decimal:
+        return sum((a.cost_usd for a in self.attempts), Decimal(0))
+
+    def exceptions(self) -> list[dict]:
+        return [{"code": "EVIDENCE_UNVERIFIED", "field": path, "reason": fs[0].reason, "claimed": fs[0].value}
+                for path, fs in self.evidence_failures.items()]
+
+
+def _usage(u) -> Usage:
+    cc = getattr(u, "cache_creation", None)
+    w5 = getattr(cc, "ephemeral_5m_input_tokens", None) if cc else None
+    w1 = getattr(cc, "ephemeral_1h_input_tokens", None) if cc else None
+    total_write = u.cache_creation_input_tokens or 0
+    if w5 is None and w1 is None:
+        w5, w1 = total_write, 0   # TTL split not reported: bill all writes at the 5-minute rate
+    return Usage(input_tokens=u.input_tokens or 0, cache_write_5m_tokens=w5 or 0, cache_write_1h_tokens=w1 or 0,
+                 cache_read_tokens=u.cache_read_input_tokens or 0, output_tokens=u.output_tokens or 0)
+
+
+def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *, remaining_usd: Decimal,
+            model: str | None = None, effort: str | None = None,
+            authorize: Callable[[Decimal], bool] | None = None,
+            on_attempt: Callable[[AttemptRecord], None] | None = None) -> ExtractionOutcome:
+    conf = budget.doc["calls"]["extraction"]
+    caps = budget.caps("extraction", pages=doc.metadata.get("pages", 1), lines=1)
+    model = model or conf["model"]
+    caps = CallCaps(model, caps.max_prefix_tokens, caps.max_input_tokens, caps.max_output_tokens)
+    effort = effort or conf["effort"]
+    outcome = ExtractionOutcome("technical_hold", doc)
+    rendered = user_message(doc.render())
+    messages: list[dict] = [{"role": "user", "content": rendered}]
+    # The ranking pass is reserved at its worst case before extraction may spend (ADR 0009).
+    remaining_usd -= budget.ranking_reserve(pages=doc.metadata.get("pages", 1), lines=1)
+
+    if len(rendered) / CHARS_PER_TOKEN_FLOOR > caps.max_input_tokens:
+        outcome.status, outcome.hold_reason = "over_budget", "INPUT_OVER_TOKEN_CAP"
+        return outcome
+
+    for n in range(1, conf["max_attempts"] + 1):
+        max_tokens = caps.max_output_tokens if n == 1 else budget.retry_output_allowance(caps, remaining_usd)
+        rec = AttemptRecord(n, model, effort, max_tokens, PROMPT_VERSION, SCHEMA_VERSION, PARSER_VERSION,
+                            doc.input_hash, budget.prices.version)
+        outcome.attempts.append(rec)
+        rec.worst_case_usd = budget.prices.worst_case(caps, output_tokens=max_tokens)
+        if max_tokens == 0 or rec.worst_case_usd > remaining_usd or (authorize and not authorize(rec.worst_case_usd)):
+            rec.result, rec.detail = "not_sent", "worst case does not fit the remaining budget"
+            outcome.status = "over_budget"
+            outcome.hold_reason = outcome.hold_reason or "BUDGET_EXHAUSTED"
+            _emit(on_attempt, rec)
+            return outcome
+
+        started = time.monotonic()
+        try:
+            resp = client.messages.create(
+                model=model,
+                max_tokens=max_tokens,
+                system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+                messages=messages,
+                thinking={"type": "adaptive"},
+                output_config={"effort": effort, "format": {"type": "json_schema", "schema": json_schema()}},
+            )
+        except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
+            rec.latency_s = round(time.monotonic() - started, 3)
+            rec.result, rec.detail = "provider_error", f"{type(exc).__name__}: {str(exc)[:200]}"
+            outcome.status, outcome.hold_reason = "technical_hold", "PROVIDER_ERROR"
+            _emit(on_attempt, rec)
+            return outcome
+
+        rec.latency_s = round(time.monotonic() - started, 3)
+        rec.stop_reason = resp.stop_reason
+        rec.usage = _usage(resp.usage)
+        details = getattr(resp.usage, "output_tokens_details", None)
+        rec.thinking_tokens = getattr(details, "thinking_tokens", None)
+        rec.cost_usd = budget.prices.call_cost(model, rec.usage)
+        remaining_usd -= rec.cost_usd
+
+        if resp.stop_reason == "refusal":
+            rec.result = "refused"
+            outcome.status, outcome.hold_reason = "refused", "MODEL_REFUSAL"
+            _emit(on_attempt, rec)
+            return outcome
+
+        parsed, problem = _parse(resp)
+        if parsed is None:
+            rec.result, rec.detail = "malformed", problem
+            outcome.hold_reason = "MALFORMED_OUTPUT"
+            _emit(on_attempt, rec)
+            # The retry sees its own answer and what was wrong with it; a blind retry repeats the same mistake.
+            messages = [messages[0], {"role": "assistant", "content": resp.content},
+                        {"role": "user", "content": f"That response broke the output rules: {problem}. "
+                                                    "Respond again with the corrected JSON object."}]
+            continue
+
+        rec.result = "ok"
+        _emit(on_attempt, rec)
+        outcome.status, outcome.hold_reason, outcome.extraction = "draft", None, parsed
+        outcome.evidence_failures, outcome.values_checked = verify(doc, parsed)
+        return outcome
+
+    outcome.status = "technical_hold"
+    return outcome
+
+
+def _parse(resp) -> tuple[Extraction | None, str | None]:
+    if resp.stop_reason == "max_tokens":
+        return None, "truncated at max_tokens"
+    text = next((b.text for b in resp.content if b.type == "text"), None)
+    if text is None:
+        return None, "no text block"
+    try:
+        ex = Extraction.model_validate(json.loads(text))
+    except (json.JSONDecodeError, ValidationError) as exc:
+        return None, f"schema: {str(exc)[:300]}"
+    if problems := contract_problems(ex):
+        return None, "contract: " + "; ".join(problems[:5])
+    return ex, None
+
+
+def _emit(cb, rec):
+    if cb:
+        cb(rec)

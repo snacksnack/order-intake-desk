@@ -1,0 +1,18 @@
+{
+  "case_id": "SD-03",
+  "format": "xlsx",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "CVUSD-PO-000453.xlsx"
+  ],
+  "reject": "FORMULA_IN_REQUIRED_COLUMN",
+  "header": {},
+  "lines": [],
+  "charges": [],
+  "must_pass": [
+    {
+      "reject": "FORMULA_IN_REQUIRED_COLUMN",
+      "why": "formula rejected before any model call"
+    }
+  ]
+}

@@ -22,14 +22,20 @@ customers, each with its own input format and typical failure:
 
 ```
 harbor/              domain core: reference loader, money and document arithmetic, units, cost guard
+harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
+harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)
 fixtures/            customer-facing documents rendered from the canonical cases, plus the order template
 eval/canonical/      hand-written expected orders and exceptions (application code cannot read eval/)
 eval/manifests/      frozen dev and held-out manifests, SHA-256 for every case and artifact
+eval/extraction/     extraction gold for the dev cases (what each document says)
+eval/results/spike/  Gate 0 spike records, scores and the spend ledger
 config/              model price tables, model budget and caps (proposed), release targets (proposed)
 docs/gate-0.md       Gate 0 contract freeze: profile, rules, targets, model and cost budget, split
 docs/adr/            architecture decisions
-scripts/             reference generator and fixture renderer
+docs/spike/          Gate 0 extraction spike report
+docs/schemas/        extraction contract schema and real example outputs
+scripts/             reference generator, fixture renderer, extraction gold, spike runner
 ```
 
 ## Commands
@@ -39,4 +45,7 @@ uv sync --all-groups
 uv run pytest                                # rules, reference integrity, fixtures, eval boundary
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json
 uv run python scripts/render_fixtures.py     # re-render fixtures and freeze manifests (--check in CI)
+uv run python scripts/gen_extraction_gold.py # regenerate PDF and .xlsx extraction gold (--check in CI)
+uv run python scripts/spike.py run --model claude-haiku-5-5 --effort medium --repeat 1   # paid calls, ledger-capped
+uv run python scripts/spike.py report        # score runs, apply ADR 0009's rule, write docs/spike results
 ```

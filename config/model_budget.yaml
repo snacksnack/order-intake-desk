@@ -1,7 +1,7 @@
-# Model budget and caps (ADR 0009). Status: PROPOSED. These are the spike's starting values, not frozen:
-# the Gate 0 spike calibrates the token caps from measured distributions (see calibration below), and the final
-# Gate 0 freeze records the accepted values. Business rules live in reference/v1 and are not affected.
-budget_version: "0.1-proposed"
+# Model budget and caps (ADR 0009). Status: PROPOSED, spike applied (2026-12-08); frozen when Reid accepts ADR 0009
+# at Gate 0 completion. Extraction model, effort and caps come from the spike report
+# (docs/spike/gate0-extraction-spike.md). Business rules live in reference/v1 and are not affected.
+budget_version: "0.2-spike"
 price_table: config/model_prices/2026-12-08.yaml
 
 reference_intake: {lines: 10, pages: 5}
@@ -16,12 +16,13 @@ scaling:
 
 calls:
   extraction:
-    model: claude-sonnet-5-5
-    effort: medium           # the spike measures low vs medium
+    # Chosen by the ADR 0009 decision rule at the Gate 0 spike (docs/spike/gate0-extraction-spike.md).
+    model: claude-haiku-5-5
+    effort: medium
     cache_ttl: 5m
-    max_prefix_tokens: 4000  # system prompt + schema, cacheable
-    max_input_tokens: 20000  # variable input: extracted text with locators (scaled)
-    max_output_tokens: 10000 # includes thinking (scaled)
+    max_prefix_tokens: 3800  # system prompt + schema, cacheable; measured 3,090 (+20%, rounded up)
+    max_input_tokens: 10000  # measured p99 1,656 per page, x 5 pages, +20%; scales with pages
+    max_output_tokens: 10000 # includes thinking; 1,326 + 559 per line fitted, at 10 lines + max residual, +20%
     max_attempts: 2
   ranking:
     model: claude-haiku-5-5
@@ -56,6 +57,8 @@ runs:
 
 calibration:
   # At the spike: run each dev case 3 times per model and effort. Set each cap to the measured p99 + 20%.
+  # The dev cases are one page and at most five lines, smaller than the reference intake, so input is calibrated
+  # per page and output per line, then projected to the reference intake (5 pages, 10 lines) before the +20%.
   # If the calibrated caps break the allocation invariant, the ceiling or the scope changes by a recorded
   # decision; the caps are never raised silently.
   repeats: 3

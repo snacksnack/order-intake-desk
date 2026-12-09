@@ -1,0 +1,106 @@
+{
+  "case_id": "SD-01",
+  "format": "xlsx",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "CVUSD-PO-000451.xlsx"
+  ],
+  "header": {
+    "buyer_name": {
+      "status": "missing"
+    },
+    "buyer_account": "CVUSD-0042",
+    "po_number": "000451",
+    "po_date": {
+      "status": "missing"
+    },
+    "requested_date": "2027-01-05",
+    "ship_to": "CV-RMS",
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": "USD"
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000112",
+      "description": "Copy paper letter white",
+      "quantity": "3",
+      "unit": "carton",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000207",
+      "description": "Pencils #2 yellow",
+      "quantity": "10",
+      "unit": "dozen",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000233",
+      "description": "Dry erase markers black",
+      "quantity": "4",
+      "unit": "box",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000302",
+      "description": "Composition notebooks wide ruled",
+      "quantity": "48",
+      "unit": "notebook",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "CV-000415",
+      "description": "Glue sticks",
+      "quantity": "60",
+      "unit": "stick",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

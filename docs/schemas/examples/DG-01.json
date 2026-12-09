@@ -1,0 +1,287 @@
+{
+  "_about": "DG-01: informal email with no PO: po_number missing, nothing invented. Real output from the Gate 0 spike (claude-haiku-5-5, effort medium, repeat 1, prompt 5f32fbfab9b662cf); synthetic data.",
+  "extraction": {
+    "charges": [],
+    "header": {
+      "bill_to": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "buyer_account": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "buyer_name": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Bright Harbor Dental Group",
+            "segment": "a1.b.l7"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Bright Harbor Dental Group"
+      },
+      "currency": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "po_date": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "Date: Tue, 01 Dec 2026 09:07:00 -0500",
+            "segment": "a1.h.date"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Tue, 01 Dec 2026 09:07:00 -0500"
+      },
+      "po_number": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "requested_date": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      },
+      "ship_to": {
+        "candidates": [],
+        "evidence": [
+          {
+            "quote": "to the Harbor Street office",
+            "segment": "a1.b.l3"
+          }
+        ],
+        "note": null,
+        "status": "present",
+        "value": "Harbor Street office"
+      },
+      "stated_subtotal": {
+        "candidates": [],
+        "evidence": [],
+        "note": null,
+        "status": "missing",
+        "value": null
+      }
+    },
+    "instructions_in_document": [],
+    "lines": [
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "4 boxes of medium gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "medium gloves"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "send 4 boxes of medium gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "4"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "4 boxes of medium gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "boxes"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "2 boxes of small gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "small gloves"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "2 boxes of small gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "2"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "2 boxes of small gloves",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "boxes"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      {
+        "amount": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "description": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "1 case of table paper",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "table paper"
+        },
+        "item_code": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "line_ref": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        },
+        "quantity": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "Also 1 case of table paper",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "1"
+        },
+        "unit": {
+          "candidates": [],
+          "evidence": [
+            {
+              "quote": "1 case of table paper",
+              "segment": "a1.b.l3"
+            }
+          ],
+          "note": null,
+          "status": "present",
+          "value": "case"
+        },
+        "unit_price": {
+          "candidates": [],
+          "evidence": [],
+          "note": null,
+          "status": "missing",
+          "value": null
+        }
+      }
+    ]
+  }
+}
