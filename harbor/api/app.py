@@ -1,4 +1,4 @@
-"""Intake API (RC1-741): upload a PDF or paste order text; read the resulting case."""
+"""Intake API (RC1-741): upload a PDF or paste order text; read the resulting case. Auth and roles: RC1-758."""
 
 import uuid
 from typing import Annotated
@@ -7,8 +7,11 @@ import psycopg
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from starlette.middleware.sessions import SessionMiddleware
 
-from harbor.api.auth import actor
+from harbor.api.auth import Principal, check_config, cross_site_refusal, require
+from harbor.api.oidc import TXN_COOKIE, TXN_SECONDS, oidc_router
+from harbor.api.policy import Capability
 from harbor.intake.service import (
     PDF_MEDIA_TYPE,
     TEXT_MEDIA_TYPE,
@@ -24,13 +27,20 @@ from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.worker import ResumeRefused, resume
 
+Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
+Reader = Annotated[Principal, Depends(require(Capability.CASE_READ))]
+Resumer = Annotated[Principal, Depends(require(Capability.CASE_RESUME))]
+
 
 class PastedOrder(BaseModel):
     text: str
 
 
-def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None) -> FastAPI:
+def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None,
+               idp_transport=None) -> FastAPI:
+    """`hook` and `idp_transport` are test-only seams (fault injection, mock identity provider)."""
     settings = settings or Settings.from_env()
+    check_config(settings)
     app = FastAPI(title="Order Intake Desk", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.store = store or ObjectStore(settings)
@@ -43,6 +53,20 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         response = await call_next(request)
         response.headers["X-Request-Id"] = request.state.request_id
         return response
+
+    @app.middleware("http")
+    async def same_origin_writes(request: Request, call_next):
+        reason = cross_site_refusal(request)
+        if reason is not None:
+            return JSONResponse(status_code=403, content={"error": {"code": "CROSS_SITE", "message": reason}})
+        return await call_next(request)
+
+    if settings.auth_mode == "okta":
+        app.include_router(oidc_router(settings, idp_transport))
+        # Holds only the in-flight sign-in (state, nonce, PKCE verifier); the session itself is server-side.
+        app.add_middleware(SessionMiddleware, secret_key=settings.session_secret, session_cookie=TXN_COOKIE,
+                           max_age=TXN_SECONDS, path="/auth", same_site="lax",
+                           https_only=settings.public_origin.startswith("https://"))
 
     @app.exception_handler(IntakeRejected)
     async def rejected(request: Request, exc: IntakeRejected):
@@ -60,48 +84,57 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         return value
 
     def _respond(request: Request, result) -> JSONResponse:
-        case = get_case(settings.database_url, result.case_id)
+        case = get_case(settings.database_url, result.case_id, settings.scope)
         return JSONResponse(status_code=200 if result.replayed else 201,
                             content={"replayed": result.replayed, "case": case})
 
     # Handlers are sync on purpose: FastAPI runs them in its thread pool, so blocking S3 and Postgres calls never
     # stall the event loop.
     @app.post("/api/intakes")
-    def upload(request: Request, file: Annotated[UploadFile, File()], who: Annotated[str, Depends(actor)],
+    def upload(request: Request, file: Annotated[UploadFile, File()], who: Creator,
                idempotency_key: Annotated[str | None, Header()] = None):
         key = _key(idempotency_key)
         data = file.file.read(app.state.limits.max_file_bytes + 1)
         pages = validate_upload(data, file.filename or "", app.state.limits)
-        result = accept(settings.database_url, app.state.store, actor=who, idempotency_key=key, channel="upload",
+        result = accept(settings.database_url, app.state.store, actor=who.actor, scope=who.scope, idempotency_key=key,
+                        channel="upload",
                         data=data, media_type=PDF_MEDIA_TYPE, pages=pages, filename=file.filename,
                         declared_type=file.content_type, request_id=request.state.request_id, hook=app.state.hook)
         return _respond(request, result)
 
     @app.post("/api/intakes/paste")
-    def paste(request: Request, body: PastedOrder, who: Annotated[str, Depends(actor)],
+    def paste(request: Request, body: PastedOrder, who: Creator,
               idempotency_key: Annotated[str | None, Header()] = None):
         key = _key(idempotency_key)
         data = validate_paste(body.text, app.state.limits)
-        result = accept(settings.database_url, app.state.store, actor=who, idempotency_key=key, channel="paste",
+        result = accept(settings.database_url, app.state.store, actor=who.actor, scope=who.scope, idempotency_key=key,
+                        channel="paste",
                         data=data, media_type=TEXT_MEDIA_TYPE, pages=None, filename=None,
                         declared_type="text/plain", request_id=request.state.request_id, hook=app.state.hook)
         return _respond(request, result)
 
     @app.get("/api/cases/{case_id}")
-    def read_case(case_id: uuid.UUID, who: Annotated[str, Depends(actor)]):
-        case = get_case(settings.database_url, str(case_id))
+    def read_case(case_id: uuid.UUID, who: Reader):
+        case = get_case(settings.database_url, str(case_id), who.scope)
         if case is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         return {"case": case}
 
     @app.post("/api/cases/{case_id}/resume")
-    def resume_case(case_id: uuid.UUID, who: Annotated[str, Depends(actor)]):
+    def resume_case(case_id: uuid.UUID, who: Resumer):
         """Requeue a technical hold (provider error, malformed output, lost worker). Same run, same budget."""
+        if get_case(settings.database_url, str(case_id), who.scope) is None:   # scope never changes after intake
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         try:
             resume(settings.database_url, str(case_id))
         except ResumeRefused as exc:
             raise HTTPException(exc.status, {"code": exc.code, "message": exc.message}) from exc
-        return JSONResponse(status_code=202, content={"case": get_case(settings.database_url, str(case_id))})
+        case = get_case(settings.database_url, str(case_id), who.scope)
+        return JSONResponse(status_code=202, content={"case": case})
+
+    @app.get("/api/me")
+    def me(who: Reader):
+        return who.public()
 
     @app.get("/healthz")
     def healthz():

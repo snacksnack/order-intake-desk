@@ -44,6 +44,23 @@ docs/schemas/        extraction contract schema and real example outputs
 scripts/             reference generator, fixture renderer, extraction gold, spike runner
 ```
 
+## Sign-in
+
+Two modes (ADR 0013). `dev-local` lets loopback requests act as one local user holding `HARBOR_DEV_ROLES`
+(default `reviewer`). `okta` uses Okta OIDC: open `/auth/login`, sign in, and `/api/me` shows your roles and
+capabilities. `POST /auth/logout` ends the session on the server. Writes need an `Origin` header that matches the
+site (browsers send it).
+
+Okta app (created by the tenant owner in the Okta admin console):
+- Applications > Create App Integration > OIDC > **Web Application**. Grant type: Authorization Code. Under client
+  authentication, also tick **Require PKCE as additional verification**.
+- Sign-in redirect URI `http://localhost:8000/auth/callback` (add the deployed origin's `/auth/callback` later).
+- Sign On tab > OpenID Connect ID Token > **Groups claim**: name `groups`, filter *Matches regex* `^harbor-.*`.
+- Groups `harbor-viewer`, `harbor-reviewer`, `harbor-approver`, `harbor-administrator`, each assigned to the
+  app, with users added to them. A user in none of them is refused at sign-in.
+- Put the issuer (`https://<tenant>.okta.com`), client ID and client secret in `.env`, set `HARBOR_AUTH_MODE=okta`,
+  `HARBOR_PUBLIC_ORIGIN=http://localhost:8000` and `HARBOR_SESSION_SECRET`, then start the API on port 8000.
+
 ## Commands
 
 ```sh

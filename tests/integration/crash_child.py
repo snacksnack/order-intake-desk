@@ -29,7 +29,7 @@ def main() -> int:
             os.kill(os.getpid(), signal.SIGKILL)
             threading.Event().wait()
 
-    client = TestClient(create_app(Settings(**cfg["settings"]), hook=hook))
+    client = TestClient(create_app(Settings(**cfg["settings"]), hook=hook), headers={"Origin": "http://testserver"})
     data = Path(cfg["path"]).read_bytes()
     r = client.post("/api/intakes", files={"file": (Path(cfg["path"]).name, data, "application/pdf")},
                     headers={"Idempotency-Key": cfg["key"]})

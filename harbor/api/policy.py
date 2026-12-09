@@ -1,0 +1,46 @@
+"""Roles and capabilities (PRD section 4). The server checks a capability on every read and mutation.
+
+Roles come from Okta groups at sign-in; one identity may hold several roles (separation of duties is not a v1
+requirement). Capabilities are what endpoints ask for, so a role change is one edit here, not a hunt through routes.
+"""
+
+from enum import StrEnum
+
+from harbor.settings import ROLES
+
+
+class Capability(StrEnum):
+    CASE_READ = "case.read"            # inbox, case detail, evidence
+    INTAKE_CREATE = "intake.create"    # upload or paste an order
+    CASE_RESUME = "case.resume"        # requeue a technical hold
+    CASE_APPROVE = "case.approve"      # approve the exact revision (RC1-747)
+    ADMIN_OPERATE = "admin.operate"    # pause dispatch, reset the demo (RC1-750)
+
+
+ROLE_CAPABILITIES: dict[str, frozenset[Capability]] = {
+    # Inspect permitted orders and evidence. Cannot edit, approve, reset, or invoke retries.
+    "viewer": frozenset({Capability.CASE_READ}),
+    # Upload, inspect, correct, resume a technical hold. Cannot approve.
+    "reviewer": frozenset({Capability.CASE_READ, Capability.INTAKE_CREATE, Capability.CASE_RESUME}),
+    # Review validation and approve the exact revision. Approval is not permission to edit.
+    "approver": frozenset({Capability.CASE_READ, Capability.CASE_APPROVE}),
+    # Operate the demo and inspect technical failures. Not an approver unless also granted that role.
+    "administrator": frozenset({Capability.CASE_READ, Capability.CASE_RESUME, Capability.ADMIN_OPERATE}),
+}
+if set(ROLE_CAPABILITIES) != set(ROLES):
+    raise RuntimeError("every role needs a capability set")
+
+
+def roles_from_groups(groups: object, mapping: dict[str, str]) -> frozenset[str]:
+    """Map the ID token's groups claim to roles. Anything that is not a list of strings maps to no roles."""
+    if not isinstance(groups, list) or not all(isinstance(g, str) for g in groups):
+        return frozenset()
+    held = set(groups)
+    return frozenset(role for role, group in mapping.items() if group in held)
+
+
+def capabilities(roles: frozenset[str]) -> frozenset[Capability]:
+    caps: set[Capability] = set()
+    for role in roles:
+        caps |= ROLE_CAPABILITIES.get(role, frozenset())
+    return frozenset(caps)

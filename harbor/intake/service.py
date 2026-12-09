@@ -98,7 +98,7 @@ def validate_paste(text: str, limits: Limits) -> bytes:
 Hook = Callable[[str], None]
 
 
-def accept(database_url: str, store: ObjectStore, *, actor: str, idempotency_key: str, channel: str,
+def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, idempotency_key: str, channel: str,
            data: bytes, media_type: str, pages: int | None, filename: str | None, declared_type: str | None,
            request_id: str, hook: Hook | None = None) -> Accepted:
     """Make one validated intake durable. `hook` is a test-only fault-injection point; production passes None."""
@@ -122,8 +122,8 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, idempotency_key
                 conn.execute("INSERT INTO artifacts (sha256, object_key, size_bytes, media_type, pages) "
                              "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (sha256) DO NOTHING",
                              (sha, key, len(data), media_type, pages))
-                conn.execute("INSERT INTO cases (id, channel, submitted_by) VALUES (%s, %s, %s)",
-                             (case_id, channel, actor))
+                conn.execute("INSERT INTO cases (id, channel, submitted_by, scope) VALUES (%s, %s, %s, %s)",
+                             (case_id, channel, actor, scope))
                 conn.execute("INSERT INTO case_artifacts (case_id, position, artifact_sha256, filename, delivery) "
                              "VALUES (%s, 1, %s, %s, %s)", (case_id, sha, filename, Jsonb(delivery)))
                 conn.execute("INSERT INTO jobs (case_id, kind) VALUES (%s, 'extract')", (case_id,))
@@ -151,10 +151,11 @@ def _prior(conn, actor: str, idempotency_key: str, request_sha: str) -> Accepted
     return Accepted(str(row[1]), replayed=True)
 
 
-def get_case(database_url: str, case_id: str) -> dict | None:
+def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
+    """The case, or None when it does not exist in the caller's scope: a guessed ID from elsewhere looks absent."""
     with psycopg.connect(database_url) as conn:
-        case = conn.execute("SELECT id, channel, status, submitted_by, received_at FROM cases WHERE id = %s",
-                            (case_id,)).fetchone()
+        case = conn.execute("SELECT id, channel, status, submitted_by, received_at FROM cases "
+                            "WHERE id = %s AND scope = %s", (case_id, scope)).fetchone()
         if case is None:
             return None
         artifacts = conn.execute(

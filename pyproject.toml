@@ -5,9 +5,12 @@ description = "Order Intake & Exception Desk for Harbor Office Supply (synthetic
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.18",
+    "authlib>=1.9.11",
     "boto3>=1.44.21",
     "fastapi>=0.166.0",
     "httpx>=0.29.0",
+    "httpx2>=2.18",
+    "itsdangerous>=2.2.0",
     "openpyxl>=3.1.5",
     "pdfplumber>=0.11",
     "psycopg[binary]>=3.3.10",
