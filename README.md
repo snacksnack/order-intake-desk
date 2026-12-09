@@ -27,6 +27,8 @@ harbor/extraction/   extraction contract, prompt, evidence verifier, guarded mod
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, resume a hold, health and readiness
 harbor/worker.py     extraction worker: claim, parse once, reserve spend, extract, persist (ADR 0011)
+harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
+harbor/revisions.py  immutable draft revisions: revision 1 from the worker, case-specific selections (ADR 0014)
 harbor/erp.py        destination adapter: classify results by proof, verify receipts (ADR 0012)
 sandbox_erp/         sandbox ERP service with its own database (docs/sandbox-erp-contract.md)
 migrations/          SQL migrations (python -m harbor.db)
@@ -41,7 +43,7 @@ docs/gate-0.md       Gate 0 contract freeze: profile, rules, targets, model and 
 docs/adr/            architecture decisions
 docs/spike/          Gate 0 extraction spike report
 docs/schemas/        extraction contract schema and real example outputs
-scripts/             reference generator, fixture renderer, extraction gold, spike runner
+scripts/             reference generator, fixture renderer, extraction gold, spike runner, resolution measurement
 ```
 
 ## Sign-in
@@ -85,4 +87,5 @@ uv run python scripts/render_fixtures.py     # re-render fixtures and freeze man
 uv run python scripts/gen_extraction_gold.py # regenerate PDF and .xlsx extraction gold (--check in CI)
 uv run python scripts/spike.py run --model claude-haiku-5-5 --effort medium --repeat 1   # paid calls, ledger-capped
 uv run python scripts/spike.py report        # score runs, apply ADR 0009's rule, write docs/spike results
+uv run python scripts/measure_resolution.py  # replay frozen extractions through resolution, no model calls
 ```

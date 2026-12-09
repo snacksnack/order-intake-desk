@@ -38,6 +38,7 @@ from harbor.extraction.prompt import PROMPT_VERSION
 from harbor.extraction.schema import SCHEMA_VERSION
 from harbor.hashing import sha256_bytes
 from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segment, parse_pdf, parse_text
+from harbor.revisions import create_first, reference
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 
@@ -257,15 +258,27 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
     job_state, case_status = OUTCOME[outcome.status]
     with conn.transaction():
         _fence(conn, c)
-        conn.execute(
+        result = conn.execute(
             "INSERT INTO extraction_results (case_id, job_id, fencing_token, status, hold_reason, model, effort, "
             "prompt_version, schema_version, parser_version, input_hash, budget_version, draft, raw_output, "
-            "exceptions, values_checked) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            "exceptions, values_checked) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "RETURNING id",
             (c.case_id, c.job_id, c.token, outcome.status, outcome.hold_reason, model, effort,
              PROMPT_VERSION, SCHEMA_VERSION, PARSER_VERSION, doc.input_hash, budget.doc["budget_version"],
              Jsonb(outcome.extraction.model_dump(mode="json")) if outcome.extraction else None,
              Jsonb(outcome.raw_extraction.model_dump(mode="json")) if outcome.raw_extraction else None,
-             Jsonb(_exceptions(outcome)), outcome.values_checked))
+             Jsonb(_exceptions(outcome)), outcome.values_checked)).fetchone()
+        if outcome.status == "draft":
+            # Revision 1 (RC1-743): the draft resolved against reference data, committed with the result. PDF and
+            # pasted intake carry no sender address, so customer identity rests on the document itself.
+            artifacts = conn.execute("SELECT artifact_sha256 FROM case_artifacts WHERE case_id = %s "
+                                     "ORDER BY position", (c.case_id,)).fetchall()
+            create_first(conn, case_id=c.case_id, extraction_result_id=result["id"],
+                         draft=outcome.extraction.model_dump(mode="json"),
+                         extraction_versions={"schema": SCHEMA_VERSION, "prompt": PROMPT_VERSION,
+                                              "parser": PARSER_VERSION},
+                         source_set={"input_hash": doc.input_hash,
+                                     "artifacts": [a["artifact_sha256"].strip() for a in artifacts]})
         conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
                      "WHERE id = %s", (job_state, outcome.hold_reason, c.job_id))
         conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
@@ -295,6 +308,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = Settings.from_env()
     store, budget = ObjectStore(settings), load_budget()
+    reference()   # load and integrity-check the reference data now, not inside the first outcome transaction
     # No SDK retries: every request sent is one the guard priced and the ledger records. A transient provider
     # failure becomes a technical hold that an operator resumes.
     client = anthropic.Anthropic(max_retries=0, timeout=CLIENT_TIMEOUT_S)

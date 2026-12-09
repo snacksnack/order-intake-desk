@@ -96,7 +96,8 @@ verified against Anthropic's pricing page on 2026-12-08, including cache writes,
 long-context tier.
 
 - **Models:** Haiku 5.5 at effort medium extracts, chosen by ADR 0009's rule at the spike (Sonnet 5.5 was the
-  starting default and stays the fallback); Haiku 5.5 ranks bounded candidates.
+  starting default and stays the fallback); Haiku 5.5 would rank bounded candidates, but no ranking call exists
+  yet (RC1-743 measured none needed; see the change log).
 - **Ceiling:** at most $0.25 per reference-size intake (10 lines, 5 pages), as PRD 2.1 states: one case budget
   covering every run, attempt, retry and cache write for that case. It is a hard cap, not a percentile target.
   Larger intakes scale the case cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100 lines);
@@ -174,3 +175,6 @@ uncertain prior outcome.
 - 2026-12-08: ADR 0009 accepted after review of PR #2 (merged 9b45ca9): Haiku 5.5 at effort medium extracts;
   caps calibrated per page and per line. `config/model_budget.yaml` and `config/targets.yaml` freeze at Gate 0
   completion, which still needs RC1-748 and RC1-751.
+- 2026-12-09: ranking not built (RC1-743, ADR 0014). Deterministic matching over the 36 frozen dev extractions
+  left 0 wrong SKUs and no line a ranking call could fix. The ranking budget entry and reserve stay in
+  `config/model_budget.yaml` unchanged; RC1-751's held-out evaluation decides whether ranking is ever added.

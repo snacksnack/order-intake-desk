@@ -169,6 +169,9 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "budget_version, draft, exceptions, values_checked, created_at FROM extraction_results "
             "WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
         spend = conn.execute("SELECT spent_usd, calls_sent FROM case_spend WHERE case_id = %s", (case_id,)).fetchone()
+        revision = conn.execute(
+            "SELECT number, kind, payload, payload_sha256, rule_versions, created_by, reason, created_at "
+            "FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
         "received_at": case[4].isoformat(),
@@ -181,5 +184,10 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
                          "parser": result[6], "input_hash": result[7].strip(), "budget": result[8]},
             "draft": result[9], "exceptions": result[10], "values_checked": result[11],
             "at": result[12].isoformat()},
+        "revision": None if revision is None else {
+            "number": revision[0], "kind": revision[1], "payload_sha256": revision[3].strip(),
+            "resolution": revision[2]["resolution"], "selections": revision[2]["selections"],
+            "rule_versions": revision[4], "created_by": revision[5], "reason": revision[6],
+            "at": revision[7].isoformat()},
         "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
     }
