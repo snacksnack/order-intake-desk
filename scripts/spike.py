@@ -94,7 +94,9 @@ def run(model: str, effort: str, repeat: int) -> int:
                      "cost_usd": str(out.cost_usd), "values_checked": out.values_checked,
                      "evidence_failures": {k: [asdict(f) for f in v] for k, v in out.evidence_failures.items()},
                      "attempts": [_attempt(a) for a in out.attempts],
-                     "extraction": out.extraction.model_dump() if out.extraction else None})
+                     # extraction: the raw model output (scored); draft: the usable draft with failed values withheld
+                     "extraction": out.raw_extraction.model_dump() if out.raw_extraction else None,
+                     "draft": out.extraction.model_dump() if out.extraction else None})
             print(f"{cid} {artifact} {model} {effort} r{repeat}: {out.status} ${out.cost_usd:.4f} "
                   f"total ${ledger.total:.4f}", flush=True)
     print(f"invocation spend ${ledger.spent:.4f}; ledger total ${ledger.total:.4f}")
@@ -325,11 +327,46 @@ def decide(agg: dict) -> dict:
             "haiku_vs_baseline": haiku, "chosen": {"model": chosen[0], "effort": chosen[1]}}
 
 
-def calibrate(cell: dict) -> dict:
-    t = cell["tokens"]
-    prefix = max(t["cache_write_5m_tokens"]["p99"], t["cache_read_tokens"]["p99"])
-    return {"max_prefix_tokens": math.ceil(prefix * 1.2), "max_input_tokens": math.ceil(t["input_tokens"]["p99"] * 1.2),
-            "max_output_tokens": math.ceil(t["output_tokens"]["p99"] * 1.2)}
+def _ceil100(x: float) -> int:
+    return int(math.ceil(x / 100) * 100)
+
+
+def calibrate(records: list[dict], gold: dict, budget) -> dict:
+    """ADR 0009 calibration, amended: p99 + 20%, measured per unit and projected to the reference intake.
+
+    The development documents are one page and at most five lines, so caps measured on them directly would refuse
+    or truncate an ordinary reference intake. Prefix is fixed per call; input is measured per page and projected to
+    the reference page count; output is fitted against the order's line count (least squares), projected to the
+    reference line count, plus the largest residual. Each is then +20% and rounded up to the next 100 tokens.
+    """
+    ref = budget.doc["reference_intake"]
+    prefix, per_page, points = [], [], []
+    for r in records:
+        if r["status"] != "draft":
+            continue
+        path = FIXTURES / r["case"] / r["artifact"]
+        pages = parse_artifact(path.read_bytes(), path.name).metadata.get("pages", 1)
+        lines = len(gold[r["case"]]["lines"])
+        for a in r["attempts"]:
+            if a.get("usage"):
+                u = a["usage"]
+                prefix.append(max(u["cache_write_5m_tokens"], u["cache_read_tokens"]))
+                per_page.append(u["input_tokens"] / pages)
+                points.append((lines, u["output_tokens"]))
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    slope = sum((x - mx) * (y - my) for x, y in points) / sum((x - mx) ** 2 for x in xs)
+    intercept = my - slope * mx
+    residual = max(y - (intercept + slope * x) for x, y in points)
+    return {
+        "max_prefix_tokens": _ceil100(pct(prefix, .99) * 1.2),
+        "max_input_tokens": _ceil100(pct(per_page, .99) * ref["pages"] * 1.2),
+        "max_output_tokens": _ceil100((intercept + slope * ref["lines"] + residual) * 1.2),
+        "basis": {"prefix_p99": pct(prefix, .99), "input_per_page_p99": round(pct(per_page, .99), 1),
+                  "output_intercept": round(intercept, 1), "output_per_line": round(slope, 1),
+                  "output_max_residual": round(residual, 1), "attempts": len(points),
+                  "reference_intake": ref},
+    }
 
 
 def _md(agg: dict, decision: dict, cal: dict, ledger_total: Decimal) -> str:
@@ -362,7 +399,8 @@ def _md(agg: dict, decision: dict, cal: dict, ledger_total: Decimal) -> str:
         "## Results (12 development cases, 3 repeats)", "", *rows, "",
         "## Decision rule (ADR 0009)", "", f"Baseline: {decision['sonnet_baseline']}.", "", *crit, "",
         f"**Chosen extractor: {decision['chosen']['model']} at effort {decision['chosen']['effort']}.**", "",
-        "## Calibrated caps (p99 + 20% of the chosen cell)", "", "```json", json.dumps(cal, indent=2), "```", "",
+        "## Calibrated caps (chosen cell; p99 + 20%, per page and per line, projected to the reference intake)",
+        "", "```json", json.dumps(cal, indent=2), "```", "",
         "## Misses", "", *(wrong or ["None."]), "",
         f"Ledger total for the spike: ${ledger_total:.4f} of the $10.00 cap.", ""])
 
@@ -376,8 +414,9 @@ def report() -> int:
     out = {"cells": agg}
     if all(f"claude-{m}-5-5 / {e}" in agg for m in ("sonnet", "haiku") for e in ("low", "medium")):
         decision = decide(agg)
-        chosen = agg[f"{decision['chosen']['model']} / {decision['chosen']['effort']}"]
-        cal = calibrate(chosen)
+        ch = decision["chosen"]
+        cal = calibrate([r for r in latest.values() if (r["model"], r["effort"]) == (ch["model"], ch["effort"])],
+                        gold, load_budget())
         ledger = [json.loads(x) for x in LEDGER.read_text().splitlines()] if LEDGER.exists() else []
         total = sum((Decimal(e["cost_usd"]) for e in ledger if e["kind"] == "call"), Decimal(0))
         out.update(decision=decision, calibrated_caps=cal, ledger_total_usd=str(total))

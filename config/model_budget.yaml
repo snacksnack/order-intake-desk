@@ -22,7 +22,7 @@ calls:
     cache_ttl: 5m
     max_prefix_tokens: 3800  # system prompt + schema, cacheable; measured 3,090 (+20%, rounded up)
     max_input_tokens: 10000  # measured p99 1,656 per page, x 5 pages, +20%; scales with pages
-    max_output_tokens: 10000 # includes thinking; 1,326 + 559 per line fitted, at 10 lines + max residual, +20%
+    max_output_tokens: 9600  # includes thinking; 1,326 + 559 per line fitted, at 10 lines + max residual, +20%
     max_attempts: 2
   ranking:
     model: claude-haiku-5-5
@@ -58,7 +58,8 @@ runs:
 calibration:
   # At the spike: run each dev case 3 times per model and effort. Set each cap to the measured p99 + 20%.
   # The dev cases are one page and at most five lines, smaller than the reference intake, so input is calibrated
-  # per page and output per line, then projected to the reference intake (5 pages, 10 lines) before the +20%.
+  # per page and output per line, then projected to the reference intake (5 pages, 10 lines) before the +20%,
+  # rounded up to the next 100 tokens. scripts/spike.py report computes these; tests/test_cost.py keeps them equal.
   # If the calibrated caps break the allocation invariant, the ceiling or the scope changes by a recorded
   # decision; the caps are never raised silently.
   repeats: 3

@@ -42,8 +42,9 @@ the same prompt. Changing the prompt on development results is what the dev spli
 - **Decision rule:** Sonnet low passes criteria 1-6 against Sonnet medium, so Sonnet low is the baseline. Haiku
   low fails criteria 2 and 5. Haiku medium passes all seven. **Extractor: Haiku 5.5 at effort medium.**
 - **Haiku low's miss:** on LF-03 it wrote the bill-to as "Attn: Accounts Payable"; the document says "Accounts
-  Payable". The evidence check withheld the value and raised EVIDENCE_UNVERIFIED (2 of 3 repeats). The invented
-  text never reached a draft: this is the verifier doing its job, and it is why the verifier is not optional.
+  Payable". The evidence check caught it and raised EVIDENCE_UNVERIFIED (2 of 3 repeats); scoring counts the
+  field wrong. During the spike the flagged value still sat in the returned draft. Review found that, and the
+  draft now withholds any value whose evidence fails (status unverified), keeping the raw output separately.
 - **Sonnet's false fills:** on DG-04's resend it filled buyer_name with the sender, "Dana Whitfield", a person,
   on all three repeats. The prompt asks for the ordering organization.
 - **Retry with feedback works:** the one malformed Sonnet answer (a present value without evidence) was fixed on
@@ -54,15 +55,16 @@ the same prompt. Changing the prompt on development results is what the dev spli
 ## Calibrated caps
 The rule is measured p99 + 20%. The dev cases are one page and at most five lines, smaller than the reference
 intake (5 pages, 10 lines), so applying p99 literally would cap input at 1,988 tokens and output at 6,003, and
-would truncate or refuse an ordinary 10-line, multi-page order. The caps are calibrated per unit and projected:
+would truncate or refuse an ordinary 10-line, multi-page order. The caps are calibrated per unit, projected, +20%
+and rounded up to 100 tokens; `scripts/spike.py report` computes them from the run records:
 
 | Cap | Measured | Projection | Cap |
 |---|---|---|---|
 | Prefix (system prompt + schema) | 3,090 every call | fixed | 3,800 |
 | Input | p99 1,656 per page | x 5 pages, +20% | 10,000 |
-| Output (thinking included) | 1,326 + 559 per line (fit), max residual 1,047 | 10 lines + residual, +20% | 10,000 |
+| Output (thinking included) | 1,326 + 559 per line (fit), max residual 1,047 | 10 lines + residual, +20% | 9,600 |
 
-Worst case for a reference intake is now $0.0065 per extraction attempt (was $0.15 for Sonnet). The allocation
+Worst case for a reference intake is now $0.0063 per extraction attempt (was $0.15 for Sonnet). The allocation
 invariant holds with a 30x margin, and still holds if extraction reverts to Sonnet (`tests/test_cost.py`). This
 projection is a departure from the literal rule; ADR 0009 records it for acceptance.
 
@@ -72,11 +74,23 @@ projection is a departure from the literal rule; ADR 0009 records it for accepta
   RC1-754 is worth considering.
 - The prompt cache works: the 3,090-token prefix is written once and read on later calls.
 - Thinking tokens are reported inside `output_tokens` (each call's output count exceeds its thinking count), and
-  the ledger bills them at the output rate. Reconciling the ledger ($3.43 including both runs and smoke tests)
-  against the Anthropic Console's billed amount is the remaining check.
+  the ledger bills them at the output rate. Reid checked the Anthropic Console's billed amount against the
+  ledger ($3.43 including both runs and smoke tests) on 2026-12-08: it matches.
 - Prices were verified against Anthropic's pricing page on 2026-12-08, the spike date.
 
 ## Limits
 Twelve small synthetic cases choose the development default; they do not show that any release target is met.
 That is decided on the held-out corpus at G4 (RC1-751). Larger documents (the 25-page envelope), the Haiku
 100K-token tier, and image-only PDFs were not exercised.
+
+## Changes after review (2026-12-08)
+These change the application code, not the measured results; the run records predate them.
+- **Unverified values are withheld.** The draft marks a field `unverified` and clears its value when its evidence
+  fails; a failed candidate is dropped and its field withheld. The raw model output is stored separately
+  (`extraction` in the run records; `draft` is the usable draft).
+- **The guard counts the whole request.** Before every attempt the request (system prompt, schema, document,
+  and on a retry the rejected answer and feedback) is counted with the token-counting endpoint, and that count
+  sets the worst case. The character-based estimate is gone. No spike call was refused by the guard, so the
+  results are unaffected.
+- **Calibration is reproducible.** `scripts/spike.py report` computes the projected caps; a test keeps
+  `config/model_budget.yaml` equal to them. Output is 9,600 tokens (the hand-rounded 10,000 was replaced).

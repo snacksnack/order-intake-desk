@@ -1,8 +1,20 @@
 {
   "calibrated_caps": {
-    "max_input_tokens": 1988,
-    "max_output_tokens": 6003,
-    "max_prefix_tokens": 3708
+    "basis": {
+      "attempts": 36,
+      "input_per_page_p99": 1656.0,
+      "output_intercept": 1326.3,
+      "output_max_residual": 1047.2,
+      "output_per_line": 558.8,
+      "prefix_p99": 3090.0,
+      "reference_intake": {
+        "lines": 10,
+        "pages": 5
+      }
+    },
+    "max_input_tokens": 10000,
+    "max_output_tokens": 9600,
+    "max_prefix_tokens": 3800
   },
   "cells": {
     "claude-haiku-5-5 / low": {

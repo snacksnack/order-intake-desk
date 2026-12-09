@@ -24,13 +24,25 @@ Baseline: claude-sonnet-5-5 / low.
 
 **Chosen extractor: claude-haiku-5-5 at effort medium.**
 
-## Calibrated caps (p99 + 20% of the chosen cell)
+## Calibrated caps (chosen cell; p99 + 20%, per page and per line, projected to the reference intake)
 
 ```json
 {
-  "max_prefix_tokens": 3708,
-  "max_input_tokens": 1988,
-  "max_output_tokens": 6003
+  "max_prefix_tokens": 3800,
+  "max_input_tokens": 10000,
+  "max_output_tokens": 9600,
+  "basis": {
+    "prefix_p99": 3090.0,
+    "input_per_page_p99": 1656.0,
+    "output_intercept": 1326.3,
+    "output_per_line": 558.8,
+    "output_max_residual": 1047.2,
+    "attempts": 36,
+    "reference_intake": {
+      "lines": 10,
+      "pages": 5
+    }
+  }
 }
 ```
 

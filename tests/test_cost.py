@@ -1,4 +1,6 @@
+import json
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -34,7 +36,7 @@ def test_allocation_invariant_holds_for_the_reference_intake(budget):
     ext = budget.caps("extraction")
     first = budget.prices.worst_case(ext)
     retry = budget.prices.worst_case(ext, output_tokens=budget.min_retry_output)
-    assert first == Decimal("0.006475")  # Haiku 5.5 at the calibrated caps
+    assert first == Decimal("0.006275")  # Haiku 5.5 at the calibrated caps
     assert first + budget.ranking_reserve() + retry <= budget.ceiling
     sonnet_first = budget.prices.worst_case(SONNET)  # the invariant also holds if extraction reverts to Sonnet
     assert sonnet_first == Decimal("0.15")
@@ -80,3 +82,12 @@ def test_later_runs_share_the_case_budget(budget):
     assert typical_first_run + budget.prices.worst_case(ext, output_tokens=allowance) <= budget.ceiling
     heavy_first_run = Decimal("0.23")  # first attempt plus a retry, both near their caps
     assert budget.retry_output_allowance(ext, budget.case_cap(5, 10) - heavy_first_run) == 0  # manual review
+
+
+def test_configured_caps_are_the_spike_calibration(budget):
+    """The extraction caps in config are exactly what scripts/spike.py report computed from the run records."""
+    summary = Path(__file__).resolve().parent.parent / "eval" / "results" / "spike" / "summary.json"
+    cal = json.loads(summary.read_text())["calibrated_caps"]
+    conf = budget.doc["calls"]["extraction"]
+    for cap in ("max_prefix_tokens", "max_input_tokens", "max_output_tokens"):
+        assert conf[cap] == cal[cap], cap

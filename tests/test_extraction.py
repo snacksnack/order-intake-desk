@@ -85,9 +85,15 @@ def test_evidence_is_checked_against_the_segment_and_the_value():
 class StubMessages:
     """Stands in for the transport only; the request it receives is asserted, the response is canned."""
 
-    def __init__(self, responses):
+    def __init__(self, responses, counts=(3500,)):
         self.responses = list(responses)
+        self.counts = list(counts)
         self.requests = []
+        self.counted = []
+
+    def count_tokens(self, **kwargs):
+        self.counted.append(kwargs)
+        return SimpleNamespace(input_tokens=self.counts.pop(0) if len(self.counts) > 1 else self.counts[0])
 
     def create(self, **kwargs):
         self.requests.append(kwargs)
@@ -105,8 +111,8 @@ def response(body, stop="end_turn", out_tokens=2000):
     return SimpleNamespace(stop_reason=stop, usage=usage, content=[SimpleNamespace(type="text", text=text)])
 
 
-def run(responses, remaining="0.25"):
-    client = SimpleNamespace(messages=StubMessages(responses))
+def run(responses, remaining="0.25", counts=(3500,)):
+    client = SimpleNamespace(messages=StubMessages(responses, counts))
     # Sonnet prices make the guard margins tight enough to exercise; the configured extractor is Haiku 5.5.
     out = extract(DOC, client, load_budget(), remaining_usd=Decimal(remaining), model="claude-sonnet-5-5")
     return out, client.messages.requests
@@ -130,11 +136,30 @@ def test_unverified_value_becomes_an_exception_not_a_field():
     assert out.status == "draft"
     assert out.exceptions() == [{"code": "EVIDENCE_UNVERIFIED", "field": "lines[1].unit_price",
                                  "reason": "VALUE_NOT_IN_QUOTES", "claimed": "$8.60"}]
+    withheld = out.extraction.lines[0].unit_price
+    assert withheld.status == "unverified" and withheld.value is None and withheld.evidence == []
+    assert out.raw_extraction.lines[0].unit_price.value == "$8.60"  # kept for audit, not usable
+    assert out.extraction.lines[0].quantity.value == "3"  # verified values are untouched
+
+
+def test_a_failed_candidate_is_dropped_and_its_field_withheld():
+    conflict = F("contradictory", None, candidates=[{"value": "200 Wharf Street", "evidence": [ev("a1.l2", "Wharf")]},
+                                                    {"value": "9 Quarry Road", "evidence": [ev("a1.l2", "Quarry")]}])
+    out, _ = run([response(payload(**{"header.ship_to": conflict}))])
+    ship = out.extraction.header.ship_to
+    assert set(out.evidence_failures) == {"header.ship_to#1", "header.ship_to#2"}
+    assert ship.status == "unverified" and ship.candidates == []
+
+
+def test_model_may_not_claim_the_draft_only_status():
+    bad = Extraction.model_validate(payload(**{"header.bill_to": F("unverified")}))
+    assert any("set by code" in p for p in contract_problems(bad))
+    assert "unverified" not in json.dumps(json_schema())
 
 
 def test_malformed_output_is_retried_with_a_shrunken_cap_then_held():
     out, reqs = run([response("{not json", out_tokens=10000), response(payload(), stop="max_tokens")],
-                    remaining="0.20")
+                    remaining="0.20", counts=(3500, 13600))
     assert out.status == "technical_hold" and out.hold_reason == "MALFORMED_OUTPUT"
     assert [a.result for a in out.attempts] == ["malformed", "malformed"]
     assert 3000 <= reqs[1]["max_tokens"] < reqs[0]["max_tokens"]  # retry shrinks to fit what is left
@@ -154,6 +179,30 @@ def test_guard_refuses_a_call_that_does_not_fit():
     out, reqs = run([], remaining="0.05")
     assert out.status == "over_budget" and reqs == []
     assert out.attempts[0].result == "not_sent"
+
+
+def test_retry_is_priced_on_its_counted_request_including_history():
+    """The retry carries the rejected answer and feedback; its counted size, not the first input, sets the cap."""
+    _, reqs_small = run([response("{bad", out_tokens=10000), response(payload())], remaining="0.20",
+                        counts=(3500, 3600))
+    _, reqs_big = run([response("{bad", out_tokens=10000), response(payload())], remaining="0.20",
+                      counts=(3500, 20000))
+    assert reqs_big[1]["max_tokens"] < reqs_small[1]["max_tokens"]
+    out, reqs = run([response("{bad", out_tokens=10000)], remaining="0.20", counts=(3500, 34000))
+    assert len(reqs) == 1 and out.attempts[1].result == "not_sent"  # history alone leaves no room for a retry
+
+
+def test_counted_first_request_over_the_caps_is_not_sent():
+    out, reqs = run([], counts=(3800 + 10000 + 1,))
+    assert reqs == [] and out.hold_reason == "INPUT_OVER_TOKEN_CAP"
+
+
+def test_counted_request_matches_what_is_sent():
+    client = SimpleNamespace(messages=StubMessages([response(payload())]))
+    extract(DOC, client, load_budget(), remaining_usd=Decimal("0.25"))
+    counted, sent = client.messages.counted[0], dict(client.messages.requests[0])
+    sent.pop("max_tokens")
+    assert counted == sent  # system prompt, schema, thinking and messages all counted
 
 
 def test_refusal_is_typed_and_not_retried():

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from harbor.extraction.schema import Evidence, Extraction, iter_fields
+from harbor.extraction.schema import DRAFT_ONLY_STATUS, Evidence, Extraction, iter_fields
 from harbor.parsing import ParsedDocument
 
 
@@ -56,3 +56,34 @@ def verify(doc: ParsedDocument, ex: Extraction) -> tuple[dict[str, list[Evidence
             if bad := check_value(doc, f"{path}#{i}", cand.value, cand.evidence):
                 failures[f"{path}#{i}"] = bad
     return failures, checked
+
+
+def withhold(ex: Extraction, failures: dict[str, list[EvidenceFailure]]) -> Extraction:
+    """The usable draft: every value whose evidence failed is removed, and its field marked unverified.
+
+    A failed present value is cleared. A failed candidate is dropped; the field becomes unverified because its
+    remaining candidates no longer show the whole ambiguity or conflict. The raw model output is kept separately.
+    """
+    if not failures:
+        return ex
+    data = ex.model_dump()
+    failed_fields: dict[str, set[int]] = {}
+    for key in failures:
+        path, _, cand = key.partition("#")
+        failed_fields.setdefault(path, set())
+        if cand:
+            failed_fields[path].add(int(cand))
+    for path, failed_candidates in failed_fields.items():
+        node = _node(data, path)
+        node["candidates"] = [c for i, c in enumerate(node["candidates"], start=1) if i not in failed_candidates]
+        node.update(status=DRAFT_ONLY_STATUS, value=None,
+                    evidence=[] if not failed_candidates else node["evidence"])
+    return Extraction.model_validate(data)
+
+
+def _node(data: dict, path: str) -> dict:
+    section, _, name = path.partition(".")
+    if "[" in section:
+        key, idx = section[:-1].split("[")
+        return data[key][int(idx) - 1][name]
+    return data[section][name]

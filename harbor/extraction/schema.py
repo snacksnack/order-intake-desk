@@ -11,7 +11,10 @@ from pydantic import BaseModel, ConfigDict
 
 SCHEMA_VERSION = "extraction-0.1"
 
-Status = Literal["present", "missing", "ambiguous", "contradictory", "unreadable"]
+Status = Literal["present", "missing", "ambiguous", "contradictory", "unreadable", "unverified"]
+# "unverified" exists only in the usable draft: code sets it when evidence fails. The model may not emit it; it is
+# removed from the schema the model sees and rejected by contract_problems.
+DRAFT_ONLY_STATUS = "unverified"
 HEADER_FIELDS = ("buyer_name", "buyer_account", "po_number", "po_date", "requested_date", "ship_to", "bill_to",
                  "stated_subtotal", "currency")
 LINE_FIELDS = ("line_ref", "item_code", "description", "quantity", "unit", "unit_price", "amount")
@@ -79,14 +82,27 @@ class Extraction(_Strict):
 
 
 def json_schema() -> dict:
-    return Extraction.model_json_schema()
+    """The schema the model is constrained to: the Pydantic schema without the draft-only status."""
+    def strip(node):
+        if isinstance(node, dict):
+            if "enum" in node:
+                node["enum"] = [v for v in node["enum"] if v != DRAFT_ONLY_STATUS]
+            for v in node.values():
+                strip(v)
+        elif isinstance(node, list):
+            for v in node:
+                strip(v)
+        return node
+    return strip(Extraction.model_json_schema())
 
 
 def contract_problems(ex: Extraction) -> list[str]:
     """Status rules the JSON schema cannot express. Any problem makes the output malformed."""
     problems = []
     for path, f in iter_fields(ex):
-        if f.status == "present":
+        if f.status == DRAFT_ONLY_STATUS:
+            problems.append(f"{path}: status unverified is set by code, not reported")
+        elif f.status == "present":
             if f.value is None or not f.value.strip():
                 problems.append(f"{path}: present without a value")
             if not f.evidence:

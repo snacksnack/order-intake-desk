@@ -18,7 +18,7 @@ by SHA-256, and the approving commit is recorded in the change log so the baseli
 | Spike report on the 12 dev cases, 3 repeats per model and effort: field accuracy, evidence validity, false fills and abstentions, must-pass exceptions, latency p50/p95, token distributions, cost per intake p50/p95/max | RC1-742: done, `docs/spike/gate0-extraction-spike.md` |
 | Token caps calibrated from that report (p99 + 20%) with the allocation invariant still holding | RC1-742: done, projected per page and per line (ADR 0009 amendment) |
 | ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid |
-| Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742: prices verified 2026-12-08; thinking counted in output tokens; Console reconciliation open (Reid) |
+| Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742: prices verified 2026-12-08; thinking counted in output tokens; Console billing matches the ledger (Reid, 2026-12-08) |
 | Extraction contract schema examples (EX-01) | RC1-742: done, `docs/schemas/` |
 | Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748 |
 | `config/targets.yaml` and `config/model_budget.yaml` moved from proposed to frozen | Reid |
@@ -101,7 +101,7 @@ long-context tier.
   covering every run, attempt, retry and cache write for that case. It is a hard cap, not a percentile target.
   Larger intakes scale the case cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100 lines);
   the scaling is our addition, outside the PRD target, and larger intakes are reported by size band.
-- **Per-call caps (calibrated at the spike):** extraction prefix 3,800, input 10,000, output 10,000 tokens
+- **Per-call caps (calibrated at the spike):** extraction prefix 3,800, input 10,000, output 9,600 tokens
   including thinking; ranking prefix 2K, input 10K, output 2K (uncalibrated until ranking exists). Input and output caps scale with the intake.
 - **Allocation and guard:** a call is sent only if its worst case (prefix billed as a cache write, every token at
   its cap) fits in what remains of the case cap. The ranking pass is reserved at its own worst case. A retry's

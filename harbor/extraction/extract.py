@@ -2,11 +2,13 @@
 
 - The call has no tools and returns only the schema'd JSON, so document text cannot trigger actions, reach other
   cases or submit anything; instruction-like text is reported in instructions_in_document.
-- Every call passes the pre-call budget guard (harbor/cost.py) and an optional spend authorizer first.
+- Before every attempt the complete request (system prompt, schema, document and any retry history) is counted
+  with the token-counting endpoint. Its worst case at that count plus the output cap must fit the remaining
+  budget and pass the optional spend authorizer. A first attempt over the prefix + input caps is not sent.
 - Malformed output (schema or contract violations, truncation) is retried within max_attempts; provider and
   transport failures end in a resumable technical hold that keeps the parsed document.
-- Evidence is verified in code. A value whose evidence fails is withheld from the draft and raised as an
-  EVIDENCE_UNVERIFIED exception instead.
+- Evidence is verified in code. A value whose evidence fails is withheld from the usable draft (status
+  unverified) and raised as an EVIDENCE_UNVERIFIED exception; the raw model output is kept separately.
 """
 
 import json
@@ -19,12 +21,10 @@ import anthropic
 from pydantic import ValidationError
 
 from harbor.cost import Budget, CallCaps, Usage
-from harbor.extraction.evidence import EvidenceFailure, verify
+from harbor.extraction.evidence import EvidenceFailure, verify, withhold
 from harbor.extraction.prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_message
 from harbor.extraction.schema import SCHEMA_VERSION, Extraction, contract_problems, json_schema
 from harbor.parsing import PARSER_VERSION, ParsedDocument
-
-CHARS_PER_TOKEN_FLOOR = 2.5   # conservative estimate used only to refuse oversized inputs before sending
 
 
 @dataclass
@@ -41,6 +41,7 @@ class AttemptRecord:
     usage: Usage | None = None
     cost_usd: Decimal = Decimal(0)
     worst_case_usd: Decimal = Decimal(0)
+    counted_prompt_tokens: int | None = None   # from count_tokens before sending; billed prompt must not exceed it
     latency_s: float | None = None
     thinking_tokens: int | None = None   # reported inside output_tokens; recorded to confirm thinking bills as output
     stop_reason: str | None = None
@@ -52,7 +53,8 @@ class AttemptRecord:
 class ExtractionOutcome:
     status: str                    # draft | technical_hold | refused | over_budget
     document: ParsedDocument
-    extraction: Extraction | None = None
+    extraction: Extraction | None = None        # usable draft: values with failed evidence withheld
+    raw_extraction: Extraction | None = None    # the model's output as received, for audit
     evidence_failures: dict[str, list[EvidenceFailure]] = field(default_factory=dict)
     values_checked: int = 0
     attempts: list[AttemptRecord] = field(default_factory=list)
@@ -93,17 +95,32 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
     # The ranking pass is reserved at its worst case before extraction may spend (ADR 0009).
     remaining_usd -= budget.ranking_reserve(pages=doc.metadata.get("pages", 1), lines=1)
 
-    if len(rendered) / CHARS_PER_TOKEN_FLOOR > caps.max_input_tokens:
-        outcome.status, outcome.hold_reason = "over_budget", "INPUT_OVER_TOKEN_CAP"
-        return outcome
-
     for n in range(1, conf["max_attempts"] + 1):
-        max_tokens = caps.max_output_tokens if n == 1 else budget.retry_output_allowance(caps, remaining_usd)
-        rec = AttemptRecord(n, model, effort, max_tokens, PROMPT_VERSION, SCHEMA_VERSION, PARSER_VERSION,
+        request = {"model": model, "messages": messages, "thinking": {"type": "adaptive"},
+                   "system": [{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+                   "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": json_schema()}}}
+        rec = AttemptRecord(n, model, effort, 0, PROMPT_VERSION, SCHEMA_VERSION, PARSER_VERSION,
                             doc.input_hash, budget.prices.version)
         outcome.attempts.append(rec)
-        rec.worst_case_usd = budget.prices.worst_case(caps, output_tokens=max_tokens)
-        if max_tokens == 0 or rec.worst_case_usd > remaining_usd or (authorize and not authorize(rec.worst_case_usd)):
+        try:
+            rec.counted_prompt_tokens = client.messages.count_tokens(**request).input_tokens
+        except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
+            rec.result, rec.detail = "provider_error", f"count_tokens {type(exc).__name__}: {str(exc)[:200]}"
+            outcome.status, outcome.hold_reason = "technical_hold", "PROVIDER_ERROR"
+            _emit(on_attempt, rec)
+            return outcome
+        prompt = rec.counted_prompt_tokens
+        if n == 1 and prompt > caps.max_prefix_tokens + caps.max_input_tokens:
+            rec.result, rec.detail = "not_sent", f"{prompt} prompt tokens over the prefix + input caps"
+            outcome.status, outcome.hold_reason = "over_budget", "INPUT_OVER_TOKEN_CAP"
+            _emit(on_attempt, rec)
+            return outcome
+        allowance = budget.prices.output_allowance(model, prompt, remaining_usd, caps.max_output_tokens)
+        # The first attempt needs its full output cap; a retry may shrink to the configured minimum.
+        floor = caps.max_output_tokens if n == 1 else budget.min_retry_output
+        rec.max_tokens = allowance if allowance >= floor else 0
+        rec.worst_case_usd = budget.prices.request_worst_case(model, prompt, rec.max_tokens)
+        if rec.max_tokens == 0 or (authorize and not authorize(rec.worst_case_usd)):
             rec.result, rec.detail = "not_sent", "worst case does not fit the remaining budget"
             outcome.status = "over_budget"
             outcome.hold_reason = outcome.hold_reason or "BUDGET_EXHAUSTED"
@@ -112,14 +129,7 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
 
         started = time.monotonic()
         try:
-            resp = client.messages.create(
-                model=model,
-                max_tokens=max_tokens,
-                system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
-                messages=messages,
-                thinking={"type": "adaptive"},
-                output_config={"effort": effort, "format": {"type": "json_schema", "schema": json_schema()}},
-            )
+            resp = client.messages.create(max_tokens=rec.max_tokens, **request)
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
             rec.latency_s = round(time.monotonic() - started, 3)
             rec.result, rec.detail = "provider_error", f"{type(exc).__name__}: {str(exc)[:200]}"
@@ -154,8 +164,9 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
 
         rec.result = "ok"
         _emit(on_attempt, rec)
-        outcome.status, outcome.hold_reason, outcome.extraction = "draft", None, parsed
+        outcome.status, outcome.hold_reason, outcome.raw_extraction = "draft", None, parsed
         outcome.evidence_failures, outcome.values_checked = verify(doc, parsed)
+        outcome.extraction = withhold(parsed, outcome.evidence_failures)
         return outcome
 
     outcome.status = "technical_hold"

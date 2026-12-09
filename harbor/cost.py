@@ -54,6 +54,19 @@ class PriceTable:
                 + usage.cache_write_1h_tokens * r["cache_write_1h"] + usage.cache_read_tokens * r["cache_read"]
                 + usage.output_tokens * r["output"]) / _MILLION
 
+    def request_worst_case(self, model: str, prompt_tokens: int, output_tokens: int) -> Decimal:
+        """Worst case for a counted request: every prompt token at the higher of the input and cache-write rates."""
+        r = self.rates(model, prompt_tokens)
+        return (prompt_tokens * max(r["input"], r["cache_write_5m"]) + output_tokens * r["output"]) / _MILLION
+
+    def output_allowance(self, model: str, prompt_tokens: int, remaining: Decimal, cap: int) -> int:
+        """Largest output cap (up to `cap`) whose request worst case fits in `remaining`."""
+        fixed = self.request_worst_case(model, prompt_tokens, 0)
+        if remaining <= fixed:
+            return 0
+        rate = self.rates(model, prompt_tokens)["output"] / _MILLION
+        return min(int((remaining - fixed) / rate), cap)
+
     def worst_case(self, caps: CallCaps, output_tokens: int | None = None) -> Decimal:
         """Prefix billed as a 5-minute cache write, every input and output token at its cap."""
         out = caps.max_output_tokens if output_tokens is None else output_tokens

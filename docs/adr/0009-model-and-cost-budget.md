@@ -36,8 +36,9 @@ check). Haiku 5.5 at effort medium passed all seven. **Extractor: Haiku 5.5 at e
 fallback if a later corpus overturns this; the allocation invariant holds for both.
 
 Amendment to the calibration rule: the dev cases are smaller than the reference intake, so input is calibrated
-per page and output per line, projected to 5 pages and 10 lines, then +20%. Caps: prefix 3,800, input 10,000,
-output 10,000 tokens.
+per page and output per line, projected to 5 pages and 10 lines, then +20% and rounded up to 100 tokens. Caps:
+prefix 3,800, input 10,000, output 9,600 tokens, computed by `scripts/spike.py report` and kept equal to
+`config/model_budget.yaml` by a test.
 
 ## Caps and allocation
 Each call has input and output token caps; together with the price table they define a worst-case cost. A call is
