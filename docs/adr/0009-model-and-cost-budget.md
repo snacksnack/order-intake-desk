@@ -1,6 +1,7 @@
 # 9. Model choice and cost budget
 
-Status: Proposed (RC1-740, 2026-12-08). Stays proposed until the Gate 0 spike applies the decision rule below.
+Status: Proposed (RC1-740, 2026-12-08). The Gate 0 spike applied the decision rule on 2026-12-08 (RC1-742, result
+below); awaiting acceptance.
 Values: `config/model_budget.yaml`; prices: `config/model_prices/2026-12-08.yaml`; details in docs/gate-0.md
 section 5.
 
@@ -27,6 +28,17 @@ Sonnet only if it passes every criterion; any failure keeps Sonnet.
 The same rule chooses the effort level: the cheaper effort wins only if it also passes criteria 1-6. Twelve
 cases decide the development default only. They do not show that a release target is met; that is decided on the
 held-out corpus at G4.
+
+## Spike result (2026-12-08, RC1-742)
+Report: docs/spike/gate0-extraction-spike.md. Baseline Sonnet 5.5 at effort low (it passed criteria 1-6 against
+medium). Haiku 5.5 at effort low failed criteria 2 and 5 (an invented "Attn:" in a bill-to, caught by the evidence
+check). Haiku 5.5 at effort medium passed all seven. **Extractor: Haiku 5.5 at effort medium.** Sonnet stays the
+fallback if a later corpus overturns this; the allocation invariant holds for both.
+
+Amendment to the calibration rule: the dev cases are smaller than the reference intake, so input is calibrated
+per page and output per line, projected to 5 pages and 10 lines, then +20% and rounded up to 100 tokens. Caps:
+prefix 3,800, input 10,000, output 9,600 tokens, computed by `scripts/spike.py report` and kept equal to
+`config/model_budget.yaml` by a test.
 
 ## Caps and allocation
 Each call has input and output token caps; together with the price table they define a worst-case cost. A call is

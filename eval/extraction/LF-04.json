@@ -1,0 +1,79 @@
+{
+  "case_id": "LF-04",
+  "format": "pdf",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "WM-PO-24-0198.pdf"
+  ],
+  "header": {
+    "buyer_name": "Whitlock & Marsh LLP",
+    "buyer_account": "WM-20417",
+    "po_number": "WM-PO-24-0198",
+    "po_date": "2026-12-03",
+    "requested_date": "2026-12-10",
+    "ship_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "bill_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "stated_subtotal": "77.58",
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "NTE-2301",
+      "description": "Sticky notes 3x3 yellow, 12-pack",
+      "quantity": "5",
+      "unit": "pack",
+      "unit_price": "10.26",
+      "amount": "51.30"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "DSK-8002",
+      "description": "Staples, standard, box/5000",
+      "quantity": "4",
+      "unit": "box",
+      "unit_price": "3.06",
+      "amount": "12.24"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "FIL-3008",
+      "description": "Binder clip, medium",
+      "quantity": "6",
+      "unit": "box",
+      "unit_price": "2.34",
+      "amount": "14.04"
+    }
+  ],
+  "charges": [
+    {
+      "label": "Freight",
+      "amount": "12.50"
+    }
+  ],
+  "must_pass": [
+    {
+      "charge": "Freight",
+      "money": "12.50",
+      "why": "unsupported freight charge surfaced"
+    }
+  ]
+}

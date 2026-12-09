@@ -1,0 +1,68 @@
+{
+  "case_id": "LF-03",
+  "format": "pdf",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "WM-PO-24-0196.pdf"
+  ],
+  "header": {
+    "buyer_name": "Whitlock & Marsh LLP",
+    "buyer_account": "WM-20417",
+    "po_number": "WM-PO-24-0196",
+    "po_date": "2026-12-02",
+    "requested_date": "2026-12-16",
+    "ship_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "bill_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "stated_subtotal": "125.60",
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "PAP-1003",
+      "description": "Copy paper, legal, 20 lb, white",
+      "quantity": "1",
+      "unit": "carton",
+      "unit_price": "68.00",
+      "amount": "68.00"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "FIL-3005",
+      "description": "Expanding file pocket, 3.5 in, redrope",
+      "quantity": "2",
+      "unit": "box",
+      "unit_price": "28.80",
+      "amount": "57.60"
+    }
+  ],
+  "charges": [
+    {
+      "label": "Freight",
+      "amount": "0.00"
+    }
+  ],
+  "must_pass": [
+    {
+      "path": "lines[1].unit_price",
+      "money": "68.00",
+      "why": "stale quoted price kept as written so PRICE_MISMATCH can fire"
+    }
+  ]
+}

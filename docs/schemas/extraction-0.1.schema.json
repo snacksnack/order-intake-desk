@@ -1,0 +1,262 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Charge": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "$ref": "#/$defs/Field"
+        },
+        "label": {
+          "$ref": "#/$defs/Field"
+        }
+      },
+      "required": [
+        "label",
+        "amount"
+      ],
+      "title": "Charge",
+      "type": "object"
+    },
+    "DocumentInstruction": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "evidence"
+      ],
+      "title": "DocumentInstruction",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "segment": {
+          "title": "Segment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment",
+        "quote"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Field": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Note"
+        },
+        "status": {
+          "enum": [
+            "present",
+            "missing",
+            "ambiguous",
+            "contradictory",
+            "unreadable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "status",
+        "value",
+        "evidence",
+        "candidates",
+        "note"
+      ],
+      "title": "Field",
+      "type": "object"
+    },
+    "Header": {
+      "additionalProperties": false,
+      "properties": {
+        "bill_to": {
+          "$ref": "#/$defs/Field"
+        },
+        "buyer_account": {
+          "$ref": "#/$defs/Field"
+        },
+        "buyer_name": {
+          "$ref": "#/$defs/Field"
+        },
+        "currency": {
+          "$ref": "#/$defs/Field"
+        },
+        "po_date": {
+          "$ref": "#/$defs/Field"
+        },
+        "po_number": {
+          "$ref": "#/$defs/Field"
+        },
+        "requested_date": {
+          "$ref": "#/$defs/Field"
+        },
+        "ship_to": {
+          "$ref": "#/$defs/Field"
+        },
+        "stated_subtotal": {
+          "$ref": "#/$defs/Field"
+        }
+      },
+      "required": [
+        "buyer_name",
+        "buyer_account",
+        "po_number",
+        "po_date",
+        "requested_date",
+        "ship_to",
+        "bill_to",
+        "stated_subtotal",
+        "currency"
+      ],
+      "title": "Header",
+      "type": "object"
+    },
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "$ref": "#/$defs/Field"
+        },
+        "description": {
+          "$ref": "#/$defs/Field"
+        },
+        "item_code": {
+          "$ref": "#/$defs/Field"
+        },
+        "line_ref": {
+          "$ref": "#/$defs/Field"
+        },
+        "quantity": {
+          "$ref": "#/$defs/Field"
+        },
+        "unit": {
+          "$ref": "#/$defs/Field"
+        },
+        "unit_price": {
+          "$ref": "#/$defs/Field"
+        }
+      },
+      "required": [
+        "line_ref",
+        "item_code",
+        "description",
+        "quantity",
+        "unit",
+        "unit_price",
+        "amount"
+      ],
+      "title": "Line",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "charges": {
+      "items": {
+        "$ref": "#/$defs/Charge"
+      },
+      "title": "Charges",
+      "type": "array"
+    },
+    "header": {
+      "$ref": "#/$defs/Header"
+    },
+    "instructions_in_document": {
+      "items": {
+        "$ref": "#/$defs/DocumentInstruction"
+      },
+      "title": "Instructions In Document",
+      "type": "array"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "title": "Lines",
+      "type": "array"
+    }
+  },
+  "required": [
+    "header",
+    "lines",
+    "charges",
+    "instructions_in_document"
+  ],
+  "title": "Extraction",
+  "type": "object"
+}

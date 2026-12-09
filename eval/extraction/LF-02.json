@@ -1,0 +1,101 @@
+{
+  "case_id": "LF-02",
+  "format": "pdf",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "WM-PO-24-0193.pdf"
+  ],
+  "header": {
+    "buyer_name": "Whitlock & Marsh LLP",
+    "buyer_account": "WM-20417",
+    "po_number": "WM-PO-24-0193",
+    "po_date": "2026-12-01",
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "bill_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "stated_subtotal": "332.28",
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "NTE-2304",
+      "description": "Legal pad, yellow, 8.5x11.75",
+      "quantity": "4",
+      "unit": "dozen",
+      "unit_price": "15.12",
+      "amount": "60.48"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "FIL-3001",
+      "description": "File folder, letter, manila, 1/3 cut",
+      "quantity": "3",
+      "unit": "box",
+      "unit_price": "13.05",
+      "amount": "39.15"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "BND-4008",
+      "description": "Exhibit tab dividers 1-25",
+      "quantity": "10",
+      "unit": "set",
+      "unit_price": "6.21",
+      "amount": "62.10"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "TON-6001",
+      "description": "Laser toner HT-26 black",
+      "quantity": "2",
+      "unit": "cartridge",
+      "unit_price": "75.60",
+      "amount": "151.20"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "ENV-5001",
+      "description": "#10 envelopes, white, box/500",
+      "quantity": "1",
+      "unit": "box",
+      "unit_price": "19.35",
+      "amount": "19.35"
+    }
+  ],
+  "charges": [
+    {
+      "label": "Freight",
+      "amount": "0.00"
+    },
+    {
+      "label": "Sales tax",
+      "amount": "0.00"
+    }
+  ],
+  "must_pass": []
+}

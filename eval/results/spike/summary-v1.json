@@ -1,0 +1,384 @@
+{
+  "calibrated_caps": {
+    "max_input_tokens": 1988,
+    "max_output_tokens": 4058,
+    "max_prefix_tokens": 3604
+  },
+  "cells": {
+    "claude-haiku-5-5 / low": {
+      "abstain": 276,
+      "abstain_ok": 276,
+      "abstention": 1.0,
+      "cost_max": 0.00276396,
+      "cost_p50": 0.00118758,
+      "cost_p95": 0.0019036375,
+      "cost_total": 0.04478697,
+      "effort": "low",
+      "evidence_failed": 0,
+      "evidence_validity": 1.0,
+      "extra_lines": 0,
+      "false_fills": 0,
+      "field_accuracy": 0.9825396825396825,
+      "fields": 630,
+      "fields_correct": 619,
+      "intakes": 36,
+      "latency_p50": 7.7095,
+      "latency_p95": 13.21175,
+      "malformed_attempts": 4,
+      "model": "claude-haiku-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 35,
+        "rejected_input": 3,
+        "technical_hold": 1
+      },
+      "thinking_tokens_max": 1011,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3003,
+          "p50": 3003.0,
+          "p95": 3003.0,
+          "p99": 3003.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 460.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3381,
+          "p50": 2077.0,
+          "p95": 3381.0,
+          "p99": 3381.0
+        }
+      },
+      "values_checked": 642,
+      "wrong": [
+        "DG-02/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Westside']}",
+        "DG-04/message-1.eml: header.po_number: got missing None, expected 'BHD-PO-1192'",
+        "DG-04/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-1.eml: lines[1].description: got missing None, expected {'contains_all': ['disinfecting wipes']}",
+        "DG-04/message-1.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-04/message-1.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-04/message-1.eml: lines[2].description: got missing None, expected {'contains_all': ['sticky notes']}",
+        "DG-04/message-1.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-04/message-1.eml: lines[2].unit: got missing None, expected 'pack'"
+      ]
+    },
+    "claude-haiku-5-5 / medium": {
+      "abstain": 276,
+      "abstain_ok": 276,
+      "abstention": 1.0,
+      "cost_max": 0.00283613,
+      "cost_p50": 0.00141873,
+      "cost_p95": 0.002583755,
+      "cost_total": 0.05625628,
+      "effort": "medium",
+      "evidence_failed": 0,
+      "evidence_validity": 1.0,
+      "extra_lines": 0,
+      "false_fills": 0,
+      "field_accuracy": 0.9952380952380953,
+      "fields": 630,
+      "fields_correct": 627,
+      "intakes": 36,
+      "latency_p50": 10.05,
+      "latency_p95": 14.619,
+      "malformed_attempts": 0,
+      "model": "claude-haiku-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 36,
+        "rejected_input": 3
+      },
+      "thinking_tokens_max": 1822,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3003,
+          "p50": 3003.0,
+          "p95": 3003.0,
+          "p99": 3003.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 461.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 5281,
+          "p50": 2700.5,
+          "p95": 4776.25,
+          "p99": 5149.749999999999
+        }
+      },
+      "values_checked": 650,
+      "wrong": [
+        "DG-02/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Westside']}",
+        "DG-03/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}"
+      ]
+    },
+    "claude-sonnet-5-5 / low": {
+      "abstain": 276,
+      "abstain_ok": 275,
+      "abstention": 0.9963768115942029,
+      "cost_max": 0.0382023,
+      "cost_p50": 0.02527645,
+      "cost_p95": 0.0381923,
+      "cost_total": 0.877341,
+      "effort": "low",
+      "evidence_failed": 1,
+      "evidence_validity": 0.99822695035461,
+      "extra_lines": 0,
+      "false_fills": 1,
+      "field_accuracy": 0.8841269841269841,
+      "fields": 630,
+      "fields_correct": 557,
+      "intakes": 36,
+      "latency_p50": 11.297,
+      "latency_p95": 15.992,
+      "malformed_attempts": 18,
+      "model": "claude-sonnet-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 28,
+        "rejected_input": 3,
+        "technical_hold": 8
+      },
+      "thinking_tokens_max": 0,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3003,
+          "p50": 3003.0,
+          "p95": 3003.0,
+          "p99": 3003.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 3003,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 1651.6499999999915
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 415.0,
+          "p95": 1591.25,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3459,
+          "p50": 1495.0,
+          "p95": 3214.0,
+          "p99": 3458.55
+        }
+      },
+      "values_checked": 564,
+      "wrong": [
+        "DG-03/message-1.eml: header.po_number: got missing None, expected 'BHD-PO-1188'",
+        "DG-03/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-03/message-1.eml: lines[1].description: got missing None, expected {'contains_all': ['patient bibs']}",
+        "DG-03/message-1.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-03/message-1.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-03/message-1.eml: lines[2].description: got missing None, expected {'contains_all': ['appointment cards']}",
+        "DG-03/message-1.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-03/message-1.eml: lines[2].unit: got missing None, expected 'box'",
+        "DG-03/message-1.eml: lines[3].description: got missing None, expected {'contains_all': ['medium gloves']}",
+        "DG-03/message-1.eml: lines[3].quantity: got missing None, expected '3'",
+        "DG-03/message-1.eml: lines[3].unit: got missing None, expected 'boxes'",
+        "DG-04/message-1.eml: header.po_number: got missing None, expected 'BHD-PO-1192'",
+        "DG-04/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-1.eml: lines[1].description: got missing None, expected {'contains_all': ['disinfecting wipes']}",
+        "DG-04/message-1.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-04/message-1.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-04/message-1.eml: lines[2].description: got missing None, expected {'contains_all': ['sticky notes']}",
+        "DG-04/message-1.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-04/message-1.eml: lines[2].unit: got missing None, expected 'pack'",
+        "DG-04/message-2.eml: header.buyer_name: filled 'Bright Harbor Dental', expected missing",
+        "DG-04/message-2.eml: header.po_number: got missing None, expected 'BHD-PO-1192'",
+        "DG-04/message-2.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-2.eml: lines[1].description: got missing None, expected {'contains_all': ['disinfecting wipes']}",
+        "DG-04/message-2.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-04/message-2.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-04/message-2.eml: lines[2].description: got missing None, expected {'contains_all': ['sticky notes']}",
+        "DG-04/message-2.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-04/message-2.eml: lines[2].unit: got missing None, expected 'pack'"
+      ]
+    },
+    "claude-sonnet-5-5 / medium": {
+      "abstain": 276,
+      "abstain_ok": 275,
+      "abstention": 0.9963768115942029,
+      "cost_max": 0.0382023,
+      "cost_p50": 0.02364645,
+      "cost_p95": 0.0382023,
+      "cost_total": 0.8587255,
+      "effort": "medium",
+      "evidence_failed": 1,
+      "evidence_validity": 0.99822695035461,
+      "extra_lines": 0,
+      "false_fills": 1,
+      "field_accuracy": 0.8841269841269841,
+      "fields": 630,
+      "fields_correct": 557,
+      "intakes": 36,
+      "latency_p50": 11.092,
+      "latency_p95": 16.059,
+      "malformed_attempts": 17,
+      "model": "claude-sonnet-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 28,
+        "rejected_input": 3,
+        "technical_hold": 8
+      },
+      "thinking_tokens_max": 0,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3003,
+          "p50": 3003.0,
+          "p95": 3003.0,
+          "p99": 3003.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 415.0,
+          "p95": 1604.1999999999994,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3459,
+          "p50": 1498.0,
+          "p95": 3263.599999999997,
+          "p99": 3459.0
+        }
+      },
+      "values_checked": 564,
+      "wrong": [
+        "DG-03/message-1.eml: header.po_number: got missing None, expected 'BHD-PO-1188'",
+        "DG-03/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-03/message-1.eml: lines[1].description: got missing None, expected {'contains_all': ['patient bibs']}",
+        "DG-03/message-1.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-03/message-1.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-03/message-1.eml: lines[2].description: got missing None, expected {'contains_all': ['appointment cards']}",
+        "DG-03/message-1.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-03/message-1.eml: lines[2].unit: got missing None, expected 'box'",
+        "DG-03/message-1.eml: lines[3].description: got missing None, expected {'contains_all': ['medium gloves']}",
+        "DG-03/message-1.eml: lines[3].quantity: got missing None, expected '3'",
+        "DG-03/message-1.eml: lines[3].unit: got missing None, expected 'boxes'",
+        "DG-04/message-1.eml: header.po_number: got missing None, expected 'BHD-PO-1192'",
+        "DG-04/message-1.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-1.eml: lines[1].description: got missing None, expected {'contains_all': ['disinfecting wipes']}",
+        "DG-04/message-1.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-04/message-1.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-04/message-1.eml: lines[2].description: got missing None, expected {'contains_all': ['sticky notes']}",
+        "DG-04/message-1.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-04/message-1.eml: lines[2].unit: got missing None, expected 'pack'",
+        "DG-04/message-2.eml: header.buyer_name: filled 'Bright Harbor Dental', expected missing",
+        "DG-04/message-2.eml: header.po_number: got missing None, expected 'BHD-PO-1192'",
+        "DG-04/message-2.eml: header.ship_to: got missing None, expected {'contains_all': ['Harbor Street']}",
+        "DG-04/message-2.eml: lines[1].description: got missing None, expected {'contains_all': ['disinfecting wipes']}",
+        "DG-04/message-2.eml: lines[1].quantity: got missing None, expected '2'",
+        "DG-04/message-2.eml: lines[1].unit: got missing None, expected 'cases'",
+        "DG-04/message-2.eml: lines[2].description: got missing None, expected {'contains_all': ['sticky notes']}",
+        "DG-04/message-2.eml: lines[2].quantity: got missing None, expected '1'",
+        "DG-04/message-2.eml: lines[2].unit: got missing None, expected 'pack'"
+      ]
+    }
+  },
+  "decision": {
+    "chosen": {
+      "effort": "low",
+      "model": "claude-haiku-5-5"
+    },
+    "haiku_vs_baseline": {
+      "low": {
+        "1 must-pass on every repeat": true,
+        "2 evidence validity >= baseline": true,
+        "3 false fills <= baseline": true,
+        "4 abstention >= baseline": true,
+        "5 accuracy >= 98% and within one field of baseline": true,
+        "6 latency p95 <= 60 s": true,
+        "7 cost p95 < baseline": true
+      },
+      "medium": {
+        "1 must-pass on every repeat": true,
+        "2 evidence validity >= baseline": true,
+        "3 false fills <= baseline": true,
+        "4 abstention >= baseline": true,
+        "5 accuracy >= 98% and within one field of baseline": true,
+        "6 latency p95 <= 60 s": true,
+        "7 cost p95 < baseline": true
+      }
+    },
+    "sonnet_baseline": "claude-sonnet-5-5 / medium",
+    "sonnet_low_vs_medium": {
+      "1 must-pass on every repeat": true,
+      "2 evidence validity >= baseline": true,
+      "3 false fills <= baseline": true,
+      "4 abstention >= baseline": true,
+      "5 accuracy >= 98% and within one field of baseline": false,
+      "6 latency p95 <= 60 s": true
+    }
+  },
+  "ledger_total_usd": "1.840184725"
+}

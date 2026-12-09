@@ -1,0 +1,62 @@
+{
+  "case_id": "LF-01",
+  "format": "pdf",
+  "generated_by": "scripts/gen_extraction_gold.py",
+  "artifacts": [
+    "WM-PO-24-0187.pdf"
+  ],
+  "header": {
+    "buyer_name": "Whitlock & Marsh LLP",
+    "buyer_account": "WM-20417",
+    "po_number": "WM-PO-24-0187",
+    "po_date": "2026-11-30",
+    "requested_date": "2026-12-14",
+    "ship_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "bill_to": {
+      "contains_all": [
+        "200 Wharf Street, Suite 1400",
+        "Port Calder, MA 01999"
+      ]
+    },
+    "stated_subtotal": "136.80",
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "PAP-1001",
+      "description": "Copy paper, letter, 20 lb, white",
+      "quantity": "2",
+      "unit": "carton",
+      "unit_price": "54.00",
+      "amount": "108.00"
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": "PEN-2001",
+      "description": "Ballpoint pen, medium, blue, stick",
+      "quantity": "3",
+      "unit": "box",
+      "unit_price": "9.60",
+      "amount": "28.80"
+    }
+  ],
+  "charges": [
+    {
+      "label": "Freight",
+      "amount": "0.00"
+    }
+  ],
+  "must_pass": []
+}

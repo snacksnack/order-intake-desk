@@ -11,15 +11,15 @@ reference baseline `reference/v1`, the seed corpus and split, and the spike prot
 5 and ADR 0009. Approval freezes these. `tests/test_freeze.py` pins the reference manifest and both split manifests
 by SHA-256, and the approving commit is recorded in the change log so the baseline stays retrievable.
 
-**Gate 0 complete (after the spike).** Needs this evidence, none of which exists yet:
+**Gate 0 complete (after the spike).** Needs this evidence:
 
 | Evidence | Owner |
 |---|---|
-| Spike report on the 12 dev cases, 3 repeats per model and effort: field accuracy, evidence validity, false fills and abstentions, must-pass exceptions, latency p50/p95, token distributions, cost per intake p50/p95/max | RC1-742 |
-| Token caps calibrated from that report (p99 + 20%) with the allocation invariant still holding | RC1-742 |
+| Spike report on the 12 dev cases, 3 repeats per model and effort: field accuracy, evidence validity, false fills and abstentions, must-pass exceptions, latency p50/p95, token distributions, cost per intake p50/p95/max | RC1-742: done, `docs/spike/gate0-extraction-spike.md` |
+| Token caps calibrated from that report (p99 + 20%) with the allocation invariant still holding | RC1-742: done, projected per page and per line (ADR 0009 amendment) |
 | ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid |
-| Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742 |
-| Extraction contract schema examples (EX-01) | RC1-742 |
+| Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742: prices verified 2026-12-08; thinking counted in output tokens; Console billing matches the ledger (Reid, 2026-12-08) |
+| Extraction contract schema examples (EX-01) | RC1-742: done, `docs/schemas/` |
 | Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748 |
 | `config/targets.yaml` and `config/model_budget.yaml` moved from proposed to frozen | Reid |
 | Full corpus design (160 dev + 80 held out, categories, layouts) frozen before any held-out run | RC1-751 |
@@ -95,14 +95,14 @@ pre-call guard, and `tests/test_cost.py` checks the allocation. Prices: `config/
 verified against Anthropic's pricing page on 2026-12-08, including cache writes, cache reads and Haiku's
 long-context tier.
 
-- **Models:** Sonnet 5.5 extracts; Haiku 5.5 ranks bounded candidates. Whether Haiku 5.5 can extract is decided by
-  ADR 0009's rule on all the quality criteria, not aggregate accuracy alone.
+- **Models:** Haiku 5.5 at effort medium extracts, chosen by ADR 0009's rule at the spike (Sonnet 5.5 was the
+  starting default and stays the fallback); Haiku 5.5 ranks bounded candidates.
 - **Ceiling:** at most $0.25 per reference-size intake (10 lines, 5 pages), as PRD 2.1 states: one case budget
   covering every run, attempt, retry and cache write for that case. It is a hard cap, not a percentile target.
   Larger intakes scale the case cap by max(1, pages/5, lines/10), up to 10x ($2.50 at 25 pages or 100 lines);
   the scaling is our addition, outside the PRD target, and larger intakes are reported by size band.
-- **Per-call caps (proposed, calibrated at the spike):** extraction prefix 4K, input 20K, output 10K tokens
-  including thinking; ranking prefix 2K, input 10K, output 2K. Input and output caps scale with the intake.
+- **Per-call caps (calibrated at the spike):** extraction prefix 3,800, input 10,000, output 9,600 tokens
+  including thinking; ranking prefix 2K, input 10K, output 2K (uncalibrated until ranking exists). Input and output caps scale with the intake.
 - **Allocation and guard:** a call is sent only if its worst case (prefix billed as a cache write, every token at
   its cap) fits in what remains of the case cap. The ranking pass is reserved at its own worst case. A retry's
   output cap shrinks to fit, and if fewer than 3,000 output tokens fit, the case goes to technical hold. The
@@ -114,8 +114,9 @@ long-context tier.
   3,000 output tokens fit, no call is sent and the case goes to review for manual completion, with the reason
   recorded. How often that happens is a spike
   measurement.
-- **Estimate, not a result:** about $0.08-0.14 per Sonnet attempt for the reference intake, mostly output and
-  thinking tokens.
+- **Measured at the spike:** extraction cost per intake p95 $0.0026 with Haiku 5.5 medium, $0.038 with Sonnet 5.5,
+  on one-page development documents. The earlier $0.08-0.14 Sonnet estimate assumed heavy thinking; Sonnet did
+  not think on this task.
 - **KPIs** (RC1-754; the application's own per-attempt cost record is the source of truth): *cost per intake*, p50
   and p95 tracked for efficiency over a trailing 7 days with at least 20 intakes, and any reference-size intake
   above $0.25 alerting at once as a guard defect; *cost per confirmed order*, total model
@@ -167,3 +168,6 @@ uncertain prior outcome.
   had made it per run); the cost target is a maximum, not a p95. §7 boundary wording matches ADR 0008.
 - 2026-12-08: Gate 0a approved on review of PR #1. Reviewed baseline: ad9e8da681eb70968d3132f78510f8a1ce415faf.
   ADRs 0007 and 0008 accepted; ADR 0009 and `config/targets.yaml` stay Proposed until the RC1-742 spike.
+- 2026-12-08: Gate 0 spike (RC1-742). Extractor Haiku 5.5 at effort medium by ADR 0009's rule; caps calibrated
+  per page and per line (ADR 0009 amendment); `config/model_budget.yaml` at 0.2-spike. Run 1 superseded by a
+  harness fix, kept in `eval/results/spike/`. Awaiting acceptance of ADR 0009.

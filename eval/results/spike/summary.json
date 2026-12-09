@@ -1,0 +1,327 @@
+{
+  "calibrated_caps": {
+    "basis": {
+      "attempts": 36,
+      "input_per_page_p99": 1656.0,
+      "output_intercept": 1326.3,
+      "output_max_residual": 1047.2,
+      "output_per_line": 558.8,
+      "prefix_p99": 3090.0,
+      "reference_intake": {
+        "lines": 10,
+        "pages": 5
+      }
+    },
+    "max_input_tokens": 10000,
+    "max_output_tokens": 9600,
+    "max_prefix_tokens": 3800
+  },
+  "cells": {
+    "claude-haiku-5-5 / low": {
+      "abstain": 276,
+      "abstain_ok": 276,
+      "abstention": 1.0,
+      "cost_max": 0.00231335,
+      "cost_p50": 0.00118645,
+      "cost_p95": 0.001862,
+      "cost_total": 0.0425953,
+      "effort": "low",
+      "evidence_failed": 2,
+      "evidence_validity": 0.9969558599695586,
+      "extra_lines": 0,
+      "false_fills": 0,
+      "field_accuracy": 0.9968253968253968,
+      "fields": 630,
+      "fields_correct": 628,
+      "intakes": 36,
+      "latency_p50": 7.8445,
+      "latency_p95": 13.55625,
+      "malformed_attempts": 0,
+      "model": "claude-haiku-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 36,
+        "rejected_input": 3
+      },
+      "thinking_tokens_max": 1354,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3090,
+          "p50": 3090.0,
+          "p95": 3090.0,
+          "p99": 3090.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 3090,
+          "p50": 0.0,
+          "p95": 772.5,
+          "p99": 3090.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 461.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3523,
+          "p50": 2070.0,
+          "p95": 3331.0,
+          "p99": 3511.45
+        }
+      },
+      "values_checked": 657,
+      "wrong": [
+        "LF-03/WM-PO-24-0196.pdf: header.bill_to: got present 'Whitlock & Marsh LLP, Attn: Accounts Payable, 200 Wharf Street, Suite 1400, Port Calder, MA 01999', expected {'contains_all': ['200 Wharf Street, Suite 1400', 'Port Calder, MA 01999']}"
+      ]
+    },
+    "claude-haiku-5-5 / medium": {
+      "abstain": 276,
+      "abstain_ok": 276,
+      "abstention": 1.0,
+      "cost_max": 0.002738,
+      "cost_p50": 0.0014226,
+      "cost_p95": 0.002587875,
+      "cost_total": 0.0560183,
+      "effort": "medium",
+      "evidence_failed": 0,
+      "evidence_validity": 1.0,
+      "extra_lines": 0,
+      "false_fills": 0,
+      "field_accuracy": 1.0,
+      "fields": 630,
+      "fields_correct": 630,
+      "intakes": 36,
+      "latency_p50": 11.141,
+      "latency_p95": 16.5035,
+      "malformed_attempts": 0,
+      "model": "claude-haiku-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 36,
+        "rejected_input": 3
+      },
+      "thinking_tokens_max": 1614,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3090,
+          "p50": 3090.0,
+          "p95": 3090.0,
+          "p99": 3090.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 3090,
+          "p50": 0.0,
+          "p95": 772.5,
+          "p99": 3090.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 461.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 5083,
+          "p50": 2625.5,
+          "p95": 4782.75,
+          "p99": 5001.799999999999
+        }
+      },
+      "values_checked": 652,
+      "wrong": []
+    },
+    "claude-sonnet-5-5 / low": {
+      "abstain": 276,
+      "abstain_ok": 273,
+      "abstention": 0.9891304347826086,
+      "cost_max": 0.038211,
+      "cost_p50": 0.016449,
+      "cost_p95": 0.038211,
+      "cost_total": 0.73007,
+      "effort": "low",
+      "evidence_failed": 0,
+      "evidence_validity": 1.0,
+      "extra_lines": 0,
+      "false_fills": 3,
+      "field_accuracy": 1.0,
+      "fields": 630,
+      "fields_correct": 630,
+      "intakes": 36,
+      "latency_p50": 8.652000000000001,
+      "latency_p95": 16.27175,
+      "malformed_attempts": 0,
+      "model": "claude-sonnet-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 36,
+        "rejected_input": 3
+      },
+      "thinking_tokens_max": 0,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3090,
+          "p50": 3090.0,
+          "p95": 3090.0,
+          "p99": 3090.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 3090,
+          "p50": 0.0,
+          "p95": 772.5,
+          "p99": 3090.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 461.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3459,
+          "p50": 1505.0,
+          "p95": 3459.0,
+          "p99": 3459.0
+        }
+      },
+      "values_checked": 639,
+      "wrong": [
+        "DG-04/message-2.eml: header.buyer_name: filled 'Dana Whitfield', expected missing"
+      ]
+    },
+    "claude-sonnet-5-5 / medium": {
+      "abstain": 276,
+      "abstain_ok": 273,
+      "abstention": 0.9891304347826086,
+      "cost_max": 0.038211,
+      "cost_p50": 0.016434,
+      "cost_p95": 0.0380835,
+      "cost_total": 0.733829,
+      "effort": "medium",
+      "evidence_failed": 0,
+      "evidence_validity": 1.0,
+      "extra_lines": 0,
+      "false_fills": 3,
+      "field_accuracy": 1.0,
+      "fields": 630,
+      "fields_correct": 630,
+      "intakes": 36,
+      "latency_p50": 8.24,
+      "latency_p95": 16.09825,
+      "malformed_attempts": 1,
+      "model": "claude-sonnet-5-5",
+      "must_pass": {
+        "DG-01:header.po_number": true,
+        "DG-02:lines[1].item_code": true,
+        "DG-02:lines[1].unit": true,
+        "LF-03:lines[1].unit_price": true,
+        "LF-04:Freight": true,
+        "SD-02:header.ship_to": true,
+        "SD-03:FORMULA_IN_REQUIRED_COLUMN": true,
+        "SD-04:lines[2].item_code": true
+      },
+      "must_pass_all": true,
+      "statuses": {
+        "draft": 36,
+        "rejected_input": 3
+      },
+      "thinking_tokens_max": 132,
+      "tokens": {
+        "cache_read_tokens": {
+          "max": 3090,
+          "p50": 3090.0,
+          "p95": 3090.0,
+          "p99": 3090.0
+        },
+        "cache_write_5m_tokens": {
+          "max": 0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "input_tokens": {
+          "max": 1656,
+          "p50": 462.0,
+          "p95": 1656.0,
+          "p99": 1656.0
+        },
+        "output_tokens": {
+          "max": 3459,
+          "p50": 1485.0,
+          "p95": 3445.4,
+          "p99": 3459.0
+        }
+      },
+      "values_checked": 639,
+      "wrong": [
+        "DG-04/message-2.eml: header.buyer_name: filled 'Dana Whitfield', expected missing"
+      ]
+    }
+  },
+  "decision": {
+    "chosen": {
+      "effort": "medium",
+      "model": "claude-haiku-5-5"
+    },
+    "haiku_vs_baseline": {
+      "low": {
+        "1 must-pass on every repeat": true,
+        "2 evidence validity >= baseline": false,
+        "3 false fills <= baseline": true,
+        "4 abstention >= baseline": true,
+        "5 accuracy >= 98% and within one field of baseline": false,
+        "6 latency p95 <= 60 s": true,
+        "7 cost p95 < baseline": true
+      },
+      "medium": {
+        "1 must-pass on every repeat": true,
+        "2 evidence validity >= baseline": true,
+        "3 false fills <= baseline": true,
+        "4 abstention >= baseline": true,
+        "5 accuracy >= 98% and within one field of baseline": true,
+        "6 latency p95 <= 60 s": true,
+        "7 cost p95 < baseline": true
+      }
+    },
+    "sonnet_baseline": "claude-sonnet-5-5 / low",
+    "sonnet_low_vs_medium": {
+      "1 must-pass on every repeat": true,
+      "2 evidence validity >= baseline": true,
+      "3 false fills <= baseline": true,
+      "4 abstention >= baseline": true,
+      "5 accuracy >= 98% and within one field of baseline": true,
+      "6 latency p95 <= 60 s": true
+    }
+  },
+  "ledger_total_usd": "3.426492325"
+}
