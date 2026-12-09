@@ -65,6 +65,11 @@ demo, RC1-757). Identity decisions stay in RC1-761.
      (422 ACCEPTANCE_MISMATCH, with the server's values). The client's price fields are never authority.
    - Validation passes an accepted line only while live facts still equal the bound price. Otherwise the line fails
      PRICE_MISMATCH again, naming both prices.
+   - A quote is read in the unit the document wrote it in, never the unit an instruction changed it to.
+   - **Acceptances are material terms (`terms-2`, review round).** Identity compares each line's accepted binding
+     (customer, SKU, currency, price unit, canonical price) and the quote's own unit. Two cases that differ only in
+     the price they accepted are a possible amendment, never a repeat. `terms-1` missed both: acceptances sat outside
+     the effective draft, and the quote's unit was taken from the order unit.
 6. **Arithmetic boundary (`validate-1.1`).**
    - Document arithmetic (TOTAL_MISMATCH) runs on the source view.
    - An existing arithmetic error stays blocking until an instruction correction addresses that specific amount or
@@ -74,6 +79,11 @@ demo, RC1-757). Identity decisions stay in RC1-761.
    - When a later instruction or a price acceptance makes a correct stated amount or subtotal obsolete, that is a
      warning, never a block.
    - The charge index now appears in the charge exception's key.
+   - **An address selection settles conflicting ship-to evidence (review round).** With a valid address of the
+     customer selected, header.ship_to passes. The conflicting values and the selection are recorded on the check,
+     with a `header.ship_to_selected` warning. The earlier SOURCE_CONFLICT is resolved in history, not erased.
+     Identity treats the ship-to as `selected`, which is not a gap. Other contradictory fields are settled by
+     `set_field`, and a contradictory quote by a price acceptance.
 7. **Atomic batches.**
    - A request applies its corrections in dependency order: customer, address, product, transcription, instruction,
      acceptance.
@@ -103,13 +113,18 @@ demo, RC1-757). Identity decisions stay in RC1-761.
       - `superseded`: the check now gives another key (its scope changed), cannot run because an earlier check failed,
         its line is gone, or it was addressed and kept as a warning.
     - Every event records its *trigger*: `revision`, a new revision since the last recorded report, or `revalidation`,
-      the same revision with new facts. It also records a *cause*:
-      - `correction` only when the revisions in between changed the exception's own scope (its line, field or the
-        customer), with that revision's actor and reason;
-      - `facts` for a fact-reading check (price, stock, freshness) whose scope no reviewer touched;
-      - `dependency` otherwise.
+      the same revision with new facts.
+    - It also records a *cause*, judged from the rule's own inputs and the facts it reads (review round). "Something
+      on this line changed" is not enough: the price rule reads the customer, the line's product, quote, quote unit
+      and acceptance, but not its quantity.
+      - `correction`: a revision changed the rule's inputs and the facts did not change. The revision's actor and
+        reason are recorded.
+      - `facts`: only the facts it read changed, such as an ERP price or stock move. No actor is recorded.
+      - `mixed`: both changed. The revision and the facts before and after are recorded, so neither is blamed alone.
+      - `uncertain`: a fact-reading rule changed with neither change visible.
+      - `dependency`: another rule changed because an upstream check did.
 
-      A stock or price change in the ERP is never attributed to the last reviewer.
+      Each event keeps `why`: the input paths that changed and, when the facts moved, their values before and after.
     - `exception_history_runs` records which report each history step compared with.
     - Identity blockers keep their own history in `case_links` and `case_link_decisions` (append-only, naming both
       revisions; decisions are RC1-761's). The case view merges both into one blocker list marked
@@ -133,7 +148,7 @@ demo, RC1-757). Identity decisions stay in RC1-761.
 ## Measured, no model spend
 - **Unchanged under `validate-1.1`**, as expected and not as evidence for the new paths: the canonical measurement
   in `tests/test_validation.py` (372/372 line values, 21/21 exceptions, 36/36 outcomes) and the identity measurement
-  in `tests/test_identity.py`. Every key without a charge index is byte-identical to `validate-1.0` (tested).
+  in `tests/test_identity.py` (under `terms-2`). Every key without a charge index is byte-identical to `validate-1.0` (tested).
 - **`tests/test_corrections.py` (pure):**
   - *Layers:* the extracted draft is never rewritten. The source view shows transcriptions and the effective view
     shows instructions, each with its prior value and source.
@@ -168,10 +183,22 @@ demo, RC1-757). Identity decisions stay in RC1-761.
     - a correction waits for an approval transaction holding the locks;
     - with facts 296 s old and a 6 s wait on the case row, freshness is judged after the lock (refused);
     - a frozen case takes no correction.
+- **Review round on PR #21:** 8 regressions, each failing on f9649d9 and passing now.
+  - *Accepted prices (pure):* accepting $54 versus $55 is provable and not a repeat. $54 versus $54.0000 is a
+    repeat. "3 box @ $9.60" versus "3 pen @ $9.60" changed to box is not a repeat.
+  - *Accepted prices (through identity reconciliation):* a later case of the same PO accepting $55 stays a
+    `possible_amendment`, with the comparison provable and differing only in `lines`. Accepting $54 becomes a
+    `repeat_content`.
+  - *Ship-to conflict:* a contradictory ship-to blocks until an address is selected, then passes, keeping a warning.
+    In history it is opened (first validation), then resolved by correction.
+  - *Same-line quantity change during a price move:* the price reopens with cause `facts` and no actor.
+  - *Acceptance during a price move to the quote:* the price resolves with cause `mixed`, naming revision 3 and
+    the price before and after.
 - **Mutation checks:** reading `now()` instead of `clock_timestamp()` fails the freshness test. Attributing every
   change to the last revision fails the "not blamed" test.
 
 ## Consequences
+- `terms-2` changes link comparisons. Links already stored keep the version they record.
 - `validate-1.1` changes reports: the arithmetic boundary, price acceptance and charge keys. RC1-747 refuses reports
   under another ruleset, so existing local reports must be revalidated.
 - The corpus has no corrections, so the canonical scores (372/372, 21/21, 36/36) and the identity measurement must stay

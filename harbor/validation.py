@@ -46,7 +46,7 @@ from harbor.money import (
     within_tolerance,
 )
 from harbor.reference import Product, ReferenceSet
-from harbor.resolution import pack_unit, parse_quantity
+from harbor.resolution import parse_quantity, quote_unit
 
 RULESET_VERSION = "validate-1.1"
 BLOCKING, WARNING = "blocking", "warning"
@@ -302,15 +302,23 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
 
     status, _ = _field(header.get("ship_to"))
     address = resolution["customer"].get("ship_to_address_id")
-    if status == "contradictory":
+    # An evidenced address selection settles conflicting ship-to evidence (RC1-746); the conflict stays visible.
+    chosen = next((s for s in reversed(payload.get("selections", [])) if s["kind"] == "address"), None)
+    if status == "contradictory" and not (chosen and customer_id and address == chosen["address_id"]):
         add(Check("header.ship_to", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different ship-to "
                   "addresses", field="ship_to", detail={"values": _candidates(header.get("ship_to"))}))
     elif not customer_id:
         add(Check("header.ship_to", UNKNOWN, BLOCKING, "ADDRESS_UNRESOLVED", "Ship-to needs the customer first",
                   field="ship_to", blocked_by="header.customer"))
     elif address:
+        conflict = {"values": _candidates(header.get("ship_to")), "selected_by": _by(chosen)} \
+            if status == "contradictory" else {}
         add(Check("header.ship_to", PASS, BLOCKING, "ADDRESS_UNRESOLVED", f"Ship-to {address}", field="ship_to",
-                  observed=address, evidence=_evidence(header.get("ship_to"))))
+                  observed=address, evidence=_evidence(header.get("ship_to")), detail=conflict))
+        if conflict:
+            add(Check("header.ship_to_selected", FAIL, WARNING, None,
+                      f"The sources gave different ship-to addresses; {address} was selected in revision "
+                      f"{chosen['revision']}", field="ship_to", detail=conflict))
     else:
         add(Check("header.ship_to", FAIL, BLOCKING, "ADDRESS_UNRESOLVED",
                   "Ship-to is missing or is not one of the customer's approved addresses", field="ship_to",
@@ -375,10 +383,10 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
         s_qty_status, s_qty_text = _field(src.get("quantity"))
         qty = parse_quantity(s_qty_text) if s_qty_status == "present" else None
         s_unit = _field(src.get("unit"))[1]
-        quote_unit = (pack_unit(product, s_unit) if product and s_unit else None) or rl.get("order_unit")
+        q_unit = quote_unit(product, s_unit, rl.get("order_unit"))
 
         price_check, order_line, basis = _price(i, sku, product, rl, base_qty, customer_id, facts, q_status, q_text,
-                                                quote, stated, qty, src, quote_unit, acceptance(payload, i))
+                                                quote, stated, qty, src, q_unit, acceptance(payload, i))
         checks.extend(price_check)
         order_lines.append(order_line)
         doc_lines.append(DocLine(i, qty if qty is not None else Decimal(0),
@@ -511,7 +519,8 @@ def _last(items: list[dict]) -> dict | None:
 
 def _by(c: dict) -> dict:
     """Who changed what, for a report: a correction or a price acceptance."""
-    return {k: c.get(k) for k in ("field", "basis", "value", "unit_price", "revision", "actor", "reason") if k in c}
+    keys = ("field", "basis", "value", "unit_price", "address_id", "revision", "actor", "reason")
+    return {k: c.get(k) for k in keys if k in c}
 
 
 def _confirmed(rule: str, c: dict, order_amount: str | None, *, line: int | None, fld: str) -> Check:

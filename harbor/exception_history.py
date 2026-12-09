@@ -10,9 +10,14 @@ revision. A blocking exception's history is a sequence of events on its stable `
   run because an earlier check failed, its line is gone, or it was addressed and is kept as a warning.
 
 Each event says what triggered the comparison (a new revision, or a revalidation of the same revision with new facts)
-and its cause. The cause is `correction` only when the revisions in between changed this exception's own scope; then
-the revision's actor and reason are recorded. A fact-reading check whose scope no reviewer touched is `facts`: a stock
-or price change in the ERP is never attributed to the last reviewer. Anything else is `dependency`.
+and its cause, judged from the rule's own inputs and the facts it reads, not from "something on this line changed":
+
+- `correction`: a revision in between changed this rule's inputs, and the facts it reads did not change. The
+  revision's actor and reason are recorded.
+- `facts`: only the facts it reads changed (a price or stock move in the ERP, a new observation). No actor.
+- `mixed`: both changed. The revision is recorded, and so are the facts before and after, so neither is blamed alone.
+- `uncertain`: a fact-reading rule changed with neither visible; `dependency`: any other rule whose own inputs did not
+  change (an upstream check changed).
 
 History is a record. Approval reads the report, never this.
 """
@@ -24,27 +29,69 @@ from harbor.corrections import diff
 
 BLOCKING = "blocking"
 OPEN = ("opened", "reopened")
-FACT_RULES = frozenset({"line.price", "stock.available", "facts.freshness", "facts.versions"})
-_HEADER_PATHS = {"po_number": {"header.po_number"}, "requested_date": {"header.requested_date"},
-                 "ship_to": {"header.ship_to", "ship_to_address_id"}, "stated_subtotal": {"header.stated_subtotal"},
-                 "currency": {"header.currency"}, "customer": {"customer"}}
+FACT_RULES = frozenset({"line.price", "stock.available", "facts.freshness", "facts.versions", "line.confirmed_amount",
+                        "order.confirmed_subtotal"})
+_LINE_DOC = ("quantity", "unit", "unit_price", "amount", "product", "price_acceptance")
 
 
 def _lines(e: dict) -> list[int]:
     return list(e.get("lines") or ([e["line"]] if e.get("line") is not None else []))
 
 
-def _touches(changes: list[dict], scope: dict) -> bool:
-    """Did these field changes reach this exception's scope: its lines, its header field, or the customer?"""
-    lines = set(scope["lines"])
-    for c in changes:
-        if c["path"] == "customer":
-            return True
-        if c["line"] is not None and (c["line"] in lines or scope["rule"].startswith("order.")):
-            return True
-        if c["path"] in _HEADER_PATHS.get(scope.get("field") or "", set()):
-            return True
-    return False
+def _inputs(scope: dict):
+    """The review-view paths a rule reads from the revision (ADR 0018). A change elsewhere, even on the same line,
+    did not change this rule's inputs: a quantity change does not reprice a line."""
+    rule, field, lines = scope["rule"], scope.get("field"), set(scope["lines"])
+
+    def line_part(path: str) -> tuple[int | None, str]:
+        parts = path.split(".")
+        return (int(parts[1]), parts[2]) if parts[0] == "lines" else (None, path)
+
+    def reads(path: str) -> bool:
+        line, part = line_part(path)
+        if rule in ("line.price", "line.price_accepted"):
+            return path == "customer" or (line in lines and part in ("product", "unit_price", "unit",
+                                                                     "price_acceptance"))
+        if rule == "line.product":
+            return path == "customer" or (line in lines and part == "product")
+        if rule == "line.quantity":
+            return path == "customer" or (line in lines and part in ("product", "quantity", "unit", "normalized"))
+        if rule in ("line.arithmetic", "line.confirmed_amount"):
+            return line in lines and part in _LINE_DOC
+        if rule == "stock.available":
+            return path == "customer" or (line in lines and part in ("product", "normalized"))
+        if rule.startswith("order."):
+            return path in ("customer", "header.stated_subtotal") or (line is not None and part in _LINE_DOC)
+        if rule == "charges.amount":
+            return path.startswith("charges.")
+        if rule.startswith("facts."):
+            return False
+        if rule == "header.customer":
+            return path == "customer"
+        if rule == "header.ship_to":
+            return path in ("customer", "ship_to_address_id", "header.ship_to")
+        return path == "customer" or path == f"header.{field}" or (line is not None and line in lines)
+    return reads
+
+
+def _facts_seen(report: dict, scope: dict, sku: str | None) -> object:
+    """The facts a fact-reading rule saw in one report, comparable across reports; None for other rules."""
+    rule, lines = scope["rule"], set(scope["lines"])
+    order = {ol["line"]: ol for ol in report["order"]["lines"]}
+    if rule in ("line.price", "line.price_accepted", "line.confirmed_amount"):
+        return [(order[n]["sku"], order[n]["unit_price"], order[n]["price_unit"]) for n in sorted(lines) if n in order]
+    if rule == "order.confirmed_subtotal":
+        return [(ol["sku"], ol["unit_price"], ol["price_unit"]) for ol in report["order"]["lines"]]
+    if rule == "stock.available":
+        return [c["observed"] for c in report["checks"] if c["rule"] == rule and c["sku"] == sku]
+    if rule.startswith("facts."):
+        return [report["facts"].get("observed_at"), report["facts"].get("versions")]
+    return None
+
+
+def _same_skus(a: list, b: list) -> bool:
+    """Price facts are comparable only for the same products: a product change is an input change, not a fact."""
+    return [x[0] for x in a if isinstance(x, tuple | list)] == [x[0] for x in b if isinstance(x, tuple | list)]
 
 
 def _state(conn: psycopg.Connection, case_id: str) -> dict[str, dict]:
@@ -98,17 +145,31 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
             (case_id, prev["revision_id"], head["number"])).fetchall()
         steps = [(newer, diff(older["payload"], newer["payload"])) for older, newer in zip(revs, revs[1:],
                                                                                           strict=False)]
+    before = None if prev is None else conn.execute(
+        "SELECT report FROM validation_reports WHERE id = %s", (prev["report_id"],)).fetchone()["report"]
 
-    def cause(scope: dict) -> dict:
+    def cause(scope: dict, sku: str | None) -> dict:
+        """correction: only a reviewer changed this rule's inputs. facts: only the facts it reads changed. mixed: both,
+        so neither is blamed alone. uncertain: a fact-reading rule changed with neither visible. dependency: an
+        upstream check changed (a non-fact rule whose own inputs did not)."""
         if trigger == "first":
             return {"cause": "first_validation"}
-        if trigger == "revision":
-            touching = [rev for rev, changes in steps if _touches(changes, scope)]
-            if touching:
-                rev = touching[-1]
-                return {"cause": "correction", "caused_by_revision_id": rev["id"], "actor": rev["created_by"],
-                        "reason": rev["reason"]}
-        return {"cause": "facts" if scope["rule"] in FACT_RULES or trigger == "revalidation" else "dependency"}
+        reads = _inputs(scope)
+        touching = [(rev, [c["path"] for c in changes if reads(c["path"])]) for rev, changes in steps]
+        touching = [(rev, paths) for rev, paths in touching if paths]
+        seen_before, seen_now = _facts_seen(before, scope, sku), _facts_seen(report, scope, sku)
+        facts_moved = seen_before is not None and seen_before != seen_now and (
+            not touching or scope["rule"].startswith("facts.") or _same_skus(seen_before, seen_now))
+        detail = {"inputs_changed": sorted({p for _, paths in touching for p in paths})}
+        if facts_moved:
+            detail["facts"] = {"before": seen_before, "after": seen_now}
+        if touching:
+            rev = touching[-1][0]
+            return {"cause": "mixed" if facts_moved else "correction", "caused_by_revision_id": rev["id"],
+                    "actor": rev["created_by"], "reason": rev["reason"], "why": detail}
+        if facts_moved:
+            return {"cause": "facts", "why": detail}
+        return {"cause": "uncertain" if scope["rule"] in FACT_RULES else "dependency", "why": detail}
 
     state = _state(conn, case_id)
     blocking = {e["key"]: e for e in report["exceptions"] if e["severity"] == BLOCKING}
@@ -130,7 +191,7 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
                        "scope": {"rule": last["rule"], "field": last["field"], "lines": last["detail"]["lines"]},
                        "detail": {**detail, "lines": last["detail"]["lines"], "index": last["detail"].get("index")}})
     for ev in events:
-        why = cause(ev["scope"])
+        why = cause(ev["scope"], ev["sku"])
         ev.update(why)
         conn.execute(
             "INSERT INTO exception_events (case_id, report_id, exception_key, event, code, rule, line, field, sku, "
@@ -138,7 +199,7 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (case_id, report_id, ev["key"], ev["event"], ev["code"], ev["rule"], ev["line"], ev["field"], ev["sku"],
              why["cause"], why.get("caused_by_revision_id"), why.get("actor"), why.get("reason"),
-             Jsonb({**ev["detail"], "trigger": trigger})))
+             Jsonb({**ev["detail"], "trigger": trigger, "why": why.get("why", {})})))
     return events
 
 
@@ -162,6 +223,7 @@ def history(conn: psycopg.Connection, case_id: str) -> list[dict]:
                                 "trigger": r["detail"].get("trigger"), "cause": r["cause"],
                                 "caused_by_revision": r["caused_by_revision"], "actor": r["actor"],
                                 "reason": r["reason"], "detail": {k: v for k, v in r["detail"].items()
-                                                                  if k not in ("trigger", "lines", "index")},
+                                                                  if k not in ("trigger", "lines", "index", "why")},
+                                "why": r["detail"].get("why", {}),
                                 "at": r["created_at"].isoformat()})
     return list(out.values())

@@ -30,14 +30,15 @@ CREATE TABLE exception_events (
     line                    integer,
     field                   text,
     sku                     text,
-    cause                   text NOT NULL CHECK (cause IN ('first_validation', 'correction', 'facts', 'dependency')),
+    cause                   text NOT NULL CHECK (cause IN ('first_validation', 'correction', 'facts', 'mixed',
+                                                           'uncertain', 'dependency')),
     caused_by_revision_id   bigint REFERENCES revisions (id),
-    actor                   text,               -- only when a reviewer's correction changed this exception's scope
+    actor                   text,               -- only when a reviewer's revision changed this rule's inputs
     reason                  text,
     detail                  jsonb NOT NULL,
     created_at              timestamptz NOT NULL DEFAULT now(),
     UNIQUE (report_id, exception_key),
-    CHECK ((cause = 'correction') = (caused_by_revision_id IS NOT NULL))
+    CHECK ((cause IN ('correction', 'mixed')) = (caused_by_revision_id IS NOT NULL))
 );
 CREATE INDEX exception_events_by_case ON exception_events (case_id, exception_key, id);
 

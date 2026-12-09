@@ -16,10 +16,12 @@ from harbor.corrections import (
 )
 from harbor.draft_views import effective_view, source_view
 from harbor.hashing import sha256_json
+from harbor.identity import compare, material_terms
 from harbor.reference import load_reference
 from harbor.resolution import SelectionRefused
 from harbor.revisions import build
 from harbor.validation import Facts, PriceFact, SnapshotFacts, exception_key, validate
+from tests.test_extraction import F
 from tests.test_validation import draft, line
 
 ART = "ab" * 32
@@ -337,3 +339,57 @@ def test_diff_names_the_changed_fields(ref):
     q = next(c for c in diff(p, p2) if c["path"] == "lines.1.quantity")
     assert (q["line"], q["before"]["value"], q["after"]["value"], q["after"]["source"]) == (1, "2", "3",
                                                                                             "instruction@r2")
+
+
+# --- review round on PR #21 ------------------------------------------------------------------------------------------
+
+def _accepted(price):
+    return {"line": 1, "customer_id": "CUS-1001", "sku": "PAP-1001", "currency": "USD", "price_unit": "carton",
+            "unit_price": price, "reason": "r", "evidence": NOTE, "revision": 2, "actor": "okta:r"}
+
+
+def test_accepted_prices_are_material_terms(ref):
+    """[P1] Two revisions that differ only in the accepted price are not the same order."""
+    d = draft(line("PAP-1001", "2", "carton", "$50.00"))
+    a = material_terms(payload_of(ref, d, acceptances=[_accepted("54.00")]))
+    b = material_terms(payload_of(ref, d, acceptances=[_accepted("55.00")]))
+    same = material_terms(payload_of(ref, d, acceptances=[_accepted("54.0000")]))
+    assert compare(a, b)["provable"] and not compare(a, b)["repeat"] and compare(a, b)["differs"] == ["lines"]
+    assert compare(a, same)["repeat"]
+    assert not compare(a, material_terms(payload_of(ref, d)))["repeat"]      # accepted versus not accepted
+
+
+def test_the_quote_unit_is_the_unit_the_document_wrote(ref):
+    """[P1] '3 box @ $9.60' and '3 pen @ $9.60' changed to box by instruction order the same, but quote differently."""
+    boxes = payload_of(ref, draft(line("PEN-2001", "3", "box", "$9.60")))
+    pens = payload_of(ref, draft(line("PEN-2001", "3", "pen", "$9.60")))
+    changed = correct(ref, pens, [set_field("unit", "box", line=1)])
+    assert effective_view(changed)["lines"][0]["unit"]["value"] == "box"
+    result = compare(material_terms(boxes), material_terms(changed))
+    assert result["provable"] and not result["repeat"]
+
+
+def test_an_address_selection_settles_conflicting_ship_to_evidence(ref):
+    """[P2] The conflict blocks until a valid address of the customer is selected with evidence; then it passes, and the
+    conflict stays visible as a warning with the selection that settled it."""
+    ship = F("contradictory", None, [], [{"value": "200 Wharf Street, Port Calder, MA 01999",
+                                          "evidence": [{"segment": "a1.l4", "quote": "200 Wharf Street"}]},
+                                         {"value": "Loading Dock 4", "evidence": [{"segment": "a1.l9",
+                                                                                    "quote": "Loading Dock 4"}]}])
+    d = draft(line("PAP-1001", "2", "carton"))
+    d["header"]["ship_to"] = ship
+    p = payload_of(ref, d)
+    before = validated(ref, p)
+    assert ("SOURCE_CONFLICT", "header.ship_to", None) in blocking(before)
+    assert "header: contradictory" in material_terms(p)["gaps"]
+    mine = ref.customer("CUS-1001").addresses[0].id
+    p2 = correct(ref, p, [{"kind": "select_address", "address_id": mine, "reason": "buyer confirmed the suite",
+                           "evidence": NOTE}])
+    after = validated(ref, p2)
+    assert after.approvable and blocking(after) == []
+    settled = next(c for c in after.checks if c.rule == "header.ship_to")
+    assert settled.outcome == "pass" and settled.detail["selected_by"]["address_id"] == mine
+    assert len(settled.detail["values"]) == 2
+    assert "header.ship_to_selected" in {w["rule"] for w in after.warnings}
+    terms = material_terms(p2)
+    assert terms["terms"]["ship_to"] == ("selected", mine) and terms["gaps"] == []

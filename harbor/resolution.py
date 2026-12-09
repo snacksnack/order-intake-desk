@@ -324,6 +324,12 @@ def parse_quantity(text: str | None) -> Decimal | None:
         return None
 
 
+def quote_unit(product: Product | None, written: str | None, order_unit: str | None) -> str | None:
+    """The unit a line's quoted price is written against: the unit the document wrote, when the product defines it,
+    else the line's order unit (RC1-746). An instruction can change the order unit; it never rewrites the quote."""
+    return (pack_unit(product, written) if product and written else None) or order_unit
+
+
 def pack_unit(product: Product, written: str) -> str | None:
     """The product's packaging unit that a written unit names, or None."""
     for form in (written, singular(written.casefold())):

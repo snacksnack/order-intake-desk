@@ -405,3 +405,115 @@ def test_a_frozen_case_takes_no_correction(client, settings, case):
     r = post(client, case, 1, [pick_pens()])
     assert (r.status_code, r.json()["error"]["code"]) == (409, "CASE_FROZEN")
     assert [x["code"] for x in ready(settings, case, 1).refusals] == ["NOT_REVIEWABLE"]
+
+
+# --- review round on PR #21 ------------------------------------------------------------------------------------------
+
+def drain(settings, facts):
+    with connect(settings.database_url) as conn:
+        conn.autocommit = True
+        while (c := claim(conn)) is not None:
+            process(conn, c, facts)
+
+
+def identity_of(settings, case_id):
+    with connect(settings.database_url) as conn:
+        row = conn.execute("SELECT ci.role, c.status, l.kind, l.detail FROM case_identities ci "
+                           "JOIN cases c ON c.id = ci.case_id LEFT JOIN LATERAL (SELECT kind, detail FROM case_links "
+                           "WHERE case_id = ci.case_id ORDER BY id DESC LIMIT 1) l ON true WHERE ci.case_id = %s",
+                           (case_id,)).fetchone()
+    return row
+
+
+@pytest.mark.parametrize("price, kind, role", [("54.00", "repeat_content", "repeat"),
+                                               ("55.00", "possible_amendment", "linked")])
+def test_an_accepted_price_decides_repeat_or_amendment_through_reconciliation(client, settings, store, case, price,
+                                                                             kind, role):
+    """[P1] Two cases of one PO that differ only in the accepted price: an amendment, never a repeat."""
+    po = view(client, case)["identity"]["po_original"]
+    later = paste(client, text_for(po))
+    assert work_one(settings, store, stub(response(order(po))), BUDGET, SNAPSHOT)
+    assert identity_of(settings, later)["role"] == "linked"     # an ambiguous line: not provable yet
+    live = Live()
+    drain(settings, live)
+    assert post(client, case, 1, [pick_pens()]).status_code == 201
+    drain(settings, live)
+    assert post(client, case, 2, [accept_paper()]).status_code == 201
+    drain(settings, live)
+    assert post(client, later, 1, [pick_pens()]).status_code == 201
+    assert identity_of(settings, later)["kind"] == "possible_amendment"   # accepted on one side only
+    live.prices["PAP-1001"] = PriceFact("carton", Decimal(price))
+    rv = client.post(f"/api/cases/{later}/revalidate", json={"revision": 2})
+    assert rv.status_code == 202, rv.text
+    drain(settings, live)
+    assert post(client, later, 2, [{**accept_paper(), "price": price}]).status_code == 201
+    ident = identity_of(settings, later)
+    assert (ident["kind"], ident["role"]) == (kind, role)
+    if kind == "possible_amendment":
+        cmp = ident["detail"]["comparison"]
+        assert ident["status"] == "draft_ready" and cmp["provable"] and cmp["differs"] == ["lines"]
+        assert ident["detail"]["terms_version"] == "terms-2"
+
+
+def test_a_settled_ship_to_conflict_stays_in_history(client, settings, store):
+    """[P2] An address selection resolves the conflict; the conflict's history keeps its opening."""
+    po = f"WM-{uuid.uuid4().hex[:8]}"
+    text = text_for(po) + "Deliver to: Loading Dock 4\n"
+    body = order(po)
+    body["header"]["ship_to"] = F("contradictory", None, [], [
+        {"value": SHIP, "evidence": [ev("a1.l4", f"Ship to: {SHIP}")]},
+        {"value": "Loading Dock 4", "evidence": [ev("a1.l7", "Deliver to: Loading Dock 4")]}])
+    case_id = paste(client, text)
+    assert work_one(settings, store, stub(response(body)), BUDGET, SNAPSHOT)
+    live = Live()
+    drain(settings, live)
+    assert ("SOURCE_CONFLICT", None) in {(b["code"], b["line"]) for b in view(client, case_id)["blockers"]}
+    address = {"kind": "select_address", "address_id": "ADR-1001-01", "reason": "buyer confirmed Suite 1400",
+               "evidence": NOTE}
+    assert view(client, case_id)["revision"]["resolution"]["customer"]["customer_id"] == "CUS-1001"
+    r = post(client, case_id, 1, [address])
+    assert r.status_code == 201, r.text
+    drain(settings, live)
+    hist = {h["code"]: h for h in view(client, case_id)["exception_history"]}
+    conflict = hist["SOURCE_CONFLICT"]
+    assert conflict["status"] == "resolved"
+    assert [(e["event"], e["cause"]) for e in conflict["events"]] == [("opened", "first_validation"),
+                                                                    ("resolved", "correction")]
+    assert not any(b["code"] == "SOURCE_CONFLICT" for b in view(client, case_id)["blockers"])
+
+
+def test_a_same_line_change_does_not_take_the_blame_for_a_price_move(client, settings, case):
+    """[P3] Line 2's quantity changes while the ERP moves line 2's price: the price reopens because of the facts."""
+    live = Live()
+    drain(settings, live)
+    assert post(client, case, 1, [pick_pens()]).status_code == 201
+    drain(settings, live)
+    assert post(client, case, 2, [accept_paper()]).status_code == 201
+    drain(settings, live)
+    live.prices["PAP-1001"] = PriceFact("carton", Decimal("56.00"))
+    qty = {"kind": "set_field", "basis": "instruction", "line": 2, "field": "quantity", "value": "3",
+           "reason": "buyer wants a third carton", "evidence": NOTE}
+    assert post(client, case, 3, [qty]).status_code == 201
+    drain(settings, live)
+    price = next(h for h in view(client, case)["exception_history"] if h["code"] == "PRICE_MISMATCH")
+    last = price["events"][-1]
+    assert (last["event"], last["cause"], last["actor"]) == ("reopened", "facts", None)
+    assert last["why"]["facts"]["after"] == [["PAP-1001", "56.00", "carton"]]
+
+
+def test_a_reviewer_change_and_a_price_move_together_are_mixed(client, settings, case):
+    """[P3] The reviewer accepts $54 while the ERP moves to the quoted $50: both changed the rule's inputs."""
+    live = Live()
+    drain(settings, live)
+    assert post(client, case, 1, [pick_pens()]).status_code == 201
+    drain(settings, live)
+    assert post(client, case, 2, [accept_paper()]).status_code == 201
+    live.prices["PAP-1001"] = PriceFact("carton", Decimal("50.00"))
+    drain(settings, live)
+    price = next(h for h in view(client, case)["exception_history"] if h["code"] == "PRICE_MISMATCH")
+    last = price["events"][-1]
+    assert (last["event"], last["cause"], last["actor"], last["caused_by_revision"]) == (
+        "resolved", "mixed", "dev:local", 3)
+    assert last["why"]["inputs_changed"] == ["lines.2.price_acceptance"]
+    assert last["why"]["facts"] == {"before": [["PAP-1001", "54.00", "carton"]],
+                                    "after": [["PAP-1001", "50.00", "carton"]]}
