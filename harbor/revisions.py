@@ -66,14 +66,22 @@ def _insert(conn: psycopg.Connection, *, case_id: str, number: int, parent_id: i
          Jsonb(source_set), Jsonb(rule_versions), actor, reason)).fetchone()
 
 
+def enqueue_validation(conn: psycopg.Connection, case_id: str, revision_id: int) -> None:
+    """Inside the transaction that wrote the revision: queue its validation (RC1-744). One job per revision."""
+    conn.execute("INSERT INTO jobs (case_id, kind, revision_id) VALUES (%s, 'validate', %s) "
+                 "ON CONFLICT (revision_id) WHERE kind = 'validate' DO NOTHING", (case_id, revision_id))
+
+
 def create_first(conn: psycopg.Connection, *, case_id: str, extraction_result_id: int, draft: dict,
                  extraction_versions: dict, source_set: dict, sender_addresses: list[str] = ()) -> dict:
     """Inside the worker's outcome transaction: revision 1, the resolved draft."""
     ref = reference()
     built = build(ref, draft, list(sender_addresses), [])
-    return _insert(conn, case_id=case_id, number=1, parent_id=None, extraction_result_id=extraction_result_id,
-                   kind="resolved_draft", built=built, source_set=source_set,
-                   rule_versions=_rule_versions(ref, extraction_versions), actor=SERVICE_ACTOR, reason=None)
+    row = _insert(conn, case_id=case_id, number=1, parent_id=None, extraction_result_id=extraction_result_id,
+                  kind="resolved_draft", built=built, source_set=source_set,
+                  rule_versions=_rule_versions(ref, extraction_versions), actor=SERVICE_ACTOR, reason=None)
+    enqueue_validation(conn, case_id, row["id"])
+    return row
 
 
 def _choice(raw: dict) -> dict:
@@ -128,5 +136,6 @@ def select(database_url: str, case_id: str, *, expected_revision: int, actor: st
                           reason=choice["reason"])
         except psycopg.errors.UniqueViolation as err:
             raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.") from err
+        enqueue_validation(conn, case_id, row["id"])
     return {"number": row["number"], "payload_sha256": row["payload_sha256"].strip(),
             "resolution": built.resolution.to_json()}

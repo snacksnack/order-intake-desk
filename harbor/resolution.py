@@ -29,7 +29,7 @@ from decimal import Decimal, InvalidOperation
 from harbor.reference import Customer, Product, ReferenceSet, normalize_text
 from harbor.units import QuantityError, normalize
 
-RESOLVER_VERSION = "resolve-0.1"
+RESOLVER_VERSION = "resolve-0.2"
 MAX_CANDIDATES = 8
 MIN_WORDS_FOR_TEXT_MATCH = 2
 
@@ -137,11 +137,15 @@ class Resolution:
 # --- customer ------------------------------------------------------------------------------------------------------
 
 def _address_match(cust: Customer, ship_to: str) -> list[str]:
-    """Address ids of cust that the ship-to text names: its ship-to code, or all words of its label."""
+    """Address ids of cust that the ship-to text names: its ship-to code, its street line with its postal code,
+    or all words of its label."""
     text_words = content_words(ship_to)
     hits = []
     for adr in cust.addresses:
         if adr.ship_to_ref and _phrase_in(adr.ship_to_ref, ship_to):
+            hits.append(adr.id)
+            continue
+        if _phrase_in(adr.lines[-1], ship_to) and _phrase_in(adr.postal_code, ship_to):
             hits.append(adr.id)
             continue
         label = content_words(adr.label) - {"office"}

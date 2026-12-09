@@ -31,6 +31,7 @@ import anthropic
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor import validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.db import connect
 from harbor.extraction.extract import AttemptRecord, ExtractionOutcome, extract
@@ -41,6 +42,7 @@ from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segmen
 from harbor.revisions import create_first, reference
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
+from harbor.validation import FactsSource, SnapshotFacts
 
 log = logging.getLogger("harbor.worker")
 
@@ -287,13 +289,18 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
     return outcome.status
 
 
-def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, hook: Hook | None = None) -> bool:
-    """Claim and process one job. Returns False when the queue is empty."""
+def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, hook: Hook | None = None,
+             facts: FactsSource | None = None) -> bool:
+    """Claim and process one job: an extraction first, else a validation. Returns False when both queues are empty.
+
+    Until RC1-759 reads live ERP facts, validation uses the reference snapshot, which is never fresh: every report
+    the worker writes is VALIDATION_STALE, so nothing is approvable on snapshot facts.
+    """
     with connect(settings.database_url) as conn:
         conn.autocommit = True   # each step commits on its own; transactions are explicit
         c = claim(conn)
         if c is None:
-            return False
+            return validation_jobs.work_one(conn, facts or SnapshotFacts(reference()))
         try:
             process(conn, store, client, budget, c, hook)
         except StaleLease:
