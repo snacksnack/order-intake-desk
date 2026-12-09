@@ -1,0 +1,173 @@
+"""Sandbox ERP HTTP API (RC1-748). Order API with a service token; admin API with a separate admin token.
+
+    uv run uvicorn --factory sandbox_erp.app:create_app --port 8100
+"""
+
+import hmac
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from sandbox_erp import faults
+from sandbox_erp.contract import CAPABILITIES, OrderPayload
+from sandbox_erp.db import connect
+from sandbox_erp.orders import Result, create_order, lookup_by_external_ref, lookup_by_key
+from sandbox_erp.seed import current_dataset, seed_new_dataset
+from sandbox_erp.settings import SandboxSettings
+
+
+class FaultSpec(BaseModel):
+    kind: str
+    external_ref: str | None = None
+    params: dict = {}
+    times: int = 1
+
+
+def _token_check(expected: str, authorization: str | None) -> None:
+    supplied = (authorization or "").removeprefix("Bearer ")
+    if not expected or not hmac.compare_digest(supplied.encode(), expected.encode()):
+        raise HTTPException(401, {"code": "UNAUTHENTICATED", "message": "A valid token is required."})
+
+
+def create_app(settings: SandboxSettings | None = None) -> FastAPI:
+    settings = settings or SandboxSettings.from_env()
+    app = FastAPI(title="Harbor sandbox ERP", docs_url=None, redoc_url=None, openapi_url=None)
+    db = settings.database_url
+
+    def service(authorization: Annotated[str | None, Header()] = None) -> None:
+        _token_check(settings.api_token, authorization)
+
+    def admin(authorization: Annotated[str | None, Header()] = None) -> None:
+        _token_check(settings.admin_token, authorization)
+
+    def faults_admin(_: Annotated[None, Depends(admin)]) -> None:
+        if not settings.faults_enabled:
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "Fault controls are disabled."})
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        detail = exc.detail if isinstance(exc.detail, dict) else {"code": "ERROR", "message": str(exc.detail)}
+        return JSONResponse(status_code=exc.status_code, content={"error": detail})
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError):
+        problems = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
+        return JSONResponse(status_code=400, content={"error": {
+            "code": "INVALID_REQUEST", "message": "The request does not match the contract. Nothing was created.",
+            "no_order_created": True, "problems": problems}})
+
+    def respond(result: Result) -> JSONResponse:
+        if result.hold_seconds:
+            time.sleep(result.hold_seconds)   # the order is committed; the client should time out first
+        return JSONResponse(status_code=result.status, content=result.body, headers=result.headers)
+
+    # --- reference reads ----------------------------------------------------------------------------------------
+    def dataset_meta(conn) -> dict:
+        return conn.execute("SELECT id AS dataset, reference_version, catalog_version, price_version "
+                            "FROM datasets WHERE retired_at IS NULL").fetchone()
+
+    @app.get("/v1/capabilities")
+    def capabilities(_: Annotated[None, Depends(service)]):
+        with connect(db) as conn:
+            return {**CAPABILITIES, "dataset": current_dataset(conn)}
+
+    @app.get("/v1/customers/{customer_id}")
+    def customer(customer_id: str, _: Annotated[None, Depends(service)]):
+        with connect(db) as conn:
+            meta = dataset_meta(conn)
+            c = conn.execute("SELECT id, account_number, name FROM customers WHERE dataset = %s AND id = %s",
+                             (meta["dataset"], customer_id)).fetchone()
+            if c is None:
+                raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such customer."})
+            addresses = conn.execute("SELECT id, label, lines, city, state, postal_code FROM addresses "
+                                     "WHERE dataset = %s AND customer_id = %s ORDER BY id",
+                                     (meta["dataset"], customer_id)).fetchall()
+            return {**meta, "customer": {**c, "addresses": addresses}}
+
+    @app.get("/v1/products/{sku}")
+    def product(sku: str, _: Annotated[None, Depends(service)]):
+        with connect(db) as conn:
+            meta = dataset_meta(conn)
+            p = conn.execute("SELECT sku, description, status, base_unit, price_unit, price_unit_size, packaging "
+                             "FROM products WHERE dataset = %s AND sku = %s", (meta["dataset"], sku)).fetchone()
+            if p is None:
+                raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such product."})
+            return {**meta, "product": p}
+
+    @app.get("/v1/prices/{customer_id}")
+    def prices(customer_id: str, _: Annotated[None, Depends(service)]):
+        with connect(db) as conn:
+            meta = dataset_meta(conn)
+            rows = conn.execute("SELECT sku, price_unit, unit_price::text, updated_at FROM prices "
+                                "WHERE dataset = %s AND customer_id = %s ORDER BY sku",
+                                (meta["dataset"], customer_id)).fetchall()
+            return {**meta, "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "prices": [{**r, "updated_at": r["updated_at"].isoformat()} for r in rows]}
+
+    @app.get("/v1/inventory")
+    def inventory(_: Annotated[None, Depends(service)], sku: str | None = None):
+        with connect(db) as conn:
+            meta = dataset_meta(conn)
+            rows = conn.execute("SELECT sku, on_hand, reserved, on_hand - reserved AS available FROM stock "
+                                "WHERE dataset = %s AND (%s::text IS NULL OR sku = %s) ORDER BY sku",
+                                (meta["dataset"], sku, sku)).fetchall()
+            return {**meta, "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "levels": rows}
+
+    # --- orders -------------------------------------------------------------------------------------------------
+    @app.post("/v1/orders")
+    def create(payload: OrderPayload, _: Annotated[None, Depends(service)],
+               idempotency_key: Annotated[str | None, Header()] = None):
+        if not idempotency_key or not 8 <= len(idempotency_key) <= 200:
+            raise HTTPException(400, {"code": "IDEMPOTENCY_KEY_REQUIRED", "no_order_created": True,
+                                      "message": "Send an Idempotency-Key header (8-200 characters)."})
+        if settings.faults_enabled:
+            with connect(db, autocommit=True) as conn:
+                special = faults.take_special(conn, payload.external_ref)
+            if special is not None:   # the same request processed twice at once: one order, one replay
+                with ThreadPoolExecutor(2) as pool:
+                    both = list(pool.map(lambda _: create_order(db, payload, idempotency_key, False), range(2)))
+                with connect(db, autocommit=True) as conn:
+                    faults.log(conn, special, payload.external_ref,
+                               {"results": [{"status": r.status, "order_id": r.body.get("order_id")} for r in both]})
+                return respond(both[0])
+        return respond(create_order(db, payload, idempotency_key, settings.faults_enabled))
+
+    @app.get("/v1/orders")
+    def lookup(external_ref: str, dataset: str, _: Annotated[None, Depends(service)]):
+        return respond(lookup_by_external_ref(db, dataset, external_ref))
+
+    @app.get("/v1/idempotency/{key}")
+    def by_key(key: str, dataset: str, _: Annotated[None, Depends(service)]):
+        return respond(lookup_by_key(db, dataset, key))
+
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    # --- admin --------------------------------------------------------------------------------------------------
+    @app.post("/admin/reset")
+    def reset(_: Annotated[None, Depends(admin)]):
+        """Retire the current dataset and seed a new one. Requests naming the old dataset are refused."""
+        with connect(db, autocommit=True) as conn:
+            return {"dataset": seed_new_dataset(conn)}
+
+    @app.post("/admin/faults")
+    def arm(spec: FaultSpec, _: Annotated[None, Depends(faults_admin)]):
+        with connect(db, autocommit=True) as conn:
+            try:
+                fault_id = faults.arm(conn, spec.kind, spec.external_ref, spec.params, spec.times)
+            except ValueError as exc:
+                raise HTTPException(400, {"code": "UNKNOWN_FAULT", "message": str(exc)}) from exc
+        return {"fault_id": fault_id}
+
+    @app.get("/admin/fault-events")
+    def fault_events(_: Annotated[None, Depends(faults_admin)]):
+        with connect(db) as conn:
+            return {"events": faults.events(conn)}
+
+    return app

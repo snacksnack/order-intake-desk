@@ -1,0 +1,98 @@
+# Sandbox ERP adapter contract (v1.0)
+
+The destination the order desk submits to (PRD section 12, RC1-748, ADRs 0005 and 0012). Synthetic: every order
+lands in a test dataset of Harbor Office Supply. Code: `sandbox_erp/` (service), `harbor/erp.py` (adapter).
+Tests: `tests/integration/test_sandbox_erp.py`.
+
+## Capabilities
+
+`GET /v1/capabilities` declares what the destination guarantees. The adapter refuses a destination missing any of
+the first four; a weaker connector needs its own design review before activation (12.1).
+
+| Capability | Meaning |
+|---|---|
+| `durable_idempotency` | A key's result (order or rejection) is stored in the same transaction as the order |
+| `authoritative_lookup` | Lookup by external reference or by key returns the stored receipt |
+| `atomic_acceptance` | Terms, stock, reservation, order and receipt commit together or not at all |
+| `structured_no_create_rejection` | A business rejection states that no order and no reservation exist |
+| `lookup_consistency` | `read_your_writes`; the delay-lookup fault simulates a lagging lookup |
+| `compared_fields` | The fields checked against current facts (below) |
+
+## Endpoints
+
+Order API: `Authorization: Bearer <service token>`. Admin API: a separate admin token.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /v1/customers/{id}`, `/v1/products/{sku}`, `/v1/prices/{customer_id}`, `/v1/inventory?sku=` | Reference reads, with dataset and versions |
+| `POST /v1/orders` + `Idempotency-Key` | Create an order |
+| `GET /v1/orders?dataset=&external_ref=` | Lookup by external reference |
+| `GET /v1/idempotency/{key}?dataset=` | The stored result for a key |
+| `POST /admin/reset` | Retire the dataset and seed a new one |
+| `POST /admin/faults`, `GET /admin/fault-events` | Fault injection and its ground truth (only if enabled) |
+
+## Payload (`order-1.0`, SU-02)
+
+`schema_version`, `dataset`, `external_ref` (stable logical order reference), `customer_id`, `po_reference`
+{original, normalized}, `ship_to` {address_id, lines, city, state, postal_code}, `requested_date` (key required,
+may be null), `currency`, `lines` [{line_ref, sku, unit, quantity, base_quantity, price_unit, unit_price, amount}],
+`subtotal`, `traceability` {case_id, revision, approval_id}.
+
+Decimals are canonical strings: amounts `0.00`, unit prices two to four places with no trailing zero past the
+cent, quantities without trailing zeros. The payload hash is SHA-256 over sorted-key compact JSON, so a retry is
+byte-equivalent. A non-canonical or malformed payload is refused with 400 `INVALID_REQUEST` and nothing is created.
+
+## Compared fields (SU-04)
+
+Checked against current facts inside the create transaction: customer, ship-to address belongs to the customer,
+currency (USD), and per line: SKU exists and is active, unit is a sold pack, `quantity x pack size =
+base_quantity` (fractional packs only where allowed), price unit, unit price equals the customer's current price,
+`amount = round_half_up(unit_price x base_quantity / price_unit_size)`; then subtotal equals the sum of line
+amounts, and stock for each SKU's total across lines is available. Descriptions and other catalog fields are not
+compared, so unrelated catalog changes do not reject an otherwise identical order.
+
+## Results
+
+| HTTP | Adapter class | Guarantee |
+|---|---|---|
+| 201 | CREATED | Order committed; receipt follows. Verify it before trusting it (SU-05) |
+| 200 + `replayed` | CREATED or REJECTED | Same key and payload: the original result |
+| 422 | REJECTED | `no_order_created` and `no_stock_reserved`, with `reasons` [{code, field, line_ref, expected, received}] |
+| 409 `IDEMPOTENCY_CONFLICT` | CONFLICT | Same key, different payload. Nothing created |
+| 409 `EXTERNAL_REFERENCE_EXISTS` | CONFLICT | Another key already created this external reference; returns its order id |
+| 409 `DATASET_RETIRED` | CONFLICT | The request names a retired dataset. Nothing created |
+| 429 + `Retry-After` | THROTTLED | Nothing created |
+| 400 | INVALID | Contract violation. Nothing created |
+| 5xx, timeout, connection loss, malformed success | UNKNOWN | Outcome unknown: look up by external reference, retry the same key (SU-06) |
+
+Rejection codes: UNKNOWN_CUSTOMER, UNKNOWN_SHIP_TO, UNKNOWN_SKU, DISCONTINUED_SKU, UNIT_NOT_SOLD, FRACTIONAL_PACK,
+BASE_QUANTITY_MISMATCH, PRICE_UNIT_MISMATCH, PRICE_CHANGED, AMOUNT_MISMATCH, SUBTOTAL_MISMATCH, INSUFFICIENT_STOCK,
+CURRENCY_UNSUPPORTED, INJECTED_REJECTION.
+
+A rejection is the key's final result: the same key replays it. A corrected order is sent under a new key with the
+same external reference (SU-07).
+
+## Receipt (SU-05)
+
+`order_id`, `dataset`, `external_ref`, `customer_id`, `payload_sha256`, `accepted` (the business payload as
+stored), `committed_at`, `currency`, `subtotal`, and `lines` [{line_no, line_ref, sku, unit, quantity,
+base_quantity, unit_price, amount}]. `harbor.erp.verify_receipt` checks every field and every line mapping
+against the approved payload; any mismatch means the order is not confirmed.
+
+## Fault injection (12.2)
+
+Off unless `SANDBOX_FAULTS_ENABLED=1`, and admin-token only. Each fault is armed for the next request, or for one
+external reference, and logged with its ground truth when it fires. The order API never exposes that log.
+
+| Kind | Effect |
+|---|---|
+| `reject_before_create` | Structured no-create rejection (`INJECTED_REJECTION`) |
+| `delay_before_commit` | Sleeps inside the transaction before commit |
+| `drop_response_after_commit` | Commits, then holds the response past the client's timeout |
+| `temporary_429` | 429 with `Retry-After`, nothing created |
+| `transient_5xx` | 503 (or the given status), nothing created |
+| `delay_lookup_visibility` | Lookup by external reference returns 404 for N seconds after commit |
+| `mismatched_receipt` | Commits correctly, returns a receipt with a wrong subtotal, a dropped line, a changed quantity or hash |
+| `change_stock` | Lowers on-hand stock just before the atomic check |
+| `change_price` | Changes the customer's price just before the atomic check |
+| `replay_concurrently` | Processes the request twice at once |

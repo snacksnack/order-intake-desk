@@ -27,6 +27,8 @@ harbor/extraction/   extraction contract, prompt, evidence verifier, guarded mod
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, resume a hold, health and readiness
 harbor/worker.py     extraction worker: claim, parse once, reserve spend, extract, persist (ADR 0011)
+harbor/erp.py        destination adapter: classify results by proof, verify receipts (ADR 0012)
+sandbox_erp/         sandbox ERP service with its own database (docs/sandbox-erp-contract.md)
 migrations/          SQL migrations (python -m harbor.db)
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)
 fixtures/            customer-facing documents rendered from the canonical cases, plus the order template
@@ -52,6 +54,8 @@ uv run python -m harbor.db                   # apply migrations
 uv run python -c "import boto3,os; boto3.client('s3', endpoint_url=os.environ['HARBOR_S3_ENDPOINT_URL']).create_bucket(Bucket=os.environ['HARBOR_S3_BUCKET'])"
 uv run uvicorn --factory harbor.api.app:create_app --port 8000
 uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY; --once processes one job
+uv run python -m sandbox_erp.seed           # sandbox ERP: migrate its own database, seed a dataset
+uv run uvicorn --factory sandbox_erp.app:create_app --port 8100   # sandbox ERP
 uv run pytest                                # unit and integration tests (integration needs compose)
 docker build -t order-intake-desk . && uv run python scripts/check_image.py order-intake-desk
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json
