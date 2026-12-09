@@ -21,4 +21,17 @@ jobs:
       - run: uv run python scripts/gen_reference.py --check
       - run: uv run python scripts/render_fixtures.py --check
       - run: uv run python scripts/gen_extraction_gold.py --check
+      # Real Postgres and S3-compatible storage; integration tests fail rather than skip if they are missing.
+      - run: docker compose up -d --wait
       - run: uv run pytest -q
+        env:
+          HARBOR_REQUIRE_INTEGRATION: "1"
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: docker build -t order-intake-desk:ci .
+      # ADR 0008: the image must not contain eval/, scripts/, tests/ or fixtures/.
+      - run: uv run --no-project python scripts/check_image.py order-intake-desk:ci

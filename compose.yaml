@@ -1,0 +1,26 @@
+# Local development and CI services. Credentials here are local-only throwaways, never used outside a laptop or CI.
+# Ports bind to 127.0.0.1 only: these well-known credentials must not be reachable from the network.
+# Both stores keep their data in named volumes, so a restart never strands a case without its original.
+# S3 stand-in: VersityGW (MinIO no longer publishes images). Deployed environments use AWS S3.
+name: order-intake-desk
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: harbor
+      POSTGRES_PASSWORD: harbor-local
+      POSTGRES_DB: harbor
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U harbor -d harbor"]
+      interval: 2s
+      retries: 30
+  s3:
+    image: versity/versitygw:v1.12.0
+    command: ["--access", "harbor", "--secret", "harbor-local-secret", "--port", ":7070", "posix", "/data"]
+    ports: ["127.0.0.1:57070:7070"]
+    volumes: ["s3data:/data"]
+volumes:
+  pgdata:
+  s3data:
