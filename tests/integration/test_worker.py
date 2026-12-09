@@ -248,10 +248,15 @@ def test_killed_before_the_outcome_commits_leaves_no_result_and_recovers(client,
     with connect(settings.database_url) as conn:
         assert conn.execute("SELECT count(*) AS n FROM extraction_results WHERE case_id = %s",
                             (case_id,)).fetchone()["n"] == 0
+        assert conn.execute("SELECT count(*) AS n FROM revisions WHERE case_id = %s",
+                            (case_id,)).fetchone()["n"] == 0   # revision 1 commits with the result or not at all
     assert client.get(f"/api/cases/{case_id}").json()["case"]["status"] == "extracting"
     _expire(settings, case_id)
     work_one(settings, store, stub(response(payload())), BUDGET)
     with connect(settings.database_url) as conn:
         rows = conn.execute("SELECT status FROM extraction_results WHERE case_id = %s", (case_id,)).fetchall()
     assert [r["status"] for r in rows] == ["draft"]
+    with connect(settings.database_url) as conn:
+        assert [r["number"] for r in conn.execute("SELECT number FROM revisions WHERE case_id = %s",
+                                                   (case_id,)).fetchall()] == [1]
     assert [c["state"] for c in calls(settings, case_id)] == ["settled", "settled"]   # both paid calls counted
