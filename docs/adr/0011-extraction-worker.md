@@ -1,6 +1,6 @@
 # 11. Extraction worker: fenced claims, reserved spend, resumable holds
 
-Status: Proposed (RC1-742, 2026-12-08).
+Status: Accepted (RC1-742, 2026-12-08; PR #6, merged 0193cfd).
 
 ## Context
 A queued case (ADR 0010) must become a draft whose facts trace to the original, or a typed hold, without ever
