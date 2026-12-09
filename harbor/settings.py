@@ -1,7 +1,10 @@
 """Runtime configuration from the environment. Names are documented in .env.example; values never live in git."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+ROLES = ("viewer", "reviewer", "approver", "administrator")
+DEFAULT_GROUPS = {role: f"harbor-{role}" for role in ROLES}
 
 
 @dataclass(frozen=True)
@@ -10,14 +13,34 @@ class Settings:
     s3_bucket: str
     s3_region: str
     s3_endpoint_url: str | None   # unset in AWS; set for the local S3 stand-in
-    auth_mode: str                # "dev-local" or anything else (refuse every API call)
+    auth_mode: str                # "okta", "dev-local", or anything else (refuse every API call)
+    scope: str = "harbor"         # the distributor every case and session belongs to (PRD section 4)
+    public_origin: str | None = None          # e.g. https://orders.example; the OIDC redirect URI is built on it
+    oidc_issuer: str | None = None
+    oidc_client_id: str | None = None
+    oidc_client_secret: str | None = field(default=None, repr=False)
+    session_secret: str | None = field(default=None, repr=False)   # signs the short-lived sign-in transaction cookie
+    session_hours: int = 8
+    groups: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_GROUPS))   # role -> Okta group name
+    dev_roles: tuple[str, ...] = ("reviewer",)
 
     @classmethod
     def from_env(cls) -> "Settings":
+        env = os.environ
         return cls(
-            database_url=os.environ["HARBOR_DATABASE_URL"],
-            s3_bucket=os.environ["HARBOR_S3_BUCKET"],
-            s3_region=os.environ.get("HARBOR_S3_REGION", "us-east-1"),
-            s3_endpoint_url=os.environ.get("HARBOR_S3_ENDPOINT_URL") or None,
-            auth_mode=os.environ.get("HARBOR_AUTH_MODE", ""),
+            database_url=env["HARBOR_DATABASE_URL"],
+            s3_bucket=env["HARBOR_S3_BUCKET"],
+            s3_region=env.get("HARBOR_S3_REGION", "us-east-1"),
+            s3_endpoint_url=env.get("HARBOR_S3_ENDPOINT_URL") or None,
+            auth_mode=env.get("HARBOR_AUTH_MODE", ""),
+            scope=env.get("HARBOR_SCOPE", "harbor"),
+            public_origin=(env.get("HARBOR_PUBLIC_ORIGIN") or "").rstrip("/") or None,
+            oidc_issuer=(env.get("HARBOR_OIDC_ISSUER") or "").rstrip("/") or None,
+            oidc_client_id=env.get("HARBOR_OIDC_CLIENT_ID") or None,
+            oidc_client_secret=env.get("HARBOR_OIDC_CLIENT_SECRET") or None,
+            session_secret=env.get("HARBOR_SESSION_SECRET") or None,
+            session_hours=int(env.get("HARBOR_SESSION_HOURS", "8")),
+            groups={role: env.get(f"HARBOR_OKTA_GROUP_{role.upper()}", default)
+                    for role, default in DEFAULT_GROUPS.items()},
+            dev_roles=tuple(r.strip() for r in env.get("HARBOR_DEV_ROLES", "reviewer").split(",") if r.strip()),
         )

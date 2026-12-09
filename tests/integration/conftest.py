@@ -57,9 +57,12 @@ def store(settings):
     return ObjectStore(settings)
 
 
+SAME_ORIGIN = {"Origin": "http://testserver"}   # what a browser sends with a write from this site
+
+
 @pytest.fixture
 def client(settings, store):
-    return TestClient(create_app(settings, store))
+    return TestClient(create_app(settings, store), headers=SAME_ORIGIN)
 
 
 def count(settings, table: str) -> int:

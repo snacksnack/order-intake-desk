@@ -17,7 +17,7 @@ from harbor.hashing import sha256_bytes
 from harbor.intake.service import Limits
 from harbor.settings import Settings
 from harbor.storage import object_key
-from tests.integration.conftest import count
+from tests.integration.conftest import SAME_ORIGIN, count
 
 FIX = Path(__file__).resolve().parent.parent.parent / "fixtures"
 PDF = (FIX / "LF-01" / "WM-PO-24-0187.pdf").read_bytes()
@@ -95,12 +95,12 @@ def test_exception_before_commit_rolls_back_and_the_retry_completes(settings, st
     doc = (FIX / "LF-02" / "WM-PO-24-0193.pdf").read_bytes()
     before = {t: count(settings, t) for t in ("cases", "jobs", "case_artifacts", "intake_requests")}
     k = key()
-    crashing = TestClient(create_app(settings, store, hook=crash), raise_server_exceptions=False)
+    crashing = TestClient(create_app(settings, store, hook=crash), raise_server_exceptions=False, headers=SAME_ORIGIN)
     assert upload(crashing, doc, k=k).status_code == 500
     assert {t: count(settings, t) for t in before} == before  # nothing committed
     assert store.get(object_key(sha256_bytes(doc))) == doc   # the object may exist, unreferenced
 
-    restarted = TestClient(create_app(settings, store))     # a new process, same key
+    restarted = TestClient(create_app(settings, store), headers=SAME_ORIGIN)     # a new process, same key
     r = upload(restarted, doc, k=k)
     assert r.status_code == 201 and r.json()["case"]["jobs"][0]["state"] == "queued"
 
@@ -141,9 +141,10 @@ def test_process_killed_mid_intake_recovers_from_a_separate_process(settings, st
 
 def test_a_committed_case_survives_a_restart(settings, store):
     k = key()
-    first = upload(TestClient(create_app(settings, store)), k=k)
+    first = upload(TestClient(create_app(settings, store), headers=SAME_ORIGIN), k=k)
     case_id = first.json()["case"]["case_id"]
-    fresh = TestClient(create_app(settings, store))  # response lost, client retries against a new process
+    # The response was lost; the client retries against a new process.
+    fresh = TestClient(create_app(settings, store), headers=SAME_ORIGIN)
     assert upload(fresh, k=k).json()["case"]["case_id"] == case_id
     assert fresh.get(f"/api/cases/{case_id}").json()["case"]["artifacts"][0]["sha256"] == sha256_bytes(PDF)
 
@@ -179,7 +180,7 @@ def test_scanned_pdf_is_refused_before_storage(client):
 def test_size_limit_and_missing_key(settings, store):
     app = create_app(settings, store)
     app.state.limits = Limits(max_file_bytes=1000, max_pdf_pages=25)
-    c = TestClient(app)
+    c = TestClient(app, headers=SAME_ORIGIN)
     assert upload(c).json()["error"]["code"] == "FILE_TOO_LARGE"
     r = c.post("/api/intakes", files={"file": ("po.pdf", PDF, "application/pdf")})
     assert r.status_code == 400 and r.json()["error"]["code"] == "IDEMPOTENCY_KEY_REQUIRED"
@@ -189,7 +190,7 @@ def test_size_limit_and_missing_key(settings, store):
 
 def test_auth_fails_closed_when_not_configured(settings, store):
     closed = Settings(**{**settings.__dict__, "auth_mode": ""})
-    c = TestClient(create_app(closed, store))
+    c = TestClient(create_app(closed, store), headers=SAME_ORIGIN)
     assert upload(c).status_code == 401
     assert c.get("/healthz").status_code == 200
 
