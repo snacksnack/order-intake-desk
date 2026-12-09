@@ -1,6 +1,6 @@
 # 17. Repeat deliveries, business identity and amendments
 
-Status: Proposed (RC1-745, 2026-12-09).
+Status: Accepted (RC1-745, 2026-12-09; PR #19 merged c935d1d).
 
 ## Context
 PRD IN-07, AP-05, section 5.4 and AT-14/15: the same order can arrive more than once, a customer can change an order
