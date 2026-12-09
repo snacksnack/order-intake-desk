@@ -1,6 +1,6 @@
 # 13. Sign-in sessions, roles and server-side checks
 
-Status: Proposed (RC1-758, 2026-12-09). Split from RC1-747, which keeps the approval transaction.
+Status: Accepted (RC1-758, 2026-12-09; PR #10, merged b577fd2; live Okta sign-in passed, PR #11 merged 50a38ce). Split from RC1-747, which keeps the approval transaction.
 
 ## Context
 ADR 0002 chose Okta OIDC with groups mapped to the PRD's four capabilities. Until now the API ran on a dev-local
