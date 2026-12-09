@@ -87,7 +87,9 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
             raise _signin_failed(401, "The identity provider returned no verified ID token.")
         roles = roles_from_groups(claims.get("groups"), settings.groups)
         if not roles:
-            log.warning("sign-in refused: subject %s holds no Harbor group", claims["sub"])
+            got = claims.get("groups")
+            log.warning("sign-in refused: subject %s holds no Harbor group (groups claim %s; expected any of %s)",
+                        claims["sub"], "absent" if got is None else repr(got), sorted(settings.groups.values()))
             raise _signin_failed(403, "Your account is not in a Harbor group. Ask an administrator for access.")
         session_token = secrets.token_urlsafe(32)
         now = datetime.now(UTC)

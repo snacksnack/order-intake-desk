@@ -216,10 +216,12 @@ def test_the_issuer_is_pinned_to_configuration_not_to_discovery(app, idp):
     assert r.status_code == 401
 
 
-def test_groups_claim_missing_entirely_means_no_session(app, idp):
+def test_groups_claim_missing_entirely_means_no_session(app, idp, caplog):
     who = user()
     del who["groups"]
-    assert sign_in(browser(app), idp, who).status_code == 403
+    with caplog.at_level("WARNING", logger="harbor.auth"):
+        assert sign_in(browser(app), idp, who).status_code == 403
+    assert any("groups claim absent" in m for m in caplog.messages), caplog.messages
 
 
 def test_forged_state_and_replayed_codes_are_refused(app, idp):
