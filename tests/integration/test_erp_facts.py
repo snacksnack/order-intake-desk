@@ -2,6 +2,7 @@
 stock change made in the ERP is picked up on revalidation and blocks (744's part of AT-25), and an ERP that cannot
 be reached gives an incomplete report with unknown checks, never a pass."""
 
+import uuid
 from dataclasses import replace
 
 import psycopg
@@ -18,12 +19,14 @@ from tests.integration.test_sandbox_erp import ADMIN, API, admin, http, sandbox 
 from tests.integration.test_worker import BUDGET, empty_queue, paste, stub  # noqa: F401  (autouse fixture)
 from tests.test_extraction import F, ev, payload, response
 
-TEXT = ("Whitlock & Marsh LLP\nAccount: WM-20417\nPO Number: WM-7\n"
-        "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999\n"
-        "2 carton PAP-1001 $54.00 $108.00\n")
+
+def text(po: str) -> str:
+    return ("Whitlock & Marsh LLP\nAccount: WM-20417\nPO Number: " + po + "\n"
+            "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999\n"
+            "2 carton PAP-1001 $54.00 $108.00\n")
 
 
-def clean_order():
+def clean_order(po: str = "WM-7"):
     """Everything resolves and reconciles: approvable on fresh facts at the seeded price and stock."""
     def p(value, seg, quote=None):
         return F("present", value, [ev(seg, quote or value)])
@@ -31,7 +34,7 @@ def clean_order():
     body["instructions_in_document"] = []
     body["header"]["buyer_name"] = p("Whitlock & Marsh LLP", "a1.l1")
     body["header"]["buyer_account"] = p("WM-20417", "a1.l2", "Account: WM-20417")
-    body["header"]["po_number"] = p("WM-7", "a1.l3", "PO Number: WM-7")
+    body["header"]["po_number"] = p(po, "a1.l3", f"PO Number: {po}")
     body["header"]["ship_to"] = p("200 Wharf Street, Suite 1400, Port Calder, MA 01999", "a1.l4")
     blank = {k: F() for k in ("line_ref", "item_code", "description", "quantity", "unit", "unit_price", "amount")}
     body["lines"] = [{**blank, "item_code": p("PAP-1001", "a1.l5"), "quantity": p("2", "a1.l5", "2 carton"),
@@ -48,8 +51,9 @@ def facts(sandbox, http):  # noqa: F811
 
 @pytest.fixture
 def case(client, settings, store, facts):
-    case_id = paste(client, TEXT)
-    assert work_one(settings, store, stub(response(clean_order())), BUDGET, facts)   # extraction -> revision 1
+    po = f"WM-{uuid.uuid4().hex[:8]}"   # each test its own PO: the same PO and terms again would be a repeat (RC1-745)
+    case_id = paste(client, text(po))
+    assert work_one(settings, store, stub(response(clean_order(po))), BUDGET, facts)   # extraction -> revision 1
     assert work_one(settings, store, stub(), BUDGET, facts)                           # its validation
     return case_id
 

@@ -28,7 +28,8 @@ def compose():
 
 
 def test_case_and_original_survive_restarting_both_stores(compose, client, store):
-    r = client.post("/api/intakes", files={"file": ("po.pdf", PDF, "application/pdf")},
+    doc = PDF + f"\n% restart {uuid.uuid4()}\n".encode()   # new bytes: a repeat would not be a new case (RC1-745)
+    r = client.post("/api/intakes", files={"file": ("po.pdf", doc, "application/pdf")},
                     headers={"Idempotency-Key": f"restart-{uuid.uuid4()}"})
     assert r.status_code == 201
     case = r.json()["case"]

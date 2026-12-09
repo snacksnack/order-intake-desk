@@ -272,9 +272,14 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
              Jsonb(outcome.extraction.model_dump(mode="json")) if outcome.extraction else None,
              Jsonb(outcome.raw_extraction.model_dump(mode="json")) if outcome.raw_extraction else None,
              Jsonb(_exceptions(outcome)), outcome.values_checked)).fetchone()
+        conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
+                     "WHERE id = %s", (job_state, outcome.hold_reason, c.job_id))
+        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
         if outcome.status == "draft":
             # Revision 1 (RC1-743): the draft resolved against reference data, committed with the result. PDF and
-            # pasted intake carry no sender address, so customer identity rests on the document itself.
+            # pasted intake carry no sender address, so customer identity rests on the document itself. The case row
+            # is locked by the update above, as the identity protocol requires (RC1-745); a proven repeat closes the
+            # case as linked_repeat here.
             artifacts = conn.execute("SELECT artifact_sha256 FROM case_artifacts WHERE case_id = %s "
                                      "ORDER BY position", (c.case_id,)).fetchall()
             create_first(conn, case_id=c.case_id, extraction_result_id=result["id"],
@@ -283,9 +288,6 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
                                               "parser": PARSER_VERSION},
                          source_set={"input_hash": doc.input_hash,
                                      "artifacts": [a["artifact_sha256"].strip() for a in artifacts]})
-        conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
-                     "WHERE id = %s", (job_state, outcome.hold_reason, c.job_id))
-        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
         hook("before_finish_commit")
     log.info("case %s: %s (%s), $%s", c.case_id, outcome.status, outcome.hold_reason, outcome.cost_usd)
     return outcome.status

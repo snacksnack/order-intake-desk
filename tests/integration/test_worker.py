@@ -34,7 +34,11 @@ def empty_queue(settings):
         conn.execute("UPDATE jobs SET state = 'done' WHERE state IN ('queued', 'running')")
 
 
-def paste(client, text=TEXT) -> str:
+def paste(client, text=TEXT, *, unique=True) -> str:
+    """Paste a new case. Tests share one database and identical bytes are a repeat delivery (RC1-745), so by default
+    a last line makes each paste distinct; it comes after every line the stubbed extractions cite."""
+    if unique:
+        text = f"{text.rstrip()}\nIntake reference {uuid.uuid4()}\n"
     r = client.post("/api/intakes/paste", json={"text": text}, headers={"Idempotency-Key": f"w-{uuid.uuid4()}"})
     assert r.status_code == 201, r.text
     return r.json()["case"]["case_id"]
@@ -64,7 +68,7 @@ def calls(settings, case_id):
 
 
 def test_a_queued_case_becomes_a_draft_with_evidence_versions_and_cost(client, settings, store):
-    case_id = paste(client)
+    case_id = paste(client, unique=False)   # the only test that pastes TEXT itself, to check its input hash
     model = stub(response(payload()))
     assert work_one(settings, store, model, BUDGET, SNAPSHOT)
     case = client.get(f"/api/cases/{case_id}").json()["case"]
