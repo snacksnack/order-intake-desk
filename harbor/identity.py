@@ -37,6 +37,8 @@ from dataclasses import dataclass
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.draft_views import effective_view
+from harbor.draft_views import lines as draft_lines
 from harbor.hashing import canonical_json, sha256_json
 from harbor.money import MoneyError, parse_amount, parse_decimal, parse_unit_price
 from harbor.validation import money_text
@@ -88,7 +90,7 @@ def identity_of(scope: str, payload: dict) -> tuple[Key | None, dict]:
     that is plainly present (not missing, ambiguous, contradictory or unverified)."""
     customer = payload["resolution"]["customer"]
     customer_id = customer["customer_id"] if customer["status"] in ("resolved", "selected") else None
-    po = _present(payload["draft"].get("header", {}).get("po_number"))
+    po = _present(effective_view(payload).get("header", {}).get("po_number"))
     parts = {"customer_id": customer_id, "po_original": po,
              "po_normalized": normalize_po(po) if po else None, "po_norm_version": PO_NORM_VERSION}
     if not customer_id or not po:
@@ -128,7 +130,7 @@ def material_terms(payload: dict) -> dict:
       ambiguous, contradictory, unreadable, unverified or unparseable). With any gap, nothing is a proven repeat.
     - `wording`: the original text and evidence, kept for the reviewer and never compared.
     """
-    draft, res = payload["draft"], payload["resolution"]
+    draft, res = effective_view(payload), payload["resolution"]   # the order, corrections applied (ADR 0018)
     header = draft.get("header", {})
     gaps: list[str] = []
     wording: dict = {"header": {}, "lines": [], "charges": []}
@@ -177,7 +179,7 @@ def material_terms(payload: dict) -> dict:
 
     by_line = {ln["line"]: ln for ln in res["lines"]}
     lines = []
-    for i, ln in enumerate(draft.get("lines", []), start=1):
+    for i, ln in draft_lines(draft):
         r = by_line.get(i, {})
         if r.get("status") not in _RESOLVED_LINES or not r.get("sku") or not r.get("order_unit"):
             gaps.append(f"line {i}: product or unit unresolved")

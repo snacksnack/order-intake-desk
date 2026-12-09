@@ -17,11 +17,22 @@ from functools import cache
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.corrections import (
+    CorrectionRefused,
+    apply_batch,
+    case_documents,
+    check_acceptance,
+    diff,
+    order_batch,
+    parse_batch,
+    verify_evidence,
+)
 from harbor.db import connect
+from harbor.draft_views import INSTRUCTION, effective_view
 from harbor.hashing import sha256_json
 from harbor.identity import reconcile, revision_refusal
 from harbor.reference import ReferenceSet, load_reference
-from harbor.resolution import RESOLVER_VERSION, Resolution, SelectionRefused, resolve
+from harbor.resolution import RESOLVER_VERSION, Resolution, SelectionRefused, pack_unit, resolve
 
 SERVICE_ACTOR = "service:worker"
 REFERENCE_VERSION = "v1"
@@ -32,10 +43,16 @@ def reference(version: str = REFERENCE_VERSION) -> ReferenceSet:
     return load_reference(version)
 
 
+MAX_DIFF_REVISIONS = 50
+
+
 class RevisionRefused(Exception):
-    def __init__(self, status: int, code: str, message: str, current: int | None = None):
+    """`current` is the current revision number on a conflict; `detail` is the rest of the error body: for
+    STALE_REVISION the current revision, the revisions written since and a field-level diff (AP-04)."""
+
+    def __init__(self, status: int, code: str, message: str, current: int | None = None, detail: dict | None = None):
         super().__init__(f"{code}: {message}")
-        self.status, self.code, self.message, self.current = status, code, message, current
+        self.status, self.code, self.message, self.current, self.detail = status, code, message, current, detail
 
 
 @dataclass(frozen=True)
@@ -45,10 +62,18 @@ class Built:
     resolution: Resolution
 
 
-def build(ref: ReferenceSet, draft: dict, sender_addresses: list[str], selections: list[dict]) -> Built:
-    resolution = resolve(ref, draft, sender_addresses, selections)
-    payload = {"draft": draft, "sender_addresses": list(sender_addresses), "selections": list(selections),
-               "resolution": resolution.to_json()}
+def build(ref: ReferenceSet, draft: dict, sender_addresses: list[str], selections: list[dict],
+          corrections: list[dict] = (), acceptances: list[dict] = ()) -> Built:
+    """The payload of a revision. `draft` is the extracted draft and is stored unchanged; corrections and price
+    acceptances sit beside it (ADR 0018), and resolution runs on the effective view. The keys are present only when
+    non-empty, so a revision without corrections hashes as before."""
+    payload = {"draft": draft, "sender_addresses": list(sender_addresses), "selections": list(selections)}
+    if corrections:
+        payload["corrections"] = list(corrections)
+    if acceptances:
+        payload["acceptances"] = list(acceptances)
+    resolution = resolve(ref, effective_view(payload), sender_addresses, selections)
+    payload["resolution"] = resolution.to_json()
     return Built(payload, sha256_json(payload), resolution)
 
 
@@ -91,8 +116,7 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
         if head is None or case["status"] != "draft_ready":
             raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to validate.")
         if head["number"] != expected_revision:
-            raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.",
-                                  current=head["number"])
+            raise stale(conn, case_id, expected_revision, head)
         job_id = enqueue_validation(conn, case_id, head["id"], actor)
         queued = job_id is not None
         if not queued:
@@ -135,15 +159,17 @@ def assert_revisable(conn: psycopg.Connection, case_id: str) -> dict:
 
 
 def _choice(raw: dict) -> dict:
-    """Validate the shape of a selection. Evidence and a reason are required (EX-04: recorded evidence)."""
+    """The shape of a single legacy selection (RC1-743). Evidence and a reason are required (EX-04)."""
     kind = raw.get("kind")
     reason, evidence = (str(raw.get(k) or "").strip() for k in ("reason", "evidence"))
     if not reason or not evidence:
         raise RevisionRefused(422, "EVIDENCE_REQUIRED", "A selection needs a reason and supporting evidence.")
     if kind == "customer" and isinstance(raw.get("customer_id"), str):
-        return {"kind": "customer", "customer_id": raw["customer_id"], "reason": reason, "evidence": evidence}
+        return {"kind": "select_customer", "customer_id": raw["customer_id"], "reason": reason,
+                "evidence": [{"note": evidence}]}
     if kind == "product" and isinstance(raw.get("line"), int) and isinstance(raw.get("sku"), str):
-        return {"kind": "product", "line": raw["line"], "sku": raw["sku"], "reason": reason, "evidence": evidence}
+        return {"kind": "select_product", "line": raw["line"], "sku": raw["sku"], "reason": reason,
+                "evidence": [{"note": evidence}]}
     raise RevisionRefused(422, "BAD_SELECTION", "Select a customer (customer_id) or a product (line, sku).")
 
 
@@ -153,37 +179,118 @@ def current(conn: psycopg.Connection, case_id: str) -> dict | None:
                         "ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
 
 
+def _public(rev: dict) -> dict:
+    return {"number": rev["number"], "payload_sha256": rev["payload_sha256"].strip(), "kind": rev["kind"],
+            "created_by": rev["created_by"], "created_at": rev["created_at"].isoformat(), "reason": rev["reason"]}
+
+
+def stale(conn: psycopg.Connection, case_id: str, expected: int, head: dict | None = None) -> RevisionRefused:
+    """409 STALE_REVISION with what the caller needs to redo its work (AP-04): the current revision, the revisions
+    written since the one it looked at, and a field-level diff from that one to the current one, each change
+    attributed to the revision that made it."""
+    head = head or current(conn, case_id)
+    since = conn.execute("SELECT number, kind, payload, payload_sha256, created_by, created_at, reason "
+                         "FROM revisions WHERE case_id = %s AND number >= %s ORDER BY number LIMIT %s",
+                         (case_id, expected, MAX_DIFF_REVISIONS + 1)).fetchall()
+    detail = {"current_revision": _public(head),
+              "since": [_public(r) for r in since if r["number"] > expected], "diff": None}
+    if since and since[0]["number"] == expected and since[-1]["number"] == head["number"]:
+        made_by: dict[str, dict] = {}
+        for older, newer in zip(since, since[1:], strict=False):
+            for change in diff(older["payload"], newer["payload"]):
+                made_by[change["path"]] = {"revision": newer["number"], "actor": newer["created_by"],
+                                           "reason": newer["reason"]}
+        detail["diff"] = [{**change, "changed_by": made_by.get(change["path"])}
+                          for change in diff(since[0]["payload"], head["payload"])]
+    return RevisionRefused(409, "STALE_REVISION", f"Revision {expected} is not current.", current=head["number"],
+                           detail=detail)
+
+
+class _LostRace(Exception):
+    pass
+
+
+def _latest_report(conn: psycopg.Connection, revision_id: int) -> dict | None:
+    row = conn.execute("SELECT report FROM validation_reports WHERE revision_id = %s ORDER BY id DESC LIMIT 1",
+                       (revision_id,)).fetchone()
+    return None if row is None else row["report"]
+
+
+def _check_units(ref: ReferenceSet, built: Built, items: list[dict]) -> None:
+    """An instruction may only name a unit the line's product defines (EX-06). A transcription records what the
+    document says, so its unit is left for the rules to judge."""
+    res_lines = {ln.line: ln for ln in built.resolution.lines}
+    for item in items:
+        if item["kind"] == "set_field" and item["basis"] == INSTRUCTION and item["field"] == "unit":
+            ln = res_lines.get(item["line"])
+            if ln is not None and ln.sku and pack_unit(ref.product(ln.sku), item["value"]) is None:
+                raise RevisionRefused(422, "UNIT_NOT_DEFINED", f"{ln.sku} has no packaging unit {item['value']!r}")
+
+
+def revise(database_url: str, case_id: str, *, expected_revision: int, actor: str, corrections: object) -> dict:
+    """Append one revision recording a batch of evidenced corrections (RC1-746, ADR 0018). The batch succeeds or
+    fails as a whole. The caller names the revision it looked at; if it is no longer current the write is refused
+    with 409 and a diff. Actor and revision number are set here, never by the client."""
+    try:
+        items = order_batch(parse_batch(corrections))
+    except CorrectionRefused as err:
+        raise _refused(err) from err
+    try:
+        with connect(database_url) as conn, conn.transaction():
+            assert_revisable(conn, case_id)
+            head = current(conn, case_id)
+            if head is None:
+                raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to revise.")
+            if head["number"] != expected_revision:
+                raise stale(conn, case_id, expected_revision, head)
+            number = head["number"] + 1
+            try:
+                if any("quote" in ev for item in items for ev in item["evidence"]):
+                    docs = case_documents(conn, case_id)
+                    for item in items:
+                        verify_evidence(docs, item)
+                prices = {}
+                if any(item["kind"] == "accept_authoritative_price" for item in items):
+                    report = _latest_report(conn, head["id"])
+                    for item in items:
+                        if item["kind"] == "accept_authoritative_price":
+                            prices[item["line"]] = check_acceptance(report, item)
+                choices = apply_batch(head["payload"], items, revision=number, actor=actor, accepted_prices=prices)
+            except CorrectionRefused as err:
+                raise _refused(err) from err
+            ref = reference(head["rule_versions"]["reference"])
+            try:
+                built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"],
+                              choices.selections, choices.corrections, choices.acceptances)
+            except SelectionRefused as err:
+                raise RevisionRefused(422, err.code, str(err)) from err
+            _check_units(ref, built, items)
+            kind = "selection" if all(i["kind"].startswith("select_") for i in items) else "correction"
+            versions = {k: v for k, v in head["rule_versions"].items() if not k.startswith(("resolver", "reference"))}
+            try:
+                row = _insert(conn, case_id=case_id, number=number, parent_id=head["id"],
+                              extraction_result_id=head["extraction_result_id"], kind=kind, built=built,
+                              source_set=head["source_set"], rule_versions=_rule_versions(ref, versions),
+                              actor=actor, reason="; ".join(i["reason"] for i in items))
+            except psycopg.errors.UniqueViolation as err:
+                raise _LostRace from err
+            _after_revision(conn, case_id, row["id"], built.payload, actor)
+            job = conn.execute("SELECT id FROM jobs WHERE revision_id = %s AND kind = 'validate' "
+                               "AND state IN ('queued', 'running')", (row["id"],)).fetchone()
+    except _LostRace:
+        # Another writer committed this number first; this transaction is gone, so read the conflict afresh.
+        with connect(database_url) as conn:
+            raise stale(conn, case_id, expected_revision) from None
+    return {"number": row["number"], "kind": kind, "payload_sha256": row["payload_sha256"].strip(),
+            "resolution": built.resolution.to_json(), "validation_job": job["id"] if job else None}
+
+
+def _refused(err: CorrectionRefused) -> RevisionRefused:
+    detail = {k: v for k, v in (("item", err.item), ("detail", err.detail or None)) if v is not None}
+    return RevisionRefused(err.status, err.code, err.message, detail=detail or None)
+
+
 def select(database_url: str, case_id: str, *, expected_revision: int, actor: str, selection: dict) -> dict:
-    """Append a revision recording one case-specific choice. The caller names the revision it looked at; if that
-    is no longer current the write is refused (409) with the current number."""
-    choice = _choice(selection)
-    with connect(database_url) as conn, conn.transaction():
-        assert_revisable(conn, case_id)
-        head = current(conn, case_id)
-        if head is None:
-            raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to revise.")
-        if head["number"] != expected_revision:
-            raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.",
-                                  current=head["number"])
-        prior = head["payload"]["selections"]
-        if choice["kind"] == "customer":
-            # Candidates for every line depend on the customer, so earlier product choices are made again.
-            kept = []
-        else:
-            kept = [s for s in prior if not (s["kind"] == "product" and s["line"] == choice["line"])]
-        ref = reference(head["rule_versions"]["reference"])
-        try:
-            built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"], [*kept, choice])
-        except SelectionRefused as err:
-            raise RevisionRefused(422, err.code, str(err)) from err
-        versions = {k: v for k, v in head["rule_versions"].items() if not k.startswith(("resolver", "reference"))}
-        try:
-            row = _insert(conn, case_id=case_id, number=head["number"] + 1, parent_id=head["id"],
-                          extraction_result_id=head["extraction_result_id"], kind="selection", built=built,
-                          source_set=head["source_set"], rule_versions=_rule_versions(ref, versions), actor=actor,
-                          reason=choice["reason"])
-        except psycopg.errors.UniqueViolation as err:
-            raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.") from err
-        _after_revision(conn, case_id, row["id"], built.payload, actor)
-    return {"number": row["number"], "payload_sha256": row["payload_sha256"].strip(),
-            "resolution": built.resolution.to_json()}
+    """One customer or product choice (RC1-743's interface), written through `revise`."""
+    return revise(database_url, case_id, expected_revision=expected_revision, actor=actor,
+                  corrections=[_choice(selection)])

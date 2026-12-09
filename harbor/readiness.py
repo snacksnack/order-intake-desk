@@ -1,0 +1,87 @@
+"""Is the current revision ready to approve? (RC1-746, ADR 0018; PRD 6.2, AP-02, AP-04.)
+
+RC1-747 calls `approval_readiness` inside its approval transaction, with `lock=True`. The order follows the shared
+protocol (ADR 0017): the case row FOR NO KEY UPDATE, then the identity keys (`identity.blockers(lock=True)`), and only
+then the jobs, the report and the database clock. `clock_timestamp()` is read after the locks, because `now()` is the
+transaction's start and goes stale while waiting for a lock.
+
+Refusals, in order: the case is not draft_ready; the revision is not current; a validation of the current revision is
+pending (queued or running) or none exists yet; the latest report is incomplete, not approvable, or under another
+ruleset; its facts are older than the freshness limit; identity blockers. A pending revalidation refuses approval even
+when an approvable report exists: revalidate takes the same row lock, so no job can slip in after this check.
+
+Authorization and the submission-intent invariants (AP-02, SU-01) are RC1-747's own checks, not this function's.
+"""
+
+from dataclasses import dataclass, field
+
+import psycopg
+
+from harbor.identity import blockers as identity_blockers
+from harbor.revisions import reference
+from harbor.validation import RULESET_VERSION
+
+
+@dataclass
+class Readiness:
+    ready: bool
+    revision: int | None
+    report_id: int | None
+    revalidating: bool
+    refusals: list[dict] = field(default_factory=list)
+    checked_at: str | None = None
+
+    def to_json(self) -> dict:
+        return {"ready": self.ready, "revision": self.revision, "report_id": self.report_id,
+                "revalidating": self.revalidating, "refusals": self.refusals, "checked_at": self.checked_at}
+
+
+def _refusal(code: str, message: str, **detail) -> dict:
+    return {"code": code, "message": message, **({"detail": detail} if detail else {})}
+
+
+def approval_readiness(conn: psycopg.Connection, case_id: str, expected_revision: int | None = None, *,
+                       lock: bool = True) -> Readiness:
+    """`lock=True` inside an approval transaction; `lock=False` for a read-only case view (advisory, may race)."""
+    case = conn.execute("SELECT status FROM cases WHERE id = %s" + (" FOR NO KEY UPDATE" if lock else ""),
+                        (case_id,)).fetchone()
+    if case is None:
+        return Readiness(False, None, None, False, [_refusal("NOT_FOUND", "No such case.")])
+    ident = identity_blockers(conn, case_id, lock=lock)
+    head = conn.execute("SELECT id, number, rule_versions FROM revisions WHERE case_id = %s "
+                        "ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
+    pending = head is not None and conn.execute(
+        "SELECT 1 FROM jobs WHERE revision_id = %s AND kind = 'validate' AND state IN ('queued', 'running')",
+        (head["id"],)).fetchone() is not None
+    report = None if head is None else conn.execute(
+        "SELECT id, complete, approvable, ruleset_version, facts_observed_at FROM validation_reports "
+        "WHERE revision_id = %s ORDER BY id DESC LIMIT 1", (head["id"],)).fetchone()
+    now = conn.execute("SELECT clock_timestamp() AS t").fetchone()["t"]
+    out = Readiness(False, head["number"] if head else None, report["id"] if report else None, pending,
+                    checked_at=now.isoformat())
+    refuse = out.refusals.append
+
+    if case["status"] != "draft_ready" or head is None:
+        refuse(_refusal("NOT_REVIEWABLE", f"The case is {case['status']}; only a draft ready for review can be "
+                                          "approved."))
+        return out
+    if expected_revision is not None and expected_revision != head["number"]:
+        refuse(_refusal("STALE_REVISION", f"Revision {expected_revision} is not current.", current=head["number"]))
+        return out
+    if pending or report is None:
+        refuse(_refusal("VALIDATION_PENDING", "Revalidating: approval waits for the checks on the current revision."))
+    elif not report["complete"] or not report["approvable"] or report["ruleset_version"] != RULESET_VERSION:
+        refuse(_refusal("NOT_APPROVABLE", "The latest validation of this revision does not allow approval.",
+                        complete=report["complete"], approvable=report["approvable"],
+                        ruleset=report["ruleset_version"]))
+    else:
+        limit = int(reference(head["rule_versions"]["reference"]).profile.model_extra["freshness"]
+                    ["max_reference_age_seconds"])
+        age = (now - report["facts_observed_at"]).total_seconds()
+        if age > limit:
+            refuse(_refusal("VALIDATION_STALE", f"The ERP facts are {age:.0f} s old; the limit is {limit} s. "
+                                                "Revalidate, then approve.", age_seconds=round(age), limit=limit))
+    for b in ident:
+        refuse(_refusal(b["code"], b["message"], source="identity", key=b["key"]))
+    out.ready = not out.refusals
+    return out

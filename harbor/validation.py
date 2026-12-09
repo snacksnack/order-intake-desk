@@ -29,6 +29,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Protocol
 
+from harbor.draft_views import acceptance, effective_view, instructions_on, source_view
+from harbor.draft_views import lines as draft_lines
 from harbor.hashing import sha256_json
 from harbor.money import (
     DocLine,
@@ -44,9 +46,9 @@ from harbor.money import (
     within_tolerance,
 )
 from harbor.reference import Product, ReferenceSet
-from harbor.resolution import parse_quantity
+from harbor.resolution import pack_unit, parse_quantity
 
-RULESET_VERSION = "validate-1.0"
+RULESET_VERSION = "validate-1.1"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -127,6 +129,7 @@ class Check:
     evidence: list = dc_field(default_factory=list)
     detail: dict = dc_field(default_factory=dict)
     blocked_by: str | None = None
+    index: int | None = None      # which of several same-scope items (a charge), part of the exception key
 
     @property
     def blocks(self) -> bool:
@@ -134,12 +137,18 @@ class Check:
 
     @property
     def check_id(self) -> str:
-        return ":".join(str(x) for x in (self.rule, self.line, self.field, self.sku) if x is not None)
+        return ":".join(str(x) for x in (self.rule, self.line, self.field, self.sku, self.index) if x is not None)
 
 
-def exception_key(code: str, rule: str, line: int | None, fld: str | None, sku: str | None) -> str:
-    """Stable identity for one blocker: the same problem on the same scope keys the same across runs."""
-    return sha256_json({"code": code, "rule": rule, "line": line, "field": fld, "sku": sku})[:24]
+def exception_key(code: str, rule: str, line: int | None, fld: str | None, sku: str | None,
+                  index: int | None = None) -> str:
+    """Stable identity for one blocker: the same problem on the same scope keys the same across runs. `line` is the
+    stable line ID. `index` tells apart several items of one scope (charges, validate-1.1); it is left out when
+    absent, so every other key is unchanged from validate-1.0."""
+    parts = {"code": code, "rule": rule, "line": line, "field": fld, "sku": sku}
+    if index is not None:
+        parts["index"] = index
+    return sha256_json(parts)[:24]
 
 
 @dataclass
@@ -256,8 +265,10 @@ def _expected_quote(authoritative: Decimal, basis: _Quote, order_pack: int, pric
 # --- the validator ---------------------------------------------------------------------------------------------------
 
 def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datetime) -> Report:
-    """Validate one revision payload (draft + resolution, as stored by harbor.revisions)."""
-    draft, resolution = payload["draft"], payload["resolution"]
+    """Validate one revision payload (as stored by harbor.revisions). The order is the effective view; document
+    arithmetic is checked on the source view (ADR 0018)."""
+    draft, source, resolution = effective_view(payload), source_view(payload), payload["resolution"]
+    source_lines = dict(draft_lines(source))
     header = draft.get("header", {})
     checks: list[Check] = []
     add = checks.append
@@ -324,7 +335,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     skus = sorted({ln["sku"] for ln in resolution["lines"] if ln.get("sku")})
     order_lines: list[dict] = []
     doc_lines: list[DocLine] = []
-    for i, line in enumerate(draft.get("lines", []), start=1):
+    for i, line in draft_lines(draft):
         rl = res_lines[i]
         sku, base_qty = rl.get("sku"), rl.get("base_qty")
         product = ref.product(sku) if sku else None
@@ -355,36 +366,66 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
             add(Check("line.quantity", UNKNOWN, BLOCKING, "INVALID_QUANTITY", "Quantity needs the product first",
                       line=i, field="quantity", blocked_by="line.product"))
 
-        q_status, q_text = _field(line.get("unit_price"))
+        # The quote, the stated amount and the quantity they go with are read as the document states them.
+        src = source_lines[i]
+        q_status, q_text = _field(src.get("unit_price"))
         quote = _parse(q_text, parse_unit_price) if q_status == "present" else None
-        a_status, a_text = _field(line.get("amount"))
+        a_status, a_text = _field(src.get("amount"))
         stated = _parse(a_text, parse_amount) if a_status == "present" else None
-        qty = parse_quantity(qty_text) if qty_status == "present" else None
+        s_qty_status, s_qty_text = _field(src.get("quantity"))
+        qty = parse_quantity(s_qty_text) if s_qty_status == "present" else None
+        s_unit = _field(src.get("unit"))[1]
+        quote_unit = (pack_unit(product, s_unit) if product and s_unit else None) or rl.get("order_unit")
 
         price_check, order_line, basis = _price(i, sku, product, rl, base_qty, customer_id, facts, q_status, q_text,
-                                                quote, stated, qty, line)
+                                                quote, stated, qty, src, quote_unit, acceptance(payload, i))
         checks.extend(price_check)
         order_lines.append(order_line)
         doc_lines.append(DocLine(i, qty if qty is not None else Decimal(0),
                                  quote if qty is not None else None, stated,
                                  basis.qty_unit_size, basis.price_unit_size))
 
-    # --- document arithmetic (TOTAL_MISMATCH, two steps) ---------------------------------------------------------
-    s_status, s_text = _field(header.get("stated_subtotal"))
+    # --- document arithmetic (TOTAL_MISMATCH, two steps) on the source view; the boundary of ADR 0018 ----------------
+    s_status, s_text = _field(source.get("header", {}).get("stated_subtotal"))
     stated_subtotal = _parse(s_text, parse_amount) if s_status == "present" else None
     issues = check_document_arithmetic(doc_lines, stated_subtotal)
     by_line = {x.line: x for x in issues if x.line is not None}
+    amounts = {ol["line"]: ol["line_amount"] for ol in order_lines}
+    changed_lines = set()
     for dl in doc_lines:
         calc = document_line_amount(dl)
+        confirmed = _last(instructions_on(payload, dl.line, {"amount"}))
+        changed = _last(instructions_on(payload, dl.line, {"quantity", "unit"})) or acceptance(payload, dl.line)
+        if confirmed or changed:
+            changed_lines.add(dl.line)
         if dl.line in by_line:
             x = by_line[dl.line]
-            add(Check("line.arithmetic", FAIL, BLOCKING, "TOTAL_MISMATCH",
-                      f"Stated line amount {x.stated} is not quantity x quoted price ({x.calculated})", line=dl.line,
-                      field="amount", observed=format_amount(x.stated), expected=format_amount(x.calculated)))
+            text = f"Stated line amount {x.stated} is not quantity x quoted price ({x.calculated})"
+            if confirmed:
+                # Addressed: the failure stays visible as a warning, with what superseded it.
+                add(Check("line.arithmetic", FAIL, WARNING, "TOTAL_MISMATCH",
+                          f"{text}; superseded by the amount confirmed in revision {confirmed['revision']}",
+                          line=dl.line, field="amount", observed=format_amount(x.stated),
+                          expected=format_amount(x.calculated), detail={"superseded_by": _by(confirmed)}))
+            else:
+                # Never downgraded by an unrelated change: only a correction of this amount addresses it.
+                add(Check("line.arithmetic", FAIL, BLOCKING, "TOTAL_MISMATCH", text, line=dl.line, field="amount",
+                          observed=format_amount(x.stated), expected=format_amount(x.calculated)))
         elif dl.stated_amount is not None and calc is not None:
             add(Check("line.arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "Stated line amount reconciles",
                       line=dl.line, field="amount", observed=format_amount(dl.stated_amount),
                       expected=format_amount(calc)))
+            if changed and not confirmed:
+                add(Check("line.stated_amount_obsolete", FAIL, WARNING, None,
+                          f"The document's amount {format_amount(dl.stated_amount)} was for the order as written; "
+                          f"revision {changed['revision']} changed it", line=dl.line, field="amount",
+                          detail={"changed_by": _by(changed)}))
+        if confirmed:
+            checks.append(_confirmed("line.confirmed_amount", confirmed, amounts.get(dl.line), line=dl.line,
+                                     fld="amount"))
+
+    confirmed_total = _last(instructions_on(payload, None, {"stated_subtotal"}))
+    header_issue = next((x for x in issues if x.line is None), None)
     if s_status == "missing":
         add(Check("order.subtotal_arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "No subtotal stated",
                   field="stated_subtotal"))
@@ -393,21 +434,37 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                   f"Stated subtotal is {s_status if s_status != 'present' else 'not a plain amount'}",
                   field="stated_subtotal", observed=s_text))
     else:
-        header_issue = next((x for x in issues if x.line is None), None)
         verifiable = all(d.stated_amount is not None or document_line_amount(d) is not None for d in doc_lines)
         if header_issue is None:
             add(Check("order.subtotal_arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "Stated subtotal reconciles",
                       field="stated_subtotal", observed=format_amount(stated_subtotal)))
-        elif not verifiable:
-            add(Check("order.subtotal_arithmetic", UNKNOWN, BLOCKING, "TOTAL_MISMATCH",
-                      "A line has neither a price nor an amount, so the stated subtotal cannot be verified",
-                      field="stated_subtotal", observed=format_amount(stated_subtotal)))
+            if changed_lines and not confirmed_total:
+                add(Check("order.stated_subtotal_obsolete", FAIL, WARNING, None,
+                          f"The document's subtotal {format_amount(stated_subtotal)} was for the order as written; "
+                          f"lines {sorted(changed_lines)} changed since", field="stated_subtotal"))
         else:
-            add(Check("order.subtotal_arithmetic", FAIL, BLOCKING, "TOTAL_MISMATCH",
-                      f"Stated subtotal {header_issue.stated} differs from the stated lines "
-                      f"({header_issue.calculated}); look for omitted lines, units or arithmetic",
-                      field="stated_subtotal", observed=format_amount(header_issue.stated),
-                      expected=format_amount(header_issue.calculated)))
+            if not verifiable:
+                outcome, text = UNKNOWN, "A line has neither a price nor an amount, so the stated subtotal cannot be " \
+                                         "verified"
+            else:
+                outcome, text = FAIL, (f"Stated subtotal {header_issue.stated} differs from the stated lines "
+                                       f"({header_issue.calculated}); look for omitted lines, units or arithmetic")
+            if confirmed_total:
+                add(Check("order.subtotal_arithmetic", outcome, WARNING, "TOTAL_MISMATCH",
+                          f"{text}; superseded by the subtotal confirmed in revision {confirmed_total['revision']}",
+                          field="stated_subtotal", observed=format_amount(stated_subtotal),
+                          expected=None if outcome == UNKNOWN else format_amount(header_issue.calculated),
+                          detail={"superseded_by": _by(confirmed_total)}))
+            else:
+                add(Check("order.subtotal_arithmetic", outcome, BLOCKING, "TOTAL_MISMATCH", text,
+                          field="stated_subtotal", observed=format_amount(stated_subtotal),
+                          expected=None if outcome == UNKNOWN else format_amount(header_issue.calculated)))
+    priced = [ol for ol in order_lines if ol.get("line_amount") is not None]
+    total = format_amount(subtotal(Decimal(ol["line_amount"]) for ol in priced)) \
+        if order_lines and len(priced) == len(order_lines) else None
+    if confirmed_total:
+        checks.append(_confirmed("order.confirmed_subtotal", confirmed_total, total, line=None,
+                                 fld="stated_subtotal"))
 
     # --- stock: repeated lines for one SKU are summed, each kept distinct (AT-13) -------------------------------
     by_sku: dict[str, list[dict]] = {}
@@ -436,9 +493,6 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
 
     checks.extend(_freshness(ref, facts, validated_at))
 
-    priced = [ol for ol in order_lines if ol.get("line_amount") is not None]
-    total = format_amount(subtotal(Decimal(ol["line_amount"]) for ol in priced)) \
-        if order_lines and len(priced) == len(order_lines) else None
     order = {"customer_id": customer_id, "po_number": po if _field(header.get("po_number"))[0] == "present" else None,
              "ship_to_address_id": address,
              "requested_date": _field(header.get("requested_date"))[1]
@@ -449,6 +503,28 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                   complete=not facts.errors, approvable=not facts.errors and not any(c.blocks for c in checks),
                   checks=checks,
                   exceptions=exceptions, warnings=warnings, order=order)
+
+
+def _last(items: list[dict]) -> dict | None:
+    return items[-1] if items else None
+
+
+def _by(c: dict) -> dict:
+    """Who changed what, for a report: a correction or a price acceptance."""
+    return {k: c.get(k) for k in ("field", "basis", "value", "unit_price", "revision", "actor", "reason") if k in c}
+
+
+def _confirmed(rule: str, c: dict, order_amount: str | None, *, line: int | None, fld: str) -> Check:
+    """An amount the customer confirmed (an instruction on a stated amount or subtotal) must equal the order's."""
+    value = _parse(c["value"], parse_amount)
+    if order_amount is None or value is None:
+        return Check(rule, UNKNOWN, BLOCKING, "TOTAL_MISMATCH", f"The confirmed amount {c['value']!r} cannot be "
+                     "compared: the order has no calculated amount yet", line=line, field=fld, observed=c["value"])
+    if within_tolerance(value, Decimal(order_amount)):
+        return Check(rule, PASS, BLOCKING, "TOTAL_MISMATCH", f"Confirmed {format_amount(value)} equals the order",
+                     line=line, field=fld, observed=format_amount(value), expected=order_amount)
+    return Check(rule, FAIL, BLOCKING, "TOTAL_MISMATCH", f"Confirmed {format_amount(value)}, but the order comes to "
+                 f"{order_amount}", line=line, field=fld, observed=format_amount(value), expected=order_amount)
 
 
 def _candidates(f: dict | None) -> list[str]:
@@ -492,19 +568,24 @@ def _charge(i: int, charge: dict) -> Check:
     if amount is None:
         return Check("charges.amount", UNKNOWN, BLOCKING, "UNSUPPORTED_TERMS",
                      f"{name}: amount is {status if status != 'present' else 'not a plain amount'}", field="charges",
-                     sku=None, detail=detail, observed=text, evidence=_evidence(charge.get("amount")))
+                     sku=None, index=i, detail=detail, observed=text, evidence=_evidence(charge.get("amount")))
     if amount == 0:
         return Check("charges.amount", PASS, BLOCKING, "UNSUPPORTED_TERMS",
-                     f"{name} {format_amount(amount)}: zero, kept as evidence", field="charges", detail=detail,
+                     f"{name} {format_amount(amount)}: zero, kept as evidence", field="charges", index=i,
+                     detail=detail,
                      observed=format_amount(amount), evidence=_evidence(charge.get("amount")))
     return Check("charges.amount", FAIL, BLOCKING, "UNSUPPORTED_TERMS",
                  f"{name} {format_amount(amount)}: only the merchandise subtotal is supported; obtain a revised "
-                 "request or reject", field="charges", detail={"charge": name, "amount": format_amount(amount)},
+                 "request or reject", field="charges", index=i,
+                 detail={"charge": name, "amount": format_amount(amount)},
                  observed=format_amount(amount), expected="0.00", evidence=_evidence(charge.get("amount")))
 
 
-def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q_text, quote, stated, qty, line
-           ) -> tuple[list[Check], dict, _Quote]:
+def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q_text, quote, stated, qty, line,
+           quote_unit: str | None, accepted: dict | None) -> tuple[list[Check], dict, _Quote]:
+    """Price one line. The quote is read in the unit the document wrote it in (`quote_unit`); the order is always
+    priced at the customer's authoritative price. `accepted` is a reviewer's acceptance of that price in place of a
+    conflicting quote (ADR 0018): it passes only while the live price still equals the price it was bound to."""
     order_line = {"line": i, "sku": sku, "order_unit": rl.get("order_unit"), "order_qty": rl.get("order_qty"),
                   "base_unit": rl.get("base_unit"), "base_qty": base_qty, "quoted_price": q_text,
                   "unit_price": None, "price_unit": None, "price_source": None, "line_amount": None}
@@ -527,14 +608,14 @@ def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q
 
     authoritative = fact.unit_price
     amount = line_amount(authoritative, product.price_unit_size, base_qty)
-    basis = _quote_basis(product, rl["order_unit"], qty, quote, stated, authoritative)
+    basis = _quote_basis(product, quote_unit, qty, quote, stated, authoritative)
     order_line.update(unit_price=format_price(authoritative), price_unit=product.price_unit,
                       line_amount=format_amount(amount))
-    expected_quote = _expected_quote(authoritative, basis, product.pack(rl["order_unit"]).base_units,
+    expected_quote = _expected_quote(authoritative, basis, product.pack(quote_unit).base_units,
                                      product.price_unit_size)
     expected_text = _price_text(expected_quote)
     ev = _evidence(line.get("unit_price"))
-    per = rl["order_unit"] if basis.basis == "order_unit" else product.price_unit
+    per = quote_unit if basis.basis == "order_unit" else product.price_unit
 
     if q_status == "missing":
         order_line["price_source"] = "derived"
@@ -545,6 +626,28 @@ def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q
                       f"System-derived price: {format_price(authoritative)} per {product.price_unit} "
                       "(the customer quoted none)", line=i, field="unit_price", sku=sku,
                       expected=format_price(authoritative))], order_line, basis
+    if accepted is not None and not (quote is not None and _price_matches(quote, expected_quote)):
+        bound = {"customer_id": customer_id, "sku": sku, "currency": "USD", "price_unit": fact.price_unit,
+                 "unit_price": format_price(authoritative)}
+        held = {k: accepted.get(k) for k in bound}
+        if held == bound:
+            order_line["price_source"] = "accepted_authoritative"
+            return [Check("line.price", PASS, BLOCKING, "PRICE_MISMATCH",
+                          f"Quoted {q_text or q_status!r}; the customer's price {format_price(authoritative)} per "
+                          f"{product.price_unit} was accepted in revision {accepted['revision']}", line=i,
+                          field="unit_price", sku=sku, observed=q_text, expected=format_price(authoritative),
+                          evidence=ev, detail={"accepted": _by(accepted)}),
+                    Check("line.price_accepted", FAIL, WARNING, None,
+                          f"Authoritative price {format_price(authoritative)} per {product.price_unit} accepted in "
+                          f"place of the quote {q_text or q_status!r}", line=i, field="unit_price", sku=sku)], \
+                order_line, basis
+        order_line["price_source"] = "authoritative"
+        return [Check("line.price", FAIL, BLOCKING, "PRICE_MISMATCH",
+                      f"The acceptance in revision {accepted['revision']} was for {held['unit_price']} per "
+                      f"{held['price_unit']} ({held['sku']}); the customer's price is now "
+                      f"{format_price(authoritative)} per {fact.price_unit}", line=i, field="unit_price", sku=sku,
+                      observed=held, expected=bound, evidence=ev, detail={"accepted": _by(accepted)})], \
+            order_line, basis
     if q_status == "contradictory":
         order_line["price_source"] = "authoritative"
         return [Check("line.price", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different prices",
@@ -618,12 +721,13 @@ def _exceptions(checks: list[Check]) -> tuple[list[dict], list[dict]]:
         if c.code is None:
             warnings.append({"rule": c.rule, "line": c.line, "field": c.field, "message": c.message})
             continue
-        key = exception_key(c.code, c.rule, c.line, c.field, c.sku)
+        key = exception_key(c.code, c.rule, c.line, c.field, c.sku, c.index)
         if key in seen:
             continue
         seen.add(key)
         exceptions.append({"key": key, "code": c.code, "rule": c.rule, "severity": c.severity,
-                           "outcome": c.outcome, "line": c.line, "field": c.field, "sku": c.sku, "lines": c.lines,
+                           "outcome": c.outcome, "line": c.line, "field": c.field, "sku": c.sku, "index": c.index,
+                           "lines": c.lines,
                            "message": c.message, "detail": c.detail, "evidence": c.evidence})
         if c.severity == WARNING:
             warnings.append({"rule": c.rule, "line": c.line, "field": c.field, "message": c.message})

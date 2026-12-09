@@ -130,7 +130,7 @@ def test_revalidation_queues_at_most_one_pending_job_per_revision(client, case):
 def test_revalidation_names_the_current_revision(client, case):
     r = revalidate(client, case, revision=2)
     assert r.status_code == 409 and r.json()["error"]["code"] == "STALE_REVISION"
-    assert r.json()["error"]["current_revision"] == 1
+    assert r.json()["error"]["current_revision"]["number"] == 1
 
 
 def test_a_viewer_cannot_revalidate(settings, store, case):

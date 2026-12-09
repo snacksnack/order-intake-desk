@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.exception_history import record as record_history
 from harbor.hashing import sha256_json
 from harbor.revisions import SERVICE_ACTOR, reference
 from harbor.validation import FactsSource, Report, validate
@@ -116,6 +117,8 @@ def process(conn: psycopg.Connection, c: ValidateClaim, facts_source: FactsSourc
     with conn.transaction():
         _fence(conn, c)
         report_id = store_report(conn, c.case_id, c.revision_id, report, SERVICE_ACTOR)
+        # Exception history (RC1-746) under the case row lock, after the job row: the same order as every writer.
+        record_history(conn, c.case_id, c.revision_id, report_id, report.to_json())
         _finish(conn, c, "done", None)
     log.info("case %s revision %s: report %s approvable=%s (%d exceptions)", c.case_id, c.revision_id, report_id,
              report.approvable, len(report.exceptions))

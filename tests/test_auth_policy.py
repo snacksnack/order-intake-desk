@@ -19,7 +19,7 @@ def okta(**over) -> Settings:
 
 @pytest.mark.parametrize("role, allowed", [
     ("viewer", {C.CASE_READ}),
-    ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME, C.CASE_REVALIDATE}),
+    ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME, C.CASE_REVALIDATE, C.CASE_CORRECT}),
     ("approver", {C.CASE_READ, C.CASE_APPROVE, C.CASE_REVALIDATE}),
     ("administrator", {C.CASE_READ, C.CASE_RESUME, C.ADMIN_OPERATE}),
 ])
@@ -29,6 +29,12 @@ def test_role_capabilities(role, allowed):
 
 def test_one_identity_may_hold_reviewer_and_approver():
     assert {C.INTAKE_CREATE, C.CASE_APPROVE} <= capabilities(frozenset({"reviewer", "approver"}))
+
+
+def test_only_a_reviewer_can_correct():
+    # Approval is not permission to edit (RC1-746); an identity with both roles may do both (PRD section 4).
+    assert C.CASE_CORRECT not in capabilities(frozenset({"approver"}))
+    assert C.CASE_CORRECT in capabilities(frozenset({"reviewer", "approver"}))
 
 
 def test_unknown_roles_grant_nothing():

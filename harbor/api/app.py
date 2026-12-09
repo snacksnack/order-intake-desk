@@ -23,7 +23,7 @@ from harbor.intake.service import (
     validate_upload,
 )
 from harbor.reference import load_reference
-from harbor.revisions import RevisionRefused, revalidate
+from harbor.revisions import RevisionRefused, revalidate, revise
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.worker import ResumeRefused, resume
@@ -32,6 +32,7 @@ Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
 Reader = Annotated[Principal, Depends(require(Capability.CASE_READ))]
 Resumer = Annotated[Principal, Depends(require(Capability.CASE_RESUME))]
 Revalidator = Annotated[Principal, Depends(require(Capability.CASE_REVALIDATE))]
+Corrector = Annotated[Principal, Depends(require(Capability.CASE_CORRECT))]
 
 
 class PastedOrder(BaseModel):
@@ -40,6 +41,11 @@ class PastedOrder(BaseModel):
 
 class RevalidateRequest(BaseModel):
     revision: int    # the revision the caller looked at; refused unless it is still current
+
+
+class RevisionRequest(BaseModel):
+    revision: int              # the revision the caller corrected; refused (409 with a diff) unless still current
+    corrections: list[dict]    # typed corrections, checked by harbor.corrections (ADR 0018)
 
 
 def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None,
@@ -77,6 +83,13 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
     @app.exception_handler(IntakeRejected)
     async def rejected(request: Request, exc: IntakeRejected):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+    @app.exception_handler(RevisionRefused)
+    async def revision_refused(request: Request, exc: RevisionRefused):
+        error = {"code": exc.code, "message": exc.message, **(exc.detail or {})}
+        if exc.current is not None and "current_revision" not in error:
+            error["current_revision"] = {"number": exc.current}
+        return JSONResponse(status_code=exc.status, content={"error": error})
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -145,14 +158,18 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         new report; the draft and earlier reports are untouched. 202 with the job, pending or newly queued."""
         if get_case(settings.database_url, str(case_id), who.scope) is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
-        try:
-            job = revalidate(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor)
-        except RevisionRefused as exc:
-            detail = {"code": exc.code, "message": exc.message}
-            if exc.current is not None:
-                detail["current_revision"] = exc.current
-            raise HTTPException(exc.status, detail) from exc
+        job = revalidate(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor)
         return JSONResponse(status_code=202, content={"validation_job": job})
+
+    @app.post("/api/cases/{case_id}/revisions")
+    def correct_case(case_id: uuid.UUID, body: RevisionRequest, who: Corrector):
+        """Record a batch of evidenced corrections as one new revision (RC1-746, ADR 0018). 201 with the revision
+        and its queued validation; 409 STALE_REVISION with the current revision and a field-level diff."""
+        if get_case(settings.database_url, str(case_id), who.scope) is None:
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
+        out = revise(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
+                     corrections=body.corrections)
+        return JSONResponse(status_code=201, content={"revision": out})
 
     @app.get("/api/me")
     def me(who: Reader):
