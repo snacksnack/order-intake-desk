@@ -6,6 +6,7 @@
 import hmac
 import time
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -19,6 +20,14 @@ from sandbox_erp.db import connect
 from sandbox_erp.orders import Result, create_order, lookup_by_external_ref, lookup_by_key
 from sandbox_erp.seed import current_dataset, seed_new_dataset
 from sandbox_erp.settings import SandboxSettings
+
+
+class FactChange(BaseModel):
+    """A price change (customer_id, sku, unit_price) or a stock change (sku, on_hand), applied at once."""
+    sku: str
+    customer_id: str | None = None
+    unit_price: Decimal | None = None
+    on_hand: int | None = None
 
 
 class FaultSpec(BaseModel):
@@ -164,6 +173,23 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
             except ValueError as exc:
                 raise HTTPException(400, {"code": "UNKNOWN_FAULT", "message": str(exc)}) from exc
         return {"fault_id": fault_id}
+
+    @app.post("/admin/facts")
+    def change_fact(change: FactChange, _: Annotated[None, Depends(faults_admin)]):
+        """Change a price or a stock level now (test and demo control, behind the fault gate)."""
+        price = change.unit_price is not None and change.customer_id is not None and change.on_hand is None
+        stock = change.on_hand is not None and change.unit_price is None and change.customer_id is None
+        if price == stock or (price and change.unit_price <= 0) or (stock and change.on_hand < 0):
+            raise HTTPException(400, {"code": "INVALID_REQUEST", "message": "Send customer_id, sku and a positive "
+                                      "unit_price, or sku and a non-negative on_hand."})
+        with connect(db, autocommit=True) as conn:
+            try:
+                truth = faults.change_fact(conn, current_dataset(conn), sku=change.sku,
+                                           customer_id=change.customer_id, unit_price=change.unit_price,
+                                           on_hand=change.on_hand)
+            except LookupError as exc:
+                raise HTTPException(404, {"code": "NOT_FOUND", "message": str(exc)}) from exc
+        return truth
 
     @app.get("/admin/fault-events")
     def fault_events(_: Annotated[None, Depends(faults_admin)]):

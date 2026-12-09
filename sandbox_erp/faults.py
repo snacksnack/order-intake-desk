@@ -3,7 +3,14 @@
 A fault is armed for the next request (or the next request for one external reference) and consumed when it
 fires. Every firing is logged with its ground truth, e.g. "the order was created and the response dropped".
 The order API never reads or returns that log: only the admin API does.
+
+A fact change (`set_price`, `set_stock`) is not armed: it applies at once, so a test or a demo can change a price
+or a stock level between two validations (RC1-759, AT-25). It is recorded as a fault that has already fired, with
+its before and after values as ground truth. It does not bump the dataset's price or catalog version: a changed
+price is a current fact, not a different price list.
 """
+
+from decimal import Decimal
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -49,3 +56,31 @@ def log(conn: psycopg.Connection, fault: dict, external_ref: str | None, ground_
 def events(conn: psycopg.Connection) -> list[dict]:
     return [{**r, "at": r["at"].isoformat()} for r in
             conn.execute("SELECT id, fault_id, kind, external_ref, ground_truth, at FROM fault_events ORDER BY id")]
+
+
+def change_fact(conn: psycopg.Connection, dataset: str, *, sku: str, customer_id: str | None = None,
+                unit_price: Decimal | None = None, on_hand: int | None = None) -> dict:
+    """Apply a price or stock change now, in one transaction with its log entry. Returns the ground truth."""
+    with conn.transaction():
+        if unit_price is not None:
+            kind = "set_price"
+            row = conn.execute("UPDATE prices p SET unit_price = %s, updated_at = now() FROM prices old "
+                               "WHERE p.dataset = %s AND p.customer_id = %s AND p.sku = %s AND old.dataset = p.dataset "
+                               "AND old.customer_id = p.customer_id AND old.sku = p.sku "
+                               "RETURNING old.unit_price::text AS before, p.unit_price::text AS after",
+                               (unit_price, dataset, customer_id, sku)).fetchone()
+        else:
+            kind = "set_stock"
+            row = conn.execute("UPDATE stock s SET on_hand = greatest(%s, s.reserved), updated_at = now() "
+                               "FROM stock old WHERE s.dataset = %s AND s.sku = %s AND old.dataset = s.dataset "
+                               "AND old.sku = s.sku RETURNING old.on_hand AS before, s.on_hand AS after, "
+                               "s.on_hand - s.reserved AS available", (on_hand, dataset, sku)).fetchone()
+        if row is None:
+            raise LookupError("no such price or stock row in the current dataset")
+        params = {"sku": sku, "customer_id": customer_id, "unit_price": None if unit_price is None else str(unit_price),
+                  "on_hand": on_hand}
+        fault = conn.execute("INSERT INTO faults (kind, params, remaining) VALUES (%s, %s, 0) RETURNING id, kind",
+                             (kind, Jsonb(params))).fetchone()
+        truth = {"dataset": dataset, **params, **{k: row[k] for k in row}}
+        log(conn, fault, None, truth)
+    return truth

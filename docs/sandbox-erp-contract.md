@@ -1,4 +1,4 @@
-# Sandbox ERP adapter contract (v1.0)
+# Sandbox ERP adapter contract (v1.1)
 
 The destination the order desk submits to (PRD section 12, RC1-748, ADRs 0005 and 0012). Synthetic: every order
 lands in a test dataset of Harbor Office Supply. Code: `sandbox_erp/` (service), `harbor/erp.py` (adapter).
@@ -24,12 +24,21 @@ Order API: `Authorization: Bearer <service token>`. Admin API: a separate admin 
 
 | Method and path | Purpose |
 |---|---|
-| `GET /v1/customers/{id}`, `/v1/products/{sku}`, `/v1/prices/{customer_id}`, `/v1/inventory?sku=` | Reference reads, with dataset and versions |
+| `GET /v1/customers/{id}`, `/v1/products/{sku}`, `/v1/prices/{customer_id}`, `/v1/inventory?sku=` | Reference reads, with dataset and versions; prices and inventory also carry `as_of` |
 | `POST /v1/orders` + `Idempotency-Key` | Create an order |
 | `GET /v1/orders?dataset=&external_ref=` | Lookup by external reference |
 | `GET /v1/idempotency/{key}?dataset=` | The stored result for a key |
 | `POST /admin/reset` | Retire the dataset and seed a new one |
 | `POST /admin/faults`, `GET /admin/fault-events` | Fault injection and its ground truth (only if enabled) |
+| `POST /admin/facts` | Change a price or a stock level now (only if faults are enabled; logged as a fault event) |
+
+## Versions (v1.1)
+
+Every reference read states the current `dataset`, `catalog_version` and `price_version`. Any change to the catalog
+(status, packaging, price unit) bumps `catalog_version`; a new price list bumps `price_version`. A single price or
+stock change does not: it is a current fact, and Harbor's validation reports it as PRICE_MISMATCH or
+INSUFFICIENT_STOCK, not as a different version (ADR 0016). Harbor reads prices and inventory for validation
+(`harbor.erp_facts`) and compares `price_version` and `catalog_version` with the revision's reference.
 
 ## Payload (`order-1.0`, SU-02)
 
@@ -96,3 +105,7 @@ external reference, and logged with its ground truth when it fires. The order AP
 | `change_stock` | Lowers on-hand stock just before the atomic check |
 | `change_price` | Changes the customer's price just before the atomic check |
 | `replay_concurrently` | Processes the request twice at once |
+
+`change_stock` and `change_price` fire inside order creation, so they test the destination's own check. To change a
+fact between two validations, use `POST /admin/facts` with `{customer_id, sku, unit_price}` or `{sku, on_hand}`. It
+applies at once, records a `set_price` or `set_stock` event with the before and after values, and bumps no version.

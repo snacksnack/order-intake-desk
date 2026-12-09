@@ -1,10 +1,12 @@
-"""Validate jobs (RC1-744): one per revision, claimed from the shared jobs table with SKIP LOCKED.
+"""Validate jobs (RC1-744, RC1-759): queued with each revision and again on request (revalidate), at most one pending
+per revision, claimed from the shared jobs table with SKIP LOCKED.
 
-Facts are read outside any database transaction (RC1-759 makes that a network call to the ERP). The report and its
-exceptions are then written in one transaction that also finishes the job, under the job's fencing token, so a
-worker whose lease was taken over cannot write a second report for the same claim. A revision that has been
-superseded while its job waited is still validated: the report stays linked to the revision it checked, and only a
-report on the current revision can count for approval (RC1-747).
+Facts are read outside any database transaction: a network call to the ERP (harbor.erp_facts), with its own bounded
+retries. A read that still fails is written as an incomplete report with unknown checks, not retried as a job. The
+report and its exceptions are then written in one transaction that also finishes the job, under the job's fencing
+token, so a worker whose lease was taken over cannot write a second report for the same claim. A revision that has
+been superseded while its job waited is still validated: the report stays linked to the revision it checked, and
+only a report on the current revision can count for approval (RC1-747).
 """
 
 import logging

@@ -11,8 +11,10 @@ import threading
 from types import SimpleNamespace
 
 from harbor.cost import load_budget
+from harbor.reference import load_reference
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
+from harbor.validation import SnapshotFacts
 from harbor.worker import work_one
 from tests.test_extraction import StubMessages, payload, response
 
@@ -27,7 +29,7 @@ def main() -> int:
             threading.Event().wait()   # never let this thread run on past the kill (see crash_child.py)
 
     client = SimpleNamespace(messages=StubMessages([response(payload())]))
-    work_one(settings, ObjectStore(settings), client, load_budget(), hook=hook)
+    work_one(settings, ObjectStore(settings), client, load_budget(), SnapshotFacts(load_reference("v1")), hook=hook)
     return 0
 
 

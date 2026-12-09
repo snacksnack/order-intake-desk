@@ -8,7 +8,7 @@ from harbor.db import connect
 from harbor.hashing import sha256_json
 from harbor.revisions import RevisionRefused, select
 from harbor.worker import work_one
-from tests.integration.test_worker import BUDGET, empty_queue, paste, stub  # noqa: F401  (autouse fixture)
+from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse fixture)
 from tests.test_extraction import F, ev, payload, response
 
 TEXT = ("Whitlock & Marsh LLP\nAccount: WM-20417\nPO Number: WM-7\n"
@@ -35,7 +35,7 @@ def order_payload():
 @pytest.fixture
 def drafted(client, settings, store):
     case_id = paste(client, TEXT)
-    assert work_one(settings, store, stub(response(order_payload())), BUDGET)
+    assert work_one(settings, store, stub(response(order_payload())), BUDGET, SNAPSHOT)
     return case_id
 
 

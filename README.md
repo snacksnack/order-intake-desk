@@ -25,12 +25,13 @@ harbor/              domain core: reference loader, money and document arithmeti
 harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
-harbor/api/          HTTP API (FastAPI): upload, paste, read a case, resume a hold, health and readiness
+harbor/api/          HTTP API (FastAPI): upload, paste, read a case, resume a hold, revalidate, health
 harbor/worker.py     extraction worker: claim, parse once, reserve spend, extract, persist (ADR 0011)
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
 harbor/revisions.py  immutable draft revisions: revision 1 from the worker, case-specific selections (ADR 0014)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
-harbor/validation_jobs.py  validate job per revision, immutable reports and exceptions (ADR 0015)
+harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
+harbor/erp_facts.py  live ERP prices and stock for validation, bounded retries, unknown on failure (ADR 0016)
 harbor/erp.py        destination adapter: classify results by proof, verify receipts (ADR 0012)
 sandbox_erp/         sandbox ERP service with its own database (docs/sandbox-erp-contract.md)
 migrations/          SQL migrations (python -m harbor.db)
@@ -79,9 +80,9 @@ cp .env.example .env && set -a && . ./.env && set +a
 uv run python -m harbor.db                   # apply migrations
 uv run python -c "import boto3,os; boto3.client('s3', endpoint_url=os.environ['HARBOR_S3_ENDPOINT_URL']).create_bucket(Bucket=os.environ['HARBOR_S3_BUCKET'])"
 uv run uvicorn --factory harbor.api.app:create_app --port 8000
-uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY; --once processes one job
 uv run python -m sandbox_erp.seed           # sandbox ERP: migrate its own database, seed a dataset
 uv run uvicorn --factory sandbox_erp.app:create_app --port 8100   # sandbox ERP
+uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_ERP_URL, HARBOR_ERP_TOKEN; --once
 uv run pytest                                # unit and integration tests (integration needs compose)
 docker build -t order-intake-desk . && uv run python scripts/check_image.py order-intake-desk
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json

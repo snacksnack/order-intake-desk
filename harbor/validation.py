@@ -6,7 +6,8 @@ Deterministic and model-free. `validate` checks one immutable revision against t
   the money and quantity profile, the freshness limit. They change only by a new reference version.
 - **Facts** are the customer's current prices and available stock, read through a `FactsSource` and stamped with
   when they were observed. `SnapshotFacts` reads the static reference snapshot (offline measurement and tests);
-  live ERP reads are RC1-759. Facts older than the profile limit are stale, and a fact that is missing is unknown.
+  `harbor.erp_facts.ErpFacts` reads the live ERP (RC1-759). Facts older than the profile limit are stale, a fact
+  that is missing is unknown, and a source that could not be read makes the report incomplete.
 
 Every check has a rule ID, an outcome (pass, fail or unknown), a severity, what was observed, what was expected
 and its evidence. Unknown is not pass: any blocking check that did not pass makes the report not approvable. A check
@@ -62,16 +63,28 @@ class PriceFact:
 
 @dataclass(frozen=True)
 class Facts:
-    """Prices and stock as observed at one moment. None means the source could not supply that kind of fact."""
+    """Prices and stock as observed at one moment. None means the source could not supply that kind of fact.
+
+    `errors` names every read that failed; any error makes the report incomplete, and its fact checks unknown.
+    `observed_at` is None when nothing could be observed at all."""
 
     source: str                              # snapshot | erp
-    observed_at: datetime
+    observed_at: datetime | None
     versions: dict[str, str]                 # keys shared with ReferenceSet.versions are compared
     prices: dict[str, PriceFact] | None      # sku -> this customer's price
     available: dict[str, int] | None         # sku -> base units available
+    errors: tuple[str, ...] = ()
+    detail: dict = dc_field(default_factory=dict)   # source-specific metadata (dataset, the source's own clock)
 
     def meta(self) -> dict:
-        return {"source": self.source, "observed_at": self.observed_at.isoformat(), "versions": dict(self.versions)}
+        meta = {"source": self.source,
+                "observed_at": None if self.observed_at is None else self.observed_at.isoformat(),
+                "versions": dict(self.versions)}
+        if self.errors:
+            meta["errors"] = list(self.errors)
+        if self.detail:
+            meta["detail"] = dict(self.detail)
+        return meta
 
 
 class FactsSource(Protocol):
@@ -433,7 +446,8 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
              "currency": "USD", "lines": order_lines, "subtotal": total}
     exceptions, warnings = _exceptions(checks)
     return Report(RULESET_VERSION, ref.version, dict(ref.versions), facts.meta(), validated_at.isoformat(),
-                  complete=True, approvable=not any(c.blocks for c in checks), checks=checks,
+                  complete=not facts.errors, approvable=not facts.errors and not any(c.blocks for c in checks),
+                  checks=checks,
                   exceptions=exceptions, warnings=warnings, order=order)
 
 
@@ -558,19 +572,26 @@ def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q
 
 def _freshness(ref: ReferenceSet, facts: Facts, validated_at: datetime) -> list[Check]:
     limit = int(ref.profile.model_extra["freshness"]["max_reference_age_seconds"])
-    age = (validated_at - facts.observed_at).total_seconds()
     out = []
-    if age < 0:
+    failed = "; ".join(facts.errors)
+    if facts.observed_at is None:
         out.append(Check("facts.freshness", UNKNOWN, BLOCKING, "VALIDATION_STALE",
-                         f"Facts are stamped {-age:.0f} s in the future; clocks disagree", field="facts",
-                         observed=facts.observed_at.isoformat()))
-    elif age > limit:
-        out.append(Check("facts.freshness", FAIL, BLOCKING, "VALIDATION_STALE",
-                         f"{facts.source} facts are {age:.0f} s old; the limit is {limit} s. Refresh and revalidate",
-                         field="facts", observed=facts.observed_at.isoformat(), expected=f"<= {limit} s"))
+                         f"No {facts.source} facts could be observed: {failed or 'no observation'}", field="facts",
+                         detail={"errors": list(facts.errors)}))
     else:
-        out.append(Check("facts.freshness", PASS, BLOCKING, "VALIDATION_STALE", f"{age:.0f} s old",
-                         field="facts", observed=facts.observed_at.isoformat(), expected=f"<= {limit} s"))
+        age = (validated_at - facts.observed_at).total_seconds()
+        if age < 0:
+            out.append(Check("facts.freshness", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                             f"Facts are stamped {-age:.0f} s in the future; clocks disagree", field="facts",
+                             observed=facts.observed_at.isoformat()))
+        elif age > limit:
+            out.append(Check("facts.freshness", FAIL, BLOCKING, "VALIDATION_STALE",
+                             f"{facts.source} facts are {age:.0f} s old; the limit is {limit} s. Refresh and "
+                             "revalidate", field="facts", observed=facts.observed_at.isoformat(),
+                             expected=f"<= {limit} s"))
+        else:
+            out.append(Check("facts.freshness", PASS, BLOCKING, "VALIDATION_STALE", f"{age:.0f} s old",
+                             field="facts", observed=facts.observed_at.isoformat(), expected=f"<= {limit} s"))
     differ = {k: (v, ref.versions[k]) for k, v in facts.versions.items() if k in ref.versions and ref.versions[k] != v}
     if differ:
         out.append(Check("facts.versions", FAIL, BLOCKING, "VALIDATION_STALE",
@@ -578,6 +599,11 @@ def _freshness(ref: ReferenceSet, facts: Facts, validated_at: datetime) -> list[
                          + ", ".join(f"{k} {a} vs {b}" for k, (a, b) in differ.items()), field="facts",
                          observed={k: a for k, (a, _) in differ.items()},
                          expected={k: b for k, (_, b) in differ.items()}))
+    elif facts.errors:
+        # A read that failed cannot vouch for its version: unknown, never a match by omission.
+        out.append(Check("facts.versions", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                         f"Fact versions cannot be confirmed: {failed}", field="facts",
+                         observed=dict(facts.versions), detail={"errors": list(facts.errors)}))
     else:
         out.append(Check("facts.versions", PASS, BLOCKING, "VALIDATION_STALE", "Facts match the revision's "
                          "reference versions", field="facts", observed=dict(facts.versions)))

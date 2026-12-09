@@ -19,8 +19,8 @@ def okta(**over) -> Settings:
 
 @pytest.mark.parametrize("role, allowed", [
     ("viewer", {C.CASE_READ}),
-    ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME}),
-    ("approver", {C.CASE_READ, C.CASE_APPROVE}),
+    ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME, C.CASE_REVALIDATE}),
+    ("approver", {C.CASE_READ, C.CASE_APPROVE, C.CASE_REVALIDATE}),
     ("administrator", {C.CASE_READ, C.CASE_RESUME, C.ADMIN_OPERATE}),
 ])
 def test_role_capabilities(role, allowed):
