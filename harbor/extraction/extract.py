@@ -4,7 +4,9 @@
   cases or submit anything; instruction-like text is reported in instructions_in_document.
 - Before every attempt the complete request (system prompt, schema, document and any retry history) is counted
   with the token-counting endpoint. Its worst case at that count plus the output cap must fit the remaining
-  budget and pass the optional spend authorizer. A first attempt over the prefix + input caps is not sent.
+  budget and pass the optional spend authorizer, which receives the attempt record (worst case, max_tokens,
+  versions) so it can reserve the spend durably before the call is sent. A first attempt over the prefix + input
+  caps is not sent.
 - Malformed output (schema or contract violations, truncation) is retried within max_attempts; provider and
   transport failures end in a resumable technical hold that keeps the parsed document.
 - Evidence is verified in code. A value whose evidence fails is withheld from the usable draft (status
@@ -47,6 +49,9 @@ class AttemptRecord:
     stop_reason: str | None = None
     result: str = "pending"       # ok | malformed | refused | provider_error | not_sent
     detail: str | None = None
+    # A timeout or dropped connection after sending may still have been processed and billed: callers that track
+    # spend charge such a call at its worst case rather than assume it was free.
+    billing_unknown: bool = False
 
 
 @dataclass
@@ -82,7 +87,7 @@ def _usage(u) -> Usage:
 
 def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *, remaining_usd: Decimal,
             model: str | None = None, effort: str | None = None,
-            authorize: Callable[[Decimal], bool] | None = None,
+            authorize: Callable[[AttemptRecord], bool] | None = None,
             on_attempt: Callable[[AttemptRecord], None] | None = None) -> ExtractionOutcome:
     conf = budget.doc["calls"]["extraction"]
     caps = budget.caps("extraction", pages=doc.metadata.get("pages", 1), lines=1)
@@ -120,7 +125,7 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
         floor = caps.max_output_tokens if n == 1 else budget.min_retry_output
         rec.max_tokens = allowance if allowance >= floor else 0
         rec.worst_case_usd = budget.prices.request_worst_case(model, prompt, rec.max_tokens)
-        if rec.max_tokens == 0 or (authorize and not authorize(rec.worst_case_usd)):
+        if rec.max_tokens == 0 or (authorize and not authorize(rec)):
             rec.result, rec.detail = "not_sent", "worst case does not fit the remaining budget"
             outcome.status = "over_budget"
             outcome.hold_reason = outcome.hold_reason or "BUDGET_EXHAUSTED"
@@ -133,6 +138,7 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
             rec.latency_s = round(time.monotonic() - started, 3)
             rec.result, rec.detail = "provider_error", f"{type(exc).__name__}: {str(exc)[:200]}"
+            rec.billing_unknown = isinstance(exc, anthropic.APIConnectionError)
             outcome.status, outcome.hold_reason = "technical_hold", "PROVIDER_ERROR"
             _emit(on_attempt, rec)
             return outcome

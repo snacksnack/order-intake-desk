@@ -41,7 +41,7 @@ def test_pdf_upload_is_durable_before_success(client, settings, store):
     assert art["object_key"].endswith(art["sha256"]) and "://" not in art["object_key"]  # a key, never a URL
     assert store.get(art["object_key"]) == PDF  # the original, byte for byte
     assert art["delivery"]["channel"] == "upload" and art["delivery"]["declared_media_type"] == "application/pdf"
-    assert case["jobs"] == [{"kind": "extract", "state": "queued", "attempts": 0}]
+    assert case["jobs"] == [{"kind": "extract", "state": "queued", "attempts": 0, "hold_reason": None, "resumes": 0}]
     assert case["submitted_by"] == "dev:local" and r.headers["X-Request-Id"] == art["delivery"]["request_id"]
 
 

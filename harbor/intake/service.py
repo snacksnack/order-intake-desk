@@ -161,12 +161,24 @@ def get_case(database_url: str, case_id: str) -> dict | None:
             "SELECT ca.position, ca.filename, ca.delivery, a.sha256, a.object_key, a.size_bytes, a.media_type, "
             "a.pages FROM case_artifacts ca JOIN artifacts a ON a.sha256 = ca.artifact_sha256 "
             "WHERE ca.case_id = %s ORDER BY ca.position", (case_id,)).fetchall()
-        jobs = conn.execute("SELECT kind, state, attempts FROM jobs WHERE case_id = %s ORDER BY id",
-                            (case_id,)).fetchall()
+        jobs = conn.execute("SELECT kind, state, attempts, hold_reason, resumes FROM jobs WHERE case_id = %s "
+                            "ORDER BY id", (case_id,)).fetchall()
+        result = conn.execute(
+            "SELECT status, hold_reason, model, effort, prompt_version, schema_version, parser_version, input_hash, "
+            "budget_version, draft, exceptions, values_checked, created_at FROM extraction_results "
+            "WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
+        spend = conn.execute("SELECT spent_usd, calls_sent FROM case_spend WHERE case_id = %s", (case_id,)).fetchone()
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
         "received_at": case[4].isoformat(),
         "artifacts": [{"position": a[0], "filename": a[1], "delivery": a[2], "sha256": a[3].strip(),
                        "object_key": a[4], "size_bytes": a[5], "media_type": a[6], "pages": a[7]} for a in artifacts],
-        "jobs": [{"kind": j[0], "state": j[1], "attempts": j[2]} for j in jobs],
+        "jobs": [{"kind": j[0], "state": j[1], "attempts": j[2], "hold_reason": j[3], "resumes": j[4]} for j in jobs],
+        "extraction": None if result is None else {
+            "status": result[0], "hold_reason": result[1],
+            "versions": {"model": result[2], "effort": result[3], "prompt": result[4], "schema": result[5],
+                         "parser": result[6], "input_hash": result[7].strip(), "budget": result[8]},
+            "draft": result[9], "exceptions": result[10], "values_checked": result[11],
+            "at": result[12].isoformat()},
+        "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
     }

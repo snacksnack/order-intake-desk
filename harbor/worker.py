@@ -1,0 +1,313 @@
+"""Extraction worker (RC1-742, ADR 0004, ADR 0011): claim a queued case, extract a draft, persist the outcome.
+
+    python -m harbor.worker          # poll until stopped (SIGTERM/SIGINT finish the current job first)
+    python -m harbor.worker --once   # process at most one job
+
+- **Claim.** `FOR UPDATE SKIP LOCKED`, with a lease and a fencing token. A job whose lease expires is reclaimed
+  with a new token; the old worker can then neither reserve spend nor write a result. A job claimed
+  MAX_CLAIMS times without finishing is held (WORKER_LOST) instead of being retried forever.
+- **Parse once.** The parsed document is stored with its parser version and input hash. A resumed job reuses it,
+  so the model sees exactly what it saw before and the original is fetched and checked against its SHA-256 once.
+- **Spend.** Before a paid call, its worst case is reserved in `model_calls` under a lock on the case, and only if
+  the case's spend so far plus that worst case fits the case cap (ADR 0009). After the call the row is settled
+  with the actual cost. A crash in between leaves the worst case counted, so a case can never overspend. Spend
+  is recorded even by a fenced-out worker: the money is spent either way.
+- **Outcome.** Draft, technical hold, over budget or refused is written with its versions and exceptions in one
+  transaction that also moves the job and the case. A technical hold is resumable (`resume`), continuing the
+  same run against the same case budget.
+- **Isolation.** The model call has no tools and sees only this case's document (harbor.extraction.extract).
+  Instruction-like text in a document is reported as a DOCUMENT_INSTRUCTION exception and never acted on.
+"""
+
+import argparse
+import logging
+import signal
+import threading
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+
+import anthropic
+import psycopg
+from psycopg.types.json import Jsonb
+
+from harbor.cost import Budget, load_budget
+from harbor.db import connect
+from harbor.extraction.extract import AttemptRecord, ExtractionOutcome, extract
+from harbor.extraction.prompt import PROMPT_VERSION
+from harbor.extraction.schema import SCHEMA_VERSION
+from harbor.hashing import sha256_bytes
+from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segment, parse_pdf, parse_text
+from harbor.settings import Settings
+from harbor.storage import ObjectStore
+
+log = logging.getLogger("harbor.worker")
+
+LEASE_SECONDS = 300      # renewed before every paid call; two attempts at the client timeout fit inside it
+CLIENT_TIMEOUT_S = 120
+MAX_CLAIMS = 3           # claims without a finished outcome before the job is held as WORKER_LOST
+MAX_RESUMES = 3          # resumes of one technical hold; then it needs technical intervention
+POLL_SECONDS = 2
+
+# How an outcome moves the job and the case. Over-budget and refused are final for the model: a person completes
+# the draft. A technical hold waits for a resume.
+OUTCOME = {
+    "draft": ("done", "draft_ready"),
+    "technical_hold": ("held", "technical_hold"),
+    "over_budget": ("done", "needs_manual"),
+    "refused": ("done", "needs_manual"),
+}
+
+Hook = Callable[[str], None]
+
+
+@dataclass(frozen=True)
+class Claim:
+    job_id: int
+    case_id: str
+    token: int
+    claims: int
+
+
+class StaleLease(Exception):
+    """This worker's lease was taken over; it must not write a result."""
+
+
+class ResumeRefused(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(f"{code}: {message}")
+        self.status, self.code, self.message = status, code, message
+
+
+# --- queue ---------------------------------------------------------------------------------------------------------
+
+def claim(conn: psycopg.Connection) -> Claim | None:
+    with conn.transaction():
+        row = conn.execute(
+            "UPDATE jobs SET state = 'running', attempts = attempts + 1, fencing_token = fencing_token + 1, "
+            "lease_until = now() + make_interval(secs => %s), updated_at = now() "
+            "WHERE id = (SELECT id FROM jobs WHERE kind = 'extract' AND (state = 'queued' "
+            "            OR (state = 'running' AND lease_until < now())) "
+            "            ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) "
+            "RETURNING id, case_id, fencing_token, attempts", (LEASE_SECONDS,)).fetchone()
+        if row is None:
+            return None
+        conn.execute("UPDATE cases SET status = 'extracting' WHERE id = %s", (row["case_id"],))
+    return Claim(row["id"], str(row["case_id"]), row["fencing_token"], row["attempts"])
+
+
+def _fence(conn: psycopg.Connection, c: Claim) -> None:
+    """Inside a transaction: lock the job and confirm this claim still owns it."""
+    row = conn.execute("SELECT 1 FROM jobs WHERE id = %s AND fencing_token = %s AND state = 'running' FOR UPDATE",
+                       (c.job_id, c.token)).fetchone()
+    if row is None:
+        raise StaleLease(f"job {c.job_id} token {c.token}")
+
+
+def _hold_without_result(conn: psycopg.Connection, c: Claim, reason: str, case_status: str, job_state: str) -> None:
+    with conn.transaction():
+        _fence(conn, c)
+        conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
+                     "WHERE id = %s", (job_state, reason, c.job_id))
+        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
+
+
+def resume(database_url: str, case_id: str) -> None:
+    """Requeue a technical hold. The same run continues against the same case budget."""
+    with connect(database_url) as conn, conn.transaction():
+        job = conn.execute("SELECT id, state, hold_reason, resumes FROM jobs WHERE case_id = %s AND kind = 'extract' "
+                           "FOR UPDATE", (case_id,)).fetchone()
+        if job is None:
+            raise ResumeRefused(404, "NOT_FOUND", "No such case.")
+        if job["state"] != "held":
+            raise ResumeRefused(409, "NOT_HELD", f"Extraction is {job['state']}, not on technical hold.")
+        if job["resumes"] >= MAX_RESUMES:
+            raise ResumeRefused(409, "RESUME_LIMIT",
+                                f"This case was resumed {job['resumes']} times; it needs technical intervention.")
+        conn.execute("UPDATE jobs SET state = 'queued', attempts = 0, resumes = resumes + 1, hold_reason = NULL, "
+                     "lease_until = NULL, updated_at = now() WHERE id = %s", (job["id"],))
+        conn.execute("UPDATE cases SET status = 'received' WHERE id = %s", (case_id,))
+
+
+# --- parsed documents ----------------------------------------------------------------------------------------------
+
+def _doc_json(doc: ParsedDocument) -> dict:
+    return {"artifact_id": doc.artifact_id, "kind": doc.kind, "sha256": doc.sha256, "metadata": doc.metadata,
+            "segments": [asdict(s) for s in doc.segments]}
+
+
+def _doc_from(d: dict) -> ParsedDocument:
+    return ParsedDocument(d["artifact_id"], d["kind"], d["sha256"], [Segment(**s) for s in d["segments"]],
+                          d["metadata"])
+
+
+def _parsed_document(conn: psycopg.Connection, store: ObjectStore, case_id: str) -> ParsedDocument:
+    stored = conn.execute("SELECT document, input_hash FROM parsed_documents "
+                          "WHERE case_id = %s AND position = 1 AND parser_version = %s",
+                          (case_id, PARSER_VERSION)).fetchone()
+    if stored:
+        doc = _doc_from(stored["document"])
+        if doc.input_hash != stored["input_hash"].strip():
+            raise RuntimeError(f"stored parse for case {case_id} no longer matches its input hash")
+        return doc
+    art = conn.execute("SELECT a.sha256, a.object_key, a.media_type FROM case_artifacts ca "
+                       "JOIN artifacts a ON a.sha256 = ca.artifact_sha256 WHERE ca.case_id = %s AND ca.position = 1",
+                       (case_id,)).fetchone()
+    data = store.get(art["object_key"])
+    if sha256_bytes(data) != art["sha256"].strip():
+        raise RuntimeError(f"original for case {case_id} does not match its SHA-256")
+    doc = parse_pdf(data) if art["media_type"] == "application/pdf" else parse_text(data)
+    with conn.transaction():
+        conn.execute("INSERT INTO parsed_documents (case_id, position, parser_version, input_hash, document) "
+                     "VALUES (%s, 1, %s, %s, %s) ON CONFLICT DO NOTHING",
+                     (case_id, PARSER_VERSION, doc.input_hash, Jsonb(_doc_json(doc))))
+    return doc
+
+
+# --- spend ---------------------------------------------------------------------------------------------------------
+
+def case_spent(conn: psycopg.Connection, case_id: str) -> Decimal:
+    row = conn.execute("SELECT spent_usd FROM case_spend WHERE case_id = %s", (case_id,)).fetchone()
+    return Decimal(row["spent_usd"]) if row else Decimal(0)
+
+
+class SpendGate:
+    """Reserve before a paid call, settle after it. Reservations are fenced; settlements are not."""
+
+    def __init__(self, conn: psycopg.Connection, c: Claim, budget: Budget, cap: Decimal, hook: Hook):
+        self.conn, self.c, self.budget, self.cap, self.hook = conn, c, budget, cap, hook
+        self.pending: int | None = None
+
+    _COLUMNS = ("case_id, job_id, fencing_token, call, state, attempt, model, effort, max_tokens, prompt_version, "
+                "schema_version, parser_version, input_hash, budget_version, price_table_version, "
+                "counted_prompt_tokens, worst_case_usd, cost_usd, usage, latency_s, stop_reason, result, detail, "
+                "settled_at")
+
+    def _insert(self, rec: AttemptRecord, state: str, cost: Decimal | None, outcome: tuple) -> int:
+        values = (self.c.case_id, self.c.job_id, self.c.token, "extraction", state, rec.attempt, rec.model,
+                  rec.effort, rec.max_tokens, rec.prompt_version, rec.schema_version, rec.parser_version,
+                  rec.input_hash, self.budget.doc["budget_version"], rec.price_table_version,
+                  rec.counted_prompt_tokens, rec.worst_case_usd, cost, *outcome)
+        marks = ", ".join(["%s"] * len(values))
+        settled = "now()" if state == "settled" else "NULL"
+        return self.conn.execute(f"INSERT INTO model_calls ({self._COLUMNS}) VALUES ({marks}, {settled}) "
+                                 "RETURNING id", values).fetchone()["id"]
+
+    def authorize(self, rec: AttemptRecord) -> bool:
+        with self.conn.transaction():
+            self.conn.execute("SELECT 1 FROM cases WHERE id = %s FOR UPDATE", (self.c.case_id,))
+            _fence(self.conn, self.c)
+            if case_spent(self.conn, self.c.case_id) + rec.worst_case_usd > self.cap:
+                return False
+            self.pending = self._insert(rec, "reserved", None, (None, None, None, None, None))
+            self.conn.execute("UPDATE jobs SET lease_until = now() + make_interval(secs => %s) WHERE id = %s",
+                              (LEASE_SECONDS, self.c.job_id))
+        self.hook("reserved")
+        return True
+
+    def record(self, rec: AttemptRecord) -> None:
+        self.hook("before_settle")
+        # Billing unknown (timeout after sending): charge the worst case rather than assume the call was free.
+        cost = rec.worst_case_usd if rec.billing_unknown else rec.cost_usd
+        detail = rec.detail if not rec.billing_unknown else f"{rec.detail} (billing unknown: charged at worst case)"
+        fields = (Jsonb(asdict(rec.usage)) if rec.usage else None, rec.latency_s, rec.stop_reason, rec.result,
+                  detail)
+        with self.conn.transaction():
+            if self.pending is not None:
+                self.conn.execute("UPDATE model_calls SET state = 'settled', cost_usd = %s, usage = %s, "
+                                  "latency_s = %s, stop_reason = %s, result = %s, detail = %s, settled_at = now() "
+                                  "WHERE id = %s", (cost, *fields, self.pending))
+                self.pending = None
+            else:   # never sent: refused by the guard, or token counting failed
+                self._insert(rec, "settled", Decimal(0), fields)
+
+
+# --- one job -------------------------------------------------------------------------------------------------------
+
+def _exceptions(outcome: ExtractionOutcome) -> list[dict]:
+    found = outcome.exceptions()
+    if outcome.raw_extraction:
+        found += [{"code": "DOCUMENT_INSTRUCTION", "text": i.text,
+                   "evidence": [e.model_dump(mode="json") for e in i.evidence]}
+                  for i in outcome.raw_extraction.instructions_in_document]
+    return found
+
+
+def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget, c: Claim,
+            hook: Hook | None = None) -> str:
+    """Run one claimed job to an outcome. Returns the outcome status."""
+    hook = hook or (lambda point: None)
+    if c.claims > MAX_CLAIMS:
+        _hold_without_result(conn, c, "WORKER_LOST", "technical_hold", "held")
+        return "technical_hold"
+    try:
+        doc = _parsed_document(conn, store, c.case_id)
+    except RejectedInput as exc:   # validated at intake, so this means the parser changed under a stored original
+        log.error("case %s no longer parses: %s", c.case_id, exc)
+        _hold_without_result(conn, c, f"PARSE_FAILED:{exc.code}", "needs_manual", "done")
+        return "needs_manual"
+
+    cap = budget.case_cap(doc.metadata.get("pages", 1), 1)
+    gate = SpendGate(conn, c, budget, cap, hook)
+    outcome = extract(doc, client, budget, remaining_usd=cap - case_spent(conn, c.case_id),
+                      authorize=gate.authorize, on_attempt=gate.record)
+    conf = budget.doc["calls"]["extraction"]
+    model, effort = (outcome.attempts[0].model, outcome.attempts[0].effort) if outcome.attempts else \
+        (conf["model"], conf["effort"])
+    job_state, case_status = OUTCOME[outcome.status]
+    with conn.transaction():
+        _fence(conn, c)
+        conn.execute(
+            "INSERT INTO extraction_results (case_id, job_id, fencing_token, status, hold_reason, model, effort, "
+            "prompt_version, schema_version, parser_version, input_hash, budget_version, draft, raw_output, "
+            "exceptions, values_checked) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (c.case_id, c.job_id, c.token, outcome.status, outcome.hold_reason, model, effort,
+             PROMPT_VERSION, SCHEMA_VERSION, PARSER_VERSION, doc.input_hash, budget.doc["budget_version"],
+             Jsonb(outcome.extraction.model_dump(mode="json")) if outcome.extraction else None,
+             Jsonb(outcome.raw_extraction.model_dump(mode="json")) if outcome.raw_extraction else None,
+             Jsonb(_exceptions(outcome)), outcome.values_checked))
+        conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
+                     "WHERE id = %s", (job_state, outcome.hold_reason, c.job_id))
+        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
+        hook("before_finish_commit")
+    log.info("case %s: %s (%s), $%s", c.case_id, outcome.status, outcome.hold_reason, outcome.cost_usd)
+    return outcome.status
+
+
+def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, hook: Hook | None = None) -> bool:
+    """Claim and process one job. Returns False when the queue is empty."""
+    with connect(settings.database_url) as conn:
+        conn.autocommit = True   # each step commits on its own; transactions are explicit
+        c = claim(conn)
+        if c is None:
+            return False
+        try:
+            process(conn, store, client, budget, c, hook)
+        except StaleLease:
+            log.warning("job %s: lease lost to another worker; result discarded", c.job_id)
+    return True
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--once", action="store_true", help="process at most one job, then exit")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    settings = Settings.from_env()
+    store, budget = ObjectStore(settings), load_budget()
+    # No SDK retries: every request sent is one the guard priced and the ledger records. A transient provider
+    # failure becomes a technical hold that an operator resumes.
+    client = anthropic.Anthropic(max_retries=0, timeout=CLIENT_TIMEOUT_S)
+    stop = threading.Event()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda *_: stop.set())
+    while not stop.is_set():
+        did = work_one(settings, store, client, budget)
+        if args.once:
+            break
+        if not did:
+            stop.wait(POLL_SECONDS)
+
+
+if __name__ == "__main__":
+    main()

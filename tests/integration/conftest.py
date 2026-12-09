@@ -17,8 +17,8 @@ from harbor.db import migrate
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 
-ADMIN_URL = os.environ.get("HARBOR_TEST_ADMIN_URL", "postgresql://harbor:harbor-local@localhost:55432/harbor")
-S3_ENDPOINT = os.environ.get("HARBOR_TEST_S3_ENDPOINT", "http://localhost:57070")
+ADMIN_URL = os.environ.get("HARBOR_TEST_ADMIN_URL", "postgresql://harbor:harbor-local@127.0.0.1:55432/harbor")
+S3_ENDPOINT = os.environ.get("HARBOR_TEST_S3_ENDPOINT", "http://127.0.0.1:57070")
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "harbor")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "harbor-local-secret")
 
