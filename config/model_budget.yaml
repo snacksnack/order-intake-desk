@@ -1,5 +1,5 @@
-# Model budget and caps (ADR 0009). Status: PROPOSED, spike applied (2026-12-08); frozen when Reid accepts ADR 0009
-# at Gate 0 completion. Extraction model, effort and caps come from the spike report
+# Model budget and caps (ADR 0009, accepted 2026-12-08). Values accepted; the file freezes at Gate 0 completion
+# (docs/gate-0.md). Extraction model, effort and caps come from the spike report
 # (docs/spike/gate0-extraction-spike.md). Business rules live in reference/v1 and are not affected.
 budget_version: "0.2-spike"
 price_table: config/model_prices/2026-12-08.yaml

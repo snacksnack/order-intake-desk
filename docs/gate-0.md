@@ -17,7 +17,7 @@ by SHA-256, and the approving commit is recorded in the change log so the baseli
 |---|---|
 | Spike report on the 12 dev cases, 3 repeats per model and effort: field accuracy, evidence validity, false fills and abstentions, must-pass exceptions, latency p50/p95, token distributions, cost per intake p50/p95/max | RC1-742: done, `docs/spike/gate0-extraction-spike.md` |
 | Token caps calibrated from that report (p99 + 20%) with the allocation invariant still holding | RC1-742: done, projected per page and per line (ADR 0009 amendment) |
-| ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid |
+| ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid: accepted 2026-12-08 (PR #2, 9b45ca9) |
 | Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742: prices verified 2026-12-08; thinking counted in output tokens; Console billing matches the ledger (Reid, 2026-12-08) |
 | Extraction contract schema examples (EX-01) | RC1-742: done, `docs/schemas/` |
 | Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748 |
@@ -170,4 +170,7 @@ uncertain prior outcome.
   ADRs 0007 and 0008 accepted; ADR 0009 and `config/targets.yaml` stay Proposed until the RC1-742 spike.
 - 2026-12-08: Gate 0 spike (RC1-742). Extractor Haiku 5.5 at effort medium by ADR 0009's rule; caps calibrated
   per page and per line (ADR 0009 amendment); `config/model_budget.yaml` at 0.2-spike. Run 1 superseded by a
-  harness fix, kept in `eval/results/spike/`. Awaiting acceptance of ADR 0009.
+  harness fix, kept in `eval/results/spike/`.
+- 2026-12-08: ADR 0009 accepted after review of PR #2 (merged 9b45ca9): Haiku 5.5 at effort medium extracts;
+  caps calibrated per page and per line. `config/model_budget.yaml` and `config/targets.yaml` freeze at Gate 0
+  completion, which still needs RC1-748 and RC1-751.

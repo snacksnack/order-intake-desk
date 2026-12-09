@@ -1,7 +1,7 @@
 # 9. Model choice and cost budget
 
-Status: Proposed (RC1-740, 2026-12-08). The Gate 0 spike applied the decision rule on 2026-12-08 (RC1-742, result
-below); awaiting acceptance.
+Status: Accepted (Reid, 2026-12-08, after review of PR #2, merged 9b45ca9). Proposed on RC1-740; the Gate 0 spike
+applied the decision rule (RC1-742, result below).
 Values: `config/model_budget.yaml`; prices: `config/model_prices/2026-12-08.yaml`; details in docs/gate-0.md
 section 5.
 
