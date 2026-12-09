@@ -1,6 +1,6 @@
 # 15. Commercial validation and immutable validation reports
 
-Status: Proposed (RC1-744, 2026-12-09).
+Status: Accepted (RC1-744, 2026-12-09; PR #15 merged cb49de1).
 
 ## Context
 RC1-743 turns a draft into an immutable revision with a resolved customer, products and normalized quantities.
