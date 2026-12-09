@@ -22,9 +22,11 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from harbor.db import connect
+from harbor.exception_history import history as exception_history
 from harbor.hashing import sha256_bytes, sha256_json
 from harbor.identity import summary as identity_summary
 from harbor.parsing import RejectedInput, parse_pdf, parse_text
+from harbor.readiness import approval_readiness
 from harbor.storage import ObjectStore, object_key
 
 PDF_MEDIA_TYPE = "application/pdf"
@@ -241,6 +243,13 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             (case_id, case_id)).fetchone()
     with connect(database_url) as conn:
         ident = identity_summary(conn, case_id)
+        # An unlocked reading for display (RC1-746): approval itself re-checks under the locks (RC1-747).
+        readiness = approval_readiness(conn, case_id, lock=False).to_json()
+        readiness.pop("checked_at")
+        history = exception_history(conn, case_id)
+    blockers = [{**e, "source": "validation"} for e in (report[6]["exceptions"] if report else [])
+                if e["severity"] == "blocking"]
+    blockers += [{**b, "source": "identity"} for b in (ident or {}).get("blockers", [])]
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
         "received_at": case[4].isoformat(),
@@ -256,6 +265,7 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         "revision": None if revision is None else {
             "number": revision[0], "kind": revision[1], "payload_sha256": revision[3].strip(),
             "resolution": revision[2]["resolution"], "selections": revision[2]["selections"],
+            "corrections": revision[2].get("corrections", []), "acceptances": revision[2].get("acceptances", []),
             "rule_versions": revision[4], "created_by": revision[5], "reason": revision[6],
             "at": revision[7].isoformat()},
         "validation": None if report is None else {
@@ -266,5 +276,9 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         "deliveries": [{"case_id": str(d[0]), "artifact_sha256": d[1].strip(), "kind": d[2], "channel": d[3],
                         "submitted_by": d[4], "filename": d[5], "received_at": d[6].isoformat()} for d in deliveries],
         "identity": ident,
+        "blockers": blockers,
+        "exception_history": history,
+        "approval": readiness,
+        "revalidating": readiness["revalidating"],
         "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
     }

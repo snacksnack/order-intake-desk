@@ -26,6 +26,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from harbor.draft_views import lines as draft_lines
 from harbor.reference import Customer, Product, ReferenceSet, normalize_text
 from harbor.units import QuantityError, normalize
 
@@ -323,7 +324,14 @@ def parse_quantity(text: str | None) -> Decimal | None:
         return None
 
 
-def _pack_unit(product: Product, written: str) -> str | None:
+def quote_unit(product: Product | None, written: str | None, order_unit: str | None) -> str | None:
+    """The unit a line's quoted price is written against: the unit the document wrote, when the product defines it,
+    else the line's order unit (RC1-746). An instruction can change the order unit; it never rewrites the quote."""
+    return (pack_unit(product, written) if product and written else None) or order_unit
+
+
+def pack_unit(product: Product, written: str) -> str | None:
+    """The product's packaging unit that a written unit names, or None."""
     for form in (written, singular(written.casefold())):
         pack = product.pack(form)
         if pack:
@@ -337,14 +345,14 @@ def resolve_unit(ref: ReferenceSet, res: LineResolution, line: dict, customer_id
     if res.sku is None:
         # No product yet: a unit is only "known" if every candidate defines it.
         lacking = [c.id for c in res.candidates if c.status == "active" and written
-                   and _pack_unit(ref.product(c.id), written) is None]
+                   and pack_unit(ref.product(c.id), written) is None]
         if lacking:
             return [ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
                                  f"{written!r} is not a packaging unit of {', '.join(lacking)}",
                                  {"unit": written, "lacking": lacking})]
         return []
     product = ref.product(res.sku)
-    unit = _pack_unit(product, written) if written else None
+    unit = pack_unit(product, written) if written else None
     if written and unit is None:
         return [ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
                              f"{product.sku} has no packaging unit {written!r}", {"unit": written})]
@@ -375,13 +383,19 @@ def resolve_unit(ref: ReferenceSet, res: LineResolution, line: dict, customer_id
 
 def resolve(ref: ReferenceSet, draft: dict, sender_addresses: list[str] = (),
             selections: list[dict] = ()) -> Resolution:
-    """Resolve a draft. `selections` are case-specific reviewer choices (EX-04/06), applied in order; each must
-    still be valid against what the resolver offers, or SelectionRefused is raised. They never become aliases."""
+    """Resolve a draft (the effective view, RC1-746). `selections` are case-specific reviewer choices (EX-04/06): a
+    customer, a ship-to address of that customer, or a product per line. Each must still be valid against what the
+    resolver offers, or SelectionRefused is raised. They never become aliases.
+
+    A product choice names one of the line's candidates (AT-08). With `override`, a reviewer may instead name any
+    active catalog SKU, also on a line that resolved on its own: a wrong automatic match must be correctable. A
+    discontinued item is refused either way; replacing one needs a revised customer request."""
     by_kind = {"customer": [s for s in selections if s["kind"] == "customer"],
+               "address": [s for s in selections if s["kind"] == "address"],
                "product": {s["line"]: s for s in selections if s["kind"] == "product"}}
-    n_lines = len(draft.get("lines", []))
+    line_ids = {lid for lid, _ in draft_lines(draft)}
     for line_no in by_kind["product"]:
-        if not 1 <= line_no <= n_lines:
+        if line_no not in line_ids:
             raise SelectionRefused("NO_SUCH_LINE", f"the draft has no line {line_no}")
     customer = resolve_customer(ref, draft, sender_addresses)
     if by_kind["customer"]:
@@ -393,20 +407,35 @@ def resolve(ref: ReferenceSet, draft: dict, sender_addresses: list[str] = (),
         hits = _address_match(cust, ship_to) if ship_to else []
         customer = CustomerResolution("selected", cust.id, customer.candidates, hits[0] if len(hits) == 1 else None,
                                       [_selection_reason(choice)])
+    if by_kind["address"]:
+        choice = by_kind["address"][-1]
+        if customer.customer_id is None:
+            raise SelectionRefused("NEEDS_CUSTOMER", "choose the customer before its ship-to address")
+        cust = ref.customer(customer.customer_id)
+        if choice["address_id"] not in {a.id for a in cust.addresses}:
+            raise SelectionRefused("NOT_CUSTOMERS_ADDRESS",
+                                   f"{choice['address_id']!r} is not an approved address of {cust.name}")
+        customer.ship_to_address_id = choice["address_id"]
+        customer.reasons.append(_selection_reason(choice))
     excs: list[ExceptionOut] = []
     if customer.customer_id is None:
         excs.append(ExceptionOut("CUSTOMER_UNRESOLVED", None, "customer",
                                  "Customer identity is not established; pricing and approval are blocked",
                                  {"candidates": [c.id for c in customer.candidates]}))
     lines = []
-    for i, line in enumerate(draft.get("lines", []), start=1):
+    for i, line in draft_lines(draft):
         res, line_excs = resolve_product(ref, i, line, customer.customer_id)
         choice = by_kind["product"].get(i)
         if choice is not None:
-            if res.status == "resolved":
-                raise SelectionRefused("ALREADY_RESOLVED", f"line {i} already resolves to {res.sku}")
-            check_selection(ref, res, choice["sku"])
+            if choice.get("override"):
+                check_override(ref, choice["sku"])
+            elif res.status == "resolved":
+                raise SelectionRefused("ALREADY_RESOLVED", f"line {i} already resolves to {res.sku}; "
+                                                           "an override must say so")
+            else:
+                check_selection(ref, res, choice["sku"])
             res.status, res.sku = "selected", choice["sku"]
+            res.order_unit = res.order_qty = res.base_unit = res.base_qty = None
             res.reasons.append(_selection_reason(choice))
             line_excs = [e for e in line_excs if e.code != "AMBIGUOUS_PRODUCT"]
         line_excs += resolve_unit(ref, res, line, customer.customer_id)
@@ -416,8 +445,10 @@ def resolve(ref: ReferenceSet, draft: dict, sender_addresses: list[str] = (),
 
 
 def _selection_reason(choice: dict) -> Reason:
-    return Reason("reviewer_selection", f"Selected for this case only: {choice['reason']}",
-                  [{"note": choice["evidence"]}])
+    evidence = choice["evidence"]
+    items = [{"note": evidence}] if isinstance(evidence, str) else list(evidence)
+    rule = "reviewer_override" if choice.get("override") else "reviewer_selection"
+    return Reason(rule, f"Selected for this case only: {choice['reason']}", items)
 
 
 class SelectionRefused(ValueError):
@@ -437,4 +468,14 @@ def check_selection(ref: ReferenceSet, line: LineResolution | dict, sku: str) ->
         raise SelectionRefused("NOT_A_CANDIDATE", f"{sku} was not among the candidates supplied for this line")
     if product.status != "active":
         raise SelectionRefused("DISCONTINUED", f"{sku} is discontinued and cannot be ordered")
+    return product
+
+
+def check_override(ref: ReferenceSet, sku: str) -> Product:
+    """A reviewer's override (RC1-746): any active catalog SKU, never a discontinued one."""
+    product = next((p for p in ref.products if p.sku == sku), None)
+    if product is None:
+        raise SelectionRefused("UNKNOWN_SKU", f"{sku!r} is not in catalog {ref.versions['catalog']}")
+    if product.status != "active":
+        raise SelectionRefused("DISCONTINUED", f"{sku} is discontinued; replacing it needs a revised customer request")
     return product

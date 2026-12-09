@@ -53,7 +53,7 @@ def test_revision_one_queues_its_validation(settings, drafted):  # noqa: F811
 def test_the_worker_validates_with_snapshot_facts_which_are_stale(client, settings, drafted):  # noqa: F811
     assert work_one(settings, None, stub(), BUDGET, SNAPSHOT)   # no extraction queued: it takes the validate job
     (report,) = reports(settings, drafted)
-    assert report["number"] == 1 and report["ruleset_version"] == "validate-1.0"
+    assert report["number"] == 1 and report["ruleset_version"] == "validate-1.1"
     assert report["facts"]["source"] == "snapshot" and not report["approvable"]
     codes = {e["code"] for e in report["report"]["exceptions"]}
     assert "VALIDATION_STALE" in codes   # the real clock is long past the snapshot

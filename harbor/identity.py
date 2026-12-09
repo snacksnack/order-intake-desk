@@ -33,16 +33,21 @@ so a link and an approval cannot interleave: whichever takes the key first, the 
 
 import unicodedata
 from dataclasses import dataclass
+from functools import cache
 
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.draft_views import effective_view, source_view
+from harbor.draft_views import lines as draft_lines
 from harbor.hashing import canonical_json, sha256_json
 from harbor.money import MoneyError, parse_amount, parse_decimal, parse_unit_price
+from harbor.reference import load_reference
+from harbor.resolution import quote_unit
 from harbor.validation import money_text
 
 PO_NORM_VERSION = "po-norm-1"
-TERMS_VERSION = "terms-1"
+TERMS_VERSION = "terms-2"
 SERVICE_ACTOR = "service:identity"
 
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -88,7 +93,7 @@ def identity_of(scope: str, payload: dict) -> tuple[Key | None, dict]:
     that is plainly present (not missing, ambiguous, contradictory or unverified)."""
     customer = payload["resolution"]["customer"]
     customer_id = customer["customer_id"] if customer["status"] in ("resolved", "selected") else None
-    po = _present(payload["draft"].get("header", {}).get("po_number"))
+    po = _present(effective_view(payload).get("header", {}).get("po_number"))
     parts = {"customer_id": customer_id, "po_original": po,
              "po_normalized": normalize_po(po) if po else None, "po_norm_version": PO_NORM_VERSION}
     if not customer_id or not po:
@@ -117,18 +122,27 @@ def _qty(text: str) -> str | None:
         return None
 
 
+@cache
+def _reference(version: str):
+    return load_reference(version)
+
+
 def material_terms(payload: dict) -> dict:
-    """Everything a resend must repeat to be the same order (terms-1), split into:
+    """Everything a resend must repeat to be the same order (terms-2), split into:
 
     - `terms`: canonical values compared for equality: customer, PO as written, resolved ship-to, requested date,
       stated subtotal, currency, every charge, and per line the resolved SKU, order unit and quantity, the quoted
-      price as a canonical decimal with its currency and unit, and the stated amount. Each source field carries its
+      price as a canonical decimal with its currency and the unit the document wrote it in (terms-2), the stated
+      amount, and any accepted authoritative price with its binding (terms-2, RC1-746). Each source field carries its
       state, so 'missing' and 'present' differ. Lines and charges are multisets: reordering is not a change.
     - `gaps`: why equality cannot be established (an unresolved customer, ship-to or line, or a field that is
       ambiguous, contradictory, unreadable, unverified or unparseable). With any gap, nothing is a proven repeat.
     - `wording`: the original text and evidence, kept for the reviewer and never compared.
     """
-    draft, res = payload["draft"], payload["resolution"]
+    draft, res = effective_view(payload), payload["resolution"]   # the order, corrections applied (ADR 0018)
+    source_lines = dict(draft_lines(source_view(payload)))         # what the document wrote, for the quote's unit
+    accepted = {a["line"]: a for a in payload.get("acceptances", [])}
+    ref = _reference(res["reference_version"])
     header = draft.get("header", {})
     gaps: list[str] = []
     wording: dict = {"header": {}, "lines": [], "charges": []}
@@ -152,7 +166,13 @@ def material_terms(payload: dict) -> dict:
 
     po_state, po = state("po_number", header.get("po_number"), "header")
     rd_state, rd = state("requested_date", header.get("requested_date"), "header")
-    st_state, _ = state("ship_to", header.get("ship_to"), "header")
+    if any(sel["kind"] == "address" for sel in payload.get("selections", [])) and cust.get("ship_to_address_id"):
+        # An evidenced address selection settles the ship-to, even over conflicting evidence (RC1-746).
+        st_state = "selected"
+        wording["header"]["ship_to"] = {"status": "selected", "value": cust["ship_to_address_id"],
+                                        "evidence": (header.get("ship_to") or {}).get("evidence", [])}
+    else:
+        st_state, _ = state("ship_to", header.get("ship_to"), "header")
     sub_state, sub = state("stated_subtotal", header.get("stated_subtotal"), "header")
     cur_state, cur = state("currency", header.get("currency"), "header")
     currency = "USD" if cur_state == "missing" or (cur and cur.upper() in _CURRENCY_USD) else (cur or "").upper()
@@ -177,7 +197,7 @@ def material_terms(payload: dict) -> dict:
 
     by_line = {ln["line"]: ln for ln in res["lines"]}
     lines = []
-    for i, ln in enumerate(draft.get("lines", []), start=1):
+    for i, ln in draft_lines(draft):
         r = by_line.get(i, {})
         if r.get("status") not in _RESOLVED_LINES or not r.get("sku") or not r.get("order_unit"):
             gaps.append(f"line {i}: product or unit unresolved")
@@ -195,11 +215,16 @@ def material_terms(payload: dict) -> dict:
             gaps.append(f"line {i} unit_price unparseable: {price!r}")
         if amount and amount_c is None:
             gaps.append(f"line {i} amount unparseable: {amount!r}")
+        product = ref.product(r["sku"]) if r.get("sku") else None
+        per = quote_unit(product, _present(source_lines[i].get("unit")), r.get("order_unit"))
+        a = accepted.get(i)
         lines.append({"sku": r.get("sku"), "order_unit": r.get("order_unit"),
                       "quantity": _qty(qty) if qty else None,
-                      "unit_price": {"state": price_state, "amount": price_c, "currency": currency,
-                                     "per": r.get("order_unit")},
-                      "amount": {"state": amt_state, "amount": amount_c, "currency": currency}})
+                      "unit_price": {"state": price_state, "amount": price_c, "currency": currency, "per": per},
+                      "amount": {"state": amt_state, "amount": amount_c, "currency": currency},
+                      "accepted": None if a is None else {
+                          "customer_id": a["customer_id"], "sku": a["sku"], "currency": a["currency"],
+                          "price_unit": a["price_unit"], "unit_price": _decimal(a["unit_price"], parse_unit_price)}})
         wording["lines"].append({"line": i, **{k: (v or {}).get("value") for k, v in f.items()},
                                  "item_code": (ln.get("item_code") or {}).get("value"),
                                  "description": (ln.get("description") or {}).get("value"),
