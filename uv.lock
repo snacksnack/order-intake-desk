@@ -669,6 +669,7 @@ dependencies = [
     { name = "anthropic" },
     { name = "boto3" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
     { name = "psycopg", extra = ["binary"] },
@@ -680,7 +681,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -693,6 +693,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.18" },
     { name = "boto3", specifier = ">=1.44.21" },
     { name = "fastapi", specifier = ">=0.166.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pdfplumber", specifier = ">=0.11" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
@@ -704,7 +705,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pytest", specifier = ">=9.0" },
     { name = "ruff", specifier = ">=0.8" },
 ]

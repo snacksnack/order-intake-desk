@@ -20,7 +20,7 @@ by SHA-256, and the approving commit is recorded in the change log so the baseli
 | ADR 0009 accepted: extractor model and effort chosen by its decision rule | Reid: accepted 2026-12-08 (PR #2, 9b45ca9) |
 | Price table re-verified on the spike date; thinking-token billing confirmed from usage | RC1-742: prices verified 2026-12-08; thinking counted in output tokens; Console billing matches the ledger (Reid, 2026-12-08) |
 | Extraction contract schema examples (EX-01) | RC1-742: done, `docs/schemas/` |
-| Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748 |
+| Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748: done, `docs/sandbox-erp-contract.md` (ADR 0012) |
 | `config/targets.yaml` and `config/model_budget.yaml` moved from proposed to frozen | Reid |
 | Full corpus design (160 dev + 80 held out, categories, layouts) frozen before any held-out run | RC1-751 |
 

@@ -16,6 +16,19 @@ services:
       test: ["CMD-SHELL", "pg_isready -U harbor -d harbor"]
       interval: 2s
       retries: 30
+  # The sandbox ERP's own database: a separate server, as in production (ADR 0005), not a schema in the app's.
+  sandbox-postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sandbox
+      POSTGRES_PASSWORD: sandbox-local
+      POSTGRES_DB: sandbox
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["sandboxdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandbox -d sandbox"]
+      interval: 2s
+      retries: 30
   s3:
     image: versity/versitygw:v1.12.0
     command: ["--access", "harbor", "--secret", "harbor-local-secret", "--port", ":7070", "posix", "/data"]
@@ -24,3 +37,4 @@ services:
 volumes:
   pgdata:
   s3data:
+  sandboxdata:
