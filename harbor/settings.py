@@ -23,6 +23,8 @@ class Settings:
     session_hours: int = 8
     groups: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_GROUPS))   # role -> Okta group name
     dev_roles: tuple[str, ...] = ("reviewer",)
+    erp_url: str | None = None                # the ERP's order API; the worker reads live prices and stock from it
+    erp_token: str | None = field(default=None, repr=False)   # the order desk's service token for that API
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -43,4 +45,6 @@ class Settings:
             groups={role: env.get(f"HARBOR_OKTA_GROUP_{role.upper()}", default)
                     for role, default in DEFAULT_GROUPS.items()},
             dev_roles=tuple(r.strip() for r in env.get("HARBOR_DEV_ROLES", "reviewer").split(",") if r.strip()),
+            erp_url=(env.get("HARBOR_ERP_URL") or "").rstrip("/") or None,
+            erp_token=env.get("HARBOR_ERP_TOKEN") or None,
         )

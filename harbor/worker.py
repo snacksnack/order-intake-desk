@@ -34,6 +34,8 @@ from psycopg.types.json import Jsonb
 from harbor import validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.db import connect
+from harbor.erp import ErpAdapter
+from harbor.erp_facts import READ_TIMEOUT_SECONDS, ErpFacts
 from harbor.extraction.extract import AttemptRecord, ExtractionOutcome, extract
 from harbor.extraction.prompt import PROMPT_VERSION
 from harbor.extraction.schema import SCHEMA_VERSION
@@ -42,7 +44,7 @@ from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segmen
 from harbor.revisions import create_first, reference
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
-from harbor.validation import FactsSource, SnapshotFacts
+from harbor.validation import FactsSource
 
 log = logging.getLogger("harbor.worker")
 
@@ -289,18 +291,18 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
     return outcome.status
 
 
-def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, hook: Hook | None = None,
-             facts: FactsSource | None = None) -> bool:
+def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, facts: FactsSource,
+             hook: Hook | None = None) -> bool:
     """Claim and process one job: an extraction first, else a validation. Returns False when both queues are empty.
 
-    Until RC1-759 reads live ERP facts, validation uses the reference snapshot, which is never fresh: every report
-    the worker writes is VALIDATION_STALE, so nothing is approvable on snapshot facts.
+    `facts` is where validation reads prices and stock: the live ERP when deployed (RC1-759). There is no default,
+    so nothing falls back to the never-fresh reference snapshot by accident.
     """
     with connect(settings.database_url) as conn:
         conn.autocommit = True   # each step commits on its own; transactions are explicit
         c = claim(conn)
         if c is None:
-            return validation_jobs.work_one(conn, facts or SnapshotFacts(reference()))
+            return validation_jobs.work_one(conn, facts)
         try:
             process(conn, store, client, budget, c, hook)
         except StaleLease:
@@ -314,6 +316,11 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = Settings.from_env()
+    missing = [name for name, value in (("HARBOR_ERP_URL", settings.erp_url), ("HARBOR_ERP_TOKEN", settings.erp_token))
+               if not value]
+    if missing:   # fail closed: validation without live facts would never be approvable, or worse, be faked
+        raise SystemExit(f"worker needs {', '.join(missing)}: validation reads live ERP prices and stock")
+    facts = ErpFacts(ErpAdapter(settings.erp_url, settings.erp_token, timeout=READ_TIMEOUT_SECONDS))
     store, budget = ObjectStore(settings), load_budget()
     reference()   # load and integrity-check the reference data now, not inside the first outcome transaction
     # No SDK retries: every request sent is one the guard priced and the ledger records. A transient provider
@@ -323,7 +330,7 @@ def main() -> None:
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
     while not stop.is_set():
-        did = work_one(settings, store, client, budget)
+        did = work_one(settings, store, client, budget, facts)
         if args.once:
             break
         if not did:

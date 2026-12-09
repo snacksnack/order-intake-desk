@@ -23,6 +23,7 @@ from harbor.intake.service import (
     validate_upload,
 )
 from harbor.reference import load_reference
+from harbor.revisions import RevisionRefused, revalidate
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.worker import ResumeRefused, resume
@@ -30,10 +31,15 @@ from harbor.worker import ResumeRefused, resume
 Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
 Reader = Annotated[Principal, Depends(require(Capability.CASE_READ))]
 Resumer = Annotated[Principal, Depends(require(Capability.CASE_RESUME))]
+Revalidator = Annotated[Principal, Depends(require(Capability.CASE_REVALIDATE))]
 
 
 class PastedOrder(BaseModel):
     text: str
+
+
+class RevalidateRequest(BaseModel):
+    revision: int    # the revision the caller looked at; refused unless it is still current
 
 
 def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None,
@@ -131,6 +137,21 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
             raise HTTPException(exc.status, {"code": exc.code, "message": exc.message}) from exc
         case = get_case(settings.database_url, str(case_id), who.scope)
         return JSONResponse(status_code=202, content={"case": case})
+
+    @app.post("/api/cases/{case_id}/revalidate")
+    def revalidate_case(case_id: uuid.UUID, body: RevalidateRequest, who: Revalidator):
+        """Queue a fresh validation of the current revision against live ERP facts (RC1-759). The worker writes a
+        new report; the draft and earlier reports are untouched. 202 with the job, pending or newly queued."""
+        if get_case(settings.database_url, str(case_id), who.scope) is None:
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
+        try:
+            job = revalidate(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor)
+        except RevisionRefused as exc:
+            detail = {"code": exc.code, "message": exc.message}
+            if exc.current is not None:
+                detail["current_revision"] = exc.current
+            raise HTTPException(exc.status, detail) from exc
+        return JSONResponse(status_code=202, content={"validation_job": job})
 
     @app.get("/api/me")
     def me(who: Reader):

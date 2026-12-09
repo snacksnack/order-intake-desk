@@ -14,7 +14,7 @@ from harbor.validation import SnapshotFacts
 from harbor.validation_jobs import StaleClaim, build_report, claim, process, store_report
 from harbor.worker import work_one
 from tests.integration.test_revisions import drafted, pick  # noqa: F401  (fixture)
-from tests.integration.test_worker import BUDGET, empty_queue, stub  # noqa: F401  (autouse fixture)
+from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, stub  # noqa: F401  (autouse fixture)
 
 REF = load_reference("v1")
 FACTS = SnapshotFacts(REF)
@@ -51,7 +51,7 @@ def test_revision_one_queues_its_validation(settings, drafted):  # noqa: F811
 
 
 def test_the_worker_validates_with_snapshot_facts_which_are_stale(client, settings, drafted):  # noqa: F811
-    assert work_one(settings, None, stub(), BUDGET)   # no extraction queued: it takes the validate job
+    assert work_one(settings, None, stub(), BUDGET, SNAPSHOT)   # no extraction queued: it takes the validate job
     (report,) = reports(settings, drafted)
     assert report["number"] == 1 and report["ruleset_version"] == "validate-1.0"
     assert report["facts"]["source"] == "snapshot" and not report["approvable"]

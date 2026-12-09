@@ -13,6 +13,7 @@ class Capability(StrEnum):
     CASE_READ = "case.read"            # inbox, case detail, evidence
     INTAKE_CREATE = "intake.create"    # upload or paste an order
     CASE_RESUME = "case.resume"        # requeue a technical hold
+    CASE_REVALIDATE = "case.revalidate"   # re-check the current revision against fresh ERP facts (RC1-759)
     CASE_APPROVE = "case.approve"      # approve the exact revision (RC1-747)
     ADMIN_OPERATE = "admin.operate"    # pause dispatch, reset the demo (RC1-750)
 
@@ -21,9 +22,11 @@ ROLE_CAPABILITIES: dict[str, frozenset[Capability]] = {
     # Inspect permitted orders and evidence. Cannot edit, approve, reset, or invoke retries.
     "viewer": frozenset({Capability.CASE_READ}),
     # Upload, inspect, correct, resume a technical hold. Cannot approve.
-    "reviewer": frozenset({Capability.CASE_READ, Capability.INTAKE_CREATE, Capability.CASE_RESUME}),
-    # Review validation and approve the exact revision. Approval is not permission to edit.
-    "approver": frozenset({Capability.CASE_READ, Capability.CASE_APPROVE}),
+    "reviewer": frozenset({Capability.CASE_READ, Capability.INTAKE_CREATE, Capability.CASE_RESUME,
+                           Capability.CASE_REVALIDATE}),
+    # Review validation and approve the exact revision. Approval is not permission to edit. Revalidating is not an
+    # edit: it refreshes facts inside the approval window without touching the draft.
+    "approver": frozenset({Capability.CASE_READ, Capability.CASE_APPROVE, Capability.CASE_REVALIDATE}),
     # Operate the demo and inspect technical failures. Not an approver unless also granted that role.
     "administrator": frozenset({Capability.CASE_READ, Capability.CASE_RESUME, Capability.ADMIN_OPERATE}),
 }

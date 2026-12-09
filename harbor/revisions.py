@@ -66,10 +66,38 @@ def _insert(conn: psycopg.Connection, *, case_id: str, number: int, parent_id: i
          Jsonb(source_set), Jsonb(rule_versions), actor, reason)).fetchone()
 
 
-def enqueue_validation(conn: psycopg.Connection, case_id: str, revision_id: int) -> None:
-    """Inside the transaction that wrote the revision: queue its validation (RC1-744). One job per revision."""
-    conn.execute("INSERT INTO jobs (case_id, kind, revision_id) VALUES (%s, 'validate', %s) "
-                 "ON CONFLICT (revision_id) WHERE kind = 'validate' DO NOTHING", (case_id, revision_id))
+_PENDING = "ON CONFLICT (revision_id) WHERE kind = 'validate' AND state IN ('queued', 'running') DO NOTHING"
+
+
+def enqueue_validation(conn: psycopg.Connection, case_id: str, revision_id: int,
+                       requested_by: str | None = None) -> int | None:
+    """Queue a validation of one revision (RC1-744, RC1-759): with the revision, inside the transaction that wrote
+    it, or on request. At most one is pending per revision. Returns the new job id, or None when one was pending."""
+    row = conn.execute(f"INSERT INTO jobs (case_id, kind, revision_id, requested_by) VALUES (%s, 'validate', %s, %s) "
+                       f"{_PENDING} RETURNING id", (case_id, revision_id, requested_by)).fetchone()
+    return None if row is None else row["id"]
+
+
+def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor: str) -> dict:
+    """Queue a fresh validation of the current revision (RC1-759): new facts, a new report, the draft untouched.
+    The caller names the revision it looked at; one that is no longer current is refused (409). If a validation
+    of that revision is already pending, that job is returned instead of queuing another."""
+    with connect(database_url) as conn, conn.transaction():
+        case = conn.execute("SELECT status FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
+        if case is None:
+            raise RevisionRefused(404, "NOT_FOUND", "No such case.")
+        head = current(conn, case_id)
+        if head is None or case["status"] != "draft_ready":
+            raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to validate.")
+        if head["number"] != expected_revision:
+            raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.",
+                                  current=head["number"])
+        job_id = enqueue_validation(conn, case_id, head["id"], actor)
+        queued = job_id is not None
+        if not queued:
+            job_id = conn.execute("SELECT id FROM jobs WHERE revision_id = %s AND kind = 'validate' "
+                                  "AND state IN ('queued', 'running')", (head["id"],)).fetchone()["id"]
+    return {"job_id": job_id, "revision": head["number"], "queued": queued}
 
 
 def create_first(conn: psycopg.Connection, *, case_id: str, extraction_result_id: int, draft: dict,
