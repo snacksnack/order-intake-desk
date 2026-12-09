@@ -1,6 +1,6 @@
 # 14. Customer and product resolution, and immutable draft revisions
 
-Status: Proposed (RC1-743, 2026-12-09).
+Status: Accepted (RC1-743, 2026-12-09; PR #13 merged bb6c14b).
 
 ## Context
 RC1-742 produces a draft that reports what a document says, with evidence. It does not say who the customer is or
