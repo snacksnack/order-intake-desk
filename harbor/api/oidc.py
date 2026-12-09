@@ -88,8 +88,11 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
         roles = roles_from_groups(claims.get("groups"), settings.groups)
         if not roles:
             got = claims.get("groups")
+            # Okta omits the claim when the user is in no group the app's filter matches, so "absent" means either
+            # no matching membership or no groups filter on the app.
             log.warning("sign-in refused: subject %s holds no Harbor group (groups claim %s; expected any of %s)",
-                        claims["sub"], "absent" if got is None else repr(got), sorted(settings.groups.values()))
+                        claims["sub"], "absent: no matching membership, or no groups filter on the app"
+                        if got is None else repr(got), sorted(settings.groups.values()))
             raise _signin_failed(403, "Your account is not in a Harbor group. Ask an administrator for access.")
         session_token = secrets.token_urlsafe(32)
         now = datetime.now(UTC)
