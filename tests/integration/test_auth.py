@@ -255,7 +255,9 @@ def test_unreachable_identity_provider_fails_closed(okta_settings, store):
 
 
 def _paste(c: TestClient) -> httpx.Response:
-    return c.post("/api/intakes/paste", json={"text": PASTE}, headers={"Idempotency-Key": uuid.uuid4().hex})
+    # New text each time: identical bytes again would be a repeat delivery (200), not a new case (RC1-745).
+    return c.post("/api/intakes/paste", json={"text": f"{PASTE}Ref {uuid.uuid4()}\n"},
+                  headers={"Idempotency-Key": uuid.uuid4().hex})
 
 
 def test_each_role_gets_exactly_its_capabilities(app, idp, okta_settings):

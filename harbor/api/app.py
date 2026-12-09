@@ -91,8 +91,9 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     def _respond(request: Request, result) -> JSONResponse:
         case = get_case(settings.database_url, result.case_id, settings.scope)
-        return JSONResponse(status_code=200 if result.replayed else 201,
-                            content={"replayed": result.replayed, "case": case})
+        # A replay or a repeat delivery of identical bytes (RC1-745) creates nothing: 200 with the existing case.
+        return JSONResponse(status_code=200 if result.replayed or result.repeat_of else 201,
+                            content={"replayed": result.replayed, "repeat_of": result.repeat_of, "case": case})
 
     # Handlers are sync on purpose: FastAPI runs them in its thread pool, so blocking S3 and Postgres calls never
     # stall the event loop.

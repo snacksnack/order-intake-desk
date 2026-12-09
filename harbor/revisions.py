@@ -19,6 +19,7 @@ from psycopg.types.json import Jsonb
 
 from harbor.db import connect
 from harbor.hashing import sha256_json
+from harbor.identity import reconcile, revision_refusal
 from harbor.reference import ReferenceSet, load_reference
 from harbor.resolution import RESOLVER_VERSION, Resolution, SelectionRefused, resolve
 
@@ -83,7 +84,7 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
     The caller names the revision it looked at; one that is no longer current is refused (409). If a validation
     of that revision is already pending, that job is returned instead of queuing another."""
     with connect(database_url) as conn, conn.transaction():
-        case = conn.execute("SELECT status FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
+        case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
         if case is None:
             raise RevisionRefused(404, "NOT_FOUND", "No such case.")
         head = current(conn, case_id)
@@ -102,14 +103,35 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
 
 def create_first(conn: psycopg.Connection, *, case_id: str, extraction_result_id: int, draft: dict,
                  extraction_versions: dict, source_set: dict, sender_addresses: list[str] = ()) -> dict:
-    """Inside the worker's outcome transaction: revision 1, the resolved draft."""
+    """Inside the worker's outcome transaction, after the case row is locked and marked draft_ready: revision 1, the
+    resolved draft, its business identity (RC1-745) and, unless it proved to repeat another case, its validation."""
     ref = reference()
     built = build(ref, draft, list(sender_addresses), [])
     row = _insert(conn, case_id=case_id, number=1, parent_id=None, extraction_result_id=extraction_result_id,
                   kind="resolved_draft", built=built, source_set=source_set,
                   rule_versions=_rule_versions(ref, extraction_versions), actor=SERVICE_ACTOR, reason=None)
-    enqueue_validation(conn, case_id, row["id"])
+    _after_revision(conn, case_id, row["id"], built.payload, SERVICE_ACTOR)
     return row
+
+
+def _after_revision(conn: psycopg.Connection, case_id: str, revision_id: int, payload: dict, actor: str) -> None:
+    """Every revision writer calls this in its transaction, holding the case row lock: reconcile the business
+    identity, then queue a validation unless the case is now a repeat (it can never be approved, so no ERP reads)."""
+    outcome = reconcile(conn, case_id, {"id": revision_id, "payload": payload}, actor)
+    if not outcome.repeat:
+        enqueue_validation(conn, case_id, revision_id)
+
+
+def assert_revisable(conn: psycopg.Connection, case_id: str) -> dict:
+    """Lock the case row and refuse a revision the freeze forbids (AP-05). Every revision writer, including RC1-746's
+    corrections and RC1-761's amendments, starts here."""
+    case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
+    if case is None:
+        raise RevisionRefused(404, "NOT_FOUND", "No such case.")
+    refusal = revision_refusal(case["status"])
+    if refusal is not None:
+        raise RevisionRefused(refusal.status, refusal.code, refusal.message)
+    return case
 
 
 def _choice(raw: dict) -> dict:
@@ -136,11 +158,9 @@ def select(database_url: str, case_id: str, *, expected_revision: int, actor: st
     is no longer current the write is refused (409) with the current number."""
     choice = _choice(selection)
     with connect(database_url) as conn, conn.transaction():
-        case = conn.execute("SELECT status FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
-        if case is None:
-            raise RevisionRefused(404, "NOT_FOUND", "No such case.")
+        assert_revisable(conn, case_id)
         head = current(conn, case_id)
-        if head is None or case["status"] != "draft_ready":
+        if head is None:
             raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to revise.")
         if head["number"] != expected_revision:
             raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.",
@@ -164,6 +184,6 @@ def select(database_url: str, case_id: str, *, expected_revision: int, actor: st
                           reason=choice["reason"])
         except psycopg.errors.UniqueViolation as err:
             raise RevisionRefused(409, "STALE_REVISION", f"Revision {expected_revision} is not current.") from err
-        enqueue_validation(conn, case_id, row["id"])
+        _after_revision(conn, case_id, row["id"], built.payload, actor)
     return {"number": row["number"], "payload_sha256": row["payload_sha256"].strip(),
             "resolution": built.resolution.to_json()}

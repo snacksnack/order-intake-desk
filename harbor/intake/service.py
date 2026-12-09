@@ -4,10 +4,13 @@ Order of operations (ADR 0010):
 1. Validate the input. Anything that is not a text-based PDF or non-empty pasted text is refused with an
    actionable error before anything is stored.
 2. If this submitter already used this idempotency key, return that case (same content) or refuse (409).
-3. Write the original to S3 under its SHA-256 key. The write is create-only and idempotent.
-4. In one Postgres transaction: artifact row, case, case-artifact link with delivery metadata, the extract job
-   and the idempotency record. A crash before commit leaves at most an unreferenced object, never a case that
-   points at a missing one; a retry with the same key then completes it.
+3. If these exact bytes already reached a case in this scope (RC1-745), record a repeat delivery and answer with
+   that case's logical case: no new case, no job, no model spend.
+4. Write the original to S3 under its SHA-256 key. The write is create-only and idempotent.
+5. In one Postgres transaction: artifact row, case, case-artifact link, the first delivery, the scoped artifact
+   identity, the extract job and the idempotency record. A crash before commit leaves at most an unreferenced
+   object, never a case that points at a missing one; a retry with the same key then completes it. If a concurrent
+   upload of the same bytes claimed the artifact identity first, this one becomes its repeat (step 3).
 """
 
 import uuid
@@ -18,7 +21,9 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.db import connect
 from harbor.hashing import sha256_bytes, sha256_json
+from harbor.identity import summary as identity_summary
 from harbor.parsing import RejectedInput, parse_pdf, parse_text
 from harbor.storage import ObjectStore, object_key
 
@@ -47,6 +52,11 @@ class Limits:
 class Accepted:
     case_id: str
     replayed: bool
+    repeat_of: str | None = None   # the case that first received these bytes, when this was a repeat delivery
+
+
+class _AlreadyClaimed(Exception):
+    """A concurrent upload of the same bytes in this scope committed its case first."""
 
 
 def _sniff_unsupported(data: bytes, filename: str) -> str:
@@ -110,6 +120,9 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
         prior = _prior(conn, actor, idempotency_key, request_sha)
         if prior:
             return prior
+        if _artifact_case(conn, scope, sha):
+            return _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key, request_sha=request_sha,
+                           sha=sha, channel=channel, filename=filename, request_id=request_id)
 
     key = store.put_original(data, sha, media_type)
     hook("after_object_put")
@@ -124,12 +137,24 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
                              (sha, key, len(data), media_type, pages))
                 conn.execute("INSERT INTO cases (id, channel, submitted_by, scope) VALUES (%s, %s, %s, %s)",
                              (case_id, channel, actor, scope))
+                # Waits for a concurrent upload of the same bytes; if that one commits, this becomes its repeat.
+                claimed = conn.execute("INSERT INTO artifact_identities (scope, artifact_sha256, case_id) "
+                                       "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING RETURNING case_id",
+                                       (scope, sha, case_id)).fetchone()
+                if claimed is None:
+                    raise _AlreadyClaimed
                 conn.execute("INSERT INTO case_artifacts (case_id, position, artifact_sha256, filename, delivery) "
                              "VALUES (%s, 1, %s, %s, %s)", (case_id, sha, filename, Jsonb(delivery)))
+                conn.execute("INSERT INTO deliveries (case_id, artifact_sha256, kind, channel, submitted_by, "
+                             "idempotency_key, filename, request_id) VALUES (%s, %s, 'first', %s, %s, %s, %s, %s)",
+                             (case_id, sha, channel, actor, idempotency_key, filename, request_id))
                 conn.execute("INSERT INTO jobs (case_id, kind) VALUES (%s, 'extract')", (case_id,))
                 conn.execute("INSERT INTO intake_requests (submitted_by, idempotency_key, request_sha256, case_id) "
                              "VALUES (%s, %s, %s, %s)", (actor, idempotency_key, request_sha, case_id))
                 hook("before_commit")
+        except _AlreadyClaimed:
+            return _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key, request_sha=request_sha,
+                           sha=sha, channel=channel, filename=filename, request_id=request_id)
         except psycopg.errors.UniqueViolation:
             # A concurrent request with the same key committed first: answer as its replay.
             prior = _prior(conn, actor, idempotency_key, request_sha)
@@ -138,6 +163,36 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
             raise
     assert key == object_key(sha)
     return Accepted(case_id, replayed=False)
+
+
+def _artifact_case(conn, scope: str, sha: str) -> str | None:
+    row = conn.execute("SELECT case_id FROM artifact_identities WHERE scope = %s AND artifact_sha256 = %s",
+                       (scope, sha)).fetchone()
+    return str(row[0]) if row else None
+
+
+def _repeat(conn, *, actor: str, scope: str, idempotency_key: str, request_sha: str, sha: str, channel: str,
+            filename: str | None, request_id: str) -> Accepted:
+    """These bytes already reached a case in this scope: record the delivery on that case and answer with its logical
+    case (itself, or the case it proved to repeat). The idempotency record keeps that answer for replays."""
+    try:
+        with conn.transaction():
+            first = _artifact_case(conn, scope, sha)
+            ident = conn.execute("SELECT role, logical_case_id FROM case_identities WHERE case_id = %s",
+                                 (first,)).fetchone()
+            target = str(ident[1]) if ident and ident[0] == "repeat" else first
+            conn.execute("INSERT INTO deliveries (case_id, artifact_sha256, kind, channel, submitted_by, "
+                         "idempotency_key, filename, request_id) "
+                         "VALUES (%s, %s, 'repeat_artifact', %s, %s, %s, %s, %s)",
+                         (first, sha, channel, actor, idempotency_key, filename, request_id))
+            conn.execute("INSERT INTO intake_requests (submitted_by, idempotency_key, request_sha256, case_id) "
+                         "VALUES (%s, %s, %s, %s)", (actor, idempotency_key, request_sha, target))
+    except psycopg.errors.UniqueViolation:
+        prior = _prior(conn, actor, idempotency_key, request_sha)
+        if prior:
+            return prior
+        raise
+    return Accepted(target, replayed=False, repeat_of=first)
 
 
 def _prior(conn, actor: str, idempotency_key: str, request_sha: str) -> Accepted | None:
@@ -169,6 +224,12 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "budget_version, draft, exceptions, values_checked, created_at FROM extraction_results "
             "WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
         spend = conn.execute("SELECT spent_usd, calls_sent FROM case_spend WHERE case_id = %s", (case_id,)).fetchone()
+        # Deliveries of this case and of the cases that proved to repeat it (RC1-745, AT-14).
+        deliveries = conn.execute(
+            "SELECT d.case_id, d.artifact_sha256, d.kind, d.channel, d.submitted_by, d.filename, d.received_at "
+            "FROM deliveries d WHERE d.case_id = %s OR d.case_id IN (SELECT case_id FROM case_identities "
+            "WHERE logical_case_id = %s AND role = 'repeat') ORDER BY d.received_at, d.id",
+            (case_id, case_id)).fetchall()
         revision = conn.execute(
             "SELECT number, kind, payload, payload_sha256, rule_versions, created_by, reason, created_at "
             "FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
@@ -178,6 +239,8 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "FROM validation_reports r JOIN revisions rv ON rv.id = r.revision_id WHERE r.case_id = %s "
             "AND rv.number = (SELECT max(number) FROM revisions WHERE case_id = %s) ORDER BY r.id DESC LIMIT 1",
             (case_id, case_id)).fetchone()
+    with connect(database_url) as conn:
+        ident = identity_summary(conn, case_id)
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
         "received_at": case[4].isoformat(),
@@ -200,5 +263,8 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "validated_at": report[3].isoformat(), "complete": report[4], "approvable": report[5],
             "facts": report[6]["facts"], "exceptions": report[6]["exceptions"], "warnings": report[6]["warnings"],
             "order": report[6]["order"], "checks": report[6]["checks"]},
+        "deliveries": [{"case_id": str(d[0]), "artifact_sha256": d[1].strip(), "kind": d[2], "channel": d[3],
+                        "submitted_by": d[4], "filename": d[5], "received_at": d[6].isoformat()} for d in deliveries],
+        "identity": ident,
         "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
     }
