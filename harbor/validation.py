@@ -1,0 +1,604 @@
+"""Commercial and availability validation (RC1-744; PRD 3.1, 9, 13, SU-04; AT-10..13).
+
+Deterministic and model-free. `validate` checks one immutable revision against two kinds of input:
+
+- **Rules** come from the versioned reference set the revision was resolved with: catalog packaging, price units,
+  the money and quantity profile, the freshness limit. They change only by a new reference version.
+- **Facts** are the customer's current prices and available stock, read through a `FactsSource` and stamped with
+  when they were observed. `SnapshotFacts` reads the static reference snapshot (offline measurement and tests);
+  live ERP reads are RC1-759. Facts older than the profile limit are stale, and a fact that is missing is unknown.
+
+Every check has a rule ID, an outcome (pass, fail or unknown), a severity, what was observed, what was expected
+and its evidence. Unknown is not pass: any blocking check that did not pass makes the report not approvable. A check
+that cannot run because an earlier check failed (no price without a product) is unknown and names the check it is
+blocked by; it raises no exception of its own, because the earlier one already did.
+
+Money follows Gate 0 section 2. Document arithmetic (TOTAL_MISMATCH) uses only what the document states; a quote
+that differs from the customer's price is PRICE_MISMATCH only. Expected orders always carry the authoritative price,
+labeled quoted, derived (no quote) or authoritative (after a mismatch). Repeated lines for one SKU stay distinct and
+their base quantities are summed for the stock check (AT-13).
+"""
+
+import re
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
+from dataclasses import field as dc_field
+from datetime import date, datetime
+from decimal import Decimal
+from fractions import Fraction
+from typing import Protocol
+
+from harbor.hashing import sha256_json
+from harbor.money import (
+    DocLine,
+    MoneyError,
+    check_document_arithmetic,
+    document_line_amount,
+    format_amount,
+    format_price,
+    line_amount,
+    parse_amount,
+    parse_unit_price,
+    subtotal,
+    within_tolerance,
+)
+from harbor.reference import Product, ReferenceSet
+from harbor.resolution import parse_quantity
+
+RULESET_VERSION = "validate-1.0"
+BLOCKING, WARNING = "blocking", "warning"
+PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
+_CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
+_MONEY_TEXT = re.compile(r"^\(?-?\$?\s*-?[\d,]*\.?\d+\)?$")
+
+
+# --- facts -----------------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class PriceFact:
+    price_unit: str
+    unit_price: Decimal
+
+
+@dataclass(frozen=True)
+class Facts:
+    """Prices and stock as observed at one moment. None means the source could not supply that kind of fact."""
+
+    source: str                              # snapshot | erp
+    observed_at: datetime
+    versions: dict[str, str]                 # keys shared with ReferenceSet.versions are compared
+    prices: dict[str, PriceFact] | None      # sku -> this customer's price
+    available: dict[str, int] | None         # sku -> base units available
+
+    def meta(self) -> dict:
+        return {"source": self.source, "observed_at": self.observed_at.isoformat(), "versions": dict(self.versions)}
+
+
+class FactsSource(Protocol):
+    def fetch(self, customer_id: str | None, skus: Iterable[str]) -> Facts: ...
+
+
+class SnapshotFacts:
+    """The static reference snapshot, stamped with its own as_of: never presented as fresh. With the real clock,
+    a report built on it is VALIDATION_STALE; offline measurement pins the clock to the snapshot instead."""
+
+    def __init__(self, ref: ReferenceSet):
+        self.ref = ref
+
+    def fetch(self, customer_id: str | None, skus: Iterable[str]) -> Facts:
+        wanted = set(skus)
+        prices = None if customer_id is None else {
+            p.sku: PriceFact(p.price_unit, p.unit_price) for p in self.ref.prices
+            if p.customer_id == customer_id and p.sku in wanted}
+        available = {s.sku: s.on_hand for s in self.ref.inventory.levels if s.sku in wanted}
+        return Facts("snapshot", self.ref.inventory.as_of,
+                     {"price_list": self.ref.versions["price_list"], "inventory": self.ref.versions["inventory"]},
+                     prices, available)
+
+
+# --- report ----------------------------------------------------------------------------------------------------------
+
+@dataclass
+class Check:
+    rule: str
+    outcome: str                  # pass | fail | unknown
+    severity: str                 # blocking | warning
+    code: str | None              # PRD section 9 exception code raised when this does not pass
+    message: str
+    line: int | None = None
+    field: str | None = None
+    sku: str | None = None
+    lines: list[int] = dc_field(default_factory=list)
+    observed: object = None
+    expected: object = None
+    evidence: list = dc_field(default_factory=list)
+    detail: dict = dc_field(default_factory=dict)
+    blocked_by: str | None = None
+
+    @property
+    def blocks(self) -> bool:
+        return self.severity == BLOCKING and self.outcome != PASS
+
+    @property
+    def check_id(self) -> str:
+        return ":".join(str(x) for x in (self.rule, self.line, self.field, self.sku) if x is not None)
+
+
+def exception_key(code: str, rule: str, line: int | None, fld: str | None, sku: str | None) -> str:
+    """Stable identity for one blocker: the same problem on the same scope keys the same across runs."""
+    return sha256_json({"code": code, "rule": rule, "line": line, "field": fld, "sku": sku})[:24]
+
+
+@dataclass
+class Report:
+    ruleset_version: str
+    reference_version: str
+    reference_versions: dict
+    facts: dict
+    validated_at: str
+    complete: bool
+    approvable: bool
+    checks: list[Check]
+    exceptions: list[dict]
+    warnings: list[dict]
+    order: dict
+
+    def to_json(self) -> dict:
+        return asdict(self)
+
+
+# --- helpers ---------------------------------------------------------------------------------------------------------
+
+def _field(f: dict | None) -> tuple[str, str | None]:
+    if not f:
+        return "missing", None
+    value = f.get("value")
+    status = f.get("status", "missing")
+    if status == "present" and (value is None or not str(value).strip()):
+        return "missing", None
+    return status, (str(value).strip() if value is not None else None)
+
+
+def _evidence(f: dict | None) -> list:
+    return list(f.get("evidence", [])) if f else []
+
+
+def money_text(text: str) -> str:
+    """'$1,234.50' -> '1234.50'; '(12.50)' -> '-12.50'. Anything else is returned unchanged for parse to refuse."""
+    t = text.strip()
+    if not _MONEY_TEXT.match(t.replace(" ", "")):
+        return t
+    negative = t.startswith("(") and t.endswith(")") or "-" in t
+    digits = re.sub(r"[^\d.]", "", t)
+    return f"-{digits}" if negative else digits
+
+
+def _parse(text: str | None, parser) -> Decimal | None:
+    if text is None:
+        return None
+    try:
+        return parser(money_text(text))
+    except MoneyError:
+        return None
+
+
+def _round_places(value: Fraction, places: int) -> Fraction:
+    scale = 10 ** places
+    scaled = abs(value) * scale
+    whole = int(scaled) + (1 if scaled - int(scaled) >= Fraction(1, 2) else 0)
+    return Fraction(whole if value >= 0 else -whole, scale)
+
+
+def _price_matches(quote: Decimal, expected: Fraction) -> bool:
+    """A quote matches an authoritative price exactly, or its half-up rounding to four places (a per-order-unit
+    price can need more places than a quote can carry)."""
+    return Fraction(quote) in (expected, _round_places(expected, 4))
+
+
+def _price_text(value: Fraction) -> str:
+    rounded = _round_places(value, 4)
+    text = format_price(Decimal(rounded.numerator) / Decimal(rounded.denominator))
+    return text if rounded == value else f"~{text}"
+
+
+@dataclass(frozen=True)
+class _Quote:
+    """How a line's quoted price is read: per order unit (the default) or per the product's price unit."""
+
+    basis: str          # order_unit | price_unit
+    qty_unit_size: int
+    price_unit_size: int
+
+
+def _quote_basis(product: Product | None, order_unit: str | None, qty: Decimal | None, quote: Decimal | None,
+                 stated: Decimal | None, authoritative: Decimal | None) -> _Quote:
+    order = _Quote("order_unit", 1, 1)
+    if product is None or order_unit is None:
+        return order
+    o = product.pack(order_unit).base_units
+    p = product.price_unit_size
+    if o == p:
+        return order
+    by_price = _Quote("price_unit", o, p)
+    if quote is not None and stated is not None and qty is not None:
+        fits = [b for b in (order, by_price)
+                if within_tolerance(stated, document_line_amount(DocLine(0, qty, quote, stated, b.qty_unit_size,
+                                                                          b.price_unit_size)))]
+        if len(fits) == 1:
+            return fits[0]
+    if quote is not None and authoritative is not None:
+        fits = [b for b in (order, by_price) if _price_matches(quote, _expected_quote(authoritative, b, o, p))]
+        if len(fits) == 1:
+            return fits[0]
+    return order
+
+
+def _expected_quote(authoritative: Decimal, basis: _Quote, order_pack: int, price_pack: int) -> Fraction:
+    """The customer's price restated in the quote's unit."""
+    if basis.basis == "price_unit":
+        return Fraction(authoritative)
+    return Fraction(authoritative) * order_pack / price_pack
+
+
+# --- the validator ---------------------------------------------------------------------------------------------------
+
+def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datetime) -> Report:
+    """Validate one revision payload (draft + resolution, as stored by harbor.revisions)."""
+    draft, resolution = payload["draft"], payload["resolution"]
+    header = draft.get("header", {})
+    checks: list[Check] = []
+    add = checks.append
+    res_exc = resolution.get("exceptions", [])
+
+    def res_exception(code: str, line: int | None) -> dict | None:
+        return next((e for e in res_exc if e["code"] == code and e["line"] == line), None)
+
+    # --- header ------------------------------------------------------------------------------------------------
+    customer_id = resolution["customer"]["customer_id"]
+    if customer_id:
+        add(Check("header.customer", PASS, BLOCKING, "CUSTOMER_UNRESOLVED", f"Customer {customer_id}",
+                  field="customer", observed=customer_id,
+                  evidence=[r for r in resolution["customer"]["reasons"]]))
+    else:
+        e = res_exception("CUSTOMER_UNRESOLVED", None) or {"message": "Customer identity is not established",
+                                                           "detail": {}}
+        add(Check("header.customer", FAIL, BLOCKING, "CUSTOMER_UNRESOLVED", e["message"], field="customer",
+                  detail=e.get("detail", {})))
+
+    status, po = _field(header.get("po_number"))
+    if status == "present":
+        add(Check("header.po", PASS, BLOCKING, "PO_MISSING_OR_COLLISION", f"PO {po}", field="po_number",
+                  observed=po, evidence=_evidence(header.get("po_number"))))
+    elif status == "contradictory":
+        add(Check("header.po", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different PO numbers",
+                  field="po_number", detail={"values": _candidates(header.get("po_number"))}))
+    else:
+        add(Check("header.po", FAIL if status == "missing" else UNKNOWN, BLOCKING, "PO_MISSING_OR_COLLISION",
+                  f"PO number is {status}; clarify the reference", field="po_number", observed=status))
+
+    status, _ = _field(header.get("ship_to"))
+    address = resolution["customer"].get("ship_to_address_id")
+    if status == "contradictory":
+        add(Check("header.ship_to", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different ship-to "
+                  "addresses", field="ship_to", detail={"values": _candidates(header.get("ship_to"))}))
+    elif not customer_id:
+        add(Check("header.ship_to", UNKNOWN, BLOCKING, "ADDRESS_UNRESOLVED", "Ship-to needs the customer first",
+                  field="ship_to", blocked_by="header.customer"))
+    elif address:
+        add(Check("header.ship_to", PASS, BLOCKING, "ADDRESS_UNRESOLVED", f"Ship-to {address}", field="ship_to",
+                  observed=address, evidence=_evidence(header.get("ship_to"))))
+    else:
+        add(Check("header.ship_to", FAIL, BLOCKING, "ADDRESS_UNRESOLVED",
+                  "Ship-to is missing or is not one of the customer's approved addresses", field="ship_to",
+                  observed=status))
+
+    checks.append(_requested_date(header.get("requested_date"), validated_at.date()))
+
+    status, currency = _field(header.get("currency"))
+    if status == "missing" or (status == "present" and currency.upper() in _CURRENCY_USD):
+        add(Check("header.currency", PASS, BLOCKING, "UNSUPPORTED_TERMS", "USD", field="currency",
+                  observed=currency, expected="USD"))
+    else:
+        add(Check("header.currency", FAIL if status == "present" else UNKNOWN, BLOCKING, "UNSUPPORTED_TERMS",
+                  f"Currency {currency or status} is not supported; v1 is USD only", field="currency",
+                  observed=currency, expected="USD"))
+
+    for i, charge in enumerate(draft.get("charges", []), start=1):
+        checks.append(_charge(i, charge))
+
+    # --- lines ---------------------------------------------------------------------------------------------------
+    res_lines = {ln["line"]: ln for ln in resolution["lines"]}
+    skus = sorted({ln["sku"] for ln in resolution["lines"] if ln.get("sku")})
+    order_lines: list[dict] = []
+    doc_lines: list[DocLine] = []
+    for i, line in enumerate(draft.get("lines", []), start=1):
+        rl = res_lines[i]
+        sku, base_qty = rl.get("sku"), rl.get("base_qty")
+        product = ref.product(sku) if sku else None
+
+        if sku:
+            add(Check("line.product", PASS, BLOCKING, "AMBIGUOUS_PRODUCT", f"{sku}", line=i, field="sku",
+                      observed=sku, evidence=rl.get("reasons", [])))
+        else:
+            e = res_exception("AMBIGUOUS_PRODUCT", i) or {"message": "No product", "detail": {}}
+            add(Check("line.product", FAIL, BLOCKING, "AMBIGUOUS_PRODUCT", e["message"], line=i, field="sku",
+                      detail=e.get("detail", {})))
+
+        qty_status, qty_text = _field(line.get("quantity"))
+        unit_status, _ = _field(line.get("unit"))
+        unit_exc = res_exception("UNKNOWN_UNIT", i) or res_exception("INVALID_QUANTITY", i)
+        if base_qty is not None:
+            add(Check("line.quantity", PASS, BLOCKING, "INVALID_QUANTITY",
+                      f"{rl['order_qty']} {rl['order_unit']} = {base_qty} {rl['base_unit']}", line=i,
+                      field="quantity", observed={"order_qty": rl["order_qty"], "order_unit": rl["order_unit"]},
+                      expected={"base_qty": base_qty, "base_unit": rl["base_unit"]}))
+        elif "contradictory" in (qty_status, unit_status):
+            add(Check("line.quantity", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different quantities "
+                      "or units", line=i, field="quantity" if qty_status == "contradictory" else "unit"))
+        elif unit_exc:
+            add(Check("line.quantity", FAIL, BLOCKING, unit_exc["code"], unit_exc["message"], line=i,
+                      field=unit_exc["field"], detail=unit_exc.get("detail", {})))
+        else:
+            add(Check("line.quantity", UNKNOWN, BLOCKING, "INVALID_QUANTITY", "Quantity needs the product first",
+                      line=i, field="quantity", blocked_by="line.product"))
+
+        q_status, q_text = _field(line.get("unit_price"))
+        quote = _parse(q_text, parse_unit_price) if q_status == "present" else None
+        a_status, a_text = _field(line.get("amount"))
+        stated = _parse(a_text, parse_amount) if a_status == "present" else None
+        qty = parse_quantity(qty_text) if qty_status == "present" else None
+
+        price_check, order_line, basis = _price(i, sku, product, rl, base_qty, customer_id, facts, q_status, q_text,
+                                                quote, stated, qty, line)
+        checks.extend(price_check)
+        order_lines.append(order_line)
+        doc_lines.append(DocLine(i, qty if qty is not None else Decimal(0),
+                                 quote if qty is not None else None, stated,
+                                 basis.qty_unit_size, basis.price_unit_size))
+
+    # --- document arithmetic (TOTAL_MISMATCH, two steps) ---------------------------------------------------------
+    s_status, s_text = _field(header.get("stated_subtotal"))
+    stated_subtotal = _parse(s_text, parse_amount) if s_status == "present" else None
+    issues = check_document_arithmetic(doc_lines, stated_subtotal)
+    by_line = {x.line: x for x in issues if x.line is not None}
+    for dl in doc_lines:
+        calc = document_line_amount(dl)
+        if dl.line in by_line:
+            x = by_line[dl.line]
+            add(Check("line.arithmetic", FAIL, BLOCKING, "TOTAL_MISMATCH",
+                      f"Stated line amount {x.stated} is not quantity x quoted price ({x.calculated})", line=dl.line,
+                      field="amount", observed=format_amount(x.stated), expected=format_amount(x.calculated)))
+        elif dl.stated_amount is not None and calc is not None:
+            add(Check("line.arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "Stated line amount reconciles",
+                      line=dl.line, field="amount", observed=format_amount(dl.stated_amount),
+                      expected=format_amount(calc)))
+    if s_status == "missing":
+        add(Check("order.subtotal_arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "No subtotal stated",
+                  field="stated_subtotal"))
+    elif stated_subtotal is None:
+        add(Check("order.subtotal_arithmetic", UNKNOWN, BLOCKING, "TOTAL_MISMATCH",
+                  f"Stated subtotal is {s_status if s_status != 'present' else 'not a plain amount'}",
+                  field="stated_subtotal", observed=s_text))
+    else:
+        header_issue = next((x for x in issues if x.line is None), None)
+        verifiable = all(d.stated_amount is not None or document_line_amount(d) is not None for d in doc_lines)
+        if header_issue is None:
+            add(Check("order.subtotal_arithmetic", PASS, BLOCKING, "TOTAL_MISMATCH", "Stated subtotal reconciles",
+                      field="stated_subtotal", observed=format_amount(stated_subtotal)))
+        elif not verifiable:
+            add(Check("order.subtotal_arithmetic", UNKNOWN, BLOCKING, "TOTAL_MISMATCH",
+                      "A line has neither a price nor an amount, so the stated subtotal cannot be verified",
+                      field="stated_subtotal", observed=format_amount(stated_subtotal)))
+        else:
+            add(Check("order.subtotal_arithmetic", FAIL, BLOCKING, "TOTAL_MISMATCH",
+                      f"Stated subtotal {header_issue.stated} differs from the stated lines "
+                      f"({header_issue.calculated}); look for omitted lines, units or arithmetic",
+                      field="stated_subtotal", observed=format_amount(header_issue.stated),
+                      expected=format_amount(header_issue.calculated)))
+
+    # --- stock: repeated lines for one SKU are summed, each kept distinct (AT-13) -------------------------------
+    by_sku: dict[str, list[dict]] = {}
+    for ln in resolution["lines"]:
+        if ln.get("sku"):
+            by_sku.setdefault(ln["sku"], []).append(ln)
+    for sku in skus:
+        lines = by_sku[sku]
+        refs = [ln["line"] for ln in lines]
+        if any(ln.get("base_qty") is None for ln in lines):
+            add(Check("stock.available", UNKNOWN, BLOCKING, "INSUFFICIENT_STOCK",
+                      "Stock needs every line's quantity first", sku=sku, lines=refs, blocked_by="line.quantity"))
+            continue
+        need = sum(ln["base_qty"] for ln in lines)
+        have = None if facts.available is None else facts.available.get(sku)
+        if have is None:
+            add(Check("stock.available", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                      f"No available-stock fact for {sku}", sku=sku, lines=refs, observed=None, expected=need))
+        elif need > have:
+            add(Check("stock.available", FAIL, BLOCKING, "INSUFFICIENT_STOCK",
+                      f"{need} {lines[0]['base_unit']} needed across lines {refs}; {have} available", sku=sku,
+                      lines=refs, observed=have, expected=need))
+        else:
+            add(Check("stock.available", PASS, BLOCKING, "INSUFFICIENT_STOCK", f"{need} of {have} available",
+                      sku=sku, lines=refs, observed=have, expected=need))
+
+    checks.extend(_freshness(ref, facts, validated_at))
+
+    priced = [ol for ol in order_lines if ol.get("line_amount") is not None]
+    total = format_amount(subtotal(Decimal(ol["line_amount"]) for ol in priced)) \
+        if order_lines and len(priced) == len(order_lines) else None
+    order = {"customer_id": customer_id, "po_number": po if _field(header.get("po_number"))[0] == "present" else None,
+             "ship_to_address_id": address,
+             "requested_date": _field(header.get("requested_date"))[1]
+             if _field(header.get("requested_date"))[0] == "present" else None,
+             "currency": "USD", "lines": order_lines, "subtotal": total}
+    exceptions, warnings = _exceptions(checks)
+    return Report(RULESET_VERSION, ref.version, dict(ref.versions), facts.meta(), validated_at.isoformat(),
+                  complete=True, approvable=not any(c.blocks for c in checks), checks=checks,
+                  exceptions=exceptions, warnings=warnings, order=order)
+
+
+def _candidates(f: dict | None) -> list[str]:
+    return [c.get("value") for c in (f or {}).get("candidates", [])]
+
+
+def _requested_date(f: dict | None, today: date) -> Check:
+    status, text = _field(f)
+    if status == "missing":
+        return Check("header.requested_date", PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                     "No requested date; it stays absent", field="requested_date")
+    if status == "contradictory":
+        return Check("header.requested_date", FAIL, BLOCKING, "SOURCE_CONFLICT",
+                     "The sources give different requested dates", field="requested_date",
+                     detail={"values": _candidates(f)})
+    parsed = None
+    if status == "present" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", text or ""):
+        try:
+            parsed = date.fromisoformat(text)
+        except ValueError:
+            parsed = None
+    if parsed is None:
+        return Check("header.requested_date", FAIL if status == "present" else UNKNOWN, BLOCKING,
+                     "REQUESTED_DATE_UNSUPPORTED", f"Requested date {text or status!r} is not an unambiguous date; "
+                     "clarify", field="requested_date", observed=text)
+    if parsed < today:
+        return Check("header.requested_date", FAIL, WARNING, "REQUESTED_DATE_UNSUPPORTED",
+                     f"Requested date {parsed} is in the past; confirm with the customer", field="requested_date",
+                     observed=str(parsed), expected=f">= {today}", evidence=_evidence(f))
+    return Check("header.requested_date", PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                 f"Requested {parsed} (a request, not a promise)", field="requested_date", observed=str(parsed),
+                 evidence=_evidence(f))
+
+
+def _charge(i: int, charge: dict) -> Check:
+    _, label = _field(charge.get("label"))
+    status, text = _field(charge.get("amount"))
+    amount = _parse(text, parse_amount) if status == "present" else None
+    name = label or f"charge {i}"
+    detail = {"charge": name, "amount": text}
+    if amount is None:
+        return Check("charges.amount", UNKNOWN, BLOCKING, "UNSUPPORTED_TERMS",
+                     f"{name}: amount is {status if status != 'present' else 'not a plain amount'}", field="charges",
+                     sku=None, detail=detail, observed=text, evidence=_evidence(charge.get("amount")))
+    if amount == 0:
+        return Check("charges.amount", PASS, BLOCKING, "UNSUPPORTED_TERMS",
+                     f"{name} {format_amount(amount)}: zero, kept as evidence", field="charges", detail=detail,
+                     observed=format_amount(amount), evidence=_evidence(charge.get("amount")))
+    return Check("charges.amount", FAIL, BLOCKING, "UNSUPPORTED_TERMS",
+                 f"{name} {format_amount(amount)}: only the merchandise subtotal is supported; obtain a revised "
+                 "request or reject", field="charges", detail={"charge": name, "amount": format_amount(amount)},
+                 observed=format_amount(amount), expected="0.00", evidence=_evidence(charge.get("amount")))
+
+
+def _price(i, sku, product, rl, base_qty, customer_id, facts: Facts, q_status, q_text, quote, stated, qty, line
+           ) -> tuple[list[Check], dict, _Quote]:
+    order_line = {"line": i, "sku": sku, "order_unit": rl.get("order_unit"), "order_qty": rl.get("order_qty"),
+                  "base_unit": rl.get("base_unit"), "base_qty": base_qty, "quoted_price": q_text,
+                  "unit_price": None, "price_unit": None, "price_source": None, "line_amount": None}
+    prereq = None if customer_id else "header.customer"
+    prereq = prereq or (None if sku else "line.product") or (None if base_qty is not None else "line.quantity")
+    if prereq:
+        basis = _quote_basis(None, None, qty, quote, stated, None)
+        return [Check("line.price", UNKNOWN, BLOCKING, "PRICE_MISMATCH", "Pricing needs the customer, product and "
+                      "quantity first", line=i, field="unit_price", blocked_by=prereq)], order_line, basis
+    fact = None if facts.prices is None else facts.prices.get(sku)
+    if fact is None:
+        return [Check("line.price", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                      f"No current price for {customer_id} / {sku}", line=i, field="unit_price", sku=sku)], \
+            order_line, _Quote("order_unit", 1, 1)
+    if fact.price_unit != product.price_unit:
+        return [Check("line.price", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                      f"Price unit {fact.price_unit} differs from catalog {product.price_unit}", line=i,
+                      field="unit_price", sku=sku, observed=fact.price_unit, expected=product.price_unit)], \
+            order_line, _Quote("order_unit", 1, 1)
+
+    authoritative = fact.unit_price
+    amount = line_amount(authoritative, product.price_unit_size, base_qty)
+    basis = _quote_basis(product, rl["order_unit"], qty, quote, stated, authoritative)
+    order_line.update(unit_price=format_price(authoritative), price_unit=product.price_unit,
+                      line_amount=format_amount(amount))
+    expected_quote = _expected_quote(authoritative, basis, product.pack(rl["order_unit"]).base_units,
+                                     product.price_unit_size)
+    expected_text = _price_text(expected_quote)
+    ev = _evidence(line.get("unit_price"))
+    per = rl["order_unit"] if basis.basis == "order_unit" else product.price_unit
+
+    if q_status == "missing":
+        order_line["price_source"] = "derived"
+        return [Check("line.price", PASS, BLOCKING, "PRICE_MISMATCH",
+                      f"No quote; authoritative {format_price(authoritative)} per {product.price_unit} used",
+                      line=i, field="unit_price", sku=sku, expected=format_price(authoritative)),
+                Check("line.price_derived", FAIL, WARNING, None,
+                      f"System-derived price: {format_price(authoritative)} per {product.price_unit} "
+                      "(the customer quoted none)", line=i, field="unit_price", sku=sku,
+                      expected=format_price(authoritative))], order_line, basis
+    if q_status == "contradictory":
+        order_line["price_source"] = "authoritative"
+        return [Check("line.price", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different prices",
+                      line=i, field="unit_price", sku=sku, detail={"values": _candidates(line.get("unit_price"))})], \
+            order_line, basis
+    if quote is None:
+        order_line["price_source"] = "authoritative"
+        return [Check("line.price", UNKNOWN, BLOCKING, "PRICE_MISMATCH",
+                      f"Quoted price {q_text or q_status!r} cannot be read", line=i, field="unit_price", sku=sku,
+                      observed=q_text, evidence=ev)], order_line, basis
+    if _price_matches(quote, expected_quote):
+        order_line["price_source"] = "quoted"
+        return [Check("line.price", PASS, BLOCKING, "PRICE_MISMATCH",
+                      f"Quote {format_price(quote)} per {per} matches", line=i, field="unit_price", sku=sku,
+                      observed=format_price(quote), expected=expected_text, evidence=ev,
+                      detail={"quote_basis": basis.basis})], order_line, basis
+    order_line["price_source"] = "authoritative"
+    return [Check("line.price", FAIL, BLOCKING, "PRICE_MISMATCH",
+                  f"Quoted {format_price(quote)} per {per}; the customer's price is {expected_text}. Record an "
+                  "evidenced correction or acceptance of the authoritative price", line=i, field="unit_price",
+                  sku=sku, observed=format_price(quote), expected=expected_text, evidence=ev,
+                  detail={"quoted": format_price(quote), "authoritative": expected_text,
+                          "quote_basis": basis.basis})], order_line, basis
+
+
+def _freshness(ref: ReferenceSet, facts: Facts, validated_at: datetime) -> list[Check]:
+    limit = int(ref.profile.model_extra["freshness"]["max_reference_age_seconds"])
+    age = (validated_at - facts.observed_at).total_seconds()
+    out = []
+    if age < 0:
+        out.append(Check("facts.freshness", UNKNOWN, BLOCKING, "VALIDATION_STALE",
+                         f"Facts are stamped {-age:.0f} s in the future; clocks disagree", field="facts",
+                         observed=facts.observed_at.isoformat()))
+    elif age > limit:
+        out.append(Check("facts.freshness", FAIL, BLOCKING, "VALIDATION_STALE",
+                         f"{facts.source} facts are {age:.0f} s old; the limit is {limit} s. Refresh and revalidate",
+                         field="facts", observed=facts.observed_at.isoformat(), expected=f"<= {limit} s"))
+    else:
+        out.append(Check("facts.freshness", PASS, BLOCKING, "VALIDATION_STALE", f"{age:.0f} s old",
+                         field="facts", observed=facts.observed_at.isoformat(), expected=f"<= {limit} s"))
+    differ = {k: (v, ref.versions[k]) for k, v in facts.versions.items() if k in ref.versions and ref.versions[k] != v}
+    if differ:
+        out.append(Check("facts.versions", FAIL, BLOCKING, "VALIDATION_STALE",
+                         "Facts come from a different reference version than the revision: "
+                         + ", ".join(f"{k} {a} vs {b}" for k, (a, b) in differ.items()), field="facts",
+                         observed={k: a for k, (a, _) in differ.items()},
+                         expected={k: b for k, (_, b) in differ.items()}))
+    else:
+        out.append(Check("facts.versions", PASS, BLOCKING, "VALIDATION_STALE", "Facts match the revision's "
+                         "reference versions", field="facts", observed=dict(facts.versions)))
+    return out
+
+
+def _exceptions(checks: list[Check]) -> tuple[list[dict], list[dict]]:
+    exceptions, warnings, seen = [], [], set()
+    for c in checks:
+        if c.outcome == PASS or c.blocked_by:
+            continue
+        if c.code is None:
+            warnings.append({"rule": c.rule, "line": c.line, "field": c.field, "message": c.message})
+            continue
+        key = exception_key(c.code, c.rule, c.line, c.field, c.sku)
+        if key in seen:
+            continue
+        seen.add(key)
+        exceptions.append({"key": key, "code": c.code, "rule": c.rule, "severity": c.severity,
+                           "outcome": c.outcome, "line": c.line, "field": c.field, "sku": c.sku, "lines": c.lines,
+                           "message": c.message, "detail": c.detail, "evidence": c.evidence})
+        if c.severity == WARNING:
+            warnings.append({"rule": c.rule, "line": c.line, "field": c.field, "message": c.message})
+    return exceptions, warnings

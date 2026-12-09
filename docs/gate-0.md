@@ -178,3 +178,8 @@ uncertain prior outcome.
 - 2026-12-09: ranking not built (RC1-743, ADR 0014). Deterministic matching over the 36 frozen dev extractions
   left 0 wrong SKUs and no line a ranking call could fix. The ranking budget entry and reserve stay in
   `config/model_budget.yaml` unchanged; RC1-751's held-out evaluation decides whether ranking is ever added.
+- 2026-12-09: validation `validate-1.0` (RC1-744, ADR 0015). No rule in this document changed. Two readings were
+  made explicit: a quote is per order unit unless only the price-unit reading reconciles the stated amount or
+  equals the customer's price (recorded on every check), and a past requested date is a warning, not a block.
+  Freshness is enforced at approval against live ERP facts (RC1-759, RC1-747); snapshot facts are never fresh.
+  Resolver `resolve-0.2` also matches a ship-to by street line and postal code.

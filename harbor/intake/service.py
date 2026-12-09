@@ -172,6 +172,12 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         revision = conn.execute(
             "SELECT number, kind, payload, payload_sha256, rule_versions, created_by, reason, created_at "
             "FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
+        # The latest validation of the current revision (RC1-744); None while that revision awaits validation.
+        report = conn.execute(
+            "SELECT r.id, rv.number, r.ruleset_version, r.validated_at, r.complete, r.approvable, r.report "
+            "FROM validation_reports r JOIN revisions rv ON rv.id = r.revision_id WHERE r.case_id = %s "
+            "AND rv.number = (SELECT max(number) FROM revisions WHERE case_id = %s) ORDER BY r.id DESC LIMIT 1",
+            (case_id, case_id)).fetchone()
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
         "received_at": case[4].isoformat(),
@@ -189,5 +195,10 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "resolution": revision[2]["resolution"], "selections": revision[2]["selections"],
             "rule_versions": revision[4], "created_by": revision[5], "reason": revision[6],
             "at": revision[7].isoformat()},
+        "validation": None if report is None else {
+            "report_id": report[0], "revision": report[1], "ruleset_version": report[2],
+            "validated_at": report[3].isoformat(), "complete": report[4], "approvable": report[5],
+            "facts": report[6]["facts"], "exceptions": report[6]["exceptions"], "warnings": report[6]["warnings"],
+            "order": report[6]["order"], "checks": report[6]["checks"]},
         "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
     }
