@@ -1,6 +1,6 @@
 # 10. Durable intake: object first, then one transaction
 
-Status: Proposed (RC1-741, 2026-12-08).
+Status: Accepted (RC1-741, 2026-12-08; PR #4, merged 9671974).
 
 ## Context
 An intake may return success only once the original, the case and its processing job are durable. Retrying an
