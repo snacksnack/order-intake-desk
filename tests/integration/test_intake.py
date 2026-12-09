@@ -1,4 +1,8 @@
 import io
+import json
+import signal
+import subprocess
+import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -82,8 +86,8 @@ def test_same_document_in_two_intakes_shares_one_original(client, settings):
 
 
 @pytest.mark.parametrize("point", ["after_object_put", "before_commit"])
-def test_crash_before_commit_leaves_no_case_and_the_retry_completes(settings, store, point):
-    """Object first, then one transaction: a crash leaves at most an unreferenced object, never a dangling case."""
+def test_exception_before_commit_rolls_back_and_the_retry_completes(settings, store, point):
+    """An error inside the request rolls the transaction back; the next request with the same key completes."""
     def crash(at):
         if at == point:
             raise RuntimeError(f"injected crash at {at}")
@@ -99,6 +103,40 @@ def test_crash_before_commit_leaves_no_case_and_the_retry_completes(settings, st
     restarted = TestClient(create_app(settings, store))     # a new process, same key
     r = upload(restarted, doc, k=k)
     assert r.status_code == 201 and r.json()["case"]["jobs"][0]["state"] == "queued"
+
+
+REPO = Path(__file__).resolve().parent.parent.parent
+
+
+def run_child(settings, k: str, path: Path, kill_at: str | None = None) -> subprocess.CompletedProcess:
+    cfg = {"settings": settings.__dict__, "key": k, "path": str(path), "kill_at": kill_at}
+    return subprocess.run([sys.executable, "-m", "tests.integration.crash_child", json.dumps(cfg)], cwd=REPO,
+                          capture_output=True, text=True, timeout=60)
+
+
+@pytest.mark.parametrize("point", ["after_object_put", "before_commit"])
+def test_process_killed_mid_intake_recovers_from_a_separate_process(settings, store, point):
+    """SIGKILL at each injection point: no cleanup runs. Nothing is committed, and a new process completes it."""
+    path = FIX / "LF-04" / "WM-PO-24-0198.pdf"
+    doc = path.read_bytes()
+    k = key()
+    before = {t: count(settings, t) for t in ("cases", "jobs", "case_artifacts", "intake_requests")}
+
+    killed = run_child(settings, k, path, kill_at=point)
+    assert killed.returncode == -signal.SIGKILL, killed.stderr
+    assert {t: count(settings, t) for t in before} == before  # the open transaction died with the process
+    assert store.get(object_key(sha256_bytes(doc))) == doc    # the object was written first
+
+    retry = run_child(settings, k, path)                       # a separate process, same intent
+    assert retry.returncode == 0, retry.stderr
+    created = json.loads(retry.stdout)
+    assert created["status"] == 201
+    again = json.loads(run_child(settings, k, path).stdout)
+    assert again == {"status": 200, "case_id": created["case_id"]}
+    with psycopg.connect(settings.database_url) as conn:
+        rows = conn.execute("SELECT j.state FROM intake_requests r JOIN jobs j ON j.case_id = r.case_id "
+                            "WHERE r.idempotency_key = %s", (k,)).fetchall()
+    assert rows == [("queued",)]
 
 
 def test_a_committed_case_survives_a_restart(settings, store):

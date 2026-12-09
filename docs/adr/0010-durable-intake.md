@@ -24,13 +24,19 @@ Postgres; there is no transaction spanning both.
 5. **Append-only originals.** Database triggers refuse updates and deletes on artifacts, case links and
    idempotency records. The same document in two intakes shares one stored original.
 
-The case, its job and its idempotency record are created atomically: one transaction, with failure injection at
-`after_object_put` and `before_commit` showing nothing is committed and the retry completes
-(`tests/integration/test_intake.py`).
+The case, its job and its idempotency record are created atomically: one transaction. Two kinds of test show it
+(`tests/integration/test_intake.py`), each at `after_object_put` and `before_commit`:
+- **Process kill.** A child process runs the upload and SIGKILLs itself at the injection point, so no exception
+  handler, rollback or connection close runs. Nothing is committed, the object is already stored, and a separate
+  process retrying the same key creates the case; a third returns it as a replay.
+- **Exception.** An error raised inside the request rolls the transaction back, and the next request completes it.
+
+Local stores keep data in named volumes; a test restarts both and reads the committed case and its original back.
 
 ## Consequences
 - Unreferenced objects can accumulate after crashes. They are harmless (content-addressed) and a sweep can
   delete objects no artifact row references; retention lands with RC1-750.
+- Local services publish ports on 127.0.0.1 only, because their credentials are well-known development values.
 - Local development and CI use VersityGW as the S3 stand-in, because MinIO no longer publishes images. It honors
   the features relied on here (checksums, create-only writes), checked against it in the integration tests.
 - Authentication is a fail-closed placeholder until Okta lands with approval (RC1-747): in `dev-local` mode only
