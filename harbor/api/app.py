@@ -22,6 +22,7 @@ from harbor.intake.service import (
 from harbor.reference import load_reference
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
+from harbor.worker import ResumeRefused, resume
 
 
 class PastedOrder(BaseModel):
@@ -92,6 +93,15 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         if case is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         return {"case": case}
+
+    @app.post("/api/cases/{case_id}/resume")
+    def resume_case(case_id: uuid.UUID, who: Annotated[str, Depends(actor)]):
+        """Requeue a technical hold (provider error, malformed output, lost worker). Same run, same budget."""
+        try:
+            resume(settings.database_url, str(case_id))
+        except ResumeRefused as exc:
+            raise HTTPException(exc.status, {"code": exc.code, "message": exc.message}) from exc
+        return JSONResponse(status_code=202, content={"case": get_case(settings.database_url, str(case_id))})
 
     @app.get("/healthz")
     def healthz():

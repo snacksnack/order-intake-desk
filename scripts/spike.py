@@ -88,7 +88,8 @@ def run(model: str, effort: str, repeat: int) -> int:
                                   attempt=rec.attempt, repeat=repeat)
 
             out = extract(doc, client, budget, remaining_usd=budget.case_cap(doc.metadata.get("pages", 1), 1),
-                          model=model, effort=effort, authorize=ledger.authorize, on_attempt=on_attempt)
+                          model=model, effort=effort, authorize=lambda rec: ledger.authorize(rec.worst_case_usd),
+                          on_attempt=on_attempt)
             refused += out.status == "over_budget"
             _append({**base, "status": out.status, "hold_reason": out.hold_reason, "input_hash": doc.input_hash,
                      "cost_usd": str(out.cost_usd), "values_checked": out.values_checked,
