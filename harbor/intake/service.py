@@ -1,0 +1,172 @@
+"""Accept one intake and return only once the original, the case and its processing job are durable.
+
+Order of operations (ADR 0010):
+1. Validate the input. Anything that is not a text-based PDF or non-empty pasted text is refused with an
+   actionable error before anything is stored.
+2. If this submitter already used this idempotency key, return that case (same content) or refuse (409).
+3. Write the original to S3 under its SHA-256 key. The write is create-only and idempotent.
+4. In one Postgres transaction: artifact row, case, case-artifact link with delivery metadata, the extract job
+   and the idempotency record. A crash before commit leaves at most an unreferenced object, never a case that
+   points at a missing one; a retry with the same key then completes it.
+"""
+
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from harbor.hashing import sha256_bytes, sha256_json
+from harbor.parsing import RejectedInput, parse_pdf, parse_text
+from harbor.storage import ObjectStore, object_key
+
+PDF_MEDIA_TYPE = "application/pdf"
+TEXT_MEDIA_TYPE = "text/plain; charset=utf-8"
+
+
+class IntakeRejected(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(f"{code}: {message}")
+        self.status, self.code, self.message = status, code, message
+
+
+@dataclass(frozen=True)
+class Limits:
+    max_file_bytes: int
+    max_pdf_pages: int
+
+    @classmethod
+    def from_profile(cls, profile) -> "Limits":
+        limits = profile.model_extra["intake_limits"]
+        return cls(limits["max_file_bytes"], limits["max_pdf_pages"])
+
+
+@dataclass(frozen=True)
+class Accepted:
+    case_id: str
+    replayed: bool
+
+
+def _sniff_unsupported(data: bytes, filename: str) -> str:
+    name = filename.lower()
+    if data.startswith(b"PK") or name.endswith((".xlsx", ".xls", ".csv")):
+        return "Spreadsheet orders are not accepted yet. Upload a PDF purchase order or paste the order text."
+    if name.endswith(".eml") or data[:200].lower().startswith((b"from:", b"received:", b"return-path:")):
+        return "Email files are not accepted yet. Open the email and paste its text instead."
+    if data[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1") or name.endswith((".png", ".jpg", ".jpeg")):
+        return "Images are not accepted. Upload a text-based PDF or paste the order text."
+    return "Upload a text-based PDF purchase order, or paste the order text."
+
+
+def validate_upload(data: bytes, filename: str, limits: Limits) -> int:
+    """Returns the page count of an acceptable PDF; raises IntakeRejected otherwise."""
+    if not data:
+        raise IntakeRejected(422, "EMPTY_INPUT", "The file is empty. Choose the purchase order PDF again.")
+    if len(data) > limits.max_file_bytes:
+        raise IntakeRejected(413, "FILE_TOO_LARGE",
+                             f"The file is {len(data):,} bytes; the limit is {limits.max_file_bytes:,}.")
+    if not data.startswith(b"%PDF-"):
+        raise IntakeRejected(415, "UNSUPPORTED_FORMAT", _sniff_unsupported(data, filename))
+    try:
+        doc = parse_pdf(data)
+    except RejectedInput as exc:
+        messages = {
+            "NO_TEXT_LAYER": "This PDF has no text layer (it looks scanned). Export a text PDF from the source "
+                             "system or paste the order text.",
+            "UNREADABLE_FILE": "This PDF could not be read. Re-export it or paste the order text.",
+        }
+        raise IntakeRejected(422, exc.code, messages.get(exc.code, exc.detail)) from exc
+    pages = doc.metadata["pages"]
+    if pages > limits.max_pdf_pages:
+        raise IntakeRejected(422, "TOO_MANY_PAGES", f"The PDF has {pages} pages; the limit is {limits.max_pdf_pages}.")
+    return pages
+
+
+def validate_paste(text: str, limits: Limits) -> bytes:
+    data = text.encode("utf-8")
+    if not text.strip():
+        raise IntakeRejected(422, "EMPTY_INPUT", "The pasted text is empty. Paste the order text and send again.")
+    if len(data) > limits.max_file_bytes:
+        raise IntakeRejected(413, "TEXT_TOO_LARGE",
+                             f"The pasted text is {len(data):,} bytes; the limit is {limits.max_file_bytes:,}.")
+    parse_text(data)
+    return data
+
+
+Hook = Callable[[str], None]
+
+
+def accept(database_url: str, store: ObjectStore, *, actor: str, idempotency_key: str, channel: str,
+           data: bytes, media_type: str, pages: int | None, filename: str | None, declared_type: str | None,
+           request_id: str, hook: Hook | None = None) -> Accepted:
+    """Make one validated intake durable. `hook` is a test-only fault-injection point; production passes None."""
+    sha = sha256_bytes(data)
+    request_sha = sha256_json({"channel": channel, "artifact": sha})
+    hook = hook or (lambda point: None)
+
+    with psycopg.connect(database_url) as conn:
+        prior = _prior(conn, actor, idempotency_key, request_sha)
+        if prior:
+            return prior
+
+    key = store.put_original(data, sha, media_type)
+    hook("after_object_put")
+    case_id = str(uuid.uuid4())
+    delivery = {"channel": channel, "received_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                "declared_media_type": declared_type, "size_bytes": len(data), "request_id": request_id}
+    with psycopg.connect(database_url) as conn:
+        try:
+            with conn.transaction():
+                conn.execute("INSERT INTO artifacts (sha256, object_key, size_bytes, media_type, pages) "
+                             "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (sha256) DO NOTHING",
+                             (sha, key, len(data), media_type, pages))
+                conn.execute("INSERT INTO cases (id, channel, submitted_by) VALUES (%s, %s, %s)",
+                             (case_id, channel, actor))
+                conn.execute("INSERT INTO case_artifacts (case_id, position, artifact_sha256, filename, delivery) "
+                             "VALUES (%s, 1, %s, %s, %s)", (case_id, sha, filename, Jsonb(delivery)))
+                conn.execute("INSERT INTO jobs (case_id, kind) VALUES (%s, 'extract')", (case_id,))
+                conn.execute("INSERT INTO intake_requests (submitted_by, idempotency_key, request_sha256, case_id) "
+                             "VALUES (%s, %s, %s, %s)", (actor, idempotency_key, request_sha, case_id))
+                hook("before_commit")
+        except psycopg.errors.UniqueViolation:
+            # A concurrent request with the same key committed first: answer as its replay.
+            prior = _prior(conn, actor, idempotency_key, request_sha)
+            if prior:
+                return prior
+            raise
+    assert key == object_key(sha)
+    return Accepted(case_id, replayed=False)
+
+
+def _prior(conn, actor: str, idempotency_key: str, request_sha: str) -> Accepted | None:
+    row = conn.execute("SELECT request_sha256, case_id FROM intake_requests "
+                       "WHERE submitted_by = %s AND idempotency_key = %s", (actor, idempotency_key)).fetchone()
+    if row is None:
+        return None
+    if row[0] != request_sha:
+        raise IntakeRejected(409, "IDEMPOTENCY_KEY_REUSED",
+                             "This idempotency key was already used for different content. Use a new key.")
+    return Accepted(str(row[1]), replayed=True)
+
+
+def get_case(database_url: str, case_id: str) -> dict | None:
+    with psycopg.connect(database_url) as conn:
+        case = conn.execute("SELECT id, channel, status, submitted_by, received_at FROM cases WHERE id = %s",
+                            (case_id,)).fetchone()
+        if case is None:
+            return None
+        artifacts = conn.execute(
+            "SELECT ca.position, ca.filename, ca.delivery, a.sha256, a.object_key, a.size_bytes, a.media_type, "
+            "a.pages FROM case_artifacts ca JOIN artifacts a ON a.sha256 = ca.artifact_sha256 "
+            "WHERE ca.case_id = %s ORDER BY ca.position", (case_id,)).fetchall()
+        jobs = conn.execute("SELECT kind, state, attempts FROM jobs WHERE case_id = %s ORDER BY id",
+                            (case_id,)).fetchall()
+    return {
+        "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
+        "received_at": case[4].isoformat(),
+        "artifacts": [{"position": a[0], "filename": a[1], "delivery": a[2], "sha256": a[3].strip(),
+                       "object_key": a[4], "size_bytes": a[5], "media_type": a[6], "pages": a[7]} for a in artifacts],
+        "jobs": [{"kind": j[0], "state": j[1], "attempts": j[2]} for j in jobs],
+    }

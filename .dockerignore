@@ -1,0 +1,9 @@
+# Allow-list: the build context holds only what the image may contain (ADR 0008).
+*
+!pyproject.toml
+!uv.lock
+!harbor/
+!reference/
+!config/
+!migrations/
+**/__pycache__

@@ -24,6 +24,9 @@ customers, each with its own input format and typical failure:
 harbor/              domain core: reference loader, money and document arithmetic, units, cost guard
 harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
+harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
+harbor/api/          HTTP API (FastAPI): upload, paste, read a case, health and readiness
+migrations/          SQL migrations (python -m harbor.db)
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)
 fixtures/            customer-facing documents rendered from the canonical cases, plus the order template
 eval/canonical/      hand-written expected orders and exceptions (application code cannot read eval/)
@@ -42,7 +45,13 @@ scripts/             reference generator, fixture renderer, extraction gold, spi
 
 ```sh
 uv sync --all-groups
-uv run pytest                                # rules, reference integrity, fixtures, eval boundary
+docker compose up -d --wait                  # Postgres and an S3-compatible store for local work and tests
+cp .env.example .env && set -a && . ./.env && set +a
+uv run python -m harbor.db                   # apply migrations
+uv run python -c "import boto3,os; boto3.client('s3', endpoint_url=os.environ['HARBOR_S3_ENDPOINT_URL']).create_bucket(Bucket=os.environ['HARBOR_S3_BUCKET'])"
+uv run uvicorn --factory harbor.api.app:create_app --port 8000
+uv run pytest                                # unit and integration tests (integration needs compose)
+docker build -t order-intake-desk . && uv run python scripts/check_image.py order-intake-desk
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json
 uv run python scripts/render_fixtures.py     # re-render fixtures and freeze manifests (--check in CI)
 uv run python scripts/gen_extraction_gold.py # regenerate PDF and .xlsx extraction gold (--check in CI)
