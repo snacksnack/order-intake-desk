@@ -3,6 +3,7 @@
     uv run uvicorn --factory sandbox_erp.app:create_app --port 8100
 """
 
+import hashlib
 import hmac
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +11,7 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -128,9 +130,22 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
             return {**meta, "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "levels": rows}
 
     # --- orders -------------------------------------------------------------------------------------------------
+    def log_received(payload: OrderPayload, key: str | None, body: bytes) -> None:
+        """Simulator-only ground truth (contract v1.2): the SHA-256 of the raw bytes received. Never returned by the
+        order API."""
+        with connect(db, autocommit=True) as conn:
+            conn.execute("INSERT INTO received_requests (idempotency_key, dataset, external_ref, body_sha256) "
+                         "VALUES (%s, %s, %s, %s)", (key, payload.dataset, payload.external_ref,
+                                                     hashlib.sha256(body).hexdigest()))
+
     @app.post("/v1/orders")
-    def create(payload: OrderPayload, _: Annotated[None, Depends(service)],
-               idempotency_key: Annotated[str | None, Header()] = None):
+    async def create(request: Request, payload: OrderPayload, _: Annotated[None, Depends(service)],
+                     idempotency_key: Annotated[str | None, Header()] = None):
+        body = await request.body()   # FastAPI already read and cached it to parse `payload`
+        return await run_in_threadpool(create_sync, payload, idempotency_key, body)
+
+    def create_sync(payload: OrderPayload, idempotency_key: str | None, body: bytes):
+        log_received(payload, idempotency_key, body)
         if not idempotency_key or not 8 <= len(idempotency_key) <= 200:
             raise HTTPException(400, {"code": "IDEMPOTENCY_KEY_REQUIRED", "no_order_created": True,
                                       "message": "Send an Idempotency-Key header (8-200 characters)."})

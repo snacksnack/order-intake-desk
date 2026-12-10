@@ -55,8 +55,9 @@ _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
 _STATES = ("present", "missing")        # the only field states that can be compared; anything else is a gap
 _RESOLVED_LINES = ("resolved", "selected")
 
-# Case states (migration 0007). Transitions into the last six belong to RC1-747/748/761.
-FROZEN = ("approved", "submitting", "outcome_unknown")
+# Case states (migrations 0007, 0010). A frozen case holds an open submission intent: it keeps the PO's reservation
+# and takes no revision until the intent is reconciled (submission_hold included: RC1-748).
+FROZEN = ("approved", "submitting", "outcome_unknown", "submission_hold")
 SUBMITTED = "submitted"
 CLOSED = ("rejected", "submission_rejected", "linked_repeat")
 

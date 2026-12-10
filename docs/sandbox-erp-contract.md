@@ -1,4 +1,4 @@
-# Sandbox ERP adapter contract (v1.1)
+# Sandbox ERP adapter contract (v1.2)
 
 The destination the order desk submits to (PRD section 12, RC1-748, ADRs 0005 and 0012). Synthetic: every order
 lands in a test dataset of Harbor Office Supply. Code: `sandbox_erp/` (service), `harbor/erp.py` (adapter).
@@ -66,7 +66,7 @@ compared, so unrelated catalog changes do not reject an otherwise identical orde
 |---|---|---|
 | 201 | CREATED | Order committed; receipt follows. Verify it before trusting it (SU-05) |
 | 200 + `replayed` | CREATED or REJECTED | Same key and payload: the original result |
-| 422 | REJECTED | `no_order_created` and `no_stock_reserved`, with `reasons` [{code, field, line_ref, expected, received}] |
+| 422 | REJECTED | `rejected`, `no_order_created` and `no_stock_reserved`, with `reasons` [{code, field, line_ref, expected, received}] |
 | 409 `IDEMPOTENCY_CONFLICT` | CONFLICT | Same key, different payload. Nothing created |
 | 409 `EXTERNAL_REFERENCE_EXISTS` | CONFLICT | Another key already created this external reference; returns its order id |
 | 409 `DATASET_RETIRED` | CONFLICT | The request names a retired dataset. Nothing created |
@@ -78,6 +78,15 @@ Rejection codes: UNKNOWN_CUSTOMER, UNKNOWN_SHIP_TO, UNKNOWN_SKU, DISCONTINUED_SK
 BASE_QUANTITY_MISMATCH, PRICE_UNIT_MISMATCH, PRICE_CHANGED, AMOUNT_MISMATCH, SUBTOTAL_MISMATCH, INSUFFICIENT_STOCK,
 CURRENCY_UNSUPPORTED, INJECTED_REJECTION.
 
+A rejection counts only with all three guarantees present as JSON `true`, fresh or replayed; anything less is UNKNOWN
+(v1.2). A 400, 409 or 429 without `error.no_order_created: true` is UNKNOWN too, and so is any body that is not a JSON
+object. An unusable `Retry-After` (absent, negative, not a number or HTTP date, or longer than 86,400 s) leaves the
+class THROTTLED with no wait time and the reason recorded (`harbor.erp.classify`). Non-finite numbers, NUL and
+unpaired surrogates in a response are replaced before it is hashed or stored, and the raw text is kept with the
+outcome. Harbor repeats a destination code outside the protected outcome record only if it is one of the codes
+listed in this contract; any other code becomes `UNRECOGNIZED`. Adding a code means adding it to
+`harbor.erp.ERROR_CODES` or `REJECTION_CODES` (a test fails otherwise).
+
 A rejection is the key's final result: the same key replays it. A corrected order is sent under a new key with the
 same external reference (SU-07).
 
@@ -85,8 +94,17 @@ same external reference (SU-07).
 
 `order_id`, `dataset`, `external_ref`, `customer_id`, `payload_sha256`, `accepted` (the business payload as
 stored), `committed_at`, `currency`, `subtotal`, and `lines` [{line_no, line_ref, sku, unit, quantity,
-base_quantity, unit_price, amount}]. `harbor.erp.verify_receipt` checks every field and every line mapping
-against the approved payload; any mismatch means the order is not confirmed.
+base_quantity, price_unit, unit_price, amount}] (`price_unit` since v1.2). `harbor.erp.verify_receipt` requires every
+field, `accepted` included, and compares the hash with the intent's stored command hash, `accepted` with the stored
+command, the dataset with the intent's, and every line mapping including `price_unit`. A matching hash does not
+excuse missing or contradictory content; any problem means the order is not confirmed.
+
+## Requests (v1.2)
+
+Harbor sends the canonical JSON bytes of the stored command (sorted keys, no whitespace, UTF-8), never a
+re-serialization, under the stored `Idempotency-Key`. The sandbox records the SHA-256 of every create request's raw
+body in `received_requests`. That table is simulator-only ground truth for tests: the order API never returns it,
+and Harbor's reconciliation (RC1-749) must use only the public contract (receipts and lookups).
 
 ## Fault injection (12.2)
 

@@ -56,7 +56,8 @@ def _receipt(conn: psycopg.Connection, order_id: str) -> dict:
         "subtotal": f"{o['subtotal']}",
         "lines": [{"line_no": ln["line_no"], "line_ref": ln["line_ref"], "sku": ln["sku"], "unit": ln["unit"],
                    "quantity": o["payload"]["lines"][ln["line_no"] - 1]["quantity"],
-                   "base_quantity": ln["base_quantity"], "unit_price": _price_text(ln["unit_price"]),
+                   "base_quantity": ln["base_quantity"], "price_unit": ln["price_unit"],
+                   "unit_price": _price_text(ln["unit_price"]),
                    "amount": f"{ln['amount']}"} for ln in lines],
     }
 
@@ -210,9 +211,11 @@ def create_order(database_url: str, p: OrderPayload, key: str, faults_on: bool) 
                           Decimal(p.subtotal)))
             with conn.cursor() as cur:
                 cur.executemany("INSERT INTO order_lines (order_id, line_no, line_ref, sku, unit, quantity, "
-                                "base_quantity, unit_price, amount) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                                "base_quantity, price_unit, unit_price, amount) "
+                                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                                 [(order_id, n, ln.line_ref, ln.sku, ln.unit, Decimal(ln.quantity), ln.base_quantity,
-                                  Decimal(ln.unit_price), Decimal(ln.amount)) for n, ln in enumerate(p.lines, 1)])
+                                  ln.price_unit, Decimal(ln.unit_price), Decimal(ln.amount))
+                                 for n, ln in enumerate(p.lines, 1)])
                 cur.executemany("INSERT INTO reservations (order_id, dataset, sku, base_quantity) "
                                 "VALUES (%s, %s, %s, %s)", [(order_id, p.dataset, s, q) for s, q in need.items()])
                 cur.executemany("UPDATE stock SET reserved = reserved + %s, updated_at = now() "
