@@ -1,6 +1,6 @@
 # 19. Approval of the exact revision and the submission intent
 
-Status: Proposed (RC1-747, 2026-12-09). Stays Proposed until Reid reviews the implementation.
+Status: Accepted (RC1-747, 2026-12-09; PR #23 merged ceab295).
 
 ## Context
 PRD AP-02..05, SU-01/02, NF-04 and AT-16..19/30: an approver commits exactly the payload they reviewed, and that
