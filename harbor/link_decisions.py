@@ -55,6 +55,7 @@ from harbor.corrections import (
     order_batch,
     parse_batch,
     verify_evidence,
+    with_sources,
 )
 from harbor.db import connect
 from harbor.hashing import sha256_json
@@ -316,8 +317,9 @@ def _decide_locked(conn: psycopg.Connection, case_id: str, link_id: int, *, scop
         "INSERT INTO case_link_decisions (link_id, case_revision_id, logical_revision_id, decision, actor, reason, "
         "evidence, case_id, logical_case_id, scope, client_request_id, fingerprint, request_id) "
         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (link_id, link["case_revision_id"], link["logical_revision_id"], decision, actor, reason, Jsonb(evidence),
-         case_id, logical_id, scope, client_request_id, fp, request_id)).fetchone()["id"]
+        (link_id, link["case_revision_id"], link["logical_revision_id"], decision, actor, reason,
+         Jsonb(with_sources(pair_sources, evidence)), case_id, logical_id, scope, client_request_id, fp,
+         request_id)).fetchone()["id"]
     hook("decide_decision_written")
     ref = {"decision_id": decision_id, "decision": decision, "link_id": link_id, "logical_case_id": logical_id}
     if decision in CLOSING:

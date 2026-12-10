@@ -33,6 +33,7 @@ from harbor.corrections import (
     order_batch,
     parse_batch,
     verify_evidence,
+    with_sources,
 )
 from harbor.db import connect
 from harbor.draft_views import INSTRUCTION, effective_view
@@ -255,6 +256,7 @@ def corrected(conn: psycopg.Connection, head: dict, items: list[dict], *, actor:
         if any("quote" in ev for item in items for ev in item["evidence"]):
             for item in items:
                 verify_evidence(sources, item)
+        items = [{**item, "evidence": with_sources(sources, item["evidence"])} for item in items]
         prices = {}
         if any(item["kind"] == "accept_authoritative_price" for item in items):
             report = _latest_report(conn, head["id"])

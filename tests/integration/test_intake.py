@@ -50,8 +50,8 @@ def test_pdf_upload_is_durable_before_success(client, settings, store):
     case = r.json()["case"]
     art = case["artifacts"][0]
     assert art["sha256"] == sha256_bytes(doc) and art["pages"] == 1 and art["filename"] == "WM-PO-24-0187.pdf"
-    assert art["object_key"].endswith(art["sha256"]) and "://" not in art["object_key"]  # a key, never a URL
-    assert store.get(art["object_key"]) == doc  # the original, byte for byte
+    assert "object_key" not in art   # keys are internal (RC1-762): clients name the SHA-256 and get a link
+    assert store.get(object_key(art["sha256"])) == doc  # the original, byte for byte
     assert art["delivery"]["channel"] == "upload" and art["delivery"]["declared_media_type"] == "application/pdf"
     assert case["jobs"] == [{"kind": "extract", "state": "queued", "attempts": 0, "hold_reason": None, "resumes": 0}]
     assert case["submitted_by"] == "dev:local" and r.headers["X-Request-Id"] == art["delivery"]["request_id"]
@@ -62,7 +62,7 @@ def test_pasted_text_is_stored_as_received(client, store):
     r = client.post("/api/intakes/paste", json={"text": text}, headers={"Idempotency-Key": key()})
     assert r.status_code == 201, r.text
     art = r.json()["case"]["artifacts"][0]
-    assert r.json()["case"]["channel"] == "paste" and store.get(art["object_key"]) == text.encode()
+    assert r.json()["case"]["channel"] == "paste" and store.get(object_key(art["sha256"])) == text.encode()
 
 
 def test_retrying_the_same_intent_returns_the_same_case(client, settings):

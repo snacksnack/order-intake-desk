@@ -27,7 +27,8 @@ harbor/extraction/   extraction contract, prompt, evidence verifier, guarded mod
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
                      preview and approve, carry forward after a rejection, reject an unsubmitted case,
-                     decide an amendment or PO collision (reviewer), resume a held submission (administrator), health
+                     decide an amendment or PO collision (reviewer), resume a held submission (administrator),
+                     evidence locators and presigned links to originals (ADR 0025), health
 harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
@@ -49,6 +50,10 @@ harbor/submit_worker.py    per claim: decide from evidence, else look up, else t
                            rejection invalidates the approval and reopens review (ADR 0020, 0021, 0022)
 harbor/retry_policy.py     backoff, Retry-After, dispatch and lookup budgets, the 30-minute window (ADR 0021)
 harbor/submission_resume.py  an administrator's resume of a held submission: once per hold, same intent (ADR 0021)
+harbor/evidence.py   resolve every evidence reference of a revision to its page/line/box, cell or offsets, against
+                     the parse it was verified against; drift reported per reference (ADR 0025)
+harbor/originals.py  presigned GET links to an original the case holds or was granted: rate limit and audit row in
+                     one transaction, committed before the URL leaves (ADR 0025)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
@@ -63,7 +68,8 @@ eval/canonical/      hand-written expected orders and exceptions (application co
 eval/manifests/      frozen dev and held-out manifests, SHA-256 for every case and artifact
 eval/extraction/     extraction gold for the dev cases (what each document says)
 eval/results/spike/  Gate 0 spike records, scores and the spend ledger
-config/              model price tables, model budget and caps (proposed), release targets (proposed)
+config/              model price tables, model budget and caps (proposed), release targets (proposed), bucket CORS
+                     rules (bucket-cors.json, changed only through scripts/bucket_cors.py apply)
 docs/gate-0.md       Gate 0 contract freeze: profile, rules, targets, model and cost budget, split
 docs/adr/            architecture decisions
 docs/spike/          Gate 0 extraction spike report
@@ -115,4 +121,6 @@ uv run python scripts/spike.py run --model claude-haiku-5-5 --effort medium --re
 uv run python scripts/spike.py report        # score runs, apply ADR 0009's rule, write docs/spike results
 uv run python scripts/measure_resolution.py  # replay frozen extractions through resolution, no model calls
 uv run python scripts/measure_validation.py  # ... through resolution and validation, scored against eval/canonical
+uv run python scripts/bucket_cors.py check   # bucket CORS vs config/bucket-cors.json: exit 1 on drift, never writes
+uv run python scripts/bucket_cors.py apply   # operator only, by hand: write the rules, then check (ADR 0025)
 ```

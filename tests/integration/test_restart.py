@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from harbor.hashing import sha256_bytes
+from harbor.storage import object_key
 
 REPO = Path(__file__).resolve().parent.parent.parent
 PDF = (REPO / "fixtures" / "LF-01" / "WM-PO-24-0187.pdf").read_bytes()
@@ -43,4 +44,4 @@ def test_case_and_original_survive_restarting_both_stores(compose, client, store
 
     after = client.get(f"/api/cases/{case['case_id']}").json()["case"]
     assert after == case
-    assert sha256_bytes(store.get(case["artifacts"][0]["object_key"])) == case["artifacts"][0]["sha256"]
+    assert sha256_bytes(store.get(object_key(case["artifacts"][0]["sha256"]))) == case["artifacts"][0]["sha256"]
