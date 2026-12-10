@@ -1,6 +1,6 @@
 # 23. Rejecting an unsubmitted case and releasing its PO
 
-Status: Proposed (RC1-764, 2026-12-10).
+Status: Accepted (Reid, 2026-12-10; RC1-764, PR #30 merged bbe412e).
 
 ## Context
 PRD section 4 (a reviewer may "reject an unsubmitted request"), AP-05 ("drafts can be edited or rejected before
