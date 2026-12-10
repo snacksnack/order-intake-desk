@@ -1,6 +1,6 @@
 # 18. Corrections, exception history and approval readiness
 
-Status: Proposed (RC1-746, 2026-12-09).
+Status: Accepted (RC1-746, 2026-12-09; PR #21 merged bd4b7ec).
 
 ## Context
 PRD 6.2, 9, 13.1, AP-01, AP-04, AT-09 and AT-17: a reviewer clears a blocker by recording an evidenced correction. That
