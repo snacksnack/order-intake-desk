@@ -1,6 +1,6 @@
 # 22. Reopening review after a verified no-create rejection
 
-Status: Proposed (RC1-767). Stays Proposed through implementation review.
+Status: Accepted (Reid, 2026-12-10; RC1-767, PR #29, reviewed at 96f46ab).
 
 ## Context
 PRD SU-07, section 11 (`CONFIRMATION_PENDING -> NEEDS_REVIEW after definitive no-create rejection`), AP-05 and AT-25:
