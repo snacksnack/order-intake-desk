@@ -192,22 +192,32 @@ def test_an_unresolved_customer_is_never_linked_by_po_alone(client, settings, st
 
 
 def test_a_decision_on_an_older_comparison_does_not_clear_a_newer_one(client, settings, store):
+    """The decision path is RC1-761's (tests/integration/test_link_decisions.py). Here: a decision naming other
+    revisions than its link compared, or a comparison that is no longer the latest, is refused by the database (and
+    with 409 by the API), and the newer comparison keeps blocking."""
     number = po()
     a = make(client, settings, store, number)
     b = make(client, settings, store, number, qty="3", amount="$162.00")
     [old] = links(settings, b)
-    with psycopg.connect(settings.database_url) as conn, pytest.raises(psycopg.errors.ForeignKeyViolation):
-        conn.execute("INSERT INTO case_link_decisions (link_id, case_revision_id, logical_revision_id, decision, "
-                     "actor, reason, evidence) VALUES (%s, %s, %s, 'dismissed', 'x', 'y', 'z')",
-                     (old["id"], old["case_revision_id"], old["case_revision_id"]))   # not the revisions compared
-    with psycopg.connect(settings.database_url) as conn:          # what RC1-761 will write
-        conn.execute("INSERT INTO case_link_decisions (link_id, case_revision_id, logical_revision_id, decision, "
-                     "actor, reason, evidence) VALUES (%s, %s, %s, 'dismissed', 'okta:r', 'not an amendment', "
-                     "'call')", (old["id"], old["case_revision_id"], old["logical_revision_id"]))
-    assert view(client, a)["identity"]["blockers"] == []
+    raw = ("INSERT INTO case_link_decisions (link_id, case_revision_id, logical_revision_id, decision, actor, reason, "
+           "evidence, case_id, logical_case_id, scope, client_request_id, fingerprint) "
+           "VALUES (%s, %s, %s, 'dismiss_amendment', 'okta:r', 'not an amendment', '[]', %s, %s, 'harbor', %s, %s)")
+    with psycopg.connect(settings.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation) as refused:
+        conn.execute(raw, (old["id"], old["case_revision_id"], old["case_revision_id"], b, a, "req-fk-0001",
+                           "0" * 64))                                 # not the revisions compared
+    assert refused.value.diag.constraint_name == "case_link_decisions_current_revisions"   # before the foreign key
     select(settings.database_url, b, expected_revision=1, actor="okta:r", selection=customer_choice())
     new = links(settings, b)[-1]
     assert new["id"] != old["id"] and new["case_revision_id"] != old["case_revision_id"]
+    with psycopg.connect(settings.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation) as refused:
+        conn.execute(raw, (old["id"], old["case_revision_id"], old["logical_revision_id"], b, a, "req-old-0001",
+                           "0" * 64))
+    assert refused.value.diag.constraint_name == "case_link_decisions_latest_link"
+    r = client.post(f"/api/cases/{b}/links/{old['id']}/decision",
+                    json={"decision": "dismiss_amendment", "revisions": {"this": 1, "logical": 1},
+                          "reason": "not an amendment", "client_request_id": "req-old-0002"})
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "STALE_DECISION")
+    assert r.json()["error"]["current_link"]["id"] == new["id"]
     assert [x["link_id"] for x in view(client, a)["identity"]["blockers"]] == [new["id"]]
 
 

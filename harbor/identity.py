@@ -14,8 +14,13 @@ logical case's current revision:
 - different original PO strings that normalize the same: a PO collision, reviewed, never merged (takes precedence);
 - every material term equal and verified: a repeat. The later case closes as `linked_repeat` and its deliveries
   count on the logical case. Quantities never add up, because a linked case can never be approved;
-- otherwise: a possible amendment, which blocks both cases until a reviewer decides (RC1-761). After submission it is
-  an external amendment: the logical case, its receipt and its status are left alone.
+- otherwise: a possible amendment, which blocks both cases until a reviewer decides (RC1-761, harbor.link_decisions).
+  After submission it is an external amendment: the logical case, its receipt and its status are left alone.
+
+A reviewer's decision closes the secondary (`linked_closed`, identity role `closed`, still attached to its logical case
+for history) or, for a proven repeat, makes it `linked_repeat`. A confirmed collision ("the same PO, written
+differently") binds to the case pair and the two PO strings as they were: while neither string changes, the pair is
+compared by content instead of flagged again; a third case, or a changed string, needs its own decision.
 
 The validation report stays a pure function of one revision (ADR 0015): these blockers depend on other cases and on
 time, so they live here and are read by approval (RC1-747), not written into reports.
@@ -59,7 +64,7 @@ _RESOLVED_LINES = ("resolved", "selected")
 # and takes no revision until the intent is reconciled (submission_hold included: RC1-748).
 FROZEN = ("approved", "submitting", "outcome_unknown", "submission_hold")
 SUBMITTED = "submitted"
-CLOSED = ("rejected", "submission_rejected", "linked_repeat")
+CLOSED = ("rejected", "submission_rejected", "linked_repeat", "linked_closed")
 
 BLOCKING_LINKS = {"possible_amendment": "POSSIBLE_AMENDMENT", "external_amendment": "POSSIBLE_AMENDMENT",
                   "po_collision": "PO_MISSING_OR_COLLISION"}
@@ -287,6 +292,9 @@ def revision_refusal(case_status: str) -> Refusal | None:
                                                      "the earlier attempt cannot create an order.")
     if case_status == "linked_repeat":
         return Refusal(409, "CASE_IS_REPEAT", "This case is a repeat delivery of another case; revise that case.")
+    if case_status == "linked_closed":
+        return Refusal(409, "CASE_LINK_CLOSED", "This case was closed by a decision on its link to another case; "
+                                                "revise that case.")
     return Refusal(409, "NO_DRAFT", "This case has no draft to revise.")
 
 
@@ -340,11 +348,37 @@ def _set_role(conn, case_id: str, role: str, logical_case_id: str | None) -> Non
 
 
 def _link(conn, *, case_id: str, logical_case_id: str, kind: str, case_revision_id: int | None,
-          logical_revision_id: int | None, detail: dict, actor: str) -> int:
+          logical_revision_id: int | None, detail: dict, actor: str, confirms: int | None = None) -> int:
     return conn.execute(
         "INSERT INTO case_links (case_id, logical_case_id, kind, case_revision_id, logical_revision_id, detail, "
-        "created_by) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (case_id, logical_case_id, kind, case_revision_id, logical_revision_id, Jsonb(detail), actor)).fetchone()["id"]
+        "created_by, confirms_decision_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (case_id, logical_case_id, kind, case_revision_id, logical_revision_id, Jsonb(detail), actor,
+         confirms)).fetchone()["id"]
+
+
+def same_po_ruling(conn, case_id: str, logical_case_id: str, po_this: str | None, po_logical: str | None) -> int | None:
+    """The reviewer's confirmation that this pair's two PO strings are the same PO (RC1-761), if one binds them: made
+    on a collision link between exactly these two cases, when they wrote exactly these strings. Not an alias: a third
+    case, or either string changed, is not covered."""
+    row = conn.execute(
+        "SELECT d.id FROM case_link_decisions d JOIN case_links l ON l.id = d.link_id "
+        "WHERE d.decision = 'confirm_same_po' AND d.case_id = %s AND d.logical_case_id = %s "
+        "AND l.detail -> 'po' ->> 'this' = %s AND l.detail -> 'po' ->> 'logical' = %s ORDER BY d.id DESC LIMIT 1",
+        (case_id, logical_case_id, po_this, po_logical)).fetchone()
+    return None if row is None else row["id"]
+
+
+def collision_precedents(conn, scope: str, customer_id: str, po_normalized: str) -> list[dict]:
+    """Earlier collision rulings on this customer's normalized PO, shown to the reviewer of a new collision. They are
+    precedent only: each binds its own pair (ADR 0024)."""
+    rows = conn.execute(
+        "SELECT d.id, d.decision, d.case_id, d.logical_case_id, l.detail -> 'po' AS po FROM case_link_decisions d "
+        "JOIN case_links l ON l.id = d.link_id JOIN case_identities ci ON ci.case_id = d.case_id "
+        "WHERE l.kind = 'po_collision' AND d.scope = %s AND ci.customer_id = %s AND ci.po_normalized = %s "
+        "ORDER BY d.id", (scope, customer_id, po_normalized)).fetchall()
+    return [{"decision_id": r["id"], "decision": r["decision"], "case_id": str(r["case_id"]),
+             "logical_case_id": str(r["logical_case_id"]), "po": {"this": r["po"]["this"],
+                                                                  "logical": r["po"]["logical"]}} for r in rows]
 
 
 # --- reconciliation --------------------------------------------------------------------------------------------------
@@ -360,13 +394,27 @@ class Outcome:
         return self.role == "repeat"
 
 
-def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, actor: str) -> tuple[str, int]:
-    """Compare this case's revision with the logical case's current one and record the link."""
+def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, actor: str,
+              confirms: int | None = None) -> tuple[str, int]:
+    """Compare this case's revision with the logical case's current one and record the link. `confirms` is the
+    confirm_same_po decision this comparison carries out (RC1-761); otherwise a ruling binding this pair and these
+    two PO strings is looked up, and without one a differently written PO is a collision."""
     owner_rev = _current_revision(conn, owner["case_id"])
     owner_status = conn.execute("SELECT status FROM cases WHERE id = %s", (owner["case_id"],)).fetchone()["status"]
     mine, theirs = material_terms(revision["payload"]), material_terms(owner_rev["payload"])
+    respelled = parts["po_original"] != owner["po_original"]
+    ruling = confirms
+    precedents: list[dict] = []
+    if respelled and ruling is None:
+        ruling = same_po_ruling(conn, case_id, owner["case_id"], parts["po_original"], owner["po_original"])
+        if ruling is None:
+            precedents = collision_precedents(conn, owner["scope"], owner["customer_id"], owner["po_normalized"])
+    if respelled and ruling is not None:
+        # The reviewer ruled these two spellings the same PO: the spelling is not a change of content. Every other
+        # term, the PO's state included, is compared as usual.
+        mine = {**mine, "terms": {**mine["terms"], "po": (mine["terms"]["po"][0], theirs["terms"]["po"][1])}}
     cmp = compare(mine, theirs)
-    if parts["po_original"] != owner["po_original"]:
+    if respelled and ruling is None:
         kind = "po_collision"
     elif cmp["repeat"]:
         kind = "repeat_content"
@@ -378,11 +426,15 @@ def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, a
               "po": {"this": parts["po_original"], "logical": owner["po_original"],
                      "normalized": parts["po_normalized"]},
               "logical_status": owner_status, "logical_frozen": owner_status in FROZEN, "comparison": cmp,
+              **({"same_po_ruling": ruling, "po_compared_as": "ruled_same"} if respelled and ruling is not None
+                 else {}),
+              **({"precedents": precedents} if precedents else {}),
               "this": {"terms_sha256": mine["terms_sha256"], "terms": mine["terms"], "wording": mine["wording"]},
               "logical": {"terms_sha256": theirs["terms_sha256"], "terms": theirs["terms"],
                           "wording": theirs["wording"]}}
     link_id = _link(conn, case_id=case_id, logical_case_id=owner["case_id"], kind=kind,
-                    case_revision_id=revision["id"], logical_revision_id=owner_rev["id"], detail=detail, actor=actor)
+                    case_revision_id=revision["id"], logical_revision_id=owner_rev["id"], detail=detail, actor=actor,
+                    confirms=confirms)
     return kind, link_id
 
 
@@ -502,7 +554,7 @@ def reconcile(conn: psycopg.Connection, case_id: str, revision: dict, actor: str
 def _recompare_linked(conn, logical_case_id: str, actor: str) -> None:
     """The logical case has a new revision: compare every open linked case with it again. Their case rows are not
     touched (the protocol never locks another case's row), so a now-equal one stays linked and blocked, with a
-    repeat_content link that no longer blocks the logical case; RC1-761 closes it."""
+    repeat_content link that no longer blocks the logical case, until a reviewer closes it (close_repeat, RC1-761)."""
     owner = _identity(conn, logical_case_id)
     rows = conn.execute(
         "SELECT ci.* FROM case_identities ci JOIN cases c ON c.id = ci.case_id WHERE ci.logical_case_id = %s "
@@ -517,7 +569,8 @@ def _recompare_linked(conn, logical_case_id: str, actor: str) -> None:
 
 def _latest_link(conn, case_id: str) -> dict | None:
     return conn.execute(
-        "SELECT l.*, d.id AS decision_id, d.decision FROM case_links l LEFT JOIN case_link_decisions d "
+        "SELECT l.*, d.id AS decision_id, d.decision, d.actor AS decision_actor, d.reason AS decision_reason, "
+        "d.created_at AS decided_at FROM case_links l LEFT JOIN case_link_decisions d "
         "ON d.link_id = l.id WHERE l.case_id = %s ORDER BY l.id DESC LIMIT 1", (case_id,)).fetchone()
 
 
@@ -538,7 +591,7 @@ def blockers(conn: psycopg.Connection, case_id: str, *, lock: bool = False) -> l
     if lock:
         lock_keys(conn, [_row_key(ident)])
         ident = _identity(conn, case_id)
-    if ident is not None and ident["role"] == "released":   # a rejected case: nothing to approve (RC1-764)
+    if ident is not None and ident["role"] in ("released", "closed"):   # rejected (RC1-764) or decided (RC1-761)
         return []
     if ident is None or ident["role"] == "none":
         return [_blocker("PO_MISSING_OR_COLLISION", "identity.unassigned", None,
@@ -578,5 +631,39 @@ def summary(conn: psycopg.Connection, case_id: str) -> dict | None:
                                                "revisions": {"this": link["case_revision_id"],
                                                              "logical": link["logical_revision_id"]},
                                                "detail": link["detail"], "decision": link["decision"]},
+            "decision": decision_of(conn, case_id),
+            "decided_secondaries": decided_secondaries(conn, case_id),
             "blockers": blockers(conn, case_id)}
+
+
+def _decision_view(row: dict) -> dict:
+    return {"id": row["id"], "decision": row["decision"], "link_id": row["link_id"],
+            "case_id": str(row["case_id"]), "logical_case_id": str(row["logical_case_id"]),
+            "revisions": {"this": row["this_number"], "logical": row["logical_number"]},
+            "actor": row["actor"], "reason": row["reason"], "evidence": row["evidence"],
+            "at": row["created_at"].isoformat(),
+            "applied_as": row["applied_number"]}
+
+
+_DECISIONS = (
+    "SELECT d.*, rs.number AS this_number, rl.number AS logical_number, ra.number AS applied_number "
+    "FROM case_link_decisions d JOIN revisions rs ON rs.id = d.case_revision_id "
+    "JOIN revisions rl ON rl.id = d.logical_revision_id LEFT JOIN revisions ra ON ra.link_decision_id = d.id ")
+
+
+def decision_by_id(conn: psycopg.Connection, decision_id: int) -> dict:
+    return _decision_view(conn.execute(_DECISIONS + "WHERE d.id = %s", (decision_id,)).fetchone())
+
+
+def decision_of(conn: psycopg.Connection, case_id: str) -> dict | None:
+    """The latest reviewer decision made on this case's links (RC1-761), as the case view shows it."""
+    row = conn.execute(_DECISIONS + "WHERE d.case_id = %s ORDER BY d.id DESC LIMIT 1", (case_id,)).fetchone()
+    return None if row is None else _decision_view(row)
+
+
+def decided_secondaries(conn: psycopg.Connection, case_id: str) -> list[dict]:
+    """Decisions made on later deliveries of this logical case: amendments applied (with the revision they became),
+    dismissed or referred, collisions ruled, repeats closed."""
+    return [_decision_view(r) for r in conn.execute(_DECISIONS + "WHERE d.logical_case_id = %s ORDER BY d.id",
+                                                   (case_id,)).fetchall()]
 

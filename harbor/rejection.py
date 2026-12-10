@@ -128,6 +128,7 @@ def _refuse_state(conn: psycopg.Connection, case_id: str, status: str) -> None:
         why = ("its submission is in flight or unresolved" if status in FROZEN else
                "it was submitted" if status == "submitted" else
                "it repeats another case" if status == "linked_repeat" else
+               "a decision on its link to another case closed it" if status == "linked_closed" else
                "extraction has not finished")
         raise RejectionRefused(409, "NOT_REJECTABLE", f"This case is {status}: it cannot be rejected because {why}.",
                                {"status": status})
