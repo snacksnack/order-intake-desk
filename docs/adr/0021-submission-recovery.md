@@ -1,6 +1,6 @@
 # 21. Recovering failed or uncertain submissions: evidence decides, budgets bound, a person resumes
 
-Status: Proposed (RC1-749). Stays Proposed through implementation review.
+Status: Accepted (Reid, 2026-12-10; RC1-749, PR #27 merged edd60dc).
 
 ## Context
 RC1-748 (ADR 0020) does one bounded dispatch per claim and stops safely: an uncertain answer leaves the intent
