@@ -13,7 +13,9 @@ One transaction, in the shared lock order (job, intent, case, identity):
    a job that became queued or held while this transaction waited (an extraction that finished into technical_hold,
    a revalidation that committed) was not locked in step 1, and locking it now would take a job lock after the case
    lock: `harbor.worker.resume` holds that job and waits for this case, a deadlock. So the transaction is rolled back
-   and started again from step 1 instead, at most MAX_TRIES times.
+   and started again from step 1 instead, at most MAX_TRIES times. Holding the case row does not stop every job from
+   becoming eligible: the validate worker holds an exhausted job (WORKER_LOST) under its job lock alone. The case
+   trigger catches that at the transition (`cases_rejected_jobs_cancelled`), and that refusal is retried the same way.
 3. **Identity.** The PO is released under the identity key (`harbor.identity.release`).
 4. **Record.** The rejection row, then each cancelled job's state and rejection id together, then the case edge
    through `harbor.states.transition`, whose trigger checks all of the above (migration 0013).
@@ -164,6 +166,7 @@ def _reject_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor:
     eligible = [r["id"] for r in conn.execute(_ELIGIBLE, (case_id,)).fetchall()]
     if eligible != locked:
         raise _Contended()
+    hook("reject_jobs_checked")
 
     released = release(conn, case_id, actor)
     reopening = conn.execute("SELECT id FROM case_reopenings WHERE case_id = %s ORDER BY id DESC LIMIT 1",
@@ -215,6 +218,13 @@ def reject(database_url: str, case_id: str, *, scope: str, actor: str, revision:
                     hook("reject_before_commit")
                 return 201, _result(conn, out, replayed=False)
         except _Contended:
+            hook("reject_retry")
+        except psycopg.errors.CheckViolation as err:
+            # A job became held after step 2's re-read by a writer that does not take the case lock (the validate
+            # worker holds an exhausted job under its job lock alone). The trigger refused the transition; the
+            # transaction has rolled back, and the retry locks that job at step 1.
+            if err.diag.constraint_name != "cases_rejected_jobs_cancelled":
+                raise
             hook("reject_retry")
         except psycopg.errors.UniqueViolation as err:
             if err.diag.constraint_name != "case_rejections_actor_client_request_id_key":

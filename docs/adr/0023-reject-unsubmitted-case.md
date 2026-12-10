@@ -63,8 +63,11 @@ and its `rejected_no_create` intents are terminal and only read, so the rejectio
 3. Read the eligible jobs again, without a lock. A job that became eligible after step 1 (an extraction that finished
    into technical_hold, a revalidation that committed) is not locked now: `worker.resume` holds that job and waits for
    this case row, so locking it would deadlock. The transaction rolls back and starts again from step 1, up to five
-   times, then answers 409 CONCURRENT_CHANGE. While the case row is held no job can become eligible: every writer that
-   queues or holds a job for the case needs that row to commit.
+   times, then answers 409 CONCURRENT_CHANGE. Holding the case row does not stop every job from becoming eligible:
+   writers that queue a job, and the extraction worker's hold, need the case row, but the validate worker holds an
+   exhausted job (more than MAX_CLAIMS claims, WORKER_LOST) under its job lock alone. A validation that becomes held
+   after this re-read is caught by the case trigger at the transition (`cases_rejected_jobs_cancelled`, step 5), and
+   that refusal is retried the same way: the transaction has rolled back, and the next try locks the job at step 1.
 4. Release the identity under its key (`identity.release`): a logical case becomes `released` and the earliest open
    linked case takes the PO over (`_promote`, the rest compared again with it); a linked case becomes `released` with
    a `released` link to its logical case. The released row keeps its customer and PO for history.
@@ -100,7 +103,7 @@ It is tracked as deferred work on RC1-764, not assigned to a story yet. The reje
 
 ## Measured, no model spend
 Every case is made by a paste and the worker with a stubbed extraction; the reopened cases run against the sandbox
-ERP. 40 tests in `tests/integration/test_reject.py` and `tests/integration/test_reject_reopened.py`:
+ERP. 41 tests in `tests/integration/test_reject.py` and `tests/integration/test_reject_reopened.py`:
 - **Reject vs approve:** approval first, the rejection waits on the case row and is refused NOT_REJECTABLE (one
   intent); rejection first, the approval waits and is refused NOT_REVIEWABLE (no intent, no submit job).
 - **Reject vs correction:** correction first, the rejection answers STALE_REVISION and both validations stay queued;
@@ -112,7 +115,9 @@ ERP. 40 tests in `tests/integration/test_reject.py` and `tests/integration/test_
 - **Job contention:** an extraction held, or a validation queued, after the job locks is retried once and cancelled;
   the reviewed reject/resume interleaving (rejection holds the case row, resume holds the newly held job) completes
   with one retry, resume wins and the retried rejection is refused with nothing written. With the old design (a
-  blocking job lock after the case lock) the same test fails with `DeadlockDetected`.
+  blocking job lock after the case lock) the same test fails with `DeadlockDetected`. A running validation exhausted
+  through the real path (`validation_jobs.process` past MAX_CLAIMS) right after the re-read is refused by the trigger,
+  retried once and cancelled; before the retry covered the trigger's refusal it was an unhandled CheckViolation (500).
 - **Jobs and reports:** a queued validation and a held extraction are cancelled and carry the rejection id; a running
   validation finishes with a report and no history; resume of a cancelled extraction is CASE_REJECTED.
 - **Refusals:** every other state, shape, revision and role refusal leaves status, events, jobs, identity, links,

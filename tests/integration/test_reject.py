@@ -25,6 +25,7 @@ from harbor.rejection import RejectionRefused
 from harbor.rejection import reject as reject_now
 from harbor.revisions import RevisionRefused, revalidate, revise
 from harbor.states import transition
+from harbor.validation_jobs import MAX_CLAIMS as MAX_VALIDATE_CLAIMS
 from harbor.validation_jobs import claim as claim_validate
 from harbor.validation_jobs import process as validate_claimed
 from harbor.worker import _hold_without_result, work_one
@@ -563,6 +564,36 @@ def test_a_validation_queued_after_the_job_locks_is_retried_and_cancelled(client
     assert status_code == 201 and seen.count("reject_retry") == 1
     assert [j[2] for j in jobs(settings, a) if j[1] == "validate"] == ["done", "cancelled"]
     assert [x["kind"] for x in out["cancelled_jobs"]] == ["validate"]
+
+
+def test_a_validation_exhausted_after_the_second_job_read_is_retried_and_cancelled(client, settings, store):
+    """The validate worker holds an exhausted job (MAX_CLAIMS, WORKER_LOST) under the job lock alone, without the case
+    lock, so a running validation can become held after the rejection's second job read. The transition's trigger then
+    refuses (cases_rejected_jobs_cancelled): the rejection rolls back, retries, locks the held job at step 1 and cancels
+    it. Before the fix this surfaced as an unhandled CheckViolation (a 500)."""
+    a = make(client, settings, store, po())
+    with connect(settings.database_url) as conn:
+        conn.autocommit = True
+        for _ in range(MAX_VALIDATE_CLAIMS + 1):                   # crashed workers: the lease expires each time
+            c = claim_validate(conn)
+            assert c.case_id == a
+            conn.execute("UPDATE jobs SET lease_until = now() - interval '1 second' WHERE id = %s", (c.job_id,))
+        assert c.claims == MAX_VALIDATE_CLAIMS + 1
+        seen = []
+
+        def hook(point):
+            seen.append(point)
+            if point == "reject_jobs_checked" and seen.count(point) == 1:
+                assert validate_claimed(conn, c, SNAPSHOT) is None   # the real exhaustion path: held, no case lock
+
+        r = TestClient(create_app(settings, store, hook=hook), headers=SAME_ORIGIN)
+        res = post_reject(r, a, 1)
+    assert res.status_code == 201, res.text
+    assert seen.count("reject_retry") == 1
+    assert res.json()["cancelled_jobs"] == [{"id": c.job_id, "kind": "validate"}]
+    [(job_id, kind, state, rejection_id)] = jobs(settings, a)[1:]
+    assert (job_id, state, rejection_id) == (c.job_id, "cancelled", res.json()["rejection"]["id"])
+    assert q(settings, "SELECT hold_reason FROM jobs WHERE id = %s", c.job_id)[0]["hold_reason"] == "WORKER_LOST"
 
 
 def test_race_reject_and_resume_on_a_newly_held_job_cannot_deadlock(client, settings):
