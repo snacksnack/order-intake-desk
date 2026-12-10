@@ -124,8 +124,11 @@ def _closing(prev: dict, report: dict) -> tuple[str, dict]:
 
 def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: int, report: dict) -> list[dict] | None:
     """Compare a newly stored report with the case's history and append the changes. Returns the events written, or
-    None when the report's revision is no longer current (the report is kept; it is not history)."""
-    conn.execute("SELECT 1 FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,))
+    None when the report's revision is no longer current (the report is kept; it is not history), or when the case
+    was rejected while the validation ran (RC1-764): that report is inert, kept as evidence and never history."""
+    case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
+    if case is None or case["status"] == "rejected":
+        return None
     head = conn.execute("SELECT id, number FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1",
                         (case_id,)).fetchone()
     if head is None or head["id"] != revision_id:

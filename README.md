@@ -26,8 +26,8 @@ harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
-                     preview and approve, carry forward after a rejection, resume a held submission
-                     (administrator), health
+                     preview and approve, carry forward after a rejection, reject an unsubmitted case
+                     (reviewer), resume a held submission (administrator), health
 harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
@@ -38,6 +38,8 @@ harbor/draft_views.py   extracted draft, source view (transcriptions) and effect
 harbor/exception_history.py  append-only history of each blocker across revisions and revalidations (ADR 0018)
 harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, carry-forward, submission
                      conflicts, under the locks (ADR 0018, 0022)
+harbor/rejection.py  reject an unsubmitted case: cancel its queued and held jobs, release its PO, one transaction
+                     (ADR 0023)
 harbor/approval.py   approve the exact revision: approval, immutable intent and submit job in one transaction (ADR 0019)
 harbor/submission.py order-1.0 business payload and command from pinned inputs; external reference (ADR 0019)
 harbor/submission_jobs.py  claim and fence submit jobs; queued, lease-expired or due retries (ADR 0019, 0021)

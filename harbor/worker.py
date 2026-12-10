@@ -127,6 +127,8 @@ def resume(database_url: str, case_id: str, actor: str = SERVICE_ACTOR) -> None:
                            "FOR UPDATE", (case_id,)).fetchone()
         if job is None:
             raise ResumeRefused(404, "NOT_FOUND", "No such case.")
+        if job["state"] == "cancelled":
+            raise ResumeRefused(409, "CASE_REJECTED", "This case was rejected; its extraction was cancelled.")
         if job["state"] != "held":
             raise ResumeRefused(409, "NOT_HELD", f"Extraction is {job['state']}, not on technical hold.")
         if job["resumes"] >= MAX_RESUMES:
