@@ -9,6 +9,11 @@ A revision's payload is the complete normalized draft: the extraction draft with
 addresses used, the selections so far and the resolution. Its SHA-256 is taken over canonical JSON with no
 timestamps, so the same inputs always hash the same. Anyone can rebuild a payload's resolution from its draft and
 selections with the reference version recorded in rule_versions.
+
+After a verified no-create rejection reopens a case (RC1-767, ADR 0022), its next revision is a reviewer's explicit
+carry-forward of the approved revision: the same business content (and payload hash), a new revision id, the
+reviewer, their reason, and a basis citing the rejection (intent, approval, rejected attempt, reason codes). Until it
+exists, no correction, revalidation or approval is accepted (CARRY_FORWARD_REQUIRED); the database enforces the same.
 """
 
 from dataclasses import dataclass
@@ -83,13 +88,15 @@ def _rule_versions(ref: ReferenceSet, extraction_versions: dict) -> dict:
 
 
 def _insert(conn: psycopg.Connection, *, case_id: str, number: int, parent_id: int | None, extraction_result_id: int,
-            kind: str, built: Built, source_set: dict, rule_versions: dict, actor: str, reason: str | None) -> dict:
+            kind: str, built: Built, source_set: dict, rule_versions: dict, actor: str, reason: str | None,
+            reopening_id: int | None = None, basis: dict | None = None) -> dict:
     return conn.execute(
         "INSERT INTO revisions (case_id, number, parent_id, extraction_result_id, kind, payload, payload_sha256, "
-        "source_set, rule_versions, created_by, reason) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
-        "RETURNING id, number, payload_sha256",
+        "source_set, rule_versions, created_by, reason, reopening_id, basis) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, number, payload_sha256",
         (case_id, number, parent_id, extraction_result_id, kind, Jsonb(built.payload), built.sha256,
-         Jsonb(source_set), Jsonb(rule_versions), actor, reason)).fetchone()
+         Jsonb(source_set), Jsonb(rule_versions), actor, reason, reopening_id,
+         Jsonb(basis) if basis is not None else None)).fetchone()
 
 
 _PENDING = "ON CONFLICT (revision_id) WHERE kind = 'validate' AND state IN ('queued', 'running') DO NOTHING"
@@ -117,6 +124,7 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
             raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to validate.")
         if head["number"] != expected_revision:
             raise stale(conn, case_id, expected_revision, head)
+        _refuse_before_carry_forward(conn, case_id)
         job_id = enqueue_validation(conn, case_id, head["id"], actor)
         queued = job_id is not None
         if not queued:
@@ -243,6 +251,7 @@ def revise(database_url: str, case_id: str, *, expected_revision: int, actor: st
                 raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to revise.")
             if head["number"] != expected_revision:
                 raise stale(conn, case_id, expected_revision, head)
+            _refuse_before_carry_forward(conn, case_id)
             number = head["number"] + 1
             try:
                 if any("quote" in ev for item in items for ev in item["evidence"]):
@@ -294,3 +303,69 @@ def select(database_url: str, case_id: str, *, expected_revision: int, actor: st
     """One customer or product choice (RC1-743's interface), written through `revise`."""
     return revise(database_url, case_id, expected_revision=expected_revision, actor=actor,
                   corrections=[_choice(selection)])
+
+
+# --- carry-forward after a verified no-create rejection (RC1-767, ADR 0022) ------------------------------------------
+
+def pending_reopening(conn: psycopg.Connection, case_id: str) -> dict | None:
+    """The case's latest reopening if its carry-forward revision does not exist yet, else None."""
+    return conn.execute(
+        "SELECT r.* FROM case_reopenings r WHERE r.case_id = %s "
+        "AND NOT EXISTS (SELECT 1 FROM revisions v WHERE v.reopening_id = r.id) "
+        "AND r.id = (SELECT max(id) FROM case_reopenings WHERE case_id = %s)", (case_id, case_id)).fetchone()
+
+
+def _refuse_before_carry_forward(conn: psycopg.Connection, case_id: str) -> None:
+    r = pending_reopening(conn, case_id)
+    if r is not None:
+        raise RevisionRefused(409, "CARRY_FORWARD_REQUIRED", "The ERP rejected the approved order. Carry the approved "
+                                                             "revision forward, citing the rejection, before anything "
+                                                             "else.", detail={"reopening_id": r["id"]})
+
+
+def carry_forward(database_url: str, case_id: str, *, expected_revision: int, actor: str, reason: object) -> dict:
+    """Start the replacement decision (SU-07, AT-25): a reviewer carries the approved revision forward as a new
+    revision citing the rejection. Its business content is the parent's; it is validated afresh, and only it (or a
+    later revision) can be approved. 409 when nothing awaits a carry-forward, when the revision is stale, or when the
+    case stays submission_rejected because a submission conflict blocks reopening."""
+    text = reason.strip() if isinstance(reason, str) else ""
+    if not 3 <= len(text) <= 500:
+        raise RevisionRefused(422, "REASON_REQUIRED", "A carry-forward needs a reason (3-500 characters).")
+    with connect(database_url) as conn, conn.transaction():
+        case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
+        if case is None:
+            raise RevisionRefused(404, "NOT_FOUND", "No such case.")
+        if case["status"] == "submission_rejected":
+            blocked = conn.execute(
+                "SELECT v.blocking_conflicts FROM approval_invalidations v JOIN submission_intents i "
+                "ON i.id = v.intent_id WHERE i.case_id = %s ORDER BY i.created_at DESC LIMIT 1", (case_id,)).fetchone()
+            if blocked is not None and blocked["blocking_conflicts"]:
+                raise RevisionRefused(409, "REOPEN_BLOCKED_BY_CONFLICT",
+                                      "The ERP rejected this submission, but the destination's answers about this "
+                                      "PO disagree. Reopening waits for that conflict to be resolved.",
+                                      detail={"conflicts": blocked["blocking_conflicts"]})
+        assert_revisable(conn, case_id)
+        head = current(conn, case_id)
+        if head is None:
+            raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to carry forward.")
+        if head["number"] != expected_revision:
+            raise stale(conn, case_id, expected_revision, head)
+        r = pending_reopening(conn, case_id)
+        if r is None:
+            raise RevisionRefused(409, "NOTHING_TO_CARRY_FORWARD", "This case has no rejected approval awaiting a "
+                                                                   "carry-forward.")
+        inv = conn.execute("SELECT reasons FROM approval_invalidations WHERE intent_id = %s",
+                           (r["intent_id"],)).fetchone()
+        basis = {"reopening_id": r["id"], "intent_id": str(r["intent_id"]), "approval_id": str(r["approval_id"]),
+                 "rejected_attempt_id": r["rejected_attempt_id"], "reasons": inv["reasons"]}
+        same = Built(head["payload"], head["payload_sha256"].strip(), None)   # business content unchanged
+        row = _insert(conn, case_id=case_id, number=head["number"] + 1, parent_id=head["id"],
+                      extraction_result_id=head["extraction_result_id"], kind="carry_forward", built=same,
+                      source_set=head["source_set"], rule_versions=head["rule_versions"], actor=actor, reason=text,
+                      reopening_id=r["id"], basis=basis)
+        _after_revision(conn, case_id, row["id"], head["payload"], actor)
+        job = conn.execute("SELECT id FROM jobs WHERE revision_id = %s AND kind = 'validate' "
+                           "AND state IN ('queued', 'running')", (row["id"],)).fetchone()
+    return {"number": row["number"], "kind": "carry_forward", "payload_sha256": row["payload_sha256"].strip(),
+            "parent": head["number"], "basis": basis, "reason": text,
+            "validation_job": job["id"] if job else None}

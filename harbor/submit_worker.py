@@ -24,7 +24,14 @@ refuses either without that reference (migration 0011). Contradictory evidence h
 (`RECEIPT_CONFLICT`), or, if it arrives after the intent is terminal, is recorded as a conflict that blocks a new
 approval of the same PO, while the intent keeps its receipt and its uniqueness reservation.
 
-No model is on this path (tests/test_boundary.py). Lock order everywhere: job row, then intent row, then case row.
+**A verified no-create rejection reopens review** (RC1-767, ADR 0022). In the transaction that records it, the
+approval is invalidated (`approval_invalidations`, append-only) and, unless a submission conflict is open on the PO
+identity, the case moves `submission_rejected -> draft_ready` with a `case_reopenings` record. With a conflict open the
+case stays `submission_rejected` until RC1-750 resolves it. A conflict on the identity also stops any further dispatch
+for it (`SUBMISSION_CONFLICT` hold before the POST), so an approval that committed before the conflict cannot send.
+
+No model is on this path (tests/test_boundary.py). Lock order everywhere: job row, then intent row, then case row, then
+the identity key (advisory, last). The late-evidence path holds no job row: intent row, then case row, then identity.
 """
 
 import json
@@ -48,6 +55,7 @@ from harbor.erp import (
     verify_receipt,
 )
 from harbor.hashing import sha256_bytes
+from harbor.identity import lock_identity
 from harbor.states import transition
 from harbor.submission_jobs import LEASE_SECONDS, StaleClaim, SubmitClaim, claim, fence
 
@@ -132,6 +140,22 @@ def _set_job(conn: psycopg.Connection, job_id: int, state: str, reason: str | No
 
 def _case_status(conn: psycopg.Connection, case_id: str) -> str:
     return conn.execute("SELECT status FROM cases WHERE id = %s", (case_id,)).fetchone()["status"]
+
+
+def _lock_case_and_identity(conn: psycopg.Connection, intent: dict) -> str:
+    """The case row (FOR NO KEY UPDATE), then the intent's identity key: the tail of the lock order. Returns the
+    case status."""
+    status = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE",
+                          (intent["case_id"],)).fetchone()["status"]
+    lock_identity(conn, intent["scope"], intent["customer_id"], intent["po_normalized"])
+    return status
+
+
+def open_conflicts(conn: psycopg.Connection, intent: dict) -> list[int]:
+    """Conflict ids recorded on the intent's PO identity. Read holding the identity lock to rely on the answer."""
+    return [r["id"] for r in conn.execute(
+        "SELECT id FROM submission_conflicts WHERE scope = %s AND customer_id = %s AND po_normalized = %s ORDER BY id",
+        (intent["scope"], intent["customer_id"], intent["po_normalized"])).fetchall()]
 
 
 def _outcome_row(outcome: CreateOutcome, check: ReceiptCheck, checked_sha256: str, checked_dataset: str) -> dict:
@@ -300,6 +324,10 @@ def verdict(conn: psycopg.Connection, intent_id: str) -> Verdict:
 
 
 def _record_conflict(conn: psycopg.Connection, intent: dict, v: Verdict, trigger_ref: str, actor: str) -> None:
+    """Holding the intent row: lock the case row, then the identity key, then record. A reopening, an approval or a
+    dispatch for the same PO either committed first (the conflict is then surfaced to it later) or waits and sees it.
+    """
+    _lock_case_and_identity(conn, intent)
     status = conn.execute("SELECT status FROM submission_intents WHERE id = %s", (intent["id"],)).fetchone()["status"]
     conn.execute(
         "INSERT INTO submission_conflicts (intent_id, case_id, scope, customer_id, po_normalized, intent_status, "
@@ -309,6 +337,13 @@ def _record_conflict(conn: psycopg.Connection, intent: dict, v: Verdict, trigger
          Jsonb(v.codes), Jsonb(v.evidence), trigger_ref, actor))
     log.error("ALERT submission conflict: case %s intent %s (%s): %s", intent["case_id"], intent["id"], status,
               ",".join(v.codes))
+    others = conn.execute(
+        "SELECT id, case_id, status FROM submission_intents WHERE scope = %s AND customer_id = %s "
+        "AND po_normalized = %s AND id <> %s AND status NOT IN ('confirmed', 'rejected_no_create')",
+        (intent["scope"], intent["customer_id"], intent["po_normalized"], intent["id"])).fetchall()
+    for o in others:   # committed before this conflict; its next claim holds before any dispatch
+        log.error("ALERT submission conflict: open intent %s of case %s (%s) for the same PO will not dispatch",
+                  o["id"], o["case_id"], o["status"])
 
 
 def _late_evidence(conn: psycopg.Connection, intent: dict, trigger_ref: str) -> None:
@@ -325,7 +360,7 @@ def _late_evidence(conn: psycopg.Connection, intent: dict, trigger_ref: str) -> 
 # --- decisions -------------------------------------------------------------------------------------------------------
 
 def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, trigger_ref: str,
-            check_codes: list[str] | None = None) -> Result:
+            check_codes: list[str] | None = None, hook: Hook = _noop) -> Result:
     """Apply a decisive verdict: intent, case and job in this one transaction, with the evidence reference."""
     ref = {"job_id": c.job_id, "intent_id": c.intent_id, "evidence": v.evidence, "trigger": trigger_ref}
     if v.kind == "confirm":
@@ -351,8 +386,24 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
                    reason="destination rejected the order with a no-create guarantee",
                    ref={**ref, "reasons": codes, "rejected_by": f"outcome:{rid}"},
                    expect_from=("submitting", "outcome_unknown"))
+        # RC1-767: invalidate the approval and, unless a conflict is open on the PO, reopen review. Same transaction.
+        rec = conn.execute("SELECT submission_record_rejection(%s, %s, %s) AS r",
+                           (c.intent_id, SERVICE_ACTOR, Jsonb(codes))).fetchone()["r"]
         _set_job(conn, c.job_id, "done", None)
-        return Result("rejected", {"reasons": codes, "rejected_by": f"outcome:{rid}"})
+        detail = {"reasons": codes, "rejected_by": f"outcome:{rid}", "approval_invalidated": rec["approval_id"]}
+        if rec["reopening_id"] is not None:
+            transition(conn, c.case_id, "draft_ready", actor=SERVICE_ACTOR,
+                       reason="reopened for review after a verified no-create rejection",
+                       ref={"intent_id": c.intent_id, "approval_id": rec["approval_id"],
+                            "reopening_id": rec["reopening_id"], "rejected_by": f"outcome:{rid}"},
+                       expect_from=("submission_rejected",))
+            detail["reopening_id"] = rec["reopening_id"]
+        else:
+            detail["reopen_blocked_by"] = rec["conflicts"]
+            log.error("ALERT case %s stays submission_rejected: reopening is blocked by submission conflict(s) %s",
+                      c.case_id, ",".join(str(x) for x in rec["conflicts"]))
+        hook("rejection_decided")   # still inside the transaction: a kill here rolls back all of it
+        return Result("rejected", detail)
     # mismatch or conflict: an order exists, but not provably the approved one (or the evidence disagrees)
     reason = "RECEIPT_MISMATCH" if v.kind == "mismatch" else "RECEIPT_CONFLICT"
     if intent["status"] == "dispatching":
@@ -426,6 +477,10 @@ def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> At
     if body_sha != stored:
         return _hold_before_dispatch(conn, c, intent, "COMMAND_HASH_MISMATCH",
                                      {"stored_sha256": stored, "bytes_sha256": body_sha})
+    _lock_case_and_identity(conn, intent)
+    blocking = open_conflicts(conn, intent)
+    if blocking:
+        return _hold_before_dispatch(conn, c, intent, "SUBMISSION_CONFLICT", {"conflicts": blocking})
     number = conn.execute("SELECT count(*) + 1 AS n FROM submission_attempts WHERE intent_id = %s",
                           (c.intent_id,)).fetchone()["n"]
     attempt_id = conn.execute(
@@ -441,7 +496,8 @@ def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> At
     return Attempt(attempt_id, number, body, intent["idempotency_key"])
 
 
-def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> Attempt | LookupAuth | Result:
+def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV,
+          hook: Hook = _noop) -> Attempt | LookupAuth | Result:
     with conn.transaction():
         fence(conn, c)
         intent = _lock_intent(conn, c.intent_id)
@@ -453,7 +509,7 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> A
             # Persisted evidence first: budgets and the deadline limit network work, never a decision already proven.
             v = verdict(conn, c.intent_id)
             if v.kind != "open":
-                return _decide(conn, c, intent, v, f"claim:{c.job_id}:{c.token}")
+                return _decide(conn, c, intent, v, f"claim:{c.job_id}:{c.token}", hook=hook)
         if policy.window_over(env.clock(), c.window_started_at):
             return _exhaust(conn, c, intent, policy.EXHAUSTED)
         if intent["status"] == "pending":
@@ -474,7 +530,7 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> A
 # --- 2. lookup -------------------------------------------------------------------------------------------------------
 
 def after_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk: LookupOutcome, check: ReceiptCheck,
-                 env: Env = DEFAULT_ENV) -> Attempt | Result:
+                 env: Env = DEFAULT_ENV, hook: Hook = _noop) -> Attempt | Result:
     """Record the lookup and decide. Not found proves nothing: authorize the same key and bytes, if the budget
     allows a POST; otherwise this was the final lookup."""
     try:
@@ -486,7 +542,7 @@ def after_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk:
             lookup_id = _record_lookup(conn, c, auth, lk, check, applied=True)
             v = verdict(conn, c.intent_id)
             if v.kind != "open":
-                return _decide(conn, c, intent, v, f"lookup:{lookup_id}", check.codes)
+                return _decide(conn, c, intent, v, f"lookup:{lookup_id}", check.codes, hook)
             w = _window(conn, c)
             if w.dispatches >= policy.MAX_DISPATCHES or policy.window_over(env.clock(), c.window_started_at):
                 return _exhaust(conn, c, intent, policy.EXHAUSTED)
@@ -524,7 +580,7 @@ def look_up(adapter: ErpAdapter, intent: dict) -> tuple[LookupOutcome, ReceiptCh
 # --- 4. outcome ------------------------------------------------------------------------------------------------------
 
 def finish(conn: psycopg.Connection, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome,
-           check: ReceiptCheck, env: Env = DEFAULT_ENV) -> Result:
+           check: ReceiptCheck, env: Env = DEFAULT_ENV, hook: Hook = _noop) -> Result:
     """Case events, job reasons, results and logs carry identifiers, classifications and stable codes only. What the
     destination actually said stays in the outcome row (and, for a rejection, the intent's proof)."""
     try:
@@ -537,7 +593,7 @@ def finish(conn: psycopg.Connection, c: SubmitClaim, attempt: Attempt, outcome: 
             record_outcome(conn, attempt.id, c.token, row, applied=True)
             v = verdict(conn, c.intent_id)
             if v.kind != "open":
-                return _decide(conn, c, intent, v, f"outcome:{attempt.id}", check.codes)
+                return _decide(conn, c, intent, v, f"outcome:{attempt.id}", check.codes, hook)
             kind = outcome.kind
             if kind in ("CONFLICT", "INVALID"):
                 # Nothing was created by this request, but that is not a no-create proof for the logical order (an
@@ -583,7 +639,7 @@ def _logged(c: SubmitClaim, result: Result) -> Result:
 def process(conn: psycopg.Connection, adapter: ErpAdapter, c: SubmitClaim, hook: Hook = _noop,
             env: Env = DEFAULT_ENV) -> Result:
     hook("claimed")
-    step = begin(conn, c, env)
+    step = begin(conn, c, env, hook)
     if isinstance(step, Result):
         return _logged(c, step)
     intent = conn.execute("SELECT command, command_sha256, dataset, external_ref FROM submission_intents "
@@ -591,14 +647,14 @@ def process(conn: psycopg.Connection, adapter: ErpAdapter, c: SubmitClaim, hook:
     if isinstance(step, LookupAuth):
         lk, check = look_up(adapter, intent)
         hook("looked_up")
-        step = after_lookup(conn, c, step, lk, check, env)
+        step = after_lookup(conn, c, step, lk, check, env, hook)
         if isinstance(step, Result):
             return _logged(c, step)
     hook("started")
     outcome, check = dispatch(adapter, intent["command"], intent["command_sha256"].strip(), intent["dataset"],
                               step.body, step.key)
     hook("sent")
-    return _logged(c, finish(conn, c, step, outcome, check, env))
+    return _logged(c, finish(conn, c, step, outcome, check, env, hook))
 
 
 def work_one(conn: psycopg.Connection, adapter: ErpAdapter, hook: Hook = _noop, env: Env = DEFAULT_ENV,

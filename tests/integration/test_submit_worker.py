@@ -217,14 +217,17 @@ def test_a_rejection_closes_the_intent_with_its_proof_and_reserves_nothing(clien
     assert run(settings, erp).action == "rejected"
 
     s = state(settings, case)
-    assert (s["case"], s["intent"], s["job"]["state"]) == ("submission_rejected", "rejected_no_create", "done")
+    # RC1-767: the same transaction invalidates the approval and reopens review (test_reopen.py covers the rest).
+    assert (s["case"], s["intent"], s["job"]["state"]) == ("draft_ready", "rejected_no_create", "done")
+    assert [e[:2] for e in s["events"][-2:]] == [("submitting", "submission_rejected"),
+                                                 ("submission_rejected", "draft_ready")]
     assert s["proof"]["classification"] == "REJECTED" and s["proof"]["no_order_created"] is True
     assert s["proof"]["no_stock_reserved"] is True and s["proof"]["attempt_id"] == s["attempts"][0]["id"]
     truth = destination(sandbox, intent["external_ref"])
     assert truth["orders"] == [] and truth["reserved"] == 0
     after = stock(sandbox, skus_of(intent))
     assert {k: v[1] for k, v in after.items()} == {k: v[1] for k, v in before.items()}   # no reservation moved
-    assert revision_refusal(s["case"]).code == "REOPEN_REQUIRES_PROOF"                  # reopening is RC1-749's
+    assert revision_refusal("submission_rejected").code == "REOPEN_REQUIRES_PROOF"      # only a blocked case stays
 
 
 # --- AT-27: HTTP success with the wrong content -----------------------------------------------------------------------

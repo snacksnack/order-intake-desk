@@ -36,6 +36,15 @@ WITH_INTENT = ("approved", "submitting", "outcome_unknown", "submission_hold",
 CONCURRENCY_REFUSALS = {"VALIDATION_PENDING", "NOT_REVIEWABLE"}
 INTENT_INDEXES = {"submission_intents_one_open_per_po", "submission_intents_one_open_per_ref",
                   "submission_intents_one_open_per_case"}
+# Database guards behind the checks below (migration 0012, RC1-767). The application refuses first; these make the
+# same refusals hold for any path that reaches the tables.
+TRIGGER_REFUSALS = {
+    "submission_intents_no_conflict": "SUBMISSION_CONFLICT",
+    "submission_intents_prior_closed": "PRIOR_SUBMISSION_UNRESOLVED",
+    "approvals_after_carry_forward": "CARRY_FORWARD_REQUIRED",
+}
+# Readiness refusals that have their own error code (RC1-749, RC1-767), checked in this order.
+OWN_CODE = ("CARRY_FORWARD_REQUIRED", "SUBMISSION_CONFLICT")
 
 Hook = Callable[[str], None]
 
@@ -94,7 +103,8 @@ def _open_intent_elsewhere(conn: psycopg.Connection, case_id: str, ident: dict |
 
 def _submission_conflict(conn: psycopg.Connection, ident: dict | None) -> dict | None:
     """An audited conflict about any submission of this PO (RC1-749): the destination may hold an order the evidence
-    cannot pin down, so nothing new is approved for it. Resolving one is an operator action (RC1-750)."""
+    cannot pin down, so nothing new is approved for it. Resolving one is an operator action (RC1-750). Approval reads
+    it in readiness, under the identity lock (`harbor.readiness.submission_conflict`)."""
     if ident is None or ident["customer_id"] is None:
         return None
     return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND customer_id = %s "
@@ -199,6 +209,11 @@ def approve(database_url: str, case_id: str, *, scope: str, actor: str, confirma
             raise ApprovalRefused(409, "PRIOR_SUBMISSION_UNRESOLVED", "Another submission for this customer and PO "
                                                                       "is open or confirmed.") from None
         raise
+    except psycopg.errors.CheckViolation as err:
+        code = TRIGGER_REFUSALS.get(err.diag.constraint_name)
+        if code is None:
+            raise
+        raise ApprovalRefused(409, code, "The database refused this approval.") from None
 
 
 def _approve_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor: str, c: Confirmation, fp: str,
@@ -218,6 +233,10 @@ def _approve_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor
         codes = {r["code"] for r in ready.refusals}
         if "STALE_REVISION" in codes:
             raise stale(conn, case_id, c.revision)
+        for code in OWN_CODE:
+            if code in codes:
+                [r] = [r for r in ready.refusals if r["code"] == code]
+                raise ApprovalRefused(409, code, r["message"], r.get("detail"))
         raise ApprovalRefused(409 if codes & CONCURRENCY_REFUSALS else 422, "NOT_READY",
                               "This revision cannot be approved now.", {"refusals": ready.refusals,
                                                                         "revision": ready.revision,
@@ -233,12 +252,6 @@ def _approve_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor
         raise ApprovalRefused(409, "PRIOR_SUBMISSION_UNRESOLVED", "Another case's submission for this customer and "
                                                                   "PO is open or confirmed.",
                               {"case_id": str(other["case_id"]), "intent_status": other["status"]})
-    conflict = _submission_conflict(conn, inputs.identity)
-    if conflict is not None:
-        raise ApprovalRefused(409, "SUBMISSION_CONFLICT", "The destination's answers about an earlier submission for "
-                                                          "this customer and PO disagree; that needs attention "
-                                                          "before anything else is sent.",
-                              {"case_id": str(conflict["case_id"]), "conflict_id": conflict["id"]})
     try:
         business = build_business(inputs, reuse_external_ref=_prior_external_ref(conn, inputs.identity))
     except NotBuildable as err:

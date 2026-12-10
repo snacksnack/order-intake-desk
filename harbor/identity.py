@@ -293,9 +293,16 @@ def revision_refusal(case_status: str) -> Refusal | None:
 # --- locks and rows --------------------------------------------------------------------------------------------------
 
 def lock_keys(conn: psycopg.Connection, keys) -> None:
-    """Transaction-scoped advisory locks for identity keys, in sorted order (no deadlock among lockers)."""
-    for k in sorted({k.lock_id() for k in keys if k is not None}):
-        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 745))", (k,))
+    """Transaction-scoped advisory locks for identity keys, in sorted order (no deadlock among lockers). The lock is
+    taken by the database function `identity_xact_lock` (migration 0012), which the triggers that guard conflicts,
+    reopenings, intents and dispatches call too, so application code and triggers serialize on the same lock."""
+    for k in sorted({k for k in keys if k is not None}, key=Key.lock_id):
+        lock_identity(conn, k.scope, k.customer_id, k.po_normalized)
+
+
+def lock_identity(conn: psycopg.Connection, scope: str, customer_id: str, po_normalized: str) -> None:
+    """One identity key's lock (RC1-767). Take it last: after the job, intent and case rows you hold."""
+    conn.execute("SELECT identity_xact_lock(%s, %s, %s)", (scope, customer_id, po_normalized))
 
 
 def _row_key(row: dict | None) -> Key | None:
