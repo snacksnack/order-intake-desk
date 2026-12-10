@@ -351,7 +351,7 @@ def _link(conn, *, case_id: str, logical_case_id: str, kind: str, case_revision_
 
 @dataclass(frozen=True)
 class Outcome:
-    role: str                     # none | logical | linked | repeat
+    role: str                     # none | logical | linked | repeat (released only by harbor.rejection)
     logical_case_id: str | None
     link_kind: str | None
 
@@ -386,26 +386,65 @@ def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, a
     return kind, link_id
 
 
-def _promote(conn, key: Key, actor: str) -> None:
-    """The logical case left `key`: the earliest open linked case takes it over, the rest are compared again."""
+def _promote(conn, key: Key, actor: str, reason: str = "the logical case left this identity; this case took it "
+                                                            "over") -> dict:
+    """The logical case left `key`: the earliest open linked case takes it over, the rest are compared again. Returns
+    the new owner, its `released` link and the links of the cases compared again (empty when no case was linked)."""
     rows = conn.execute(
         "SELECT ci.* FROM case_identities ci JOIN cases c ON c.id = ci.case_id WHERE ci.scope = %s "
         "AND ci.customer_id = %s AND ci.po_normalized = %s AND ci.role = 'linked' AND c.status <> ALL(%s) "
         "ORDER BY c.received_at, c.id FOR UPDATE OF ci",
         (key.scope, key.customer_id, key.po_normalized, list(CLOSED))).fetchall()
     if not rows:
-        return
+        return {"promoted_case_id": None, "promotion_link_id": None, "recompared": []}
     owner, rest = rows[0], rows[1:]
     old = owner["logical_case_id"]
     _set_role(conn, owner["case_id"], "logical", None)
-    _link(conn, case_id=owner["case_id"], logical_case_id=old, kind="released", case_revision_id=owner["revision_id"],
-          logical_revision_id=None, detail={"reason": "the logical case left this identity; this case took it over"},
-          actor=actor)
+    link_id = _link(conn, case_id=owner["case_id"], logical_case_id=old, kind="released",
+                    case_revision_id=owner["revision_id"], logical_revision_id=None, detail={"reason": reason},
+                    actor=actor)
+    recompared = []
     for row in rest:
         rev = _current_revision(conn, row["case_id"])
         _set_role(conn, row["case_id"], "linked", owner["case_id"])
-        _classify(conn, case_id=row["case_id"], revision=rev, parts=row, owner={**owner, "case_id": owner["case_id"]},
-                  actor=actor)
+        _, compared = _classify(conn, case_id=row["case_id"], revision=rev, parts=row,
+                                owner={**owner, "case_id": owner["case_id"]}, actor=actor)
+        recompared.append(compared)
+    return {"promoted_case_id": str(owner["case_id"]), "promotion_link_id": link_id, "recompared": recompared}
+
+
+def release(conn: psycopg.Connection, case_id: str, actor: str) -> dict:
+    """A reviewer rejected this case (RC1-764, ADR 0023): it gives up its business identity. The caller holds this
+    case's row lock (FOR NO KEY UPDATE) and, before it, the case's job rows; this takes the identity key last.
+
+    - logical: the case is `released`, and the earliest open linked case takes the PO over (`_promote`), the rest
+      compared again with it;
+    - linked: the case is `released` and records a `released` link to the logical case it was compared with;
+    - none, or no identity (a pre-draft hold): nothing to release.
+    The released row keeps its customer and PO for history; it owns nothing and points at nothing. Returns what was
+    done, for the rejection record (ids only, no document values)."""
+    before = _identity(conn, case_id)
+    key = _row_key(before)
+    out = {"role_before": None if before is None else before["role"],
+           "key": None if key is None else {"customer_id": key.customer_id, "po_normalized": key.po_normalized},
+           "released_link_id": None, "promoted_case_id": None, "promotion_link_id": None, "recompared": []}
+    if before is None or before["role"] in ("none", "released"):
+        return out
+    lock_keys(conn, [key])
+    before = _identity(conn, case_id, lock=True)
+    out["role_before"] = before["role"]
+    if before["role"] == "logical":
+        _set_role(conn, case_id, "released", None)
+        out.update(_promote(conn, key, actor, "the logical case was rejected; this case took the PO over"))
+    elif before["role"] == "linked":
+        out["released_link_id"] = _link(conn, case_id=case_id, logical_case_id=before["logical_case_id"],
+                                        kind="released", case_revision_id=before["revision_id"],
+                                        logical_revision_id=None, detail={"reason": "this case was rejected"},
+                                        actor=actor)
+        _set_role(conn, case_id, "released", None)
+    else:   # a repeat is linked_repeat, never rejectable
+        raise RuntimeError(f"case {case_id} has identity role {before['role']}; it cannot be released")
+    return out
 
 
 def reconcile(conn: psycopg.Connection, case_id: str, revision: dict, actor: str = SERVICE_ACTOR) -> Outcome:
@@ -499,6 +538,8 @@ def blockers(conn: psycopg.Connection, case_id: str, *, lock: bool = False) -> l
     if lock:
         lock_keys(conn, [_row_key(ident)])
         ident = _identity(conn, case_id)
+    if ident is not None and ident["role"] == "released":   # a rejected case: nothing to approve (RC1-764)
+        return []
     if ident is None or ident["role"] == "none":
         return [_blocker("PO_MISSING_OR_COLLISION", "identity.unassigned", None,
                          "No business identity yet: the customer and the PO must both be established.", None)]

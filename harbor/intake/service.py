@@ -27,6 +27,7 @@ from harbor.hashing import sha256_bytes, sha256_json
 from harbor.identity import summary as identity_summary
 from harbor.parsing import RejectedInput, parse_pdf, parse_text
 from harbor.readiness import approval_readiness
+from harbor.rejection import summary as rejection_summary
 from harbor.storage import ObjectStore, object_key
 
 PDF_MEDIA_TYPE = "application/pdf"
@@ -247,6 +248,7 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         readiness = approval_readiness(conn, case_id, lock=False).to_json()
         readiness.pop("checked_at")
         history = exception_history(conn, case_id)
+        rejection = rejection_summary(conn, case_id)
     blockers = [{**e, "source": "validation"} for e in (report[6]["exceptions"] if report else [])
                 if e["severity"] == "blocking"]
     blockers += [{**b, "source": "identity"} for b in (ident or {}).get("blockers", [])]
@@ -278,6 +280,7 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         "identity": ident,
         "blockers": blockers,
         "exception_history": history,
+        "rejection": rejection,   # RC1-764: who rejected it, why, and what the rejection released
         "approval": readiness,
         "revalidating": readiness["revalidating"],
         "spend": {"spent_usd": str(spend[0] if spend else 0), "calls_sent": spend[1] if spend else 0},
