@@ -24,7 +24,7 @@ from harbor.intake.service import (
     validate_upload,
 )
 from harbor.reference import load_reference
-from harbor.revisions import RevisionRefused, revalidate, revise
+from harbor.revisions import RevisionRefused, carry_forward, revalidate, revise
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.submission_resume import SubmissionResumeRefused
@@ -51,6 +51,11 @@ class RevalidateRequest(BaseModel):
 class RevisionRequest(BaseModel):
     revision: int              # the revision the caller corrected; refused (409 with a diff) unless still current
     corrections: list[dict]    # typed corrections, checked by harbor.corrections (ADR 0018)
+
+
+class CarryForwardRequest(BaseModel):
+    revision: int              # the approved revision the reviewer is carrying forward; refused unless still current
+    reason: str                # why a replacement should be decided (3-500 characters); kept on the revision
 
 
 class ApproveRequest(BaseModel):
@@ -196,6 +201,17 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         out = revise(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
                      corrections=body.corrections)
+        return JSONResponse(status_code=201, content={"revision": out})
+
+    @app.post("/api/cases/{case_id}/carry-forward")
+    def carry_forward_case(case_id: uuid.UUID, body: CarryForwardRequest, who: Corrector):
+        """After a verified no-create rejection reopened the case (RC1-767, ADR 0022): carry the approved revision
+        forward as a new revision that cites the rejection, and validate it afresh. 201 with the revision; 409
+        CARRY_FORWARD not pending, STALE_REVISION, or REOPEN_BLOCKED_BY_CONFLICT."""
+        if get_case(settings.database_url, str(case_id), who.scope) is None:
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
+        out = carry_forward(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
+                            reason=body.reason)
         return JSONResponse(status_code=201, content={"revision": out})
 
     @app.get("/api/cases/{case_id}/approval")

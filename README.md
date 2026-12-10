@@ -26,19 +26,23 @@ harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
-                     preview and approve, resume a held submission (administrator), health
+                     preview and approve, carry forward after a rejection, resume a held submission
+                     (administrator), health
 harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
-harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions (ADR 0014, 0018)
+harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions, carry-forward
+                     after a verified no-create rejection (ADR 0014, 0018, 0022)
 harbor/corrections.py   typed, evidenced correction batches; review view and 409 diff (ADR 0018)
 harbor/draft_views.py   extracted draft, source view (transcriptions) and effective view (instructions) (ADR 0018)
 harbor/exception_history.py  append-only history of each blocker across revisions and revalidations (ADR 0018)
-harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, under the locks (ADR 0018)
+harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, carry-forward, submission
+                     conflicts, under the locks (ADR 0018, 0022)
 harbor/approval.py   approve the exact revision: approval, immutable intent and submit job in one transaction (ADR 0019)
 harbor/submission.py order-1.0 business payload and command from pinned inputs; external reference (ADR 0019)
 harbor/submission_jobs.py  claim and fence submit jobs; queued, lease-expired or due retries (ADR 0019, 0021)
-harbor/submit_worker.py    per claim: decide from evidence, else look up, else the same key and bytes (ADR 0020, 0021)
+harbor/submit_worker.py    per claim: decide from evidence, else look up, else the same key and bytes; a verified
+                           rejection invalidates the approval and reopens review (ADR 0020, 0021, 0022)
 harbor/retry_policy.py     backoff, Retry-After, dispatch and lookup budgets, the 30-minute window (ADR 0021)
 harbor/submission_resume.py  an administrator's resume of a held submission: once per hold, same intent (ADR 0021)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)

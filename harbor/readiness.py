@@ -5,9 +5,12 @@ protocol (ADR 0017): the case row FOR NO KEY UPDATE, then the identity keys (`id
 then the jobs, the report and the database clock. `clock_timestamp()` is read after the locks, because `now()` is the
 transaction's start and goes stale while waiting for a lock.
 
-Refusals, in order: the case is not draft_ready; the revision is not current; a validation of the current revision is
-pending (queued or running) or none exists yet; the latest report is incomplete, not approvable, or under another
-ruleset; its facts are older than the freshness limit; identity blockers. A pending revalidation refuses approval even
+Refusals, in order: the case is not draft_ready; the revision is not current; the case was reopened after a verified
+no-create rejection and its carry-forward is missing, or the current revision was already approved once
+(CARRY_FORWARD_REQUIRED, RC1-767); a validation of the current revision is pending (queued or running) or none exists
+yet; the latest report is incomplete, not approvable, or under another ruleset; its facts are older than the freshness
+limit; identity blockers; a submission conflict open on the PO identity (SUBMISSION_CONFLICT, read under the identity
+lock when `lock=True`). A pending revalidation refuses approval even
 when an approvable report exists: revalidate takes the same row lock, so no job can slip in after this check.
 
 Authorization and the submission-intent invariants (AP-02, SU-01) are RC1-747's own checks, not this function's.
@@ -18,7 +21,7 @@ from dataclasses import dataclass, field
 import psycopg
 
 from harbor.identity import blockers as identity_blockers
-from harbor.revisions import reference
+from harbor.revisions import pending_reopening, reference
 from harbor.validation import RULESET_VERSION
 
 
@@ -68,6 +71,14 @@ def approval_readiness(conn: psycopg.Connection, case_id: str, expected_revision
     if expected_revision is not None and expected_revision != head["number"]:
         refuse(_refusal("STALE_REVISION", f"Revision {expected_revision} is not current.", current=head["number"]))
         return out
+    reopening = pending_reopening(conn, case_id)
+    spent = conn.execute("SELECT 1 FROM approvals WHERE revision_id = %s", (head["id"],)).fetchone() is not None
+    if reopening is not None or spent:
+        refuse(_refusal("CARRY_FORWARD_REQUIRED", "The ERP rejected the order approved from this revision. Carry it "
+                                                  "forward as a new revision, citing the rejection, before approving "
+                                                  "a replacement.",
+                        **({"reopening_id": reopening["id"]} if reopening else {})))
+        return out
     if pending or report is None:
         refuse(_refusal("VALIDATION_PENDING", "Revalidating: approval waits for the checks on the current revision."))
     elif not report["complete"] or not report["approvable"] or report["ruleset_version"] != RULESET_VERSION:
@@ -83,5 +94,24 @@ def approval_readiness(conn: psycopg.Connection, case_id: str, expected_revision
                                                 "Revalidate, then approve.", age_seconds=round(age), limit=limit))
     for b in ident:
         refuse(_refusal(b["code"], b["message"], source="identity", key=b["key"]))
+    conflict = submission_conflict(conn, case_id)
+    if conflict is not None:
+        refuse(_refusal("SUBMISSION_CONFLICT", "The destination's answers about an earlier submission for this "
+                                               "customer and PO disagree; that needs attention before anything "
+                                               "else is sent.", case_id=str(conflict["case_id"]),
+                        conflict_id=conflict["id"]))
     out.ready = not out.refusals
     return out
+
+
+def submission_conflict(conn: psycopg.Connection, case_id: str) -> dict | None:
+    """An audited conflict about any submission of this case's PO identity (RC1-749): the destination may hold an order
+    the evidence cannot pin down, so nothing new is approved for it. Resolving one is an operator action (RC1-750).
+    Reliable only under the identity lock, which `blockers(lock=True)` took above."""
+    ident = conn.execute("SELECT scope, customer_id, po_normalized FROM case_identities WHERE case_id = %s",
+                         (case_id,)).fetchone()
+    if ident is None or ident["customer_id"] is None or ident["po_normalized"] is None:
+        return None
+    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND customer_id = %s "
+                        "AND po_normalized = %s ORDER BY id LIMIT 1",
+                        (ident["scope"], ident["customer_id"], ident["po_normalized"])).fetchone()

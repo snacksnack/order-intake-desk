@@ -362,8 +362,9 @@ def test_a_rejection_while_reconciling_closes_the_intent_with_its_own_answer_as_
     assert r.action == "rejected"
     s = state(settings, case)
     second = s["attempts"][1]["id"]
-    assert (s["case"], s["intent"]) == ("submission_rejected", "rejected_no_create")
-    assert s["events"][-1][:2] == ("outcome_unknown", "submission_rejected")
+    assert (s["case"], s["intent"]) == ("draft_ready", "rejected_no_create")          # reopened (RC1-767)
+    assert [e[:2] for e in s["events"][-2:]] == [("outcome_unknown", "submission_rejected"),
+                                                 ("submission_rejected", "draft_ready")]
     assert s["proof"]["attempt_id"] == second == intent_of(settings, case)["rejected_attempt_id"]
     truth = destination(sandbox, intent["external_ref"])
     assert truth["orders"] == [] and truth["reserved"] == 0
@@ -375,7 +376,8 @@ def test_a_rejection_while_reconciling_closes_the_intent_with_its_own_answer_as_
 
 def test_a_created_answer_arriving_before_a_rejection_is_decided_blocks_releasing_the_po(client, settings, sandbox,
                                                                                          erp, case):
-    """A's create answer (an order) lands while B holds a rejection for the same key. B's decision reads both under
+    """Deliberately inconsistent destination evidence (the normal contract never answers both for one key). A's create
+    answer (an order) lands while B holds a rejection for the same key. B's decision reads both under
     the intent lock: a conflict, held, and the PO stays reserved."""
     intent = approve(client, settings, case, erp)
     a = Paused(settings, fresh(sandbox), "sent")
@@ -394,6 +396,8 @@ def test_a_created_answer_arriving_before_a_rejection_is_decided_blocks_releasin
 
 def test_a_created_answer_arriving_after_a_rejection_records_an_audited_conflict(client, settings, sandbox, erp, case,
                                                                                 caplog):
+    """Deliberately inconsistent destination evidence: the real sandbox commits A's order while a scripted answer gives
+    B a no-create rejection for the same key. The normal sandbox contract never answers both for one key."""
     intent = approve(client, settings, case, erp)
     a = Paused(settings, fresh(sandbox), "sent")
     expire_lease(settings, case)
@@ -401,7 +405,9 @@ def test_a_created_answer_arriving_after_a_rejection_records_an_audited_conflict
     caplog.set_level("ERROR")
     assert a.release().action == "stale"
     s = state(settings, case)
-    assert (s["case"], s["intent"]) == ("submission_rejected", "rejected_no_create")   # terminal stays terminal
+    # Terminal stays terminal. The rejection had already reopened review (RC1-767); the late conflict does not move
+    # the case, it blocks approving the PO (test_reopen.py proves that end to end).
+    assert (s["case"], s["intent"]) == ("draft_ready", "rejected_no_create")
     [c] = conflicts(settings, case)
     assert c["codes"] == ["CREATED_AND_REJECTED"] and c["intent_status"] == "rejected_no_create"
     assert c["trigger_ref"] == f"outcome:{s['attempts'][0]['id']}"
