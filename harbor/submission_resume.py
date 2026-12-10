@@ -12,8 +12,10 @@ never mints a key and never chooses the case's next state (the evidence does).
   dispatch, and the holds 0010 left for reconciliation. Never a hash mismatch, a receipt mismatch or conflict, or a
   destination conflict or invalid request: the same key would get the same answer, and an operator cannot fix them
   by retrying.
-- **Never before the destination's wait.** The job's `remote_not_before` (Retry-After) survives the resume; the job
-  is not claimable before it.
+- **Never before the destination's wait.** The job's `remote_not_before` (Retry-After, its actual deadline) survives
+  the resume; the job is not claimable before it. A wait the destination asked for that no timestamp can hold, or
+  whose length 0010 did not record (`remote_wait_unresolved`), is refused outright (`REMOTE_WAIT_UNRESOLVED`): an
+  ordinary resume cannot bypass it.
 - **The case moves only where its intent's evidence allows** (the database checks it too): intent pending ->
   `approved`; every attempt proven not created -> `submitting`; anything else -> `outcome_unknown`, so the first
   claim reconciles before any POST.
@@ -95,6 +97,10 @@ def resume(database_url: str, intent_id: str, *, scope: str, actor: str, reason:
         if intent["status"] in ("confirmed", "rejected_no_create"):
             raise SubmissionResumeRefused(409, "NOT_RESUMABLE", "This submission is already decided.",
                                 {"intent_status": intent["status"]})
+        if job["remote_wait_unresolved"]:
+            raise SubmissionResumeRefused(409, "REMOTE_WAIT_UNRESOLVED",
+                                          "The destination asked for a wait whose end is not known; a resume cannot "
+                                          "bypass it.", {"hold_reason": job["hold_reason"]})
         case_from = conn.execute("SELECT status FROM cases WHERE id = %s", (intent["case_id"],)).fetchone()["status"]
         case_to = _target(conn, intent) if case_from == "submission_hold" else case_from
         not_before = conn.execute("SELECT GREATEST(now(), %s::timestamptz) AS t",

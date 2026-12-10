@@ -13,7 +13,9 @@ after a manual resume; crashes before any attempt still run its clock.
 Backoff before retry n (n >= 1, the number of POSTs already sent in the window): 5 s x 2^(n-1), capped at 300 s,
 plus 0-25 % jitter, capped again at 300 s. So a wait is never under 5 s and never over 5 min. A destination's
 Retry-After is honored: the wait is the longer of the two. A Retry-After that does not fit in the window (or is above
-the adapter's bound) exhausts the budget now; its wait is kept on the job so a manual resume cannot schedule earlier.
+the adapter's bound) exhausts the budget now; its actual deadline is kept on the job, never shortened, so a manual
+resume cannot schedule earlier. A wait too long for any datetime is kept as an unresolved wait, which an ordinary
+resume refuses.
 """
 
 from dataclasses import dataclass
@@ -50,10 +52,12 @@ class Plan:
     at: datetime | None = None
     exhaust: str | None = None
     remote_not_before: datetime | None = None   # the destination's own wait, kept on the job either way
+    remote_wait_unresolved: bool = False        # the destination asked for a wait no datetime can hold
 
 
 def next_claim(*, now: datetime, window_started_at: datetime, dispatches: int, lookups: int, uncertain: bool,
-               retry_after: float | None, retry_problem: str | None, draw: float) -> Plan:
+               retry_after: float | None, retry_problem: str | None, draw: float,
+               retry_until: datetime | None = None) -> Plan:
     """When to claim again after an attempt that decided nothing (UNKNOWN or THROTTLED).
 
     `uncertain` is whether any attempt in the intent's history might have created an order (an UNKNOWN outcome or
@@ -61,8 +65,9 @@ def next_claim(*, now: datetime, window_started_at: datetime, dispatches: int, l
     end = deadline(window_started_at)
     remote = None
     if retry_problem == "TOO_LONG":
-        # The destination asked for more than a day. Keep the floor of what it asked for.
-        return Plan(exhaust=THROTTLE_EXCEEDS_WINDOW, remote_not_before=now + timedelta(seconds=86_400))
+        # The destination asked for more than a day: keep its actual deadline, or an unresolved wait.
+        return Plan(exhaust=THROTTLE_EXCEEDS_WINDOW, remote_not_before=retry_until,
+                    remote_wait_unresolved=retry_until is None)
     if retry_after is not None:
         remote = now + timedelta(seconds=retry_after)
         if remote > end - timedelta(seconds=FINAL_MARGIN_SECONDS):

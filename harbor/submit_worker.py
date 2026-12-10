@@ -5,10 +5,13 @@ Each claim of a `submit` job does at most one lookup and at most one POST:
 1. **Begin**, one transaction (fence the claim, lock the intent):
    - intent `pending`: authorize the first dispatch (attempt row committed before any byte is sent);
    - intent past pending: decide from the evidence already persisted (create answers and lookups, whoever recorded
-     them); if nothing decides it, look the order up by external reference when any attempt might have created it,
-     otherwise (every attempt proven not created) authorize the next POST with the same key and stored bytes.
-2. **Lookup** (outside any transaction), then one transaction that records it and decides again. A lookup that does
-   not find the order proves nothing: the next step is the same key and stored bytes, never a new key.
+     them), before any budget or deadline is consulted; if nothing decides it, look the order up by external reference
+     when any attempt might have created it, otherwise (every attempt proven not created) authorize the next POST with
+     the same key and stored bytes.
+2. **Lookup**: authorized in begin's transaction (a row naming its budget window, committed before the request, so a
+   crash after the request still consumed the budget), sent outside any transaction, then its answer is appended and
+   the claim decides again. A lookup that does not find the order proves nothing: the next step is the same key and
+   stored bytes, never a new key.
 3. **Dispatch** (outside any transaction): the stored command's canonical bytes under the stored key.
 4. **Outcome**, one transaction: record the answer, decide from all evidence, or schedule the next claim under the
    retry policy (harbor.retry_policy), or exhaust the budget into a submission hold.
@@ -82,11 +85,10 @@ class Attempt:
     key: str
 
 
-class _LookupFirst:
-    """Begin's answer when the order must be looked up before any POST."""
-
-
-LOOKUP = _LookupFirst()
+@dataclass(frozen=True)
+class LookupAuth:
+    """Begin's answer when the order must be looked up before any POST: the committed authorization row."""
+    id: int
 
 
 @dataclass
@@ -118,10 +120,14 @@ def _set_intent(conn: psycopg.Connection, intent_id: str, status: str, proof: di
 
 
 def _set_job(conn: psycopg.Connection, job_id: int, state: str, reason: str | None, *,
-             not_before: datetime | None = None, remote_not_before: datetime | None = None) -> None:
+             not_before: datetime | None = None, remote_not_before: datetime | None = None,
+             remote_wait_unresolved: bool = False) -> None:
+    """The destination's wait only ever grows: a later, shorter Retry-After never shortens an earlier deadline, and an
+    unresolved wait stays unresolved."""
     conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, not_before = %s, "
-                 "remote_not_before = GREATEST(remote_not_before, %s), updated_at = now() WHERE id = %s",
-                 (state, reason, not_before, remote_not_before, job_id))
+                 "remote_not_before = GREATEST(remote_not_before, %s), "
+                 "remote_wait_unresolved = remote_wait_unresolved OR %s, updated_at = now() WHERE id = %s",
+                 (state, reason, not_before, remote_not_before, remote_wait_unresolved, job_id))
 
 
 def _case_status(conn: psycopg.Connection, case_id: str) -> str:
@@ -137,7 +143,7 @@ def _outcome_row(outcome: CreateOutcome, check: ReceiptCheck, checked_sha256: st
             "response_raw": outcome.raw, "receipt_problems": check.problems,
             "verified": outcome.kind == "CREATED" and check.ok, "order_id": order_id,
             "checked_sha256": checked_sha256, "checked_dataset": checked_dataset,
-            "retry_after_problem": outcome.retry_problem}
+            "retry_after_problem": outcome.retry_problem, "retry_until": outcome.retry_until}
 
 
 _COMPARED = ("classification", "http_status", "replayed", "detail", "response", "response_raw", "receipt_problems",
@@ -151,13 +157,13 @@ def record_outcome(conn: psycopg.Connection, attempt_id: int, token: int, row: d
     inserted = conn.execute(
         "INSERT INTO submission_attempt_outcomes (attempt_id, fencing_token, classification, http_status, replayed, "
         "retry_after, detail, response, response_raw, receipt_problems, verified, order_id, applied, checked_sha256, "
-        "checked_dataset, retry_after_problem) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "checked_dataset, retry_after_problem, retry_until) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (attempt_id) DO NOTHING RETURNING 1",
         (attempt_id, token, row["classification"], row["http_status"], row["replayed"], row["retry_after"],
          row["detail"], Jsonb(row["response"]) if row["response"] is not None else None, row["response_raw"],
          Jsonb(row["receipt_problems"]), row["verified"], row["order_id"], applied, row["checked_sha256"],
-         row["checked_dataset"], row["retry_after_problem"])).fetchone()
+         row["checked_dataset"], row["retry_after_problem"], row["retry_until"])).fetchone()
     if inserted:
         return True
     have = conn.execute("SELECT * FROM submission_attempt_outcomes WHERE attempt_id = %s", (attempt_id,)).fetchone()
@@ -166,17 +172,27 @@ def record_outcome(conn: psycopg.Connection, attempt_id: int, token: int, row: d
     return False
 
 
-def _insert_lookup(conn: psycopg.Connection, c: SubmitClaim, intent: dict, lk: LookupOutcome, check: ReceiptCheck,
-                   *, applied: bool) -> int:
+def _authorize_lookup(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> LookupAuth:
+    """Commit (with the caller's transaction) the right to make one lookup, before the request, in this window."""
+    return LookupAuth(conn.execute(
+        "INSERT INTO submission_lookups (intent_id, job_id, fencing_token, window_started_at, dataset, external_ref, "
+        "checked_sha256) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (c.intent_id, c.job_id, c.token, c.window_started_at, intent["dataset"], intent["external_ref"],
+         intent["command_sha256"].strip())).fetchone()["id"])
+
+
+def _record_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk: LookupOutcome,
+                   check: ReceiptCheck, *, applied: bool) -> int:
+    """Append what the lookup answered, holding the intent row. At most one answer per lookup."""
     body = lk.body if isinstance(lk.body, dict) else None
-    return conn.execute(
-        "INSERT INTO submission_lookups (intent_id, job_id, fencing_token, dataset, external_ref, checked_sha256, "
-        "classification, http_status, detail, response, response_raw, receipt_problems, verified, order_id, applied) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (c.intent_id, c.job_id, c.token, intent["dataset"], intent["external_ref"], intent["command_sha256"].strip(),
-         lk.kind, lk.status, lk.detail, Jsonb(body) if body is not None else None, lk.raw, Jsonb(check.problems),
-         lk.kind == "FOUND" and check.ok, body["order_id"] if lk.kind == "FOUND" else None,
-         applied)).fetchone()["id"]
+    conn.execute(
+        "INSERT INTO submission_lookup_outcomes (lookup_id, fencing_token, classification, http_status, detail, "
+        "response, response_raw, receipt_problems, verified, order_id, applied) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (auth.id, c.token, lk.kind, lk.status, lk.detail, Jsonb(body) if body is not None else None, lk.raw,
+         Jsonb(check.problems), lk.kind == "FOUND" and check.ok, body["order_id"] if lk.kind == "FOUND" else None,
+         applied))
+    return auth.id
 
 
 # --- the budget window -----------------------------------------------------------------------------------------------
@@ -190,7 +206,7 @@ class Window:
 def _window(conn: psycopg.Connection, c: SubmitClaim) -> Window:
     row = conn.execute(
         "SELECT (SELECT count(*) FROM submission_attempts WHERE intent_id = %s AND started_at >= %s) AS d, "
-        "       (SELECT count(*) FROM submission_lookups WHERE intent_id = %s AND looked_up_at >= %s) AS l",
+        "       (SELECT count(*) FROM submission_lookups WHERE intent_id = %s AND window_started_at = %s) AS l",
         (c.intent_id, c.window_started_at, c.intent_id, c.window_started_at)).fetchone()
     return Window(row["d"], row["l"])
 
@@ -203,13 +219,27 @@ def _uncertain(conn: psycopg.Connection, intent_id: str) -> bool:
         "AS u", (intent_id,)).fetchone()["u"]
 
 
+NO_CREATE = ("THROTTLED", "CONFLICT", "INVALID", "REJECTED")   # classes whose answer carries a no-create guarantee
+
+
 def remote_outcome(conn: psycopg.Connection, intent_id: str) -> str:
-    """What is known about the destination, for a hold: not_dispatched, not_created (every attempt answered with a
-    no-create guarantee) or unknown."""
-    n = conn.execute("SELECT count(*) AS n FROM submission_attempts WHERE intent_id = %s", (intent_id,)).fetchone()["n"]
-    if n == 0:
+    """What is known about the destination, derived from explicit evidence only (any writer, applied or not):
+    `created` if any answer or lookup saw an order; `not_dispatched` with no attempt; `not_created` only if every
+    attempt has an answer whose class guarantees nothing was created; otherwise `unknown`."""
+    row = conn.execute(
+        "SELECT (SELECT count(*) FROM submission_attempts WHERE intent_id = %(i)s) AS attempts, "
+        "  (SELECT count(*) FROM submission_attempts a JOIN submission_attempt_outcomes o ON o.attempt_id = a.id "
+        "   WHERE a.intent_id = %(i)s AND o.classification = ANY(%(nc)s)) AS no_create, "
+        "  EXISTS (SELECT 1 FROM submission_attempts a JOIN submission_attempt_outcomes o ON o.attempt_id = a.id "
+        "          WHERE a.intent_id = %(i)s AND o.classification = 'CREATED') "
+        "  OR EXISTS (SELECT 1 FROM submission_lookups l JOIN submission_lookup_outcomes o ON o.lookup_id = l.id "
+        "             WHERE l.intent_id = %(i)s AND o.classification = 'FOUND') AS created",
+        {"i": intent_id, "nc": list(NO_CREATE)}).fetchone()
+    if row["created"]:
+        return "created"
+    if row["attempts"] == 0:
         return "not_dispatched"
-    return "unknown" if _uncertain(conn, intent_id) else "not_created"
+    return "not_created" if row["no_create"] == row["attempts"] else "unknown"
 
 
 # --- evidence and the verdict ----------------------------------------------------------------------------------------
@@ -238,8 +268,10 @@ def verdict(conn: psycopg.Connection, intent_id: str) -> Verdict:
         "SELECT o.attempt_id, o.classification, o.verified, o.order_id, o.checked_sha256 IS NOT NULL AS checked "
         "FROM submission_attempt_outcomes o JOIN submission_attempts a ON a.id = o.attempt_id "
         "WHERE a.intent_id = %s ORDER BY o.attempt_id", (intent_id,)).fetchall()
-    lookups = conn.execute("SELECT id, verified, order_id FROM submission_lookups "
-                           "WHERE intent_id = %s AND classification = 'FOUND' ORDER BY id", (intent_id,)).fetchall()
+    lookups = conn.execute("SELECT o.lookup_id AS id, o.verified, o.order_id FROM submission_lookup_outcomes o "
+                           "JOIN submission_lookups l ON l.id = o.lookup_id "
+                           "WHERE l.intent_id = %s AND o.classification = 'FOUND' ORDER BY o.lookup_id",
+                           (intent_id,)).fetchall()
     created = ([("outcome", o["attempt_id"], o["verified"], o["order_id"], o["checked"]) for o in outcomes
                 if o["classification"] == "CREATED"]
                + [("lookup", lk["id"], lk["verified"], lk["order_id"], True) for lk in lookups])
@@ -336,7 +368,7 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
 
 
 def _exhaust(conn: psycopg.Connection, c: SubmitClaim, intent: dict, reason: str,
-             remote_not_before: datetime | None = None) -> Result:
+             remote_not_before: datetime | None = None, remote_wait_unresolved: bool = False) -> Result:
     """Budget spent: hold the case, keep the intent exactly as it is, and say what is known about the destination."""
     known = remote_outcome(conn, c.intent_id)
     w = _window(conn, c) if c.window_started_at else Window(0, 0)
@@ -345,7 +377,8 @@ def _exhaust(conn: psycopg.Connection, c: SubmitClaim, intent: dict, reason: str
     if _case_status(conn, c.case_id) in OPEN_CASE:
         transition(conn, c.case_id, "submission_hold", actor=SERVICE_ACTOR, reason=reason, ref=ref,
                    expect_from=OPEN_CASE)
-    _set_job(conn, c.job_id, "exhausted", reason, remote_not_before=remote_not_before)
+    _set_job(conn, c.job_id, "exhausted", reason, remote_not_before=remote_not_before,
+             remote_wait_unresolved=remote_wait_unresolved)
     log.warning("submit job %s: %s (remote outcome %s, %s dispatches, %s lookups)", c.job_id, reason, known,
                 w.dispatches, w.lookups)
     return Result("exhausted", {"reason": reason, "remote_outcome": known, "dispatches": w.dispatches,
@@ -359,9 +392,10 @@ def _schedule(conn: psycopg.Connection, c: SubmitClaim, intent: dict, outcome: C
     plan = policy.next_claim(now=env.clock(), window_started_at=c.window_started_at, dispatches=w.dispatches,
                              lookups=w.lookups, uncertain=_uncertain(conn, c.intent_id),
                              retry_after=outcome.retry_after if throttled else None,
-                             retry_problem=outcome.retry_problem if throttled else None, draw=env.draw())
+                             retry_problem=outcome.retry_problem if throttled else None, draw=env.draw(),
+                             retry_until=outcome.retry_until if throttled else None)
     if plan.exhaust:
-        return _exhaust(conn, c, intent, plan.exhaust, plan.remote_not_before)
+        return _exhaust(conn, c, intent, plan.exhaust, plan.remote_not_before, plan.remote_wait_unresolved)
     reason = "THROTTLED" if throttled else "OUTCOME_UNKNOWN"
     _set_job(conn, c.job_id, "retry_scheduled", reason, not_before=plan.at, remote_not_before=plan.remote_not_before)
     return Result("retry_scheduled", {"reason": reason, "not_before": plan.at.isoformat(),
@@ -407,7 +441,7 @@ def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> At
     return Attempt(attempt_id, number, body, intent["idempotency_key"])
 
 
-def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> Attempt | _LookupFirst | Result:
+def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> Attempt | LookupAuth | Result:
     with conn.transaction():
         fence(conn, c)
         intent = _lock_intent(conn, c.intent_id)
@@ -415,6 +449,11 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> A
             reason = f"INTENT_ALREADY_{intent['status'].upper()}"
             _set_job(conn, c.job_id, "held", reason)
             return Result("held", {"reason": reason})
+        if intent["status"] != "pending":
+            # Persisted evidence first: budgets and the deadline limit network work, never a decision already proven.
+            v = verdict(conn, c.intent_id)
+            if v.kind != "open":
+                return _decide(conn, c, intent, v, f"claim:{c.job_id}:{c.token}")
         if policy.window_over(env.clock(), c.window_started_at):
             return _exhaust(conn, c, intent, policy.EXHAUSTED)
         if intent["status"] == "pending":
@@ -422,14 +461,11 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> A
                 return _hold_before_dispatch(conn, c, intent, "WORKER_LOST_BEFORE_DISPATCH",
                                              {"claims": c.window_claims})
             return _start_attempt(conn, c, intent)
-        v = verdict(conn, c.intent_id)
-        if v.kind != "open":
-            return _decide(conn, c, intent, v, f"claim:{c.job_id}:{c.token}")
         w = _window(conn, c)
         if _uncertain(conn, c.intent_id):
             if w.lookups >= policy.MAX_LOOKUPS:
                 return _exhaust(conn, c, intent, policy.EXHAUSTED)
-            return LOOKUP
+            return _authorize_lookup(conn, c, intent)
         if w.dispatches >= policy.MAX_DISPATCHES:
             return _exhaust(conn, c, intent, policy.EXHAUSTED)
         return _start_attempt(conn, c, intent)
@@ -437,7 +473,7 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV) -> A
 
 # --- 2. lookup -------------------------------------------------------------------------------------------------------
 
-def after_lookup(conn: psycopg.Connection, c: SubmitClaim, lk: LookupOutcome, check: ReceiptCheck,
+def after_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk: LookupOutcome, check: ReceiptCheck,
                  env: Env = DEFAULT_ENV) -> Attempt | Result:
     """Record the lookup and decide. Not found proves nothing: authorize the same key and bytes, if the budget
     allows a POST; otherwise this was the final lookup."""
@@ -447,7 +483,7 @@ def after_lookup(conn: psycopg.Connection, c: SubmitClaim, lk: LookupOutcome, ch
             intent = _lock_intent(conn, c.intent_id)
             if intent["status"] not in IN_FLIGHT:
                 raise StaleClaim(f"intent {c.intent_id} is {intent['status']}")
-            lookup_id = _insert_lookup(conn, c, intent, lk, check, applied=True)
+            lookup_id = _record_lookup(conn, c, auth, lk, check, applied=True)
             v = verdict(conn, c.intent_id)
             if v.kind != "open":
                 return _decide(conn, c, intent, v, f"lookup:{lookup_id}", check.codes)
@@ -458,7 +494,7 @@ def after_lookup(conn: psycopg.Connection, c: SubmitClaim, lk: LookupOutcome, ch
     except StaleClaim:
         with conn.transaction():
             intent = _lock_intent(conn, c.intent_id)
-            lookup_id = _insert_lookup(conn, c, intent, lk, check, applied=False)
+            lookup_id = _record_lookup(conn, c, auth, lk, check, applied=False)
             _late_evidence(conn, intent, f"lookup:{lookup_id}")
         log.warning("submit job %s: claim taken over; lookup %s kept as evidence", c.job_id, lookup_id)
         return Result("stale", {"lookup_id": lookup_id, "classification": lk.kind})
@@ -552,10 +588,10 @@ def process(conn: psycopg.Connection, adapter: ErpAdapter, c: SubmitClaim, hook:
         return _logged(c, step)
     intent = conn.execute("SELECT command, command_sha256, dataset, external_ref FROM submission_intents "
                           "WHERE id = %s", (c.intent_id,)).fetchone()
-    if step is LOOKUP:
+    if isinstance(step, LookupAuth):
         lk, check = look_up(adapter, intent)
         hook("looked_up")
-        step = after_lookup(conn, c, lk, check, env)
+        step = after_lookup(conn, c, step, lk, check, env)
         if isinstance(step, Result):
             return _logged(c, step)
     hook("started")

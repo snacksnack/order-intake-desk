@@ -15,8 +15,11 @@ ALTER TABLE jobs ADD CONSTRAINT jobs_exhausted_is_submit CHECK (state <> 'exhaus
 -- before any attempt still run the window's clock.
 ALTER TABLE jobs ADD COLUMN window_started_at timestamptz;
 ALTER TABLE jobs ADD COLUMN window_claims integer NOT NULL DEFAULT 0;
--- The earliest time the destination allows another request (Retry-After). A resume never schedules before it.
+-- The earliest time the destination allows another request (Retry-After): its actual deadline, never shortened. A
+-- resume never schedules before it. A wait no timestamp can hold (or one whose length was not recorded) is kept as
+-- unresolved, and an ordinary resume refuses it.
 ALTER TABLE jobs ADD COLUMN remote_not_before timestamptz;
+ALTER TABLE jobs ADD COLUMN remote_wait_unresolved boolean NOT NULL DEFAULT false;
 UPDATE jobs SET window_claims = attempts WHERE kind = 'submit';
 CREATE INDEX jobs_retry_due ON jobs (not_before) WHERE state = 'retry_scheduled';
 
@@ -26,6 +29,8 @@ ALTER TABLE submission_attempt_outcomes ADD COLUMN checked_sha256 char(64);
 ALTER TABLE submission_attempt_outcomes ADD COLUMN checked_dataset text;
 ALTER TABLE submission_attempt_outcomes ADD COLUMN retry_after_problem text
     CHECK (retry_after_problem IN ('ABSENT', 'UNUSABLE', 'TOO_LONG'));
+-- TOO_LONG: the destination's deadline when representable (NULL with TOO_LONG = unrepresentable, unresolved).
+ALTER TABLE submission_attempt_outcomes ADD COLUMN retry_until timestamptz;
 
 -- New outcomes name the command hash and dataset Harbor checked the receipt against, and they must be the intent's.
 CREATE FUNCTION submission_outcomes_checked() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -45,30 +50,24 @@ END $$;
 CREATE TRIGGER submission_outcomes_checked BEFORE INSERT ON submission_attempt_outcomes
     FOR EACH ROW EXECUTE FUNCTION submission_outcomes_checked();
 
--- --- lookups by external reference: evidence, never proof of absence ------------------------------------------------
+-- --- lookups by external reference: authorized before the call, answered after ------------------------------------
 
+-- One row per authorized lookup, committed before the HTTP request (like an attempt), naming the budget window it
+-- counts against. A worker killed after the request still consumed the budget: the row exists without an answer.
 CREATE TABLE submission_lookups (
-    id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    intent_id         uuid NOT NULL REFERENCES submission_intents (id),
-    job_id            bigint NOT NULL REFERENCES jobs (id),
-    fencing_token     bigint NOT NULL,
-    dataset           text NOT NULL,
-    external_ref      text NOT NULL,
-    checked_sha256    char(64) NOT NULL,
-    classification    text NOT NULL CHECK (classification IN ('FOUND', 'NOT_VISIBLE', 'UNKNOWN')),
-    http_status       integer,
-    detail            text,
-    response          jsonb,
-    response_raw      text CHECK (length(response_raw) <= 65536),
-    receipt_problems  jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(receipt_problems) = 'array'),
-    verified          boolean NOT NULL,
-    order_id          text,
-    applied           boolean NOT NULL,
-    looked_up_at      timestamptz NOT NULL DEFAULT clock_timestamp(),
-    UNIQUE (job_id, fencing_token),       -- one lookup per claim
-    CHECK (NOT verified OR (classification = 'FOUND' AND receipt_problems = '[]' AND order_id IS NOT NULL))
+    id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    intent_id          uuid NOT NULL REFERENCES submission_intents (id),
+    job_id             bigint NOT NULL REFERENCES jobs (id),
+    fencing_token      bigint NOT NULL,
+    window_started_at  timestamptz NOT NULL,   -- the job's budget window this lookup counts against
+    dataset            text NOT NULL,
+    external_ref       text NOT NULL,
+    checked_sha256     char(64) NOT NULL,
+    authorized_at      timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (job_id, fencing_token),            -- one lookup per claim
+    UNIQUE (id, fencing_token)
 );
-CREATE INDEX submission_lookups_by_intent ON submission_lookups (intent_id, id);
+CREATE INDEX submission_lookups_by_window ON submission_lookups (intent_id, window_started_at);
 CREATE TRIGGER submission_lookups_immutable BEFORE UPDATE OR DELETE ON submission_lookups
     FOR EACH ROW EXECUTE FUNCTION refuse_change();
 
@@ -84,10 +83,30 @@ END $$;
 CREATE TRIGGER submission_lookups_match_intent BEFORE INSERT ON submission_lookups
     FOR EACH ROW EXECUTE FUNCTION submission_lookups_match_intent();
 
+-- What the lookup answered: at most one row per lookup, never changed. Evidence, never proof of absence.
+CREATE TABLE submission_lookup_outcomes (
+    lookup_id         bigint PRIMARY KEY,
+    fencing_token     bigint NOT NULL,
+    classification    text NOT NULL CHECK (classification IN ('FOUND', 'NOT_VISIBLE', 'UNKNOWN')),
+    http_status       integer,
+    detail            text,
+    response          jsonb,
+    response_raw      text CHECK (length(response_raw) <= 65536),
+    receipt_problems  jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(receipt_problems) = 'array'),
+    verified          boolean NOT NULL,
+    order_id          text,
+    applied           boolean NOT NULL,
+    finished_at       timestamptz NOT NULL DEFAULT clock_timestamp(),
+    FOREIGN KEY (lookup_id, fencing_token) REFERENCES submission_lookups (id, fencing_token),
+    CHECK (NOT verified OR (classification = 'FOUND' AND receipt_problems = '[]' AND order_id IS NOT NULL))
+);
+CREATE TRIGGER submission_lookup_outcomes_immutable BEFORE UPDATE OR DELETE ON submission_lookup_outcomes
+    FOR EACH ROW EXECUTE FUNCTION refuse_change();
+
 -- --- terminal intent states point at their evidence -----------------------------------------------------------------
 
 ALTER TABLE submission_intents ADD COLUMN confirmed_attempt_id bigint REFERENCES submission_attempt_outcomes (attempt_id);
-ALTER TABLE submission_intents ADD COLUMN confirmed_lookup_id bigint REFERENCES submission_lookups (id);
+ALTER TABLE submission_intents ADD COLUMN confirmed_lookup_id bigint REFERENCES submission_lookup_outcomes (lookup_id);
 ALTER TABLE submission_intents ADD COLUMN rejected_attempt_id bigint REFERENCES submission_attempt_outcomes (attempt_id);
 
 -- Backfill before the new guard exists (the 0009 guard does not look at these columns).
@@ -148,8 +167,9 @@ BEGIN
                 USING ERRCODE = 'check_violation';
         END IF;
         IF NEW.confirmed_lookup_id IS NOT NULL AND NOT EXISTS (
-                SELECT 1 FROM submission_lookups l WHERE l.id = NEW.confirmed_lookup_id AND l.intent_id = NEW.id
-                  AND l.verified AND l.checked_sha256 = NEW.command_sha256 AND l.dataset = NEW.dataset) THEN
+                SELECT 1 FROM submission_lookup_outcomes o JOIN submission_lookups l ON l.id = o.lookup_id
+                WHERE o.lookup_id = NEW.confirmed_lookup_id AND l.intent_id = NEW.id AND o.verified
+                  AND l.checked_sha256 = NEW.command_sha256 AND l.dataset = NEW.dataset) THEN
             RAISE EXCEPTION 'intent % confirmation does not name a verified lookup of its own', NEW.id
                 USING ERRCODE = 'check_violation';
         END IF;
@@ -273,7 +293,8 @@ END $$;
 
 -- A NULL not_before had two meanings in 0010, told apart by the outcome's recorded reason: Retry-After absent or
 -- unusable (back off: first step after the answer), or a wait above 86,400 s (the destination asked for more than the
--- budget allows: exhausted now, keeping a floor of that wait, the case held with the outcome known as not created).
+-- budget allows: exhausted now, the case held with the outcome known as not created). 0010 did not record how long
+-- that wait was, so it is kept as an unresolved wait: never assumed to be a day, never bypassed by an ordinary resume.
 -- A function so tests can run it on rows shaped like 0010's (tests/integration/test_submit_recovery.py).
 CREATE FUNCTION submission_backfill_unscheduled_throttles(actor text) RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE
@@ -292,7 +313,7 @@ BEGIN
         n := n + 1;
         IF r.detail LIKE 'Retry-After above %' THEN
             UPDATE jobs SET state = 'exhausted', hold_reason = 'THROTTLE_EXCEEDS_WINDOW', lease_until = NULL,
-                   remote_not_before = r.finished_at + interval '86400 seconds', updated_at = now()
+                   remote_wait_unresolved = true, updated_at = now()
             WHERE id = r.job_id;
             IF EXISTS (SELECT 1 FROM cases WHERE id = r.case_id AND status = 'submitting') THEN
                 PERFORM set_config('harbor.transition', json_build_object(

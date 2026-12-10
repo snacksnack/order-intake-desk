@@ -127,8 +127,9 @@ def test_measured_recovery_under_injected_faults_makes_one_verified_order_per_ap
                     "  coalesce((SELECT o.verified AND a.intent_id = i.id FROM submission_attempt_outcomes o "
                     "            JOIN submission_attempts a ON a.id = o.attempt_id "
                     "            WHERE o.attempt_id = i.confirmed_attempt_id), "
-                    "           (SELECT l.verified AND l.intent_id = i.id FROM submission_lookups l "
-                    "            WHERE l.id = i.confirmed_lookup_id), false) AS own_verified "
+                    "           (SELECT o.verified AND l.intent_id = i.id FROM submission_lookup_outcomes o "
+                    "            JOIN submission_lookups l ON l.id = o.lookup_id "
+                    "            WHERE o.lookup_id = i.confirmed_lookup_id), false) AS own_verified "
                     "FROM cases c JOIN submission_intents i ON i.case_id = c.id WHERE c.id = %s",
                     (case_id,)).fetchone()
             if row["status"] == "submitted":

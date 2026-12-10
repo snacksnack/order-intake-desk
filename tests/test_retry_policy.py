@@ -11,9 +11,10 @@ from harbor.erp import _retry_after, classify, classify_lookup
 T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 
 
-def plan(now=T0, start=T0, dispatches=1, lookups=0, uncertain=True, retry_after=None, problem=None, draw=0.0):
+def plan(now=T0, start=T0, dispatches=1, lookups=0, uncertain=True, retry_after=None, problem=None, draw=0.0,
+         until=None):
     return p.next_claim(now=now, window_started_at=start, dispatches=dispatches, lookups=lookups, uncertain=uncertain,
-                        retry_after=retry_after, retry_problem=problem, draw=draw)
+                        retry_after=retry_after, retry_problem=problem, draw=draw, retry_until=until)
 
 
 def test_backoff_starts_at_five_seconds_doubles_and_caps_at_five_minutes():
@@ -34,9 +35,12 @@ def test_retry_after_is_honored_when_longer_than_the_backoff():
 def test_a_wait_that_does_not_fit_the_window_exhausts_now_and_keeps_the_wait():
     late = plan(retry_after=1_799)
     assert late.exhaust == p.THROTTLE_EXCEEDS_WINDOW and late.remote_not_before == T0 + timedelta(seconds=1_799)
-    too_long = plan(problem="TOO_LONG")
-    assert too_long.exhaust == p.THROTTLE_EXCEEDS_WINDOW
-    assert too_long.remote_not_before == T0 + timedelta(seconds=86_400)  # a floor of what was asked
+    two_days = plan(problem="TOO_LONG", until=T0 + timedelta(seconds=172_800))
+    assert two_days.exhaust == p.THROTTLE_EXCEEDS_WINDOW and not two_days.remote_wait_unresolved
+    assert two_days.remote_not_before == T0 + timedelta(seconds=172_800)   # the deadline asked for, not a day
+    endless = plan(problem="TOO_LONG")                                       # no timestamp can hold it
+    assert endless.exhaust == p.THROTTLE_EXCEEDS_WINDOW
+    assert endless.remote_not_before is None and endless.remote_wait_unresolved
 
 
 def test_unusable_or_absent_retry_after_falls_back_to_backoff():
@@ -62,14 +66,18 @@ def test_nothing_is_scheduled_after_the_window_and_the_last_claim_still_fits():
 
 
 def test_retry_after_problems_are_typed():
-    assert _retry_after(None) == (None, "ABSENT")
-    assert _retry_after("soon") == (None, "UNUSABLE")
-    assert _retry_after("nan") == (None, "UNUSABLE")
-    assert _retry_after("-3") == (None, "UNUSABLE")
-    assert _retry_after("86401") == (None, "TOO_LONG")
-    assert _retry_after("inf") == (None, "TOO_LONG")
-    assert _retry_after("1e300") == (None, "TOO_LONG")
-    assert _retry_after("7") == (7.0, None)
+    assert _retry_after(None) == (None, "ABSENT", None)
+    assert _retry_after("soon") == (None, "UNUSABLE", None)
+    assert _retry_after("nan") == (None, "UNUSABLE", None)
+    assert _retry_after("-3") == (None, "UNUSABLE", None)
+    assert _retry_after("inf") == (None, "TOO_LONG", None)      # unresolved: real, but no datetime holds it
+    assert _retry_after("1e300") == (None, "TOO_LONG", None)
+    assert _retry_after("7") == (7.0, None, None)
+    before = datetime.now(UTC)
+    _, problem, until = _retry_after("172800")
+    assert problem == "TOO_LONG" and timedelta(seconds=172_799) < until - before < timedelta(seconds=172_801)
+    _, problem, until = _retry_after("Fri, 31 Dec 9999 23:59:59 GMT")
+    assert problem == "TOO_LONG" and until == datetime(9999, 12, 31, 23, 59, 59, tzinfo=UTC)
     throttle = json.dumps({"error": {"code": "THROTTLED", "no_order_created": True}}).encode()
     out = classify(429, throttle, "86401")
     assert (out.kind, out.retry_after, out.retry_problem, out.detail) == ("THROTTLED", None, "TOO_LONG",

@@ -18,7 +18,7 @@ import json
 import math
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 
@@ -42,6 +42,9 @@ class CreateOutcome:
     detail: str | None = None     # a stable description: never contains values the destination sent
     raw: str | None = None        # the response text, kept when `body` is not a faithful copy of it (or is None)
     retry_problem: str | None = None   # THROTTLED only: ABSENT | UNUSABLE | TOO_LONG when retry_after is None
+    # TOO_LONG only: the time the destination asked us to wait until, when a datetime can represent it. None with
+    # TOO_LONG means the wait is real but unrepresentable (e.g. infinity): an unresolved wait, never a short one.
+    retry_until: datetime | None = None
 
 
 @dataclass
@@ -244,27 +247,37 @@ _RETRY_PROBLEMS = {"ABSENT": "Retry-After absent", "UNUSABLE": "Retry-After unus
                    "TOO_LONG": f"Retry-After above {MAX_RETRY_AFTER_SECONDS:.0f} s"}
 
 
-def _retry_after(raw: str | None) -> tuple[float | None, str | None]:
-    """Retry-After as seconds (delta-seconds or an HTTP date), at most MAX_RETRY_AFTER_SECONDS, or None and a typed
-    problem (ABSENT, UNUSABLE, TOO_LONG). An unusable value is reported (without repeating it), not trusted."""
+def _retry_after(raw: str | None) -> tuple[float | None, str | None, datetime | None]:
+    """Retry-After as (seconds, problem, until).
+
+    Seconds (delta-seconds or an HTTP date) when at most MAX_RETRY_AFTER_SECONDS; otherwise None and a typed problem:
+    ABSENT, UNUSABLE, or TOO_LONG. For TOO_LONG, `until` is the destination's actual deadline when a datetime can
+    represent it (never shortened), else None: an unresolved wait. An unusable value is reported, not trusted."""
     if raw is None:
-        return None, "ABSENT"
+        return None, "ABSENT", None
     text = raw.strip()
+    now = datetime.now(UTC)
+    when = None
     try:
         seconds = float(text)
     except ValueError:
         try:
             when = parsedate_to_datetime(text)
         except (TypeError, ValueError, IndexError, OverflowError):
-            return None, "UNUSABLE"
+            return None, "UNUSABLE", None
         if when.tzinfo is None:
-            return None, "UNUSABLE"
-        seconds = max((when - datetime.now(UTC)).total_seconds(), 0.0)
+            return None, "UNUSABLE", None
+        seconds = max((when - now).total_seconds(), 0.0)
     if math.isnan(seconds) or seconds < 0:
-        return None, "UNUSABLE"
+        return None, "UNUSABLE", None
     if seconds > MAX_RETRY_AFTER_SECONDS:   # infinity included: the destination asked for longer than we wait
-        return None, "TOO_LONG"
-    return seconds, None
+        if when is None:
+            try:
+                when = now + timedelta(seconds=seconds)
+            except (OverflowError, ValueError):
+                when = None                   # real, but beyond any datetime: unresolved
+        return None, "TOO_LONG", when
+    return seconds, None, None
 
 
 def classify(status: int, content: bytes, retry_after: str | None = None) -> CreateOutcome:
@@ -311,9 +324,9 @@ def _classify(status: int, body: dict, retry_after: str | None) -> CreateOutcome
     if status == 409:
         return CreateOutcome("CONFLICT", status, body, detail=code)
     if status == 429:
-        seconds, problem = _retry_after(retry_after)
+        seconds, problem, until = _retry_after(retry_after)
         return CreateOutcome("THROTTLED", status, body, retry_after=seconds,
-                             detail=_RETRY_PROBLEMS.get(problem), retry_problem=problem)
+                             detail=_RETRY_PROBLEMS.get(problem), retry_problem=problem, retry_until=until)
     if status == 400:
         return CreateOutcome("INVALID", status, body, detail=code)
     return CreateOutcome("UNKNOWN", status, body,

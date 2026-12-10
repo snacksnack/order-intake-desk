@@ -29,14 +29,18 @@ and leaves the case `submission_rejected`.
 
 ### 1. Per claim: decide from evidence, else look up, else the same key
 Each claim of a `submit` job does at most one lookup and at most one POST.
-1. **Begin** (fence, intent row FOR UPDATE). Intent `pending`: authorize the first dispatch, as in 748. Past pending:
-   decide from the persisted evidence (section 2). If nothing decides, and any attempt might have created an order (an
-   UNKNOWN answer or none recorded), **look the order up** by external reference; if every attempt was proven not
-   created (throttles), authorize the next POST directly.
+1. **Begin** (fence, intent row FOR UPDATE). Past pending, decide from the persisted evidence first (section 2),
+   before any budget or deadline is consulted: budgets limit network work, never a decision the evidence already
+   proves. Then the window: a claim after the deadline exhausts without calling. Intent `pending`: authorize the first
+   dispatch, as in 748. Otherwise, if any attempt might have created an order (an UNKNOWN answer or none recorded),
+   **authorize a lookup**: a `submission_lookups` row naming the job's budget window, committed before the request,
+   exactly like an attempt row before a POST. If every attempt was proven not created (throttles), authorize the next
+   POST directly.
 2. **Lookup**, outside any transaction, hardened like create (`classify_lookup`: `FOUND`, `NOT_VISIBLE` only for the
    contract's 404 `NOT_FOUND`, `UNKNOWN` otherwise, never raising). A found receipt goes through `verify_receipt`
-   against the stored command, its stored hash and the intent's dataset. The lookup is recorded in
-   `submission_lookups` (append-only, one per claim, remote values only there), then the claim decides again.
+   against the stored command, its stored hash and the intent's dataset. Its answer is appended to
+   `submission_lookup_outcomes` (at most one per lookup, remote values only there), then the claim decides again. A
+   worker killed between the request and the answer leaves the authorization without an answer: the budget is spent.
    **Not visible proves nothing:** the next step is the same key and the stored bytes, never a new key.
 3. **Dispatch** and **outcome** as in 748; the outcome is recorded with the hash and dataset it was checked against
    (`checked_sha256`, `checked_dataset`; a trigger requires them to be the intent's), then the claim decides.
@@ -75,8 +79,9 @@ no status change, API or SQL path can turn an unknown outcome into a success or 
 - **Backoff** before retry n: 5 s x 2^(n-1), capped at 300 s, plus 0-25 % jitter, capped again. Never under 5 s, never
   over 5 min. **Retry-After** is honored: the wait is the longer of the two.
 - **Dispatch budget:** at most 8 POSTs (attempt rows) per window. The ninth POST is never sent.
-- **Reconciliation budget:** at most 9 lookups per window. When the eighth POST's outcome is uncertain, one more
-  claim may look the order up and confirm it; it may not POST.
+- **Reconciliation budget:** at most 9 lookups authorized per window, counted from the authorization rows (so a crash
+  after the request still counts). When the eighth POST's outcome is uncertain, one more claim may look the order up
+  and confirm it; it may not POST.
 - **Window:** 30 minutes, anchored at the window's first claim (the job's first claim, or the first after a manual
   resume), so crashes before any attempt still run its clock. Nothing is scheduled after the deadline (the last claim
   is placed 5 s before it), and a claim that starts after the deadline exhausts without calling the destination.
@@ -84,9 +89,13 @@ no status change, API or SQL path can turn an unknown outcome into a success or 
   never stops a retry: the 5xx test makes nine claims.
 - A Retry-After that does not fit the remaining window, or above 86,400 s (`TOO_LONG`, typed by the adapter), exhausts
   now (`THROTTLE_EXCEEDS_WINDOW`). Absent or unusable values use the backoff.
+- The destination's deadline is kept whole: a two-day Retry-After is a `remote_not_before` two days out (the adapter
+  returns the deadline with `TOO_LONG`, and the outcome row records it as `retry_until`). A wait no timestamp can hold
+  (`inf`, `1e300`) is kept as `remote_wait_unresolved`, never as a shorter one. A deadline only ever grows.
 - **Exhaustion:** job `exhausted` (new), case `submission_hold` with `SUBMISSION_BUDGET_EXHAUSTED` or
-  `THROTTLE_EXCEEDS_WINDOW`, intent untouched. The event records `remote_outcome`: `not_dispatched`, `not_created`
-  (every attempt answered with a no-create guarantee) or `unknown`.
+  `THROTTLE_EXCEEDS_WINDOW`, intent untouched. The event records `remote_outcome`, derived from explicit evidence only: `created` if any answer or
+  lookup (from any worker) saw an order, `not_dispatched` with no attempt, `not_created` only if every attempt has an
+  answer whose class guarantees no create (throttled, conflict, invalid, rejected), otherwise `unknown`.
 - The destination's wait is kept on the job (`remote_not_before`), separately from the resettable budget.
 - UNKNOWN now schedules a retry (job `retry_scheduled`, case and intent `outcome_unknown`); a reclaim after dispatch
   reconciles instead of holding. CONFLICT and INVALID still hold: the key's result is final.
@@ -105,7 +114,8 @@ only; reviewers keep `case.resume` for extraction holds).
 - Only for holds a retry can change: `SUBMISSION_BUDGET_EXHAUSTED`, `THROTTLE_EXCEEDS_WINDOW`,
   `WORKER_LOST_BEFORE_DISPATCH`, and 0010's `OUTCOME_UNKNOWN` / `WORKER_LOST_AFTER_DISPATCH`. Never a hash mismatch,
   receipt mismatch or conflict, or a destination conflict or invalid request.
-- Never schedules before `remote_not_before`.
+- Never schedules before `remote_not_before`, and refuses (`REMOTE_WAIT_UNRESOLVED`) while the destination's wait is
+  unresolved. Lifting an unresolved wait needs its own decision (RC1-750's operator controls); 749 has no override.
 - The case moves where the evidence allows (and the database checks): pending -> `approved`; every attempt proven not
   created -> `submitting`; otherwise -> `outcome_unknown`, so the first claim reconciles before any POST.
 - New case edges: `outcome_unknown -> submitted | submission_rejected | submission_hold`, `submission_hold ->
@@ -114,8 +124,9 @@ only; reviewers keep `case.resume` for extraction holds).
 ### 6. Migration of 0010's unscheduled throttles
 A NULL `not_before` meant two things in 0010; the outcome's recorded reason tells them apart.
 `submission_backfill_unscheduled_throttles()` (run once by 0011, kept so tests can run it on 0010-shaped rows):
-`Retry-After above 86400 s` -> job `exhausted` `THROTTLE_EXCEEDS_WINDOW`, `remote_not_before` = the answer + 86,400 s,
-case `submitting -> submission_hold` (actor `migration:0011`, `remote_outcome: not_created`); absent or unusable ->
+`Retry-After above 86400 s` -> job `exhausted` `THROTTLE_EXCEEDS_WINDOW`, case `submitting -> submission_hold` (actor
+`migration:0011`, `remote_outcome: not_created`). 0010 did not record how long that wait was, so it is kept as
+`remote_wait_unresolved` rather than assumed to be a day, and an ordinary resume refuses it. Absent or unusable ->
 `not_before` = the answer + 5 s. Then a CHECK requires every `retry_scheduled` job to carry a `not_before`. 0010 holds
 (`OUTCOME_UNKNOWN`, `WORKER_LOST_AFTER_DISPATCH`) are left held for an administrator to resume.
 
@@ -158,7 +169,12 @@ All on local Postgres and the sandbox; CI runs the same tests.
     reuse refused; `RECEIPT_MISMATCH` not resumable.
   - Hostile lookups: a planted secret and `1e400` in a lookup never reach logs, events or results and are kept in the
     lookup row.
-  - The 0011 backfill on 0010-shaped rows, for a wait above a day and an unusable one.
+  - The 0011 backfill on 0010-shaped rows, for a wait above a day (unresolved) and an unusable one.
+  - From the review of 793b145, each failing on that commit: a 172,800 s Retry-After stays two days through a resume;
+    an `inf` wait is unresolved and resume is refused; nine workers SIGKILLed after their lookup request spend the
+    nine lookups, and the tenth claim exhausts without calling; a late CREATED answer from a worker that lost its claim
+    confirms at a claim after the deadline with no lookup or POST (and `remote_outcome` reads `created`, not
+    `not_created`).
 - `tests/test_retry_policy.py`: backoff bounds, Retry-After, both budgets, the window, typed Retry-After problems, the
   lookup classifier.
 - The canonical, identity, payload and submission measurements are unchanged and green.

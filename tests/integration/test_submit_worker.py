@@ -135,7 +135,11 @@ def conflicts(settings, case_id) -> list[dict]:
 
 def lookups(settings, case_id) -> list[dict]:
     with connect(settings.database_url) as conn:
-        return conn.execute("SELECT l.* FROM submission_lookups l JOIN submission_intents i ON i.id = l.intent_id "
+        # Every authorized lookup, with its answer when one was recorded (NULLs: the worker died after authorizing).
+        return conn.execute("SELECT l.*, o.classification, o.http_status, o.detail, o.response, o.response_raw, "
+                            "o.receipt_problems, o.verified, o.order_id, o.applied, o.finished_at "
+                            "FROM submission_lookups l JOIN submission_intents i ON i.id = l.intent_id "
+                            "LEFT JOIN submission_lookup_outcomes o ON o.lookup_id = l.id "
                             "WHERE i.case_id = %s ORDER BY l.id", (case_id,)).fetchall()
 
 
@@ -514,7 +518,7 @@ def test_an_outcome_is_written_once_bound_to_its_attempt_and_token(client, setti
     [attempt], [outcome] = s["attempts"], s["outcomes"]
     row = {k: outcome[k] for k in ("classification", "http_status", "replayed", "retry_after", "detail", "response",
                                    "response_raw", "receipt_problems", "verified", "order_id", "checked_sha256",
-                                   "checked_dataset", "retry_after_problem")}
+                                   "checked_dataset", "retry_after_problem", "retry_until")}
     with connect(settings.database_url) as conn:
         assert submit_worker.record_outcome(conn, attempt["id"], attempt["fencing_token"], row, applied=False) is False
         with pytest.raises(RuntimeError, match="never overwritten"):
@@ -625,17 +629,19 @@ def test_a_deeply_nested_or_invalid_utf8_body_is_unknown_with_its_raw_text(clien
     assert row["classification"] == "UNKNOWN" and row["response"] is None and len(row["response_raw"]) == 65_536
 
 
-@pytest.mark.parametrize(("value", "detail", "problem"), [
-    ("1e300", "Retry-After above 86400 s", "TOO_LONG"),
-    ("86401", "Retry-After above 86400 s", "TOO_LONG"),
-    ("Fri, 31 Dec 9999 23:59:59 GMT", "Retry-After above 86400 s", "TOO_LONG"),
-    ("inf", "Retry-After above 86400 s", "TOO_LONG"),
-    ("nan", "Retry-After unusable", "UNUSABLE"),
+@pytest.mark.parametrize(("value", "detail", "problem", "wait"), [
+    ("1e300", "Retry-After above 86400 s", "TOO_LONG", None),            # no timestamp holds it: unresolved
+    ("86401", "Retry-After above 86400 s", "TOO_LONG", 86_401),
+    ("172800", "Retry-After above 86400 s", "TOO_LONG", 172_800),         # two days stays two days
+    ("Fri, 31 Dec 9999 23:59:59 GMT", "Retry-After above 86400 s", "TOO_LONG", "9999-12-31"),
+    ("inf", "Retry-After above 86400 s", "TOO_LONG", None),
+    ("nan", "Retry-After unusable", "UNUSABLE", None),
 ])
 def test_an_unrepresentable_retry_after_never_reaches_interval_arithmetic(client, settings, sandbox, erp, case,
-                                                                          value, detail, problem):
-    """A wait longer than the window (or than the adapter accepts) exhausts the budget now and keeps a floor of the
-    destination's wait; an unusable value falls back to backoff."""
+                                                                          value, detail, problem, wait):
+    """A wait longer than the window (or than the adapter accepts) exhausts the budget now and keeps the destination's
+    actual deadline, never shortened; one no timestamp can hold is kept as an unresolved wait. An unusable value falls
+    back to backoff."""
     approve(client, settings, case, erp)
     throttle = json.dumps({"error": {"code": "THROTTLED", "no_order_created": True}}).encode()
     result = run(settings, Canned(429, throttle, value))
@@ -648,9 +654,15 @@ def test_an_unrepresentable_retry_after_never_reaches_interval_arithmetic(client
         assert result.detail["remote_outcome"] == "not_created"
         assert (s["case"], s["intent"], s["job"]["state"]) == ("submission_hold", "dispatching", "exhausted")
         with psycopg.connect(settings.database_url) as conn:
-            floor = conn.execute("SELECT extract(epoch FROM remote_not_before - now()) FROM jobs WHERE id = %s",
-                                 (s["job"]["id"],)).fetchone()[0]
-        assert 86_000 < floor <= 86_400
+            left, until, unresolved = conn.execute(
+                "SELECT extract(epoch FROM remote_not_before - now()), remote_not_before, remote_wait_unresolved "
+                "FROM jobs WHERE id = %s", (s["job"]["id"],)).fetchone()
+        if wait is None:
+            assert unresolved and until is None and row["retry_until"] is None
+        elif isinstance(wait, str):
+            assert not unresolved and until.date().isoformat() == wait
+        else:
+            assert not unresolved and wait - 60 < left <= wait   # the destination's deadline, not a day
     else:
         assert result.action == "retry_scheduled" and result.detail["retry_after"] is None
         assert (s["case"], s["intent"], s["job"]["state"]) == ("submitting", "dispatching", "retry_scheduled")

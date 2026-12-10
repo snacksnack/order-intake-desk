@@ -38,6 +38,7 @@ from tests.integration.test_sandbox_erp import API, admin, http, sandbox  # noqa
 from tests.integration.test_submit_worker import (  # noqa: F401
     SECRET,
     Recorder,
+    _kill,
     approve,
     conflicts,
     destination,
@@ -606,7 +607,9 @@ def test_the_migration_reads_the_recorded_reason_of_an_unscheduled_throttle(clie
             status = conn.execute("SELECT status FROM cases WHERE id = %s", (case,)).fetchone()["status"]
             assert (j["state"], status) == (job_state, case_status)
             if job_state == "exhausted":
-                assert j["hold_reason"] == "THROTTLE_EXCEEDS_WINDOW" and j["remote_not_before"] is not None
+                # 0010 never recorded how long the wait was: unresolved, not assumed to be a day.
+                assert j["hold_reason"] == "THROTTLE_EXCEEDS_WINDOW" and j["remote_wait_unresolved"]
+                assert j["remote_not_before"] is None
                 event = conn.execute("SELECT actor, ref FROM case_events WHERE case_id = %s ORDER BY id DESC LIMIT 1",
                                      (case,)).fetchone()
                 assert event["actor"] == "test" and event["ref"]["remote_outcome"] == "not_created"
@@ -625,3 +628,85 @@ def test_a_transition_refused_for_the_wrong_intent_state(client, settings, sandb
     with connect(settings.database_url) as conn, pytest.raises((psycopg.errors.CheckViolation, TransitionRefused)):
         with conn.transaction():
             transition(conn, case, "approved", actor="dev:local", reason="try again")
+
+
+# --- review of 793b145: the three gaps -------------------------------------------------------------------------------
+
+def test_a_two_day_retry_after_is_kept_whole_through_a_resume(client, admin_client, settings, sandbox, erp, http, case):
+    intent = approve(client, settings, case, erp)
+    fault(http, intent, "temporary_429", retry_after=172_800)
+    assert go(settings, erp).detail["reason"] == policy.THROTTLE_EXCEEDS_WINDOW
+    assert resume(admin_client, intent).status_code == 201
+    j = job(settings, case)
+    assert j["not_before"] >= j["remote_not_before"] > utc_now() + timedelta(seconds=172_700)   # not a day early
+    assert not j["remote_wait_unresolved"]
+    assert go(settings, erp) is None
+    assert len(destination(sandbox, intent["external_ref"])["received"]) == 1
+
+
+def test_an_unresolved_destination_wait_cannot_be_resumed(client, admin_client, settings, sandbox, erp, case):
+    intent = approve(client, settings, case, erp)
+    assert go(settings, Canned429("inf")).detail["reason"] == policy.THROTTLE_EXCEEDS_WINDOW
+    r = resume(admin_client, intent)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "REMOTE_WAIT_UNRESOLVED"
+    j = job(settings, case)
+    assert (j["state"], j["remote_wait_unresolved"], j["remote_not_before"]) == ("exhausted", True, None)
+    with connect(settings.database_url) as conn:
+        assert conn.execute("SELECT count(*) AS n FROM submission_resumes WHERE intent_id = %s",
+                            (intent["id"],)).fetchone()["n"] == 0
+
+
+def test_workers_killed_after_their_lookup_still_spend_the_lookup_budget(client, settings, sandbox, erp, http, case):
+    """Each lookup is authorized (a committed row in the window) before its request. Nine workers killed after the
+    request, before writing its answer, use up the nine lookups: the tenth claim exhausts without calling."""
+    intent = approve(client, settings, case, erp)
+    fault(http, intent, "transient_5xx", status=503)
+    assert go(settings, erp).action == "retry_scheduled"            # uncertain: every later claim must look up
+    for _ in range(policy.MAX_LOOKUPS):
+        due(settings, case)
+        _kill(settings, sandbox, "looked_up")
+        expire_lease(settings, case)
+    rows = lookups(settings, case)
+    assert len(rows) == policy.MAX_LOOKUPS and all(r["classification"] is None for r in rows)   # none answered
+    assert len({r["window_started_at"] for r in rows}) == 1
+    final = Scripted(sandbox)
+    r = go(settings, final)
+    assert r.action == "exhausted" and r.detail["remote_outcome"] == "unknown"
+    assert final.looked == [] and final.sent == []
+    assert len(lookups(settings, case)) == policy.MAX_LOOKUPS
+    assert destination(sandbox, intent["external_ref"])["orders"] == []
+
+
+def test_a_late_created_answer_confirms_at_a_claim_after_the_deadline_without_another_request(client, settings,
+                                                                                              sandbox, erp, case):
+    intent = approve(client, settings, case, erp)
+    a = Paused(settings, fresh(sandbox), "sent")                    # the order is created; the answer is in hand
+    expire_lease(settings, case)
+    _kill(settings, sandbox, "claimed")                             # a reclaim takes the token over, then dies
+    assert a.release().action == "stale"                            # recorded as evidence, applied = false
+    expire_lease(settings, case)
+    with connect(settings.database_url) as conn:
+        assert submit_worker.remote_outcome(conn, str(intent["id"])) == "created"   # never "not_created"
+    later = Env(clock=lambda: utc_now() + timedelta(seconds=policy.WINDOW_SECONDS + 60))
+    b = Scripted(sandbox)
+    r = go(settings, b, env=later)
+    assert r.action == "submitted" and r.detail["confirmed_by"].startswith("outcome:")
+    assert b.sent == [] and b.looked == [] and lookups(settings, case) == []
+    s = state(settings, case)
+    assert (s["case"], s["intent"], s["job"]["state"]) == ("submitted", "confirmed", "done")
+    exactly_one_order(sandbox, intent, posts=1)
+
+
+def test_the_remote_outcome_is_only_not_created_with_a_no_create_answer_for_every_attempt(client, settings, sandbox,
+                                                                                         erp, http, case):
+    intent = approve(client, settings, case, erp)
+    with connect(settings.database_url) as conn:
+        assert submit_worker.remote_outcome(conn, str(intent["id"])) == "not_dispatched"
+    fault(http, intent, "temporary_429", retry_after=1)
+    go(settings, erp)
+    with connect(settings.database_url) as conn:
+        assert submit_worker.remote_outcome(conn, str(intent["id"])) == "not_created"
+    due(settings, case)
+    _kill(settings, sandbox, "started")                              # an attempt with no answer at all
+    with connect(settings.database_url) as conn:
+        assert submit_worker.remote_outcome(conn, str(intent["id"])) == "unknown"
