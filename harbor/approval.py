@@ -92,6 +92,16 @@ def _open_intent_elsewhere(conn: psycopg.Connection, case_id: str, ident: dict |
         (ident["scope"], ident["customer_id"], ident["po_normalized"], case_id)).fetchone()
 
 
+def _submission_conflict(conn: psycopg.Connection, ident: dict | None) -> dict | None:
+    """An audited conflict about any submission of this PO (RC1-749): the destination may hold an order the evidence
+    cannot pin down, so nothing new is approved for it. Resolving one is an operator action (RC1-750)."""
+    if ident is None or ident["customer_id"] is None:
+        return None
+    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND customer_id = %s "
+                        "AND po_normalized = %s ORDER BY id LIMIT 1",
+                        (ident["scope"], ident["customer_id"], ident["po_normalized"])).fetchone()
+
+
 def _active(conn: psycopg.Connection, case_id: str) -> dict | None:
     """The approval whose intent is open or confirmed for this case."""
     return conn.execute(
@@ -223,6 +233,12 @@ def _approve_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor
         raise ApprovalRefused(409, "PRIOR_SUBMISSION_UNRESOLVED", "Another case's submission for this customer and "
                                                                   "PO is open or confirmed.",
                               {"case_id": str(other["case_id"]), "intent_status": other["status"]})
+    conflict = _submission_conflict(conn, inputs.identity)
+    if conflict is not None:
+        raise ApprovalRefused(409, "SUBMISSION_CONFLICT", "The destination's answers about an earlier submission for "
+                                                          "this customer and PO disagree; that needs attention "
+                                                          "before anything else is sent.",
+                              {"case_id": str(conflict["case_id"]), "conflict_id": conflict["id"]})
     try:
         business = build_business(inputs, reuse_external_ref=_prior_external_ref(conn, inputs.identity))
     except NotBuildable as err:

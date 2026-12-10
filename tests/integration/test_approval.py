@@ -541,13 +541,14 @@ def test_the_intent_command_is_immutable_and_status_is_no_escape_hatch(client, s
         with pytest.raises(psycopg.errors.CheckViolation):
             _intent_sql(settings, "UPDATE submission_intents SET status = 'rejected_no_create', no_create_proof = %s "
                                   "WHERE id = %s", Jsonb(proof) if proof else None, iid)
-    _intent_sql(settings, "UPDATE submission_intents SET status = 'rejected_no_create', no_create_proof = %s "
-                          "WHERE id = %s", Jsonb(PROOF), iid)
-    for sql in ("UPDATE submission_intents SET status = 'dispatching' WHERE id = %s",
-                "UPDATE submission_intents SET no_create_proof = '{\"classification\": \"REJECTED\"}' "
-                "WHERE id = %s"):
-        with pytest.raises((psycopg.errors.CheckViolation, psycopg.errors.InsufficientPrivilege)):
-            _intent_sql(settings, sql, iid)
+    # RC1-749: even a complete proof is refused unless it names a persisted REJECTED answer to one of this intent's
+    # attempts, and confirmation needs a persisted verified receipt. Nothing leaving a terminal state is tested on real
+    # outcomes in test_submit_recovery.py.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        _intent_sql(settings, "UPDATE submission_intents SET status = 'rejected_no_create', no_create_proof = %s "
+                              "WHERE id = %s", Jsonb(PROOF), iid)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        _intent_sql(settings, "UPDATE submission_intents SET status = 'confirmed' WHERE id = %s", iid)
 
 
 def test_every_open_intent_index_is_released_only_by_a_no_create_rejection(settings):

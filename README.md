@@ -26,7 +26,7 @@ harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
-                     preview and approve, health
+                     preview and approve, resume a held submission (administrator), health
 harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
@@ -37,13 +37,16 @@ harbor/exception_history.py  append-only history of each blocker across revision
 harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, under the locks (ADR 0018)
 harbor/approval.py   approve the exact revision: approval, immutable intent and submit job in one transaction (ADR 0019)
 harbor/submission.py order-1.0 business payload and command from pinned inputs; external reference (ADR 0019)
-harbor/submission_jobs.py  claim and fence submit jobs (ADR 0019)
-harbor/submit_worker.py    one bounded dispatch of the stored command; attempts and outcomes as evidence (ADR 0020)
+harbor/submission_jobs.py  claim and fence submit jobs; queued, lease-expired or due retries (ADR 0019, 0021)
+harbor/submit_worker.py    per claim: decide from evidence, else look up, else the same key and bytes (ADR 0020, 0021)
+harbor/retry_policy.py     backoff, Retry-After, dispatch and lookup budgets, the 30-minute window (ADR 0021)
+harbor/submission_resume.py  an administrator's resume of a held submission: once per hold, same intent (ADR 0021)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
 harbor/erp_facts.py  live ERP prices and stock for validation, bounded retries, unknown on failure (ADR 0016)
-harbor/erp.py        destination adapter: canonical bytes, classify results by proof, verify receipts (ADR 0012, 0020)
+harbor/erp.py        destination adapter: canonical bytes, classify results and lookups by proof, verify receipts
+                     (ADR 0012, 0020, 0021)
 sandbox_erp/         sandbox ERP service with its own database (docs/sandbox-erp-contract.md)
 migrations/          SQL migrations (python -m harbor.db)
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)

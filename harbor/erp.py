@@ -18,7 +18,7 @@ import json
 import math
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 
@@ -41,14 +41,33 @@ class CreateOutcome:
     retry_after: float | None = None
     detail: str | None = None     # a stable description: never contains values the destination sent
     raw: str | None = None        # the response text, kept when `body` is not a faithful copy of it (or is None)
+    retry_problem: str | None = None   # THROTTLED only: ABSENT | UNUSABLE | TOO_LONG when retry_after is None
+    # TOO_LONG only: the time the destination asked us to wait until, when a datetime can represent it. None with
+    # TOO_LONG means the wait is real but unrepresentable (e.g. infinity): an unresolved wait, never a short one.
+    retry_until: datetime | None = None
 
 
 @dataclass
 class LookupOutcome:
-    found: bool
-    receipt: dict | None = None
-    # A miss is not proof the order does not exist: lookup may lag a commit (SU-06).
-    detail: str | None = None
+    """A lookup by external reference, classified by what it proves (RC1-749):
+
+    - FOUND        an order is visible; its receipt still has to verify against the intent (verify_receipt)
+    - NOT_VISIBLE  the contract's 404 NOT_FOUND. Never proof of absence: lookup may lag a commit (SU-06)
+    - UNKNOWN      anything else (timeout, transport, 5xx, malformed). Proves nothing.
+    """
+    kind: str
+    status: int | None
+    body: dict | None = None
+    detail: str | None = None     # stable, value-free
+    raw: str | None = None
+
+    @property
+    def found(self) -> bool:
+        return self.kind == "FOUND"
+
+    @property
+    def receipt(self) -> dict | None:
+        return self.body if self.kind == "FOUND" else None
 
 
 @dataclass
@@ -135,11 +154,14 @@ class ErpAdapter:
         return classify(r.status_code, r.content, r.headers.get("Retry-After"))
 
     def lookup_by_external_reference(self, dataset: str, external_ref: str) -> LookupOutcome:
-        r = self.http.get("/v1/orders", params={"dataset": dataset, "external_ref": external_ref})
-        if r.status_code == 404:
-            return LookupOutcome(False, detail="not visible (not proof of absence)")
-        r.raise_for_status()
-        return LookupOutcome(True, r.json())
+        """Never raises for anything the destination (or the network) does: see LookupOutcome."""
+        try:
+            r = self.http.get("/v1/orders", params={"dataset": dataset, "external_ref": external_ref})
+        except httpx.TimeoutException as exc:
+            return LookupOutcome("UNKNOWN", None, detail=f"timeout: {type(exc).__name__}")
+        except httpx.TransportError as exc:
+            return LookupOutcome("UNKNOWN", None, detail=f"transport: {type(exc).__name__}")
+        return classify_lookup(r.status_code, r.content)
 
 
 MAX_RETRY_AFTER_SECONDS = 86_400.0   # a longer wait is not a schedule; it is recorded and left for a person
@@ -221,27 +243,41 @@ def _no_create(obj: dict) -> bool:
     return all(obj.get(k) is True for k in ("rejected", "no_order_created", "no_stock_reserved"))
 
 
-def _retry_after(raw: str | None) -> tuple[float | None, str | None]:
-    """Retry-After as seconds (delta-seconds or an HTTP date), at most MAX_RETRY_AFTER_SECONDS. An unusable value is
-    reported (without repeating it), not trusted."""
+_RETRY_PROBLEMS = {"ABSENT": "Retry-After absent", "UNUSABLE": "Retry-After unusable",
+                   "TOO_LONG": f"Retry-After above {MAX_RETRY_AFTER_SECONDS:.0f} s"}
+
+
+def _retry_after(raw: str | None) -> tuple[float | None, str | None, datetime | None]:
+    """Retry-After as (seconds, problem, until).
+
+    Seconds (delta-seconds or an HTTP date) when at most MAX_RETRY_AFTER_SECONDS; otherwise None and a typed problem:
+    ABSENT, UNUSABLE, or TOO_LONG. For TOO_LONG, `until` is the destination's actual deadline when a datetime can
+    represent it (never shortened), else None: an unresolved wait. An unusable value is reported, not trusted."""
     if raw is None:
-        return None, "Retry-After absent"
+        return None, "ABSENT", None
     text = raw.strip()
+    now = datetime.now(UTC)
+    when = None
     try:
         seconds = float(text)
     except ValueError:
         try:
             when = parsedate_to_datetime(text)
         except (TypeError, ValueError, IndexError, OverflowError):
-            return None, "Retry-After unusable"
+            return None, "UNUSABLE", None
         if when.tzinfo is None:
-            return None, "Retry-After unusable"
-        seconds = max((when - datetime.now(UTC)).total_seconds(), 0.0)
-    if not math.isfinite(seconds) or seconds < 0:
-        return None, "Retry-After unusable"
-    if seconds > MAX_RETRY_AFTER_SECONDS:
-        return None, f"Retry-After above {MAX_RETRY_AFTER_SECONDS:.0f} s"
-    return seconds, None
+            return None, "UNUSABLE", None
+        seconds = max((when - now).total_seconds(), 0.0)
+    if math.isnan(seconds) or seconds < 0:
+        return None, "UNUSABLE", None
+    if seconds > MAX_RETRY_AFTER_SECONDS:   # infinity included: the destination asked for longer than we wait
+        if when is None:
+            try:
+                when = now + timedelta(seconds=seconds)
+            except (OverflowError, ValueError):
+                when = None                   # real, but beyond any datetime: unresolved
+        return None, "TOO_LONG", when
+    return seconds, None, None
 
 
 def classify(status: int, content: bytes, retry_after: str | None = None) -> CreateOutcome:
@@ -288,12 +324,36 @@ def _classify(status: int, body: dict, retry_after: str | None) -> CreateOutcome
     if status == 409:
         return CreateOutcome("CONFLICT", status, body, detail=code)
     if status == 429:
-        seconds, problem = _retry_after(retry_after)
-        return CreateOutcome("THROTTLED", status, body, retry_after=seconds, detail=problem)
+        seconds, problem, until = _retry_after(retry_after)
+        return CreateOutcome("THROTTLED", status, body, retry_after=seconds,
+                             detail=_RETRY_PROBLEMS.get(problem), retry_problem=problem, retry_until=until)
     if status == 400:
         return CreateOutcome("INVALID", status, body, detail=code)
     return CreateOutcome("UNKNOWN", status, body,
                          detail=f"HTTP {status}" if code == UNRECOGNIZED else f"HTTP {status} {code}")
+
+
+def classify_lookup(status: int, content: bytes) -> LookupOutcome:
+    """Classify a lookup response (contract v1.2) as hardened as `classify`: never raises, never repeats a value."""
+    try:
+        body, lossy = parse_response(content)
+    except ValueError:
+        return LookupOutcome("UNKNOWN", status, None, detail="response is not JSON", raw=_raw(content))
+    raw = _raw(content) if lossy else None
+    if not isinstance(body, dict):
+        return LookupOutcome("UNKNOWN", status, None, detail=f"response is JSON {type(body).__name__}, not an object",
+                             raw=_raw(content))
+    if status == 404:
+        error = body.get("error") if isinstance(body.get("error"), dict) else {}
+        if error.get("code") == "NOT_FOUND":
+            return LookupOutcome("NOT_VISIBLE", status, body, detail="not visible (not proof of absence)", raw=raw)
+        return LookupOutcome("UNKNOWN", status, body, detail="404 without the contract's NOT_FOUND", raw=raw)
+    if status == 200:
+        order_id = body.get("order_id")
+        if isinstance(order_id, str) and _ORDER_ID.match(order_id):
+            return LookupOutcome("FOUND", status, body, raw=raw)
+        return LookupOutcome("UNKNOWN", status, body, detail="lookup without a well-formed order id", raw=raw)
+    return LookupOutcome("UNKNOWN", status, body, detail=f"HTTP {status}", raw=raw)
 
 
 def _decimal(value) -> Decimal | None:
