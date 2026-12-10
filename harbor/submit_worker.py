@@ -371,6 +371,7 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
                    ref={**ref, "order_id": v.order_id, "confirmed_by": f"{kind}:{rid}"},
                    expect_from=("submitting", "outcome_unknown"))
         _set_job(conn, c.job_id, "done", None)
+        hook("confirm_decided")     # still inside the transaction, holding the case row (RC1-761 race tests)
         return Result("submitted", {"order_id": v.order_id, "confirmed_by": f"{kind}:{rid}"})
     if v.kind == "reject":
         _, rid = v.ref

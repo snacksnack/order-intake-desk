@@ -20,7 +20,8 @@ def okta(**over) -> Settings:
 @pytest.mark.parametrize("role, allowed", [
     ("viewer", {C.CASE_READ}),
     ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME, C.CASE_REVALIDATE, C.CASE_CORRECT,
-                  C.CASE_REJECT}),   # RC1-764: reject an unsubmitted request (PRD section 4)
+                  C.CASE_REJECT,     # RC1-764: reject an unsubmitted request (PRD section 4)
+                  C.CASE_DECIDE}),   # RC1-761: decide an amendment, a PO collision or a repeat
     ("approver", {C.CASE_READ, C.CASE_APPROVE, C.CASE_REVALIDATE}),
     ("administrator", {C.CASE_READ, C.CASE_RESUME, C.SUBMISSION_RESUME, C.ADMIN_OPERATE}),
 ])

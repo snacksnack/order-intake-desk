@@ -196,25 +196,70 @@ def _describe(t: tuple) -> str:
 
 # --- evidence --------------------------------------------------------------------------------------------------------
 
+@dataclass(frozen=True)
+class Source:
+    """One original a quote may cite: its parse, and where it comes from. `case_id` is the case whose original it is;
+    an inherited source (another case's original granted by an applied amendment, RC1-761) is never `own`."""
+    document: ParsedDocument
+    case_id: str
+    position: int
+    parser_version: str
+    own: bool
+
+
+def _parsed(doc: dict) -> ParsedDocument:
+    return ParsedDocument(doc["artifact_id"], doc["kind"], doc["sha256"], [Segment(**seg) for seg in doc["segments"]],
+                          doc["metadata"])
+
+
+def case_sources(conn: psycopg.Connection, case_id: str, *, own: bool = True) -> dict[str, Source]:
+    """A case's own originals, by artifact SHA-256 (the latest parser version of each artifact)."""
+    rows = conn.execute(
+        "SELECT DISTINCT ON (ca.position) ca.artifact_sha256, ca.position, pd.parser_version, pd.document "
+        "FROM case_artifacts ca JOIN parsed_documents pd ON pd.case_id = ca.case_id AND pd.position = ca.position "
+        "WHERE ca.case_id = %s ORDER BY ca.position, pd.created_at DESC", (case_id,)).fetchall()
+    return {r["artifact_sha256"].strip(): Source(_parsed(r["document"]), str(case_id), r["position"],
+                                                 r["parser_version"], own) for r in rows}
+
+
+def inherited_sources(conn: psycopg.Connection, case_id: str) -> dict[str, Source]:
+    """Other cases' originals this case may cite because an amendment citing them was applied to it (RC1-761): the
+    exact parse the amendment was verified against, recorded in case_inherited_sources."""
+    rows = conn.execute(
+        "SELECT DISTINCT ON (s.artifact_sha256) s.artifact_sha256, s.source_case_id, s.position, s.parser_version, "
+        "pd.document FROM case_inherited_sources s JOIN parsed_documents pd ON pd.case_id = s.source_case_id "
+        "AND pd.position = s.position AND pd.parser_version = s.parser_version WHERE s.case_id = %s "
+        "ORDER BY s.artifact_sha256, s.id", (case_id,)).fetchall()
+    return {r["artifact_sha256"].strip(): Source(_parsed(r["document"]), str(r["source_case_id"]), r["position"],
+                                                 r["parser_version"], False) for r in rows}
+
+
+def citable_sources(conn: psycopg.Connection, case_id: str) -> dict[str, Source]:
+    """What a correction on this case may quote: its own originals, then the ones applied amendments granted."""
+    return {**inherited_sources(conn, case_id), **case_sources(conn, case_id)}
+
+
 def case_documents(conn: psycopg.Connection, case_id: str) -> dict[str, ParsedDocument]:
     """The case's stored parses, by artifact SHA-256 (the latest parser version of each artifact)."""
-    rows = conn.execute(
-        "SELECT DISTINCT ON (ca.position) ca.artifact_sha256, pd.document FROM case_artifacts ca "
-        "JOIN parsed_documents pd ON pd.case_id = ca.case_id AND pd.position = ca.position "
-        "WHERE ca.case_id = %s ORDER BY ca.position, pd.created_at DESC", (case_id,)).fetchall()
-    return {r["artifact_sha256"].strip(): ParsedDocument(
-        r["document"]["artifact_id"], r["document"]["kind"], r["document"]["sha256"],
-        [Segment(**seg) for seg in r["document"]["segments"]], r["document"]["metadata"]) for r in rows}
+    return {sha: src.document for sha, src in case_sources(conn, case_id).items()}
 
 
-def verify_evidence(docs: dict[str, ParsedDocument], item: dict) -> None:
-    """Every quote must appear in the named segment of the named artifact of this case. For a transcription, the
-    corrected value must also appear in the quotes (the same rule extraction evidence passes)."""
+def verify_evidence(docs: dict[str, ParsedDocument | Source], item: dict) -> None:
+    """Every quote must appear in the named segment of the named artifact, which must be one the case may cite. For
+    a transcription, the corrected value must also appear in the quotes (the same rule extraction evidence passes),
+    and every quote must be from the case's own original: a transcription says what *this* document says, so another
+    case's original can support an instruction or a selection but never correct this case's source view (RC1-761)."""
+    sources = {sha: d if isinstance(d, Source) else Source(d, "", 0, "", True) for sha, d in docs.items()}
     quotes = [ev for ev in item["evidence"] if "quote" in ev]
     for ev in quotes:
-        if ev["artifact"] not in docs:
+        if ev["artifact"] not in sources:
             raise _refuse("EVIDENCE_NOT_IN_CASE", "the quoted artifact is not an original of this case",
                           item["position"])
+        if item.get("basis") == TRANSCRIPTION and not sources[ev["artifact"]].own:
+            raise _refuse("TRANSCRIPTION_NEEDS_OWN_SOURCE", "a transcription corrects what this case's original "
+                                                            "says: quote this case's original, not another case's",
+                          item["position"], artifact=ev["artifact"])
+    docs = {sha: src.document for sha, src in sources.items()}
     for ev in quotes:
         failures = check_value(docs[ev["artifact"]], "correction", ev["quote"],
                                [Evidence(segment=ev["segment"], quote=ev["quote"])])

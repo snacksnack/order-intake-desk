@@ -23,6 +23,7 @@ from harbor.intake.service import (
     validate_paste,
     validate_upload,
 )
+from harbor.link_decisions import DecisionRefused, decide
 from harbor.reference import load_reference
 from harbor.rejection import RejectionRefused, reject
 from harbor.revisions import RevisionRefused, carry_forward, revalidate, revise
@@ -39,6 +40,7 @@ Revalidator = Annotated[Principal, Depends(require(Capability.CASE_REVALIDATE))]
 Corrector = Annotated[Principal, Depends(require(Capability.CASE_CORRECT))]
 Approver = Annotated[Principal, Depends(require(Capability.CASE_APPROVE))]
 Rejecter = Annotated[Principal, Depends(require(Capability.CASE_REJECT))]
+Decider = Annotated[Principal, Depends(require(Capability.CASE_DECIDE))]
 SubmissionResumer = Annotated[Principal, Depends(require(Capability.SUBMISSION_RESUME))]
 
 
@@ -71,6 +73,16 @@ class RejectRequest(BaseModel):
     revision: int | None = None   # the current revision of a draft; null for a pre-draft hold (no revision exists)
     reason: str                   # why the request is rejected (3-500 characters); kept with the rejection
     client_request_id: str        # 8-200 characters; reused only to retry this same request
+
+
+class DecisionRequest(BaseModel):
+    decision: str                       # apply_amendment, dismiss_amendment, refer_external, confirm_same_po,
+                                        # reject_same_po or close_repeat (harbor.link_decisions)
+    revisions: dict                     # {this, logical}: the two revision numbers the link compared
+    reason: str                         # 3-500 characters; kept with the decision
+    evidence: list[dict] | None = None  # quotes or notes (required to rule on a collision)
+    corrections: list[dict] | None = None   # apply_amendment only: the RC1-746 batch, as instructions or selections
+    client_request_id: str              # 8-200 characters; reused only to retry this same request
 
 
 class ResumeSubmissionRequest(BaseModel):
@@ -128,6 +140,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(RejectionRefused)
     async def rejection_refused(request: Request, exc: RejectionRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(DecisionRefused)
+    async def decision_refused(request: Request, exc: DecisionRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
@@ -255,6 +272,19 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         status, out = reject(settings.database_url, str(case_id), scope=who.scope, actor=who.actor,
                              revision=body.revision, reason=body.reason, client_request_id=body.client_request_id,
                              request_id=request.state.request_id, hook=app.state.hook)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/cases/{case_id}/links/{link_id}/decision")
+    def decide_link(request: Request, case_id: uuid.UUID, link_id: int, body: DecisionRequest, who: Decider):
+        """Decide the secondary case's latest link (RC1-761, ADR 0024): apply or dismiss an amendment, refer a
+        change to a submitted order, confirm or reject a PO collision, or close a now-equal repeat. It names the two
+        revisions the link compared. 201 new; 200 exact replay; 409 STALE_DECISION or LINK_DECIDED; refusals write
+        nothing."""
+        status, out = decide(settings.database_url, str(case_id), link_id, scope=who.scope, actor=who.actor,
+                             decision=body.decision, revisions=body.revisions, reason=body.reason,
+                             evidence=body.evidence, corrections=body.corrections,
+                             client_request_id=body.client_request_id, request_id=request.state.request_id,
+                             hook=app.state.hook)
         return JSONResponse(status_code=status, content=out)
 
     @app.post("/api/submissions/{intent_id}/resume")

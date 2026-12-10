@@ -16,6 +16,7 @@ reviewer, their reason, and a basis citing the rejection (intent, approval, reje
 exists, no correction, revalidation or approval is accepted (CARRY_FORWARD_REQUIRED); the database enforces the same.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 
@@ -23,10 +24,11 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from harbor.corrections import (
+    Choices,
     CorrectionRefused,
     apply_batch,
-    case_documents,
     check_acceptance,
+    citable_sources,
     diff,
     order_batch,
     parse_batch,
@@ -89,14 +91,14 @@ def _rule_versions(ref: ReferenceSet, extraction_versions: dict) -> dict:
 
 def _insert(conn: psycopg.Connection, *, case_id: str, number: int, parent_id: int | None, extraction_result_id: int,
             kind: str, built: Built, source_set: dict, rule_versions: dict, actor: str, reason: str | None,
-            reopening_id: int | None = None, basis: dict | None = None) -> dict:
+            reopening_id: int | None = None, basis: dict | None = None, link_decision_id: int | None = None) -> dict:
     return conn.execute(
         "INSERT INTO revisions (case_id, number, parent_id, extraction_result_id, kind, payload, payload_sha256, "
-        "source_set, rule_versions, created_by, reason, reopening_id, basis) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, number, payload_sha256",
+        "source_set, rule_versions, created_by, reason, reopening_id, basis, link_decision_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, number, payload_sha256",
         (case_id, number, parent_id, extraction_result_id, kind, Jsonb(built.payload), built.sha256,
          Jsonb(source_set), Jsonb(rule_versions), actor, reason, reopening_id,
-         Jsonb(basis) if basis is not None else None)).fetchone()
+         Jsonb(basis) if basis is not None else None, link_decision_id)).fetchone()
 
 
 _PENDING = "ON CONFLICT (revision_id) WHERE kind = 'validate' AND state IN ('queued', 'running') DO NOTHING"
@@ -235,10 +237,55 @@ def _check_units(ref: ReferenceSet, built: Built, items: list[dict]) -> None:
                 raise RevisionRefused(422, "UNIT_NOT_DEFINED", f"{ln.sku} has no packaging unit {item['value']!r}")
 
 
-def revise(database_url: str, case_id: str, *, expected_revision: int, actor: str, corrections: object) -> dict:
+@dataclass(frozen=True)
+class Corrected:
+    """A checked batch applied to the head's choices: the payload to write and what it was built with."""
+    choices: Choices
+    built: Built
+    ref: ReferenceSet
+    rule_versions: dict
+
+
+def corrected(conn: psycopg.Connection, head: dict, items: list[dict], *, actor: str, sources: dict) -> Corrected:
+    """Check every item's evidence against `sources` (what the case may cite: harbor.corrections.Source by SHA-256),
+    any price acceptance against the head's latest report, and apply the batch onto the head. Raises
+    RevisionRefused; writes nothing. Shared by `revise` and an applied amendment (RC1-761)."""
+    number = head["number"] + 1
+    try:
+        if any("quote" in ev for item in items for ev in item["evidence"]):
+            for item in items:
+                verify_evidence(sources, item)
+        prices = {}
+        if any(item["kind"] == "accept_authoritative_price" for item in items):
+            report = _latest_report(conn, head["id"])
+            for item in items:
+                if item["kind"] == "accept_authoritative_price":
+                    prices[item["line"]] = check_acceptance(report, item)
+        choices = apply_batch(head["payload"], items, revision=number, actor=actor, accepted_prices=prices)
+    except CorrectionRefused as err:
+        raise _refused(err) from err
+    ref = reference(head["rule_versions"]["reference"])
+    try:
+        built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"],
+                      choices.selections, choices.corrections, choices.acceptances)
+    except SelectionRefused as err:
+        raise RevisionRefused(422, err.code, str(err)) from err
+    _check_units(ref, built, items)
+    versions = {k: v for k, v in head["rule_versions"].items() if not k.startswith(("resolver", "reference"))}
+    return Corrected(choices, built, ref, _rule_versions(ref, versions))
+
+
+Hook = Callable[[str], None]
+
+
+def revise(database_url: str, case_id: str, *, expected_revision: int, actor: str, corrections: object,
+           hook: Hook | None = None) -> dict:
     """Append one revision recording a batch of evidenced corrections (RC1-746, ADR 0018). The batch succeeds or
     fails as a whole. The caller names the revision it looked at; if it is no longer current the write is refused
-    with 409 and a diff. Actor and revision number are set here, never by the client."""
+    with 409 and a diff. Actor and revision number are set here, never by the client. Quotes may cite the case's own
+    originals and, for anything but a transcription, the originals an applied amendment granted it (RC1-761).
+    `hook` names points for race tests."""
+    hook = hook or (lambda point: None)
     try:
         items = order_batch(parse_batch(corrections))
     except CorrectionRefused as err:
@@ -246,6 +293,7 @@ def revise(database_url: str, case_id: str, *, expected_revision: int, actor: st
     try:
         with connect(database_url) as conn, conn.transaction():
             assert_revisable(conn, case_id)
+            hook("revise_case_locked")
             head = current(conn, case_id)
             if head is None:
                 raise RevisionRefused(409, "NO_DRAFT", "This case has no draft to revise.")
@@ -253,37 +301,18 @@ def revise(database_url: str, case_id: str, *, expected_revision: int, actor: st
                 raise stale(conn, case_id, expected_revision, head)
             _refuse_before_carry_forward(conn, case_id)
             number = head["number"] + 1
-            try:
-                if any("quote" in ev for item in items for ev in item["evidence"]):
-                    docs = case_documents(conn, case_id)
-                    for item in items:
-                        verify_evidence(docs, item)
-                prices = {}
-                if any(item["kind"] == "accept_authoritative_price" for item in items):
-                    report = _latest_report(conn, head["id"])
-                    for item in items:
-                        if item["kind"] == "accept_authoritative_price":
-                            prices[item["line"]] = check_acceptance(report, item)
-                choices = apply_batch(head["payload"], items, revision=number, actor=actor, accepted_prices=prices)
-            except CorrectionRefused as err:
-                raise _refused(err) from err
-            ref = reference(head["rule_versions"]["reference"])
-            try:
-                built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"],
-                              choices.selections, choices.corrections, choices.acceptances)
-            except SelectionRefused as err:
-                raise RevisionRefused(422, err.code, str(err)) from err
-            _check_units(ref, built, items)
+            out = corrected(conn, head, items, actor=actor, sources=citable_sources(conn, case_id))
+            built = out.built
             kind = "selection" if all(i["kind"].startswith("select_") for i in items) else "correction"
-            versions = {k: v for k, v in head["rule_versions"].items() if not k.startswith(("resolver", "reference"))}
             try:
                 row = _insert(conn, case_id=case_id, number=number, parent_id=head["id"],
                               extraction_result_id=head["extraction_result_id"], kind=kind, built=built,
-                              source_set=head["source_set"], rule_versions=_rule_versions(ref, versions),
+                              source_set=head["source_set"], rule_versions=out.rule_versions,
                               actor=actor, reason="; ".join(i["reason"] for i in items))
             except psycopg.errors.UniqueViolation as err:
                 raise _LostRace from err
             _after_revision(conn, case_id, row["id"], built.payload, actor)
+            hook("revise_before_commit")
             job = conn.execute("SELECT id FROM jobs WHERE revision_id = %s AND kind = 'validate' "
                                "AND state IN ('queued', 'running')", (row["id"],)).fetchone()
     except _LostRace:
