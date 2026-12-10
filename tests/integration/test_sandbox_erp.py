@@ -136,7 +136,8 @@ def test_create_reserves_stock_and_returns_a_verifiable_receipt(erp, sandbox):
     assert out.kind == "CREATED" and out.status == 201 and not out.replayed
     assert verify_receipt(payload, out.body).ok, verify_receipt(payload, out.body).problems
     assert out.body["lines"][0] == {"line_no": 1, "line_ref": "L1", "sku": "BRK-7001", "unit": "case",
-                                    "quantity": "1", "base_quantity": 96, "unit_price": "15.12", "amount": "60.48"}
+                                    "quantity": "1", "base_quantity": 96, "price_unit": "box", "unit_price": "15.12",
+                                    "amount": "60.48"}
     assert available(erp, "BRK-7001") == before - 96
 
 

@@ -31,7 +31,8 @@ from harbor.states import transition
 from harbor.submission import Inputs, NotBuildable, build_business, business_of, command
 
 FINGERPRINT_VERSION = "approve-1"
-WITH_INTENT = ("approved", "submitting", "outcome_unknown", "submitted")   # an active or confirmed intent exists
+WITH_INTENT = ("approved", "submitting", "outcome_unknown", "submission_hold",
+               "submitted")   # an active or confirmed intent exists
 CONCURRENCY_REFUSALS = {"VALIDATION_PENDING", "NOT_REVIEWABLE"}
 INTENT_INDEXES = {"submission_intents_one_open_per_po", "submission_intents_one_open_per_ref",
                   "submission_intents_one_open_per_case"}

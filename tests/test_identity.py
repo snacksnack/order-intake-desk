@@ -181,6 +181,7 @@ def test_without_verified_terms_nothing_is_a_proven_repeat(dg04, name, edit):
     ("approved", (409, "CASE_FROZEN")),            # the freeze starts when approval commits the intent
     ("submitting", (409, "CASE_FROZEN")),
     ("outcome_unknown", (409, "CASE_FROZEN")),
+    ("submission_hold", (409, "CASE_FROZEN")),      # RC1-748: held with an open intent, PO still reserved
     ("submitted", (422, "EXTERNAL_AMENDMENT_REQUIRED")),
     ("rejected", (409, "CASE_REJECTED")),
     ("submission_rejected", (409, "REOPEN_REQUIRES_PROOF")),

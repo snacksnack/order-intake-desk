@@ -31,10 +31,10 @@ import anthropic
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor import validation_jobs
+from harbor import submit_worker, validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.db import connect
-from harbor.erp import ErpAdapter
+from harbor.erp import CapabilityError, ErpAdapter
 from harbor.erp_facts import READ_TIMEOUT_SECONDS, ErpFacts
 from harbor.extraction.extract import AttemptRecord, ExtractionOutcome, extract
 from harbor.extraction.prompt import PROMPT_VERSION
@@ -45,6 +45,7 @@ from harbor.revisions import SERVICE_ACTOR, create_first, reference
 from harbor.settings import Settings
 from harbor.states import transition
 from harbor.storage import ObjectStore
+from harbor.submission_jobs import StaleClaim
 from harbor.validation import FactsSource
 
 log = logging.getLogger("harbor.worker")
@@ -298,14 +299,26 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
 
 
 def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, facts: FactsSource,
-             hook: Hook | None = None) -> bool:
-    """Claim and process one job: an extraction first, else a validation. Returns False when both queues are empty.
+             hook: Hook | None = None, *, orders: ErpAdapter | None = None) -> bool:
+    """Claim and process one job: a submission first, then an extraction, else a validation. Returns False when
+    every queue is empty.
 
     `facts` is where validation reads prices and stock: the live ERP when deployed (RC1-759). There is no default,
     so nothing falls back to the never-fresh reference snapshot by accident.
+
+    `orders` is the destination adapter for submit jobs (RC1-748). Approved orders go first: each is one bounded
+    call, and an approved intent should not wait behind model calls (PRD 16 warns at five minutes). Without it this
+    process takes no submit jobs and they stay queued, untouched; `main` refuses to start without it.
     """
     with connect(settings.database_url) as conn:
         conn.autocommit = True   # each step commits on its own; transactions are explicit
+        if orders is not None:
+            try:
+                if submit_worker.work_one(conn, orders) is not None:
+                    return True
+            except StaleClaim:
+                log.warning("submit job: claim lost to another worker before the attempt started")
+                return True
         c = claim(conn)
         if c is None:
             return validation_jobs.work_one(conn, facts)
@@ -314,6 +327,17 @@ def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, fac
         except StaleLease:
             log.warning("job %s: lease lost to another worker; result discarded", c.job_id)
     return True
+
+
+def submit_adapter(settings: Settings) -> ErpAdapter:
+    """The destination for submit jobs. Refuses one that does not declare the guarantees ADR 0012 relies on
+    (durable idempotency, authoritative lookup, atomic acceptance, structured no-create rejection)."""
+    adapter = ErpAdapter(settings.erp_url, settings.erp_token, timeout=submit_worker.CREATE_TIMEOUT_SECONDS)
+    try:
+        adapter.require_capabilities()
+    except CapabilityError as exc:
+        raise SystemExit(f"worker refuses this destination: {exc}") from None
+    return adapter
 
 
 def main() -> None:
@@ -325,8 +349,10 @@ def main() -> None:
     missing = [name for name, value in (("HARBOR_ERP_URL", settings.erp_url), ("HARBOR_ERP_TOKEN", settings.erp_token))
                if not value]
     if missing:   # fail closed: validation without live facts would never be approvable, or worse, be faked
-        raise SystemExit(f"worker needs {', '.join(missing)}: validation reads live ERP prices and stock")
+        raise SystemExit(f"worker needs {', '.join(missing)}: validation reads live ERP prices and stock, "
+                         "and approved orders are submitted to it")
     facts = ErpFacts(ErpAdapter(settings.erp_url, settings.erp_token, timeout=READ_TIMEOUT_SECONDS))
+    orders = submit_adapter(settings)
     store, budget = ObjectStore(settings), load_budget()
     reference()   # load and integrity-check the reference data now, not inside the first outcome transaction
     # No SDK retries: every request sent is one the guard priced and the ledger records. A transient provider
@@ -336,7 +362,7 @@ def main() -> None:
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
     while not stop.is_set():
-        did = work_one(settings, store, client, budget, facts)
+        did = work_one(settings, store, client, budget, facts, orders=orders)
         if args.once:
             break
         if not did:

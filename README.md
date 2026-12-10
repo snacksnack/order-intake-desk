@@ -27,7 +27,8 @@ harbor/extraction/   extraction contract, prompt, evidence verifier, guarded mod
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
                      preview and approve, health
-harbor/worker.py     extraction worker: claim, parse once, reserve spend, extract, persist (ADR 0011)
+harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
+                     persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
 harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions (ADR 0014, 0018)
 harbor/corrections.py   typed, evidenced correction batches; review view and 409 diff (ADR 0018)
@@ -36,12 +37,13 @@ harbor/exception_history.py  append-only history of each blocker across revision
 harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, under the locks (ADR 0018)
 harbor/approval.py   approve the exact revision: approval, immutable intent and submit job in one transaction (ADR 0019)
 harbor/submission.py order-1.0 business payload and command from pinned inputs; external reference (ADR 0019)
-harbor/submission_jobs.py  claim and fence submit jobs; RC1-748 dispatches the stored command (ADR 0019)
+harbor/submission_jobs.py  claim and fence submit jobs (ADR 0019)
+harbor/submit_worker.py    one bounded dispatch of the stored command; attempts and outcomes as evidence (ADR 0020)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
 harbor/erp_facts.py  live ERP prices and stock for validation, bounded retries, unknown on failure (ADR 0016)
-harbor/erp.py        destination adapter: classify results by proof, verify receipts (ADR 0012)
+harbor/erp.py        destination adapter: canonical bytes, classify results by proof, verify receipts (ADR 0012, 0020)
 sandbox_erp/         sandbox ERP service with its own database (docs/sandbox-erp-contract.md)
 migrations/          SQL migrations (python -m harbor.db)
 reference/v1/        versioned reference data and MANIFEST.json (catalog, customers, prices, packaging, stock)
@@ -91,7 +93,8 @@ uv run python -c "import boto3,os; boto3.client('s3', endpoint_url=os.environ['H
 uv run uvicorn --factory harbor.api.app:create_app --port 8000
 uv run python -m sandbox_erp.seed           # sandbox ERP: migrate its own database, seed a dataset
 uv run uvicorn --factory sandbox_erp.app:create_app --port 8100   # sandbox ERP
-uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_ERP_URL, HARBOR_ERP_TOKEN; --once
+uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_ERP_URL, HARBOR_ERP_TOKEN (and a destination
+                                             # declaring the 4 capabilities); --once
 uv run pytest                                # unit and integration tests (integration needs compose)
 docker build -t order-intake-desk . && uv run python scripts/check_image.py order-intake-desk
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json

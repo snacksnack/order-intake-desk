@@ -54,7 +54,8 @@ def test_the_check_catches_a_leak():
 
 # --- a model can never approve or reach the submission path (RC1-747, ADR 0019, PRD 14) ------------------------------
 
-APPROVAL_PATH = {"harbor.approval", "harbor.submission", "harbor.submission_jobs", "harbor.erp"}
+APPROVAL_PATH = {"harbor.approval", "harbor.submission", "harbor.submission_jobs", "harbor.erp",
+                 "harbor.submit_worker"}
 
 
 def _harbor_imports(path) -> set[str]:
@@ -96,3 +97,27 @@ def test_the_model_path_cannot_reach_approval_or_submission():
 
 def test_the_reachability_check_sees_the_approval_path():
     assert {"harbor.submission", "harbor.states"} <= reachable_from({"harbor.approval"})
+
+
+def _imports_anthropic(path) -> bool:
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import) and any(a.name.split(".")[0] == "anthropic" for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "anthropic":
+            return True
+    return False
+
+
+def test_no_model_is_on_the_submission_path():
+    """RC1-748: the submit worker reaches no extraction module, no model spend ledger, not the extraction worker, and
+    no file on its path imports the model SDK."""
+    path = reachable_from({"harbor.submit_worker"})
+    assert {"harbor.submit_worker", "harbor.erp", "harbor.submission_jobs", "harbor.states"} <= path
+    model_side = {m for m in path if m.startswith("harbor.extraction")} | (path & {"harbor.worker", "harbor.spend",
+                                                                                    "harbor.cost"})
+    assert model_side == set()
+    assert [m for m in path if _imports_anthropic(_module_file(m))] == []
+
+
+def test_the_sdk_check_sees_the_extraction_worker():
+    assert _imports_anthropic(_module_file("harbor.worker"))
