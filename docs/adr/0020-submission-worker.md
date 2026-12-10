@@ -1,6 +1,6 @@
 # 20. The submission worker: one bounded dispatch, verified or safely stopped
 
-Status: Proposed (RC1-748, 2026-12-09). Stays Proposed through implementation review.
+Status: Accepted (Reid, 2026-12-10; RC1-748, PR #25 merged 9060e77).
 
 ## Context
 RC1-747 commits an approval, an immutable submission intent (stored `order-1.0` command, business and command hashes,
