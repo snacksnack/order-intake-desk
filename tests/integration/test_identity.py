@@ -17,7 +17,9 @@ from psycopg.types.json import Jsonb
 from harbor.db import connect
 from harbor.identity import blockers
 from harbor.revisions import RevisionRefused, _after_revision, build, current, reference, select
+from harbor.states import transition
 from harbor.worker import work_one
+from tests.integration.conftest import seed_status
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse fixture)
 from tests.test_extraction import F, ev, payload, response
 
@@ -63,9 +65,7 @@ def view(client, case_id) -> dict:
     return client.get(f"/api/cases/{case_id}").json()["case"]
 
 
-def set_status(settings, case_id, status):
-    with psycopg.connect(settings.database_url) as conn:
-        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (status, case_id))
+set_status = seed_status
 
 
 def jobs(settings, case_id) -> list[str]:
@@ -295,7 +295,7 @@ def test_an_amendment_waits_for_an_approval_in_flight_and_then_sees_it(client, s
             assert blockers(conn, a, lock=True) == []
             worker = Checked(work_one, settings, store, stub(response(body)), BUDGET, SNAPSHOT)
             _wait_blocked(worker)
-            conn.execute("UPDATE cases SET status = 'approved' WHERE id = %s", (a,))
+            transition(conn, a, "approved", actor="okta:approver", reason="simulated approval")
         worker.finish()
     link = view(client, b)["identity"]["link"]
     assert link["kind"] == "possible_amendment" and link["detail"]["logical_frozen"]

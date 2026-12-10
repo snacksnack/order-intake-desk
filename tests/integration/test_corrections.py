@@ -20,7 +20,7 @@ from harbor.revisions import RevisionRefused, revise
 from harbor.validation import PriceFact
 from harbor.validation_jobs import claim, process
 from harbor.worker import work_one
-from tests.integration.conftest import SAME_ORIGIN
+from tests.integration.conftest import SAME_ORIGIN, seed_status
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse fixture)
 from tests.test_extraction import F, ev, payload, response
 
@@ -400,8 +400,7 @@ def test_readiness_waits_for_a_correction_in_flight(client, settings, case):
 
 
 def test_a_frozen_case_takes_no_correction(client, settings, case):
-    with psycopg.connect(settings.database_url) as conn:
-        conn.execute("UPDATE cases SET status = 'approved' WHERE id = %s", (case,))
+    seed_status(settings, case, "approved")
     r = post(client, case, 1, [pick_pens()])
     assert (r.status_code, r.json()["error"]["code"]) == (409, "CASE_FROZEN")
     assert [x["code"] for x in ready(settings, case, 1).refusals] == ["NOT_REVIEWABLE"]

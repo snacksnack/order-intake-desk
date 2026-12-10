@@ -50,3 +50,49 @@ def test_the_check_catches_a_leak():
     assert violations("open('eval/canonical/LF-01.json')")
     assert violations("import pathlib\nROOT / 'eval' / 'manifests/dev.json'")
     assert not violations("open('fixtures/LF-01/WM-PO-24-0187.pdf')")
+
+
+# --- a model can never approve or reach the submission path (RC1-747, ADR 0019, PRD 14) ------------------------------
+
+APPROVAL_PATH = {"harbor.approval", "harbor.submission", "harbor.submission_jobs", "harbor.erp"}
+
+
+def _harbor_imports(path) -> set[str]:
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            found |= {a.name for a in node.names if a.name.startswith("harbor")}
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith("harbor"):
+            found.add(node.module)
+            found |= {f"{node.module}.{a.name}" for a in node.names}
+    return found
+
+
+def _module_file(name: str):
+    base = ROOT.joinpath(*name.split("."))
+    for candidate in (base.with_suffix(".py"), base / "__init__.py"):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def reachable_from(start: set[str]) -> set[str]:
+    seen, todo = set(), list(start)
+    while todo:
+        name = todo.pop()
+        path = _module_file(name)
+        if name in seen or path is None:
+            continue
+        seen.add(name)
+        todo += sorted(_harbor_imports(path))
+    return seen
+
+
+def test_the_model_path_cannot_reach_approval_or_submission():
+    model_side = {f"harbor.extraction.{p.stem}" for p in (ROOT / "harbor" / "extraction").glob("*.py")}
+    assert len(model_side) >= 3
+    assert reachable_from(model_side) & APPROVAL_PATH == set()
+
+
+def test_the_reachability_check_sees_the_approval_path():
+    assert {"harbor.submission", "harbor.states"} <= reachable_from({"harbor.approval"})

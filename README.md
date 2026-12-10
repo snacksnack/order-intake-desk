@@ -25,7 +25,8 @@ harbor/              domain core: reference loader, money and document arithmeti
 harbor/parsing/      PDF, pasted text, .eml and .xlsx into locatable segments
 harbor/extraction/   extraction contract, prompt, evidence verifier, guarded model call
 harbor/intake/       intake service: validate, store the original, create case and job (ADR 0010)
-harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, health
+harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
+                     preview and approve, health
 harbor/worker.py     extraction worker: claim, parse once, reserve spend, extract, persist (ADR 0011)
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
 harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions (ADR 0014, 0018)
@@ -33,6 +34,10 @@ harbor/corrections.py   typed, evidenced correction batches; review view and 409
 harbor/draft_views.py   extracted draft, source view (transcriptions) and effective view (instructions) (ADR 0018)
 harbor/exception_history.py  append-only history of each blocker across revisions and revalidations (ADR 0018)
 harbor/readiness.py  approval readiness: pending validation, report, freshness, identity, under the locks (ADR 0018)
+harbor/approval.py   approve the exact revision: approval, immutable intent and submit job in one transaction (ADR 0019)
+harbor/submission.py order-1.0 business payload and command from pinned inputs; external reference (ADR 0019)
+harbor/submission_jobs.py  claim and fence submit jobs; RC1-748 dispatches the stored command (ADR 0019)
+harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
 harbor/erp_facts.py  live ERP prices and stock for validation, bounded retries, unknown on failure (ADR 0016)
