@@ -249,3 +249,48 @@ def test_details_and_codes_never_repeat_destination_values():
     result = verify_receipt(COMMAND, r, expected_sha256=SHA, expected_dataset="ds-1")
     assert secret in " ".join(result.problems) and secret not in " ".join(result.codes)
     assert len(result.codes) == len(result.problems)
+
+
+# --- surrogates and code-shaped secrets (review of 92fc9bd) ----------------------------------------------------------
+
+def test_unpaired_surrogates_in_keys_and_values_are_replaced_and_the_raw_kept():
+    content = b'{"order_id": "SO-1", "message": "\\ud800", "\\udfff": ["x\\udc00y"], "ok": "\\ud83d\\ude00"}'
+    out = classify(201, content)
+    assert out.kind == "CREATED" and out.raw == content.decode() and "unstorable" in out.detail
+    assert out.body["message"] == "�" and out.body["�"] == ["x�y"]
+    assert out.body["ok"] == "\U0001f600"                       # a proper surrogate pair is a real character
+    payload_sha256(out.body)                                      # hashable
+    out.body["message"].encode("utf-8")                           # and encodable, so Postgres takes it
+
+
+def test_a_clean_body_is_not_marked_lossy():
+    out = classify(201, j(receipt()))
+    assert out.raw is None and out.detail is None
+
+
+CODE_SHAPED = "CUSTOMER_SECRET_123456"
+
+
+def test_only_contract_codes_are_repeated():
+    from harbor.erp import UNRECOGNIZED, error_code, rejection_code
+    assert error_code(CODE_SHAPED) == rejection_code(CODE_SHAPED) == UNRECOGNIZED
+    assert error_code("EXTERNAL_REFERENCE_EXISTS") == "EXTERNAL_REFERENCE_EXISTS"
+    assert rejection_code("PRICE_CHANGED") == "PRICE_CHANGED" and error_code("PRICE_CHANGED") == UNRECOGNIZED
+    for status, extra in [(409, {"no_order_created": True}), (400, {"no_order_created": True}), (503, {}),
+                          (429, {}), (502, {"no_order_created": True})]:
+        out = classify(status, j({"error": {"code": CODE_SHAPED, **extra}}), "5")
+        assert CODE_SHAPED not in (out.detail or "")
+
+
+def test_the_allow_list_covers_every_code_the_sandbox_sends():
+    """Drift guard: harbor/erp.py does not import the sandbox, so compare against the sandbox's source text."""
+    import re
+    from pathlib import Path
+
+    from harbor.erp import ERROR_CODES, REJECTION_CODES
+    root = Path(__file__).resolve().parent.parent / "sandbox_erp"
+    pattern = re.compile(r'(?:_error\(\d+, |reason\(|"code": )"([A-Z][A-Z0-9_]+)"')
+    sent = {m for f in ("orders.py", "app.py") for m in pattern.findall((root / f).read_text())}
+    admin_only = {"UNKNOWN_FAULT"}      # the fault-arming endpoint, never on the order API
+    assert len(sent) >= 20
+    assert sent - admin_only <= ERROR_CODES | REJECTION_CODES, sent - admin_only - ERROR_CODES - REJECTION_CODES

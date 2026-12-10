@@ -671,3 +671,69 @@ def test_values_the_destination_sent_never_reach_the_logs(client, settings, sand
     if name == "rejection":
         assert result.detail["reasons"] == ["UNRECOGNIZED", "PRICE_CHANGED"]
         assert SECRET in json.dumps(s["proof"])
+
+
+# --- surrogates and code-shaped secrets (review of 92fc9bd) ----------------------------------------------------------
+
+def _with_surrogates(intent, field=None) -> bytes:
+    body = receipt_for(intent)
+    if field:
+        body[field] = "SURROGATE_MARK"
+    text = json.dumps(body)
+    text = text.replace('"SURROGATE_MARK"', '"\\ud800"')
+    return (text[:-1] + ', "message": "\\ud800", "\\udfff": "x"}').encode()
+
+
+@pytest.mark.parametrize(("field", "action", "case_status"), [
+    (None, "submitted", "submitted"),                 # every compared field intact: the receipt still verifies
+    ("customer_id", "held", "submission_hold"),       # a compared field damaged: never confirmed
+])
+def test_unpaired_surrogates_are_persisted_with_the_raw_evidence(client, settings, sandbox, erp, case, field, action,
+                                                                 case_status):
+    intent = approve(client, settings, case, erp)
+    result = run(settings, Canned(201, _with_surrogates(intent, field)))
+    assert result.action == action
+    assert state(settings, case)["case"] == case_status
+    row = outcome_of(settings, case)
+    assert row["applied"] and row["response"]["message"] == "\ufffd" and row["response"]["\ufffd"] == "x"
+    assert "\\ud800" in row["response_raw"] and "unstorable" in row["detail"]
+
+
+def test_a_surrogate_in_an_error_body_is_persisted(client, settings, sandbox, erp, case):
+    approve(client, settings, case, erp)
+    body = b'{"error": {"code": "EXTERNAL_REFERENCE_EXISTS", "message": "\\ud800", "no_order_created": true}}'
+    assert run(settings, Canned(409, body)).detail["reason"].startswith("CONFLICT:EXTERNAL_REFERENCE_EXISTS")
+    row = outcome_of(settings, case)
+    assert row["classification"] == "CONFLICT" and row["response_raw"] is not None
+
+
+CODE_SECRET = "CUSTOMER_SECRET_123456"     # code-shaped: uppercase, digits, underscores
+
+
+@pytest.mark.parametrize(("name", "answer", "action"), [
+    ("rejection", lambda: Canned(422, json.dumps({"rejected": True, "no_order_created": True,
+                                                  "no_stock_reserved": True, "reasons": [
+                                                      {"code": CODE_SECRET}, {"code": "PRICE_CHANGED"}]}).encode()),
+     "rejected"),
+    ("conflict", lambda: Canned(409, json.dumps({"error": {"code": CODE_SECRET, "no_order_created": True}}).encode()),
+     "held"),
+    ("invalid", lambda: Canned(400, json.dumps({"error": {"code": CODE_SECRET, "no_order_created": True}}).encode()),
+     "held"),
+    ("unknown", lambda: Canned(503, json.dumps({"error": {"code": CODE_SECRET}}).encode()), "outcome_unknown"),
+])
+def test_a_code_shaped_secret_never_reaches_logs_results_or_events(client, settings, sandbox, erp, case, caplog, name,
+                                                                   answer, action):
+    approve(client, settings, case, erp)
+    caplog.set_level("DEBUG")
+    result = run(settings, answer())
+    assert result.action == action
+    s = state(settings, case)
+    assert CODE_SECRET not in caplog.text and CODE_SECRET not in json.dumps(result.detail)
+    assert CODE_SECRET not in json.dumps(s["events"], default=str)
+    assert CODE_SECRET not in (s["job"]["hold_reason"] or "")
+    assert CODE_SECRET not in (outcome_of(settings, case)["detail"] or "")
+    assert CODE_SECRET in json.dumps(outcome_of(settings, case)["response"])     # kept only as protected evidence
+    if name == "rejection":
+        assert result.detail["reasons"] == ["UNRECOGNIZED", "PRICE_CHANGED"]
+    if name in ("conflict", "invalid"):
+        assert s["job"]["hold_reason"] == f"{name.upper()}:UNRECOGNIZED"

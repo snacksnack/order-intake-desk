@@ -50,7 +50,9 @@ production reconciliation (RC1-749) must rely on the public contract.
 ### 2a. Hostile answers are evidence, never a crash, never a log line
 Found in review of 225d000 (three fixes before merge):
 - **Parsing.** `harbor.erp.parse_response` turns a non-finite number (`1e400`, `NaN`, `Infinity`) into the marker
-  string `<non-finite number>` and replaces NUL with U+FFFD, so the body can always be hashed and stored as `jsonb`.
+  string `<non-finite number>` and replaces NUL and unpaired surrogates (escapes like `\ud800`, in keys or values)
+  with U+FFFD, so the body can always be hashed and stored as `jsonb` (second review, 92fc9bd: a lone surrogate
+  made Postgres refuse the outcome row with `InvalidTextRepresentation`).
   Before, `1e400` parsed to infinity and hashing the accepted payload raised `ValueError`, killing the worker before
   the outcome was recorded. Anything that is not JSON (including nesting deep enough to exhaust the parser, or an
   integer beyond Python's digit limit) is UNKNOWN. Whenever the stored body is absent or not a faithful copy, the
@@ -62,8 +64,10 @@ Found in review of 225d000 (three fixes before merge):
   outcome transaction.
 - **Logs.** Case events, job hold reasons, results and log lines carry identifiers, classifications and stable
   codes only: receipt problems have value-free codes (`MISMATCH:subtotal`, `LINE_MISMATCH:L1.amount`, built from
-  field names and the approved line references), destination error and reason codes are repeated only if they
-  look like codes (`^[A-Z][A-Z0-9_]{0,63}$`, else `UNRECOGNIZED`), and `detail` never quotes a received value. The
+  field names and the approved line references), destination error and reason codes are repeated only if contract v1.2
+  defines them (`harbor.erp.ERROR_CODES`, `REJECTION_CODES`; a test checks the lists against every code the
+  sandbox sends), else `UNRECOGNIZED`. A shape check was not enough: a code-shaped value such as
+  `CUSTOMER_SECRET_123456` passed it (second review). and `detail` never quotes a received value. The
   received values stay in the outcome row (and a rejection's proof on the intent).
 
 ### 3. Outcome mapping
@@ -154,7 +158,10 @@ All on local Postgres and the sandbox; CI runs the same tests.
     kept) and the case held `RECEIPT_MISMATCH`; NUL characters and an unparseable body are stored; a Retry-After of
     `1e300`, `86401`, year 9999 or `nan` keeps the throttle with no schedule. A planted secret in a receipt, a
     rejection, a conflict code, a Retry-After header and a 5xx body never appears in logs, results, case events or
-    hold reasons, and is present in the outcome record.
+    hold reasons, and is present in the outcome record; so does a code-shaped secret as a rejection, conflict,
+    invalid-request and 5xx code. Unpaired surrogates in keys and values, in a receipt and in an error body, are
+    persisted with the raw text kept; the receipt still verifies when only uncompared fields were damaged, and is
+    held when a compared field was.
 
 "Exactly once" is not claimed. 748 shows one order per approved intent in the cases above, read at the destination.
 Recovery under concurrency and lost responses is RC1-749's.

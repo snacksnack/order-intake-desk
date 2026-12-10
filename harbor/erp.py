@@ -144,14 +144,29 @@ class ErpAdapter:
 
 MAX_RETRY_AFTER_SECONDS = 86_400.0   # a longer wait is not a schedule; it is recorded and left for a person
 MAX_RAW_CHARS = 65_536
-_CODE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+# The codes contract v1.2 defines (docs/sandbox-erp-contract.md). Only these are repeated outside the protected
+# outcome record; any other value, however code-shaped, becomes UNRECOGNIZED (tests/test_submit_contract.py checks
+# this list against every code the sandbox can send).
+ERROR_CODES = frozenset({
+    "IDEMPOTENCY_CONFLICT", "EXTERNAL_REFERENCE_EXISTS", "DATASET_RETIRED", "THROTTLED", "UNAVAILABLE",
+    "INVALID_REQUEST", "IDEMPOTENCY_KEY_REQUIRED", "RESPONSE_DROPPED", "NOT_FOUND", "UNAUTHENTICATED", "ERROR"})
+REJECTION_CODES = frozenset({
+    "UNKNOWN_CUSTOMER", "UNKNOWN_SHIP_TO", "UNKNOWN_SKU", "DISCONTINUED_SKU", "UNIT_NOT_SOLD", "FRACTIONAL_PACK",
+    "BASE_QUANTITY_MISMATCH", "PRICE_UNIT_MISMATCH", "PRICE_CHANGED", "AMOUNT_MISMATCH", "SUBTOTAL_MISMATCH",
+    "INSUFFICIENT_STOCK", "CURRENCY_UNSUPPORTED", "INJECTED_REJECTION"})
+UNRECOGNIZED = "UNRECOGNIZED"
 _ORDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
 _NOT_A_NUMBER = "<non-finite number>"
 
 
-def stable_code(value) -> str | None:
-    """A destination-supplied code, only if it looks like a code. Anything else is not repeated anywhere."""
-    return value if isinstance(value, str) and _CODE.match(value) else None
+def error_code(value) -> str:
+    """A destination error code, if the contract defines it; otherwise UNRECOGNIZED. Never the value itself."""
+    return value if isinstance(value, str) and value in ERROR_CODES else UNRECOGNIZED
+
+
+def rejection_code(value) -> str:
+    """A destination rejection reason code, if the contract defines it; otherwise UNRECOGNIZED."""
+    return value if isinstance(value, str) and value in REJECTION_CODES else UNRECOGNIZED
 
 
 def _raw(content: bytes) -> str:
@@ -159,10 +174,14 @@ def _raw(content: bytes) -> str:
     return content[:MAX_RAW_CHARS * 4].decode("utf-8", errors="replace").replace("\x00", "\ufffd")[:MAX_RAW_CHARS]
 
 
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
+
+
 def _scrub(obj):
-    """NUL in any string (Postgres jsonb refuses \\u0000) becomes U+FFFD. Returns (object, changed)."""
+    """Characters Postgres text and jsonb refuse, NUL and unpaired surrogates (JSON escapes like \\ud800 that Python
+    keeps as lone code points), become U+FFFD, in keys and values. Returns (object, changed)."""
     if isinstance(obj, str):
-        return (obj.replace("\x00", "\ufffd"), True) if "\x00" in obj else (obj, False)
+        return (_UNSTORABLE.sub("\ufffd", obj), True) if _UNSTORABLE.search(obj) else (obj, False)
     if isinstance(obj, list):
         pairs = [_scrub(v) for v in obj]
         return [v for v, _ in pairs], any(c for _, c in pairs)
@@ -239,7 +258,7 @@ def classify(status: int, content: bytes, retry_after: str | None = None) -> Cre
     out = _classify(status, body, retry_after)
     if lossy:
         out.raw = _raw(content)
-        note = "response had non-finite numbers or NUL characters (raw kept)"
+        note = "response had non-finite numbers or unstorable characters (raw kept)"
         out.detail = f"{out.detail}; {note}" if out.detail else note
     return out
 
@@ -263,17 +282,18 @@ def _classify(status: int, body: dict, retry_after: str | None) -> CreateOutcome
         if _no_create(body):
             return CreateOutcome("REJECTED", status, body, replayed=replayed)
         return CreateOutcome("UNKNOWN", status, body, detail="422 without all three no-create guarantees")
-    code = stable_code(error.get("code"))
+    code = error_code(error.get("code"))
     if status in (400, 409, 429) and error.get("no_order_created") is not True:
         return CreateOutcome("UNKNOWN", status, body, detail=f"HTTP {status} without a no-create guarantee")
     if status == 409:
-        return CreateOutcome("CONFLICT", status, body, detail=code or "UNRECOGNIZED")
+        return CreateOutcome("CONFLICT", status, body, detail=code)
     if status == 429:
         seconds, problem = _retry_after(retry_after)
         return CreateOutcome("THROTTLED", status, body, retry_after=seconds, detail=problem)
     if status == 400:
-        return CreateOutcome("INVALID", status, body, detail=code or "UNRECOGNIZED")
-    return CreateOutcome("UNKNOWN", status, body, detail=code or f"HTTP {status}")
+        return CreateOutcome("INVALID", status, body, detail=code)
+    return CreateOutcome("UNKNOWN", status, body,
+                         detail=f"HTTP {status}" if code == UNRECOGNIZED else f"HTTP {status} {code}")
 
 
 def _decimal(value) -> Decimal | None:

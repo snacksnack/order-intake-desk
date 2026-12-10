@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor.erp import CreateOutcome, ErpAdapter, ReceiptCheck, canonical_bytes, stable_code, verify_receipt
+from harbor.erp import CreateOutcome, ErpAdapter, ReceiptCheck, canonical_bytes, rejection_code, verify_receipt
 from harbor.hashing import sha256_bytes
 from harbor.states import transition
 from harbor.submission_jobs import StaleClaim, SubmitClaim, claim, fence
@@ -223,8 +223,7 @@ def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, check
                  "attempt_id": attempt.id, "http_status": outcome.status, "replayed": outcome.replayed,
                  "reasons": body.get("reasons") if isinstance(body.get("reasons"), list) else []}
         _set_intent(conn, c.intent_id, "rejected_no_create", proof)
-        codes = [(stable_code(r.get("code")) if isinstance(r, dict) else None) or "UNRECOGNIZED"
-                 for r in proof["reasons"]]
+        codes = [rejection_code(r.get("code") if isinstance(r, dict) else None) for r in proof["reasons"]]
         case_to("submission_rejected", "destination rejected the order with a no-create guarantee", reasons=codes)
         _set_job(conn, c.job_id, "done", None)
         return Result("rejected", {"reasons": codes})
