@@ -16,6 +16,7 @@ class Capability(StrEnum):
     CASE_REVALIDATE = "case.revalidate"   # re-check the current revision against fresh ERP facts (RC1-759)
     CASE_CORRECT = "case.correct"      # record evidenced corrections as a new revision (RC1-746)
     CASE_APPROVE = "case.approve"      # approve the exact revision (RC1-747)
+    SUBMISSION_RESUME = "submission.resume"   # continue a held submission's same intent (RC1-749)
     ADMIN_OPERATE = "admin.operate"    # pause dispatch, reset the demo (RC1-750)
 
 
@@ -28,8 +29,10 @@ ROLE_CAPABILITIES: dict[str, frozenset[Capability]] = {
     # Review validation and approve the exact revision. Approval is not permission to edit. Revalidating is not an
     # edit: it refreshes facts inside the approval window without touching the draft.
     "approver": frozenset({Capability.CASE_READ, Capability.CASE_APPROVE, Capability.CASE_REVALIDATE}),
-    # Operate the demo and inspect technical failures. Not an approver unless also granted that role.
-    "administrator": frozenset({Capability.CASE_READ, Capability.CASE_RESUME, Capability.ADMIN_OPERATE}),
+    # Operate the demo and inspect technical failures. Not an approver unless also granted that role. Only an
+    # administrator resumes a held submission: it is a technical action on an approved intent, never an edit.
+    "administrator": frozenset({Capability.CASE_READ, Capability.CASE_RESUME, Capability.SUBMISSION_RESUME,
+                                Capability.ADMIN_OPERATE}),
 }
 if set(ROLE_CAPABILITIES) != set(ROLES):
     raise RuntimeError("every role needs a capability set")

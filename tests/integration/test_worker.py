@@ -31,7 +31,7 @@ SNAPSHOT = SnapshotFacts(load_reference("v1"))   # tests name their facts; the w
 def empty_queue(settings):
     """Each test starts with nothing claimable, so the worker picks up only the case the test creates."""
     with psycopg.connect(settings.database_url) as conn:
-        conn.execute("UPDATE jobs SET state = 'done' WHERE state IN ('queued', 'running')")
+        conn.execute("UPDATE jobs SET state = 'done' WHERE state IN ('queued', 'running', 'retry_scheduled')")
 
 
 def paste(client, text=TEXT, *, unique=True) -> str:

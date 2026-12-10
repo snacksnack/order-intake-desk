@@ -27,7 +27,7 @@ Order API: `Authorization: Bearer <service token>`. Admin API: a separate admin 
 | `GET /v1/customers/{id}`, `/v1/products/{sku}`, `/v1/prices/{customer_id}`, `/v1/inventory?sku=` | Reference reads, with dataset and versions; prices and inventory also carry `as_of` |
 | `POST /v1/orders` + `Idempotency-Key` | Create an order |
 | `GET /v1/orders?dataset=&external_ref=` | Lookup by external reference |
-| `GET /v1/idempotency/{key}?dataset=` | The stored result for a key |
+| `GET /v1/idempotency/{key}?dataset=` | The stored result for a key (a sandbox convenience; Harbor does not call it) |
 | `POST /admin/reset` | Retire the dataset and seed a new one |
 | `POST /admin/faults`, `GET /admin/fault-events` | Fault injection and its ground truth (only if enabled) |
 | `POST /admin/facts` | Change a price or a stock level now (only if faults are enabled; logged as a fault event) |
@@ -105,6 +105,14 @@ Harbor sends the canonical JSON bytes of the stored command (sorted keys, no whi
 re-serialization, under the stored `Idempotency-Key`. The sandbox records the SHA-256 of every create request's raw
 body in `received_requests`. That table is simulator-only ground truth for tests: the order API never returns it,
 and Harbor's reconciliation (RC1-749) must use only the public contract (receipts and lookups).
+
+## Reconciliation (RC1-749, ADR 0021)
+
+Harbor reconciles an uncertain create with `GET /v1/orders?dataset=&external_ref=` first, then the same key and the
+same bytes. A lookup 200 is a receipt and is verified exactly like a create receipt. Only a 404 whose error code is
+`NOT_FOUND` means "not visible", and it never proves absence (lookups may lag a commit); any other answer proves
+nothing. The same-key retry replays the key's stored result, so it reconciles a commit the lookup cannot see yet.
+Lookup by key adds nothing to that and is not part of Harbor's adapter interface (PRD 12.1).
 
 ## Fault injection (12.2)
 

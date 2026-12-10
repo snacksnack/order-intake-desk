@@ -27,6 +27,8 @@ from harbor.reference import load_reference
 from harbor.revisions import RevisionRefused, revalidate, revise
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
+from harbor.submission_resume import SubmissionResumeRefused
+from harbor.submission_resume import resume as resume_submission
 from harbor.worker import ResumeRefused, resume
 
 Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
@@ -35,6 +37,7 @@ Resumer = Annotated[Principal, Depends(require(Capability.CASE_RESUME))]
 Revalidator = Annotated[Principal, Depends(require(Capability.CASE_REVALIDATE))]
 Corrector = Annotated[Principal, Depends(require(Capability.CASE_CORRECT))]
 Approver = Annotated[Principal, Depends(require(Capability.CASE_APPROVE))]
+SubmissionResumer = Annotated[Principal, Depends(require(Capability.SUBMISSION_RESUME))]
 
 
 class PastedOrder(BaseModel):
@@ -54,6 +57,11 @@ class ApproveRequest(BaseModel):
     revision: int              # the revision the approver reviewed
     report_id: int             # the validation report they saw
     payload_sha256: str        # the business payload hash from the preview
+    client_request_id: str     # 8-200 characters; reused only to retry this same request
+
+
+class ResumeSubmissionRequest(BaseModel):
+    reason: str                # why it is safe to continue (3-500 characters); kept with the resume record
     client_request_id: str     # 8-200 characters; reused only to retry this same request
 
 
@@ -102,6 +110,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(ApprovalRefused)
     async def approval_refused(request: Request, exc: ApprovalRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(SubmissionResumeRefused)
+    async def submission_resume_refused(request: Request, exc: SubmissionResumeRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
@@ -203,6 +216,14 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
                               confirmation=Confirmation(body.revision, body.report_id, body.payload_sha256,
                                                         body.client_request_id),
                               request_id=request.state.request_id, hook=app.state.hook)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/submissions/{intent_id}/resume")
+    def resume_held_submission(intent_id: uuid.UUID, body: ResumeSubmissionRequest, who: SubmissionResumer):
+        """Continue a held or exhausted submission's same intent (RC1-749): same job, key and bytes, a new budget
+        window, never before the destination's own wait. 201 resumed; 200 replay or already resumed."""
+        status, out = resume_submission(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
+                                        reason=body.reason, client_request_id=body.client_request_id)
         return JSONResponse(status_code=status, content=out)
 
     @app.get("/api/me")

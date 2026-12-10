@@ -21,7 +21,7 @@ def okta(**over) -> Settings:
     ("viewer", {C.CASE_READ}),
     ("reviewer", {C.CASE_READ, C.INTAKE_CREATE, C.CASE_RESUME, C.CASE_REVALIDATE, C.CASE_CORRECT}),
     ("approver", {C.CASE_READ, C.CASE_APPROVE, C.CASE_REVALIDATE}),
-    ("administrator", {C.CASE_READ, C.CASE_RESUME, C.ADMIN_OPERATE}),
+    ("administrator", {C.CASE_READ, C.CASE_RESUME, C.SUBMISSION_RESUME, C.ADMIN_OPERATE}),
 ])
 def test_role_capabilities(role, allowed):
     assert capabilities(frozenset({role})) == allowed

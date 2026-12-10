@@ -3,8 +3,8 @@ and the 748 half of AT-26, the bytes on the wire, every adapter class, pre-dispa
 outcomes.
 
 "No order" and "one order" are always read from the destination's own tables after the call settles, never from the
-application's status. Reconciliation (lookup, retry, backoff, reopening) is RC1-749's: these tests stop where 748
-stops and check that it stopped safely.
+application's status. RC1-749 changed what follows an uncertain answer (a retry is scheduled, a reclaim reconciles);
+the recovery itself is tested in test_submit_recovery.py.
 """
 
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
@@ -126,6 +126,17 @@ def run(settings, erp, hook=submit_worker._noop):
     with connect(settings.database_url) as conn:
         conn.autocommit = True
         return submit_worker.work_one(conn, erp, hook)
+
+
+def conflicts(settings, case_id) -> list[dict]:
+    with connect(settings.database_url) as conn:
+        return conn.execute("SELECT * FROM submission_conflicts WHERE case_id = %s ORDER BY id", (case_id,)).fetchall()
+
+
+def lookups(settings, case_id) -> list[dict]:
+    with connect(settings.database_url) as conn:
+        return conn.execute("SELECT l.* FROM submission_lookups l JOIN submission_intents i ON i.id = l.intent_id "
+                            "WHERE i.case_id = %s ORDER BY l.id", (case_id,)).fetchall()
 
 
 def expire_lease(settings, case_id):
@@ -252,16 +263,16 @@ def test_a_throttle_schedules_a_retry_without_calling_the_outcome_unknown(client
     [outcome] = s["outcomes"]
     assert outcome["classification"] == "THROTTLED" and float(outcome["retry_after"]) == 7
     assert destination(sandbox, intent["external_ref"])["orders"] == []
-    assert run(settings, erp) is None                                       # inert until RC1-749 retries it
+    assert run(settings, erp) is None                                       # not claimable before not_before
 
 
 def test_a_5xx_is_an_unknown_outcome_even_though_nothing_was_created(client, settings, sandbox, erp, http, case):
     intent = approve(client, settings, case, erp)
     fault(http, intent, "transient_5xx", status=503)
-    assert run(settings, erp).action == "outcome_unknown"
+    assert run(settings, erp).action == "retry_scheduled"
     s = state(settings, case)
-    assert (s["case"], s["intent"], s["job"]["hold_reason"]) == ("outcome_unknown", "outcome_unknown",
-                                                                 "OUTCOME_UNKNOWN")
+    assert (s["case"], s["intent"], s["job"]["state"], s["job"]["hold_reason"]) == (
+        "outcome_unknown", "outcome_unknown", "retry_scheduled", "OUTCOME_UNKNOWN")
     assert destination(sandbox, intent["external_ref"])["orders"] == []   # no order, yet nothing inferred from that
     assert s["proof"] is None
 
@@ -298,10 +309,10 @@ def test_a_dropped_response_after_commit_is_unknown_and_never_submitted(client, 
     intent = approve(client, settings, case, erp)
     fault(http, intent, "drop_response_after_commit", hold_seconds=4)
     result = run(settings, remote)
-    assert result.action == "outcome_unknown" and result.detail["detail"].startswith("timeout")
+    assert result.action == "retry_scheduled" and result.detail["detail"].startswith("timeout")
     s = state(settings, case)
     assert (s["case"], s["intent"]) == ("outcome_unknown", "outcome_unknown")
-    assert len(destination(sandbox, intent["external_ref"])["orders"]) == 1   # it did commit: 749 reconciles it
+    assert len(destination(sandbox, intent["external_ref"])["orders"]) == 1   # it did commit (AT-20 reconciles it)
 
 
 def test_an_order_under_another_key_holds_the_case_and_keeps_the_reservation(client, settings, sandbox, erp, case):
@@ -335,9 +346,9 @@ class Canned(ErpAdapter):
 @pytest.mark.parametrize(("status", "content", "action", "intent_status", "case_status"), [
     (400, b'{"error": {"code": "INVALID_REQUEST", "no_order_created": true}}', "held", "outcome_unknown",
      "submission_hold"),
-    (200, b'["not", "an", "object"]', "outcome_unknown", "outcome_unknown", "outcome_unknown"),
-    (200, b'{"rejected": true, "no_order_created": true}', "outcome_unknown", "outcome_unknown", "outcome_unknown"),
-    (422, b'{"rejected": true, "no_order_created": true, "no_stock_reserved": "yes"}', "outcome_unknown",
+    (200, b'["not", "an", "object"]', "retry_scheduled", "outcome_unknown", "outcome_unknown"),
+    (200, b'{"rejected": true, "no_order_created": true}', "retry_scheduled", "outcome_unknown", "outcome_unknown"),
+    (422, b'{"rejected": true, "no_order_created": true, "no_stock_reserved": "yes"}', "retry_scheduled",
      "outcome_unknown", "outcome_unknown"),
     (200, b'{"order_id": "SO-1", "lines": "garbage", "subtotal": "abc"}', "held", "outcome_unknown",
      "submission_hold"),
@@ -377,7 +388,7 @@ def test_a_command_that_no_longer_hashes_to_its_approval_is_never_sent(client, s
 def test_too_many_claims_before_any_attempt_hold_without_sending(client, settings, sandbox, erp, case):
     approve(client, settings, case, erp)
     with psycopg.connect(settings.database_url) as conn:
-        conn.execute("UPDATE jobs SET attempts = %s WHERE case_id = %s AND kind = 'submit'",
+        conn.execute("UPDATE jobs SET window_claims = %s WHERE case_id = %s AND kind = 'submit'",
                      (submit_worker.MAX_CLAIMS, case))
     assert run(settings, erp).detail["reason"] == "WORKER_LOST_BEFORE_DISPATCH"
     s = state(settings, case)
@@ -409,22 +420,27 @@ def test_at19_killed_after_claim_before_dispatch_then_a_fresh_worker_submits_onc
     assert truth["orders"][0]["payload"] == intent["command"]
 
 
-@pytest.mark.parametrize(("point", "received"), [("started", 0), ("sent", 1)])
-def test_killed_after_the_attempt_started_is_never_dispatched_again(client, settings, sandbox, erp, case, point,
-                                                                    received):
-    """An attempt row proves the dispatch was authorized, not that it happened: killed at `started` the destination
-    saw nothing; killed at `sent` it holds the order. Either way the reclaimed job sends nothing more."""
+@pytest.mark.parametrize(("point", "received_before", "posts", "confirmed_by"), [
+    ("started", 0, 1, "outcome"),   # nothing reached the destination: the lookup misses, the same key creates it
+    ("sent", 1, 0, "lookup"),       # AT-21: the destination committed: the lookup finds it, no second POST
+])
+def test_killed_after_the_attempt_started_is_reconciled_with_the_same_key(client, settings, sandbox, erp, case, point,
+                                                                          received_before, posts, confirmed_by):
+    """An attempt row proves the dispatch was authorized, not that it happened. The reclaimed job looks the order up
+    first and sends the same key and bytes only when it is not visible."""
     intent = approve(client, settings, case, erp)
     _kill(settings, sandbox, point)
     assert state(settings, case)["intent"] == "dispatching"
+    assert len(destination(sandbox, intent["external_ref"])["received"]) == received_before
     expire_lease(settings, case)
     result = run(settings, erp)
-    assert result.action == "outcome_unknown" and result.detail["reason"] == "WORKER_LOST_AFTER_DISPATCH"
+    assert result.action == "submitted" and result.detail["confirmed_by"].startswith(confirmed_by)
     s = state(settings, case)
-    assert (s["case"], s["intent"], s["job"]["state"]) == ("outcome_unknown", "outcome_unknown", "held")
-    assert len(s["attempts"]) == 1 and s["outcomes"] == [] and erp.sent == []
+    assert (s["case"], s["intent"], s["job"]["state"]) == ("submitted", "confirmed", "done")
+    assert len(erp.sent) == posts and {k for _, k in erp.sent} <= {intent["idempotency_key"]}
     truth = destination(sandbox, intent["external_ref"])
-    assert len(truth["received"]) == received and len(truth["orders"]) == received
+    assert len(truth["orders"]) == 1 and len(truth["received"]) == 1
+    assert {r["idempotency_key"] for r in truth["received"]} == {intent["idempotency_key"]}
 
 
 # --- the original worker returns late (AT-22's local half) ------------------------------------------------------------
@@ -444,29 +460,28 @@ def _late_worker(settings, erp, case_id, gate):
     return t, results
 
 
-def test_a_late_outcome_after_another_worker_held_the_job_is_kept_as_evidence_only(client, settings, sandbox, erp,
-                                                                                  case):
+def test_a_late_outcome_after_another_worker_confirmed_is_kept_and_agrees(client, settings, sandbox, erp, case):
     intent = approve(client, settings, case, erp)
     gate = threading.Event()
     t, results = _late_worker(settings, erp, case, gate)
     expire_lease(settings, case)
     second = Recorder("http://sandbox", API, client=TestClient(create_sandbox(sandbox)))
-    taken = run(settings, second)                      # the reclaim: holds, sends nothing
-    assert taken.detail["reason"] == "WORKER_LOST_AFTER_DISPATCH" and taken.detail["late_outcome"] is None
+    taken = run(settings, second)                      # the reclaim: the lookup finds the order, no POST
+    assert taken.action == "submitted" and taken.detail["confirmed_by"].startswith("lookup:")
     gate.set()
     t.join(30)
     assert results[0].action == "stale" and results[0].detail["classification"] == "CREATED"
 
     s = state(settings, case)
-    assert (s["case"], s["intent"], s["job"]["state"]) == ("outcome_unknown", "outcome_unknown", "held")
+    assert (s["case"], s["intent"], s["job"]["state"]) == ("submitted", "confirmed", "done")
     [outcome] = s["outcomes"]
-    assert outcome["classification"] == "CREATED" and outcome["applied"] is False
+    assert outcome["classification"] == "CREATED" and outcome["applied"] is False and outcome["verified"]
     assert outcome["fencing_token"] == s["attempts"][0]["fencing_token"] < s["job"]["attempts"] + 1
     assert second.sent == [] and len(destination(sandbox, intent["external_ref"])["received"]) == 1
-    assert "submitted" not in [e[1] for e in s["events"]]
+    assert conflicts(settings, case) == []             # the late receipt agrees with the lookup
 
 
-def test_a_reclaim_that_finds_a_late_outcome_already_recorded_does_not_dispatch_or_overwrite(client, settings,
+def test_a_reclaim_that_finds_a_late_outcome_already_recorded_decides_from_it(client, settings,
                                                                                             sandbox, erp, case):
     intent = approve(client, settings, case, erp)
     gate = threading.Event()
@@ -481,10 +496,12 @@ def test_a_reclaim_that_finds_a_late_outcome_already_recorded_does_not_dispatch_
         assert results[0].action == "stale"            # the late answer lands first, as evidence
         second = Recorder("http://sandbox", API, client=TestClient(create_sandbox(sandbox)))
         taken = submit_worker.process(conn, second, reclaimed)
-    assert taken.detail["reason"] == "WORKER_LOST_AFTER_DISPATCH" and taken.detail["late_outcome"] == "CREATED"
+    # The late receipt is evidence: verified against this intent's hash and dataset when recorded, it confirms.
     s = state(settings, case)
-    assert (s["case"], s["intent"]) == ("outcome_unknown", "outcome_unknown")
+    assert taken.action == "submitted" and taken.detail["confirmed_by"] == f"outcome:{s['attempts'][0]['id']}"
+    assert (s["case"], s["intent"]) == ("submitted", "confirmed")
     assert len(s["outcomes"]) == 1 and s["outcomes"][0]["applied"] is False and second.sent == []
+    assert lookups(settings, case) == []                # decided from persisted evidence: no lookup, no POST
     assert len(destination(sandbox, intent["external_ref"])["orders"]) == 1
 
 
@@ -496,7 +513,8 @@ def test_an_outcome_is_written_once_bound_to_its_attempt_and_token(client, setti
     s = state(settings, case)
     [attempt], [outcome] = s["attempts"], s["outcomes"]
     row = {k: outcome[k] for k in ("classification", "http_status", "replayed", "retry_after", "detail", "response",
-                                   "response_raw", "receipt_problems", "verified", "order_id")}
+                                   "response_raw", "receipt_problems", "verified", "order_id", "checked_sha256",
+                                   "checked_dataset", "retry_after_problem")}
     with connect(settings.database_url) as conn:
         assert submit_worker.record_outcome(conn, attempt["id"], attempt["fencing_token"], row, applied=False) is False
         with pytest.raises(RuntimeError, match="never overwritten"):
@@ -532,7 +550,8 @@ def test_a_submission_hold_is_frozen_keeps_its_po_and_has_no_extraction_resume(c
         open_ = conn.execute("SELECT count(*) FROM submission_intents WHERE case_id = %s AND status <> "
                              "'rejected_no_create'", (case,)).fetchone()[0]
         edges = conn.execute("SELECT to_status FROM case_transitions WHERE from_status = 'submission_hold'").fetchall()
-    assert open_ == 1 and edges == []          # the PO stays reserved; resuming is RC1-749/750
+    assert open_ == 1                          # the PO stays reserved
+    assert {e[0] for e in edges} == {"approved", "submitting", "outcome_unknown"}   # never back to extraction
     again = client.post(f"/api/cases/{case}/approve", json=body_from(preview(client, case)))
     assert again.status_code == 200 and again.json()["outcome"] == "already_approved"  # same approver, no new intent
 
@@ -601,29 +620,41 @@ def test_nul_characters_and_unparseable_bodies_are_stored_not_fatal(client, sett
 
 def test_a_deeply_nested_or_invalid_utf8_body_is_unknown_with_its_raw_text(client, settings, sandbox, erp, case):
     approve(client, settings, case, erp)
-    assert run(settings, Canned(201, b"[" * 100_000 + b"]" * 100_000)).action == "outcome_unknown"
+    assert run(settings, Canned(201, b"[" * 100_000 + b"]" * 100_000)).action == "retry_scheduled"
     row = outcome_of(settings, case)
     assert row["classification"] == "UNKNOWN" and row["response"] is None and len(row["response_raw"]) == 65_536
 
 
-@pytest.mark.parametrize(("value", "detail"), [
-    ("1e300", "Retry-After above 86400 s"),
-    ("86401", "Retry-After above 86400 s"),
-    ("Fri, 31 Dec 9999 23:59:59 GMT", "Retry-After above 86400 s"),
-    ("nan", "Retry-After unusable"),
+@pytest.mark.parametrize(("value", "detail", "problem"), [
+    ("1e300", "Retry-After above 86400 s", "TOO_LONG"),
+    ("86401", "Retry-After above 86400 s", "TOO_LONG"),
+    ("Fri, 31 Dec 9999 23:59:59 GMT", "Retry-After above 86400 s", "TOO_LONG"),
+    ("inf", "Retry-After above 86400 s", "TOO_LONG"),
+    ("nan", "Retry-After unusable", "UNUSABLE"),
 ])
-def test_an_unrepresentable_retry_after_keeps_the_throttle_with_no_schedule(client, settings, sandbox, erp, case,
-                                                                            value, detail):
+def test_an_unrepresentable_retry_after_never_reaches_interval_arithmetic(client, settings, sandbox, erp, case,
+                                                                          value, detail, problem):
+    """A wait longer than the window (or than the adapter accepts) exhausts the budget now and keeps a floor of the
+    destination's wait; an unusable value falls back to backoff."""
     approve(client, settings, case, erp)
     throttle = json.dumps({"error": {"code": "THROTTLED", "no_order_created": True}}).encode()
     result = run(settings, Canned(429, throttle, value))
-    assert result.action == "retry_scheduled" and result.detail["retry_after"] is None
     s = state(settings, case)
-    assert (s["case"], s["intent"]) == ("submitting", "dispatching")
-    assert (s["job"]["state"], s["job"]["hold_reason"], s["job"]["not_before"]) == ("retry_scheduled", "THROTTLED",
-                                                                                     None)
     row = outcome_of(settings, case)
     assert row["classification"] == "THROTTLED" and row["retry_after"] is None and row["detail"] == detail
+    assert row["retry_after_problem"] == problem
+    if problem == "TOO_LONG":
+        assert result.action == "exhausted" and result.detail["reason"] == "THROTTLE_EXCEEDS_WINDOW"
+        assert result.detail["remote_outcome"] == "not_created"
+        assert (s["case"], s["intent"], s["job"]["state"]) == ("submission_hold", "dispatching", "exhausted")
+        with psycopg.connect(settings.database_url) as conn:
+            floor = conn.execute("SELECT extract(epoch FROM remote_not_before - now()) FROM jobs WHERE id = %s",
+                                 (s["job"]["id"],)).fetchone()[0]
+        assert 86_000 < floor <= 86_400
+    else:
+        assert result.action == "retry_scheduled" and result.detail["retry_after"] is None
+        assert (s["case"], s["intent"], s["job"]["state"]) == ("submitting", "dispatching", "retry_scheduled")
+        assert s["job"]["not_before"] is not None
 
 
 def _planted_receipt(intent) -> bytes:
@@ -649,7 +680,7 @@ def _planted_rejection() -> bytes:
     ("retry-after", lambda i: Canned(429, json.dumps({"error": {"message": SECRET, "no_order_created": True}})
                                      .encode(), SECRET), "retry_scheduled"),
     ("unknown", lambda i: Canned(503, json.dumps({"error": {"code": f"X-{SECRET}", "message": SECRET}}).encode()),
-     "outcome_unknown"),
+     "retry_scheduled"),
 ])
 def test_values_the_destination_sent_never_reach_the_logs(client, settings, sandbox, erp, case, caplog, name, answer,
                                                           action):
@@ -719,7 +750,7 @@ CODE_SECRET = "CUSTOMER_SECRET_123456"     # code-shaped: uppercase, digits, und
      "held"),
     ("invalid", lambda: Canned(400, json.dumps({"error": {"code": CODE_SECRET, "no_order_created": True}}).encode()),
      "held"),
-    ("unknown", lambda: Canned(503, json.dumps({"error": {"code": CODE_SECRET}}).encode()), "outcome_unknown"),
+    ("unknown", lambda: Canned(503, json.dumps({"error": {"code": CODE_SECRET}}).encode()), "retry_scheduled"),
 ])
 def test_a_code_shaped_secret_never_reaches_logs_results_or_events(client, settings, sandbox, erp, case, caplog, name,
                                                                    answer, action):
