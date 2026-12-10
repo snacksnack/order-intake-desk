@@ -18,6 +18,7 @@ import pytest
 
 from harbor.approval import ApprovalRefused, approve
 from harbor.db import connect
+from harbor.hashing import sha256_json
 from harbor.identity import CLOSED, blockers, normalize_po
 from harbor.link_decisions import DecisionRefused, decide
 from harbor.rejection import RejectionRefused
@@ -400,6 +401,10 @@ def test_a_confirmed_collision_with_equal_content_ends_as_a_repeat(client, setti
     assert new["confirms_decision_id"] == out["decision"]["id"] and new["detail"]["same_po_ruling"] == \
         out["decision"]["id"]
     assert ident(settings, b)["role"] == "repeat" and view(client, a)["identity"]["blockers"] == []
+    # The recorded terms keep their extracted spelling and hash; the compared terms carry their own hash.
+    this, logical = new["detail"]["this"], new["detail"]["logical"]
+    assert this["terms_sha256"] == sha256_json(this["terms"]) != logical["terms_sha256"]
+    assert this["compared"]["terms_sha256"] == sha256_json(this["compared"]["terms"]) == logical["terms_sha256"]
 
 
 def test_a_confirmed_collision_with_changed_content_stays_open_and_blocking_until_its_own_decision(client, settings,

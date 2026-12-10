@@ -409,11 +409,14 @@ def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, a
         ruling = same_po_ruling(conn, case_id, owner["case_id"], parts["po_original"], owner["po_original"])
         if ruling is None:
             precedents = collision_precedents(conn, owner["scope"], owner["customer_id"], owner["po_normalized"])
+    compared = mine
     if respelled and ruling is not None:
         # The reviewer ruled these two spellings the same PO: the spelling is not a change of content. Every other
-        # term, the PO's state included, is compared as usual.
-        mine = {**mine, "terms": {**mine["terms"], "po": (mine["terms"]["po"][0], theirs["terms"]["po"][1])}}
-    cmp = compare(mine, theirs)
+        # term, the PO's state included, is compared as usual. The recorded terms stay as extracted; the terms
+        # actually compared are recorded beside them with their own hash.
+        terms = {**mine["terms"], "po": (mine["terms"]["po"][0], theirs["terms"]["po"][1])}
+        compared = {**mine, "terms": terms, "terms_sha256": sha256_json(terms)}
+    cmp = compare(compared, theirs)
     if respelled and ruling is None:
         kind = "po_collision"
     elif cmp["repeat"]:
@@ -429,7 +432,9 @@ def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, a
               **({"same_po_ruling": ruling, "po_compared_as": "ruled_same"} if respelled and ruling is not None
                  else {}),
               **({"precedents": precedents} if precedents else {}),
-              "this": {"terms_sha256": mine["terms_sha256"], "terms": mine["terms"], "wording": mine["wording"]},
+              "this": {"terms_sha256": mine["terms_sha256"], "terms": mine["terms"], "wording": mine["wording"],
+                       **({"compared": {"terms_sha256": compared["terms_sha256"], "terms": compared["terms"]}}
+                          if compared is not mine else {})},
               "logical": {"terms_sha256": theirs["terms_sha256"], "terms": theirs["terms"],
                           "wording": theirs["wording"]}}
     link_id = _link(conn, case_id=case_id, logical_case_id=owner["case_id"], kind=kind,

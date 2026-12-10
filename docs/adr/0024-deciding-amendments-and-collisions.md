@@ -1,6 +1,6 @@
 # 24. Deciding amendments, PO collisions and now-equal repeats
 
-Status: Proposed (RC1-761, 2026-12-10). Acceptance waits for implementation review.
+Status: Accepted (RC1-761, 2026-12-10, after implementation review of PR #32).
 
 ## Context
 PRD IN-07 ("potential normalization collisions require review"), section 5.4 (a changed PO is a possible amendment; a
@@ -80,7 +80,8 @@ nothing. The database binds each row to an apply decision, its amendment revisio
 - **Confirm** writes a decision, then a replacement link (`confirms_decision_id`) comparing the same pair and the same
   two revisions by content. The ruling binds this pair and these two PO strings (looked up by `same_po_ruling`):
   while it holds, the spelling difference is not a change of content (the PO term compares as ruled the same; its
-  state still counts), and later revisions of the pair are compared by content instead of flagged again. A repeat ends
+  state still counts; the link records the extracted terms and their hash unchanged, and the compared terms with
+  their own hash as `this.compared`), and later revisions of the pair are compared by content instead of flagged again. A repeat ends
   `linked_repeat` / `repeat`; changed content is a new open `possible_amendment` (or `external_amendment` if L is
   submitted) that blocks until its own decision.
 - **Reject** means "different POs". v1 cannot carry two orders whose POs normalize the same for one customer (the
