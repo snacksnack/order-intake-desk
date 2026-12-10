@@ -68,3 +68,13 @@ def client(settings, store):
 def count(settings, table: str) -> int:
     with psycopg.connect(settings.database_url) as conn:
         return conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+
+
+def seed_status(settings, case_id: str, status: str) -> None:
+    """Test-only: put a case in a state no code path reaches yet (RC1-748 and RC1-764 add those transitions). The
+    transition trigger is disabled inside this one transaction; other sessions never see it off, and application
+    code has no such bypass (ADR 0019)."""
+    with psycopg.connect(settings.database_url) as conn:
+        conn.execute("ALTER TABLE cases DISABLE TRIGGER cases_transition")
+        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (status, case_id))
+        conn.execute("ALTER TABLE cases ENABLE TRIGGER cases_transition")

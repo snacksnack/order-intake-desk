@@ -41,8 +41,9 @@ from harbor.extraction.prompt import PROMPT_VERSION
 from harbor.extraction.schema import SCHEMA_VERSION
 from harbor.hashing import sha256_bytes
 from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segment, parse_pdf, parse_text
-from harbor.revisions import create_first, reference
+from harbor.revisions import SERVICE_ACTOR, create_first, reference
 from harbor.settings import Settings
+from harbor.states import transition
 from harbor.storage import ObjectStore
 from harbor.validation import FactsSource
 
@@ -97,7 +98,8 @@ def claim(conn: psycopg.Connection) -> Claim | None:
             "RETURNING id, case_id, fencing_token, attempts", (LEASE_SECONDS,)).fetchone()
         if row is None:
             return None
-        conn.execute("UPDATE cases SET status = 'extracting' WHERE id = %s", (row["case_id"],))
+        transition(conn, row["case_id"], "extracting", actor=SERVICE_ACTOR, reason="extraction claimed",
+                   ref={"job_id": row["id"], "fencing_token": row["fencing_token"]})
     return Claim(row["id"], str(row["case_id"]), row["fencing_token"], row["attempts"])
 
 
@@ -114,10 +116,10 @@ def _hold_without_result(conn: psycopg.Connection, c: Claim, reason: str, case_s
         _fence(conn, c)
         conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
                      "WHERE id = %s", (job_state, reason, c.job_id))
-        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
+        transition(conn, c.case_id, case_status, actor=SERVICE_ACTOR, reason=reason, ref={"job_id": c.job_id})
 
 
-def resume(database_url: str, case_id: str) -> None:
+def resume(database_url: str, case_id: str, actor: str = SERVICE_ACTOR) -> None:
     """Requeue a technical hold. The same run continues against the same case budget."""
     with connect(database_url) as conn, conn.transaction():
         job = conn.execute("SELECT id, state, hold_reason, resumes FROM jobs WHERE case_id = %s AND kind = 'extract' "
@@ -131,7 +133,8 @@ def resume(database_url: str, case_id: str) -> None:
                                 f"This case was resumed {job['resumes']} times; it needs technical intervention.")
         conn.execute("UPDATE jobs SET state = 'queued', attempts = 0, resumes = resumes + 1, hold_reason = NULL, "
                      "lease_until = NULL, updated_at = now() WHERE id = %s", (job["id"],))
-        conn.execute("UPDATE cases SET status = 'received' WHERE id = %s", (case_id,))
+        transition(conn, case_id, "received", actor=actor, reason="technical hold resumed", ref={"job_id": job["id"]},
+                   expect_from=("technical_hold",))
 
 
 # --- parsed documents ----------------------------------------------------------------------------------------------
@@ -274,7 +277,8 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
              Jsonb(_exceptions(outcome)), outcome.values_checked)).fetchone()
         conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
                      "WHERE id = %s", (job_state, outcome.hold_reason, c.job_id))
-        conn.execute("UPDATE cases SET status = %s WHERE id = %s", (case_status, c.case_id))
+        transition(conn, c.case_id, case_status, actor=SERVICE_ACTOR, reason=outcome.hold_reason or outcome.status,
+                   ref={"job_id": c.job_id, "extraction_result_id": result["id"]})
         if outcome.status == "draft":
             # Revision 1 (RC1-743): the draft resolved against reference data, committed with the result. PDF and
             # pasted intake carry no sender address, so customer identity rests on the document itself. The case row

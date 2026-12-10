@@ -12,6 +12,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from harbor.api.auth import Principal, check_config, cross_site_refusal, require
 from harbor.api.oidc import TXN_COOKIE, TXN_SECONDS, oidc_router
 from harbor.api.policy import Capability
+from harbor.approval import ApprovalRefused, Confirmation, approve, preview
 from harbor.intake.service import (
     PDF_MEDIA_TYPE,
     TEXT_MEDIA_TYPE,
@@ -33,6 +34,7 @@ Reader = Annotated[Principal, Depends(require(Capability.CASE_READ))]
 Resumer = Annotated[Principal, Depends(require(Capability.CASE_RESUME))]
 Revalidator = Annotated[Principal, Depends(require(Capability.CASE_REVALIDATE))]
 Corrector = Annotated[Principal, Depends(require(Capability.CASE_CORRECT))]
+Approver = Annotated[Principal, Depends(require(Capability.CASE_APPROVE))]
 
 
 class PastedOrder(BaseModel):
@@ -46,6 +48,13 @@ class RevalidateRequest(BaseModel):
 class RevisionRequest(BaseModel):
     revision: int              # the revision the caller corrected; refused (409 with a diff) unless still current
     corrections: list[dict]    # typed corrections, checked by harbor.corrections (ADR 0018)
+
+
+class ApproveRequest(BaseModel):
+    revision: int              # the revision the approver reviewed
+    report_id: int             # the validation report they saw
+    payload_sha256: str        # the business payload hash from the preview
+    client_request_id: str     # 8-200 characters; reused only to retry this same request
 
 
 def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None,
@@ -90,6 +99,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         if exc.current is not None and "current_revision" not in error:
             error["current_revision"] = {"number": exc.current}
         return JSONResponse(status_code=exc.status, content={"error": error})
+
+    @app.exception_handler(ApprovalRefused)
+    async def approval_refused(request: Request, exc: ApprovalRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -146,7 +160,7 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         if get_case(settings.database_url, str(case_id), who.scope) is None:   # scope never changes after intake
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         try:
-            resume(settings.database_url, str(case_id))
+            resume(settings.database_url, str(case_id), actor=who.actor)
         except ResumeRefused as exc:
             raise HTTPException(exc.status, {"code": exc.code, "message": exc.message}) from exc
         case = get_case(settings.database_url, str(case_id), who.scope)
@@ -170,6 +184,26 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         out = revise(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
                      corrections=body.corrections)
         return JSONResponse(status_code=201, content={"revision": out})
+
+    @app.get("/api/cases/{case_id}/approval")
+    def approval_preview(case_id: uuid.UUID, who: Reader):
+        """What approving would commit (RC1-747, ADR 0019): readiness, the exact business payload and its hash, the
+        revision and report it comes from, evidence and warnings, and any existing approval. Advisory: approval
+        repeats every check under its locks."""
+        out = preview(settings.database_url, str(case_id), who.scope)
+        if out is None:
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
+        return out
+
+    @app.post("/api/cases/{case_id}/approve")
+    def approve_case(request: Request, case_id: uuid.UUID, body: ApproveRequest, who: Approver):
+        """Approve the exact revision (RC1-747): the approval, the immutable submission intent and its job commit
+        together. 201 new; 200 replay or the same revision already approved; 409/422 refusals write nothing."""
+        status, out = approve(settings.database_url, str(case_id), scope=who.scope, actor=who.actor,
+                              confirmation=Confirmation(body.revision, body.report_id, body.payload_sha256,
+                                                        body.client_request_id),
+                              request_id=request.state.request_id, hook=app.state.hook)
+        return JSONResponse(status_code=status, content=out)
 
     @app.get("/api/me")
     def me(who: Reader):

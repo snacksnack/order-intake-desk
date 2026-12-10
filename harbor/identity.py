@@ -44,6 +44,7 @@ from harbor.hashing import canonical_json, sha256_json
 from harbor.money import MoneyError, parse_amount, parse_decimal, parse_unit_price
 from harbor.reference import load_reference
 from harbor.resolution import quote_unit
+from harbor.states import transition
 from harbor.validation import money_text
 
 PO_NORM_VERSION = "po-norm-1"
@@ -444,7 +445,8 @@ def reconcile(conn: psycopg.Connection, case_id: str, revision: dict, actor: str
     role = "repeat" if kind == "repeat_content" else "linked"
     _write_identity(conn, case_id, case["scope"], parts, revision["id"], role, owner["case_id"])
     if role == "repeat":
-        conn.execute("UPDATE cases SET status = 'linked_repeat' WHERE id = %s", (case_id,))
+        transition(conn, case_id, "linked_repeat", actor=actor, reason="proven repeat of the logical case",
+                   ref={"logical_case_id": str(owner["case_id"])}, expect_from=("draft_ready",))
     if was_logical and old_key is not None and old_key != key:
         _promote(conn, old_key, actor)
     return Outcome(role, owner["case_id"], kind)
