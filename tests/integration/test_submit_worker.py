@@ -496,7 +496,7 @@ def test_an_outcome_is_written_once_bound_to_its_attempt_and_token(client, setti
     s = state(settings, case)
     [attempt], [outcome] = s["attempts"], s["outcomes"]
     row = {k: outcome[k] for k in ("classification", "http_status", "replayed", "retry_after", "detail", "response",
-                                   "receipt_problems", "verified", "order_id")}
+                                   "response_raw", "receipt_problems", "verified", "order_id")}
     with connect(settings.database_url) as conn:
         assert submit_worker.record_outcome(conn, attempt["id"], attempt["fencing_token"], row, applied=False) is False
         with pytest.raises(RuntimeError, match="never overwritten"):
@@ -543,3 +543,131 @@ def test_status_changes_still_go_only_through_the_transition_path(settings, clie
         conn.execute("UPDATE cases SET status = 'submitting' WHERE id = %s", (case,))
     with psycopg.connect(settings.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
         conn.execute("UPDATE submission_intents SET status = 'confirmed' WHERE case_id = %s", (case,))
+
+
+# --- hostile answers: recorded, held, and kept out of the logs (review of 225d000) ------------------------------------
+
+SECRET = "PLANTED-SECRET-7f3a9c"
+
+
+def receipt_for(intent) -> dict:
+    """A receipt that would verify against this intent, for a Canned destination to mutate."""
+    cmd = intent["command"]
+    return {"order_id": "SO-900001", "dataset": cmd["dataset"], "external_ref": cmd["external_ref"],
+            "customer_id": cmd["customer_id"], "payload_sha256": intent["command_sha256"].strip(), "accepted": cmd,
+            "committed_at": "2026-12-09T12:00:00+00:00", "currency": cmd["currency"], "subtotal": cmd["subtotal"],
+            "lines": [{"line_no": n, **{k: ln[k] for k in ("line_ref", "sku", "unit", "quantity", "base_quantity",
+                                                           "price_unit", "unit_price", "amount")}}
+                      for n, ln in enumerate(cmd["lines"], 1)]}
+
+
+def outcome_of(settings, case_id) -> dict:
+    [row] = state(settings, case_id)["outcomes"]
+    return row
+
+
+def test_a_canned_receipt_that_matches_is_submitted(client, settings, sandbox, erp, case):
+    """Control for the hostile cases below: the same Canned path confirms a faithful receipt."""
+    intent = approve(client, settings, case, erp)
+    assert run(settings, Canned(201, json.dumps(receipt_for(intent)).encode())).action == "submitted"
+
+
+@pytest.mark.parametrize("token", ["1e400", "-1e400", "NaN", "Infinity"])
+def test_a_non_finite_number_in_a_receipt_is_recorded_and_the_case_held(client, settings, sandbox, erp, case, token):
+    intent = approve(client, settings, case, erp)
+    text = json.dumps(receipt_for(intent))
+    marker = f'"subtotal": "{intent["command"]["subtotal"]}"'
+    assert text.count(marker) == 2                                   # the receipt's and the accepted payload's
+    text = text.replace(marker, f'"subtotal": {token}')
+    result = run(settings, Canned(201, text.encode()))
+    assert result.action == "held" and result.detail["reason"] == "RECEIPT_MISMATCH"
+    s = state(settings, case)
+    assert (s["case"], s["intent"], s["job"]["state"]) == ("submission_hold", "outcome_unknown", "held")
+    row = outcome_of(settings, case)
+    assert row["classification"] == "CREATED" and row["applied"] and not row["verified"]
+    assert token in row["response_raw"] and "non-finite" in row["detail"]
+    assert row["response"]["accepted"]["subtotal"] == "<non-finite number>"
+    assert any("subtotal" in p for p in row["receipt_problems"])
+
+
+def test_nul_characters_and_unparseable_bodies_are_stored_not_fatal(client, settings, sandbox, erp, case):
+    intent = approve(client, settings, case, erp)
+    body = receipt_for(intent)
+    body["customer_id"] = "CUS\u00001001"
+    assert run(settings, Canned(201, json.dumps(body).encode())).detail["reason"] == "RECEIPT_MISMATCH"
+    row = outcome_of(settings, case)
+    assert row["response"]["customer_id"] == "CUS�1001" and "\\u0000" in row["response_raw"]
+
+
+def test_a_deeply_nested_or_invalid_utf8_body_is_unknown_with_its_raw_text(client, settings, sandbox, erp, case):
+    approve(client, settings, case, erp)
+    assert run(settings, Canned(201, b"[" * 100_000 + b"]" * 100_000)).action == "outcome_unknown"
+    row = outcome_of(settings, case)
+    assert row["classification"] == "UNKNOWN" and row["response"] is None and len(row["response_raw"]) == 65_536
+
+
+@pytest.mark.parametrize(("value", "detail"), [
+    ("1e300", "Retry-After above 86400 s"),
+    ("86401", "Retry-After above 86400 s"),
+    ("Fri, 31 Dec 9999 23:59:59 GMT", "Retry-After above 86400 s"),
+    ("nan", "Retry-After unusable"),
+])
+def test_an_unrepresentable_retry_after_keeps_the_throttle_with_no_schedule(client, settings, sandbox, erp, case,
+                                                                            value, detail):
+    approve(client, settings, case, erp)
+    throttle = json.dumps({"error": {"code": "THROTTLED", "no_order_created": True}}).encode()
+    result = run(settings, Canned(429, throttle, value))
+    assert result.action == "retry_scheduled" and result.detail["retry_after"] is None
+    s = state(settings, case)
+    assert (s["case"], s["intent"]) == ("submitting", "dispatching")
+    assert (s["job"]["state"], s["job"]["hold_reason"], s["job"]["not_before"]) == ("retry_scheduled", "THROTTLED",
+                                                                                     None)
+    row = outcome_of(settings, case)
+    assert row["classification"] == "THROTTLED" and row["retry_after"] is None and row["detail"] == detail
+
+
+def _planted_receipt(intent) -> bytes:
+    body = receipt_for(intent)
+    body["customer_id"] = f"CUS-{SECRET}"
+    body["committed_at"] = SECRET
+    body["lines"][0]["sku"] = SECRET
+    body["lines"].append({"line_no": 99, "line_ref": SECRET, "sku": SECRET})
+    return json.dumps(body).encode()
+
+
+def _planted_rejection() -> bytes:
+    return json.dumps({"rejected": True, "no_order_created": True, "no_stock_reserved": True, "reasons": [
+        {"code": SECRET, "field": SECRET, "expected": SECRET, "received": SECRET},
+        {"code": "PRICE_CHANGED", "field": "lines[L1].unit_price", "expected": SECRET, "received": "9.60"}]}).encode()
+
+
+@pytest.mark.parametrize(("name", "answer", "action"), [
+    ("receipt mismatch", lambda i: Canned(201, _planted_receipt(i)), "held"),
+    ("rejection", lambda i: Canned(422, _planted_rejection()), "rejected"),
+    ("conflict code", lambda i: Canned(409, json.dumps({"error": {"code": SECRET.lower(), "message": SECRET,
+                                                                  "no_order_created": True}}).encode()), "held"),
+    ("retry-after", lambda i: Canned(429, json.dumps({"error": {"message": SECRET, "no_order_created": True}})
+                                     .encode(), SECRET), "retry_scheduled"),
+    ("unknown", lambda i: Canned(503, json.dumps({"error": {"code": f"X-{SECRET}", "message": SECRET}}).encode()),
+     "outcome_unknown"),
+])
+def test_values_the_destination_sent_never_reach_the_logs(client, settings, sandbox, erp, case, caplog, name, answer,
+                                                          action):
+    intent = approve(client, settings, case, erp)
+    caplog.set_level("DEBUG")
+    result = run(settings, answer(intent))
+    assert result.action == action
+    assert SECRET not in caplog.text and SECRET.lower() not in caplog.text
+    assert SECRET not in json.dumps(result.detail)
+    s = state(settings, case)
+    assert SECRET not in json.dumps([e for e in s["events"]], default=str)            # case events: codes only
+    assert SECRET not in (s["job"]["hold_reason"] or "")
+    row = outcome_of(settings, case)
+    assert SECRET in json.dumps(row["response"]) + (row["response_raw"] or "")      # the evidence is kept, protected
+    if name == "receipt mismatch":
+        assert any("ALERT receipt mismatch" in r.message for r in caplog.records)
+        assert SECRET in json.dumps(row["receipt_problems"])
+        assert "LINE_UNEXPECTED" in result.detail["codes"] and "MISMATCH:customer_id" in result.detail["codes"]
+    if name == "rejection":
+        assert result.detail["reasons"] == ["UNRECOGNIZED", "PRICE_CHANGED"]
+        assert SECRET in json.dumps(s["proof"])

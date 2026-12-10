@@ -16,6 +16,7 @@ It refuses a destination that does not declare the capabilities this design reli
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -38,7 +39,8 @@ class CreateOutcome:
     body: dict | None
     replayed: bool = False
     retry_after: float | None = None
-    detail: str | None = None
+    detail: str | None = None     # a stable description: never contains values the destination sent
+    raw: str | None = None        # the response text, kept when `body` is not a faithful copy of it (or is None)
 
 
 @dataclass
@@ -51,7 +53,14 @@ class LookupOutcome:
 
 @dataclass
 class ReceiptCheck:
+    """`problems` are full messages with the received values: evidence for the protected outcome record. `codes` are
+    stable, value-free codes (one per problem) safe for logs and case events."""
     problems: list[str] = field(default_factory=list)
+    codes: list[str] = field(default_factory=list)
+
+    def add(self, code: str, message: str) -> None:
+        self.codes.append(code)
+        self.problems.append(message)
 
     @property
     def ok(self) -> bool:
@@ -133,40 +142,109 @@ class ErpAdapter:
         return LookupOutcome(True, r.json())
 
 
+MAX_RETRY_AFTER_SECONDS = 86_400.0   # a longer wait is not a schedule; it is recorded and left for a person
+MAX_RAW_CHARS = 65_536
+_CODE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+_ORDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
+_NOT_A_NUMBER = "<non-finite number>"
+
+
+def stable_code(value) -> str | None:
+    """A destination-supplied code, only if it looks like a code. Anything else is not repeated anywhere."""
+    return value if isinstance(value, str) and _CODE.match(value) else None
+
+
+def _raw(content: bytes) -> str:
+    """The response as storable text: bounded, invalid UTF-8 replaced, NUL replaced (Postgres text has no NUL)."""
+    return content[:MAX_RAW_CHARS * 4].decode("utf-8", errors="replace").replace("\x00", "\ufffd")[:MAX_RAW_CHARS]
+
+
+def _scrub(obj):
+    """NUL in any string (Postgres jsonb refuses \\u0000) becomes U+FFFD. Returns (object, changed)."""
+    if isinstance(obj, str):
+        return (obj.replace("\x00", "\ufffd"), True) if "\x00" in obj else (obj, False)
+    if isinstance(obj, list):
+        pairs = [_scrub(v) for v in obj]
+        return [v for v, _ in pairs], any(c for _, c in pairs)
+    if isinstance(obj, dict):
+        out, changed = {}, False
+        for k, v in obj.items():
+            (k2, ck), (v2, cv) = _scrub(k), _scrub(v)
+            out[k2], changed = v2, changed or ck or cv
+        return out, changed
+    return obj, False
+
+
+def parse_response(content: bytes):
+    """JSON that can be stored and hashed: a non-finite number (1e400, NaN, Infinity) becomes a marker string and NUL
+    characters are replaced. Returns (object, lossy). Raises ValueError for anything that is not JSON."""
+    lossy = False
+
+    def not_a_number(_text):
+        nonlocal lossy
+        lossy = True
+        return _NOT_A_NUMBER
+
+    def number(text):
+        value = float(text)
+        return value if math.isfinite(value) else not_a_number(text)
+
+    try:
+        obj = json.loads(content, parse_float=number, parse_constant=not_a_number)
+        obj, changed = _scrub(obj)
+    except (UnicodeDecodeError, RecursionError) as exc:
+        raise ValueError(type(exc).__name__) from None
+    return obj, lossy or changed
+
+
 def _no_create(obj: dict) -> bool:
     """All three explicit guarantees, as JSON true (not merely truthy)."""
     return all(obj.get(k) is True for k in ("rejected", "no_order_created", "no_stock_reserved"))
 
 
 def _retry_after(raw: str | None) -> tuple[float | None, str | None]:
-    """Retry-After as seconds (delta-seconds or an HTTP date). An unusable value is reported, not trusted."""
+    """Retry-After as seconds (delta-seconds or an HTTP date), at most MAX_RETRY_AFTER_SECONDS. An unusable value is
+    reported (without repeating it), not trusted."""
     if raw is None:
-        return None, "no Retry-After"
+        return None, "Retry-After absent"
     text = raw.strip()
     try:
         seconds = float(text)
     except ValueError:
         try:
             when = parsedate_to_datetime(text)
-        except (TypeError, ValueError, IndexError):
-            return None, f"invalid Retry-After {raw[:40]!r}"
+        except (TypeError, ValueError, IndexError, OverflowError):
+            return None, "Retry-After unusable"
         if when.tzinfo is None:
-            return None, f"invalid Retry-After {raw[:40]!r}"
-        seconds = (when - datetime.now(UTC)).total_seconds()
-        return max(seconds, 0.0), None
+            return None, "Retry-After unusable"
+        seconds = max((when - datetime.now(UTC)).total_seconds(), 0.0)
     if not math.isfinite(seconds) or seconds < 0:
-        return None, f"invalid Retry-After {raw[:40]!r}"
+        return None, "Retry-After unusable"
+    if seconds > MAX_RETRY_AFTER_SECONDS:
+        return None, f"Retry-After above {MAX_RETRY_AFTER_SECONDS:.0f} s"
     return seconds, None
 
 
 def classify(status: int, content: bytes, retry_after: str | None = None) -> CreateOutcome:
-    """Classify a create response by what it proves (contract v1.2). Pure, so every shape can be tested directly."""
+    """Classify a create response by what it proves (contract v1.2). Pure, so every shape can be tested directly.
+    `detail` never repeats a value the destination sent; `raw` keeps the response text whenever `body` is absent or
+    not a faithful copy, for the protected outcome record."""
     try:
-        body = json.loads(content)
-    except (ValueError, UnicodeDecodeError):
-        return CreateOutcome("UNKNOWN", status, None, detail="response is not JSON")
+        body, lossy = parse_response(content)
+    except ValueError:
+        return CreateOutcome("UNKNOWN", status, None, detail="response is not JSON", raw=_raw(content))
     if not isinstance(body, dict):
-        return CreateOutcome("UNKNOWN", status, None, detail=f"response is JSON {type(body).__name__}, not an object")
+        return CreateOutcome("UNKNOWN", status, None, detail=f"response is JSON {type(body).__name__}, not an object",
+                             raw=_raw(content))
+    out = _classify(status, body, retry_after)
+    if lossy:
+        out.raw = _raw(content)
+        note = "response had non-finite numbers or NUL characters (raw kept)"
+        out.detail = f"{out.detail}; {note}" if out.detail else note
+    return out
+
+
+def _classify(status: int, body: dict, retry_after: str | None) -> CreateOutcome:
     error = body.get("error") if isinstance(body.get("error"), dict) else {}
     replayed = body.get("replayed") is True
     if status in (200, 201):
@@ -175,23 +253,26 @@ def classify(status: int, content: bytes, retry_after: str | None = None) -> Cre
                 return CreateOutcome("REJECTED", status, body, replayed=replayed)
             return CreateOutcome("UNKNOWN", status, body, replayed=replayed,
                                  detail="rejection without all three no-create guarantees")
-        if isinstance(body.get("order_id"), str) and body["order_id"]:
+        order_id = body.get("order_id")
+        if isinstance(order_id, str) and _ORDER_ID.match(order_id):
             return CreateOutcome("CREATED", status, body, replayed=replayed)
+        if order_id not in (None, ""):
+            return CreateOutcome("UNKNOWN", status, body, detail="success with a malformed order id")
         return CreateOutcome("UNKNOWN", status, body, detail="success without an order id")
     if status == 422:
         if _no_create(body):
             return CreateOutcome("REJECTED", status, body, replayed=replayed)
         return CreateOutcome("UNKNOWN", status, body, detail="422 without all three no-create guarantees")
-    code = error.get("code") if isinstance(error.get("code"), str) else None
+    code = stable_code(error.get("code"))
     if status in (400, 409, 429) and error.get("no_order_created") is not True:
         return CreateOutcome("UNKNOWN", status, body, detail=f"HTTP {status} without a no-create guarantee")
     if status == 409:
-        return CreateOutcome("CONFLICT", status, body, detail=code)
+        return CreateOutcome("CONFLICT", status, body, detail=code or "UNRECOGNIZED")
     if status == 429:
         seconds, problem = _retry_after(retry_after)
         return CreateOutcome("THROTTLED", status, body, retry_after=seconds, detail=problem)
     if status == 400:
-        return CreateOutcome("INVALID", status, body, detail=code)
+        return CreateOutcome("INVALID", status, body, detail=code or "UNRECOGNIZED")
     return CreateOutcome("UNKNOWN", status, body, detail=code or f"HTTP {status}")
 
 
@@ -205,75 +286,89 @@ def _decimal(value) -> Decimal | None:
     return d if d.is_finite() else None
 
 
+def _hash_or_none(obj) -> str | None:
+    try:
+        return payload_sha256(obj)
+    except (ValueError, TypeError, RecursionError):
+        return None
+
+
 def verify_receipt(command: dict, receipt, *, expected_sha256: str | None = None,
                    expected_dataset: str | None = None) -> ReceiptCheck:
     """SU-05: a receipt counts only if it proves the destination holds exactly the approved order.
 
     It is compared with the stored command and the stored command hash (`expected_sha256`; recomputed from `command`
     only when none is given) and the intent's dataset. Every field is checked whatever the claimed hash says, and a
-    malformed receipt yields problems, never an exception. An empty problem list is the only success."""
+    malformed receipt yields problems, never an exception. An empty problem list is the only success. Each problem has
+    a value-free code (`codes`) built only from field names and the approved line references."""
     check = ReceiptCheck()
-    p = check.problems
+    add = check.add
     want_sha = expected_sha256 or payload_sha256(command)
     want_dataset = expected_dataset or command.get("dataset")
     if payload_sha256(command) != want_sha:
-        p.append("the stored command does not hash to the stored command hash")
+        add("COMMAND_HASH_MISMATCH", "the stored command does not hash to the stored command hash")
     if not isinstance(receipt, dict):
-        p.append(f"receipt is {type(receipt).__name__}, not an object")
+        add("RECEIPT_NOT_OBJECT", f"receipt is {type(receipt).__name__}, not an object")
         return check
     for name in ("order_id", "dataset", "external_ref", "customer_id", "payload_sha256", "committed_at", "currency",
                  "subtotal"):
         if not isinstance(receipt.get(name), str) or not receipt[name]:
-            p.append(f"receipt missing {name}")
+            add(f"MISSING:{name}", f"receipt missing {name}")
     if isinstance(receipt.get("committed_at"), str) and receipt["committed_at"]:
         try:
             datetime.fromisoformat(receipt["committed_at"])
         except ValueError:
-            p.append(f"committed_at {receipt['committed_at'][:40]!r} is not a timestamp")
+            add("MALFORMED:committed_at", f"committed_at {receipt['committed_at'][:40]!r} is not a timestamp")
     if receipt.get("payload_sha256") is not None and receipt.get("payload_sha256") != want_sha:
-        p.append("payload hash differs from the approved command hash")
+        add("MISMATCH:payload_sha256", "payload hash differs from the approved command hash")
     accepted = receipt.get("accepted")
     if not isinstance(accepted, dict):
-        p.append("receipt missing the accepted payload")
+        add("MISSING:accepted", "receipt missing the accepted payload")
     else:
-        if payload_sha256(accepted) != want_sha:
-            p.append("accepted payload does not hash to the approved command hash")
+        if _hash_or_none(accepted) != want_sha:
+            add("MISMATCH:accepted_sha256", "accepted payload does not hash to the approved command hash")
         if accepted != command:
-            p.append("accepted payload differs from the approved command")
+            add("MISMATCH:accepted", "accepted payload differs from the approved command")
     if receipt.get("dataset") is not None and receipt.get("dataset") != want_dataset:
-        p.append(f"dataset: receipt {receipt.get('dataset')!r} != approved {want_dataset!r}")
+        add("MISMATCH:dataset", f"dataset: receipt {receipt.get('dataset')!r} != approved {want_dataset!r}")
     for name in ("external_ref", "customer_id", "currency"):
         if receipt.get(name) is not None and receipt.get(name) != command.get(name):
-            p.append(f"{name}: receipt {receipt.get(name)!r} != approved {command.get(name)!r}")
+            add(f"MISMATCH:{name}", f"{name}: receipt {receipt.get(name)!r} != approved {command.get(name)!r}")
     if receipt.get("subtotal") is not None:
         got = _decimal(receipt.get("subtotal"))
         if got is None or got != _decimal(command.get("subtotal")):
-            p.append(f"subtotal: receipt {receipt.get('subtotal')!r} != approved {command.get('subtotal')!r}")
+            add("MISMATCH:subtotal",
+                f"subtotal: receipt {receipt.get('subtotal')!r} != approved {command.get('subtotal')!r}")
 
     lines = receipt.get("lines")
     if not isinstance(lines, list) or not lines:
-        p.append("receipt missing lines")
+        add("MISSING:lines", "receipt missing lines")
         lines = []
+    approved_refs = {line["line_ref"] for line in command.get("lines") or []}
     mapped: dict[str, dict] = {}
     for n, line in enumerate(lines, 1):
         if not isinstance(line, dict) or not isinstance(line.get("line_ref"), str):
-            p.append(f"receipt line {n} is malformed")
+            add("LINE_MALFORMED", f"receipt line {n} is malformed")
             continue
-        if line["line_ref"] in mapped:
-            p.append(f"line {line['line_ref']} mapped twice")
-        mapped[line["line_ref"]] = line
+        ref = line["line_ref"]
+        if ref in mapped:
+            add(f"LINE_DUPLICATE:{ref}" if ref in approved_refs else "LINE_DUPLICATE", f"line {ref!r} mapped twice")
+        mapped[ref] = line
     for line in command.get("lines") or []:
         ref = line["line_ref"]
         got = mapped.pop(ref, None)
         if got is None:
-            p.append(f"line {ref} missing from receipt")
+            add(f"LINE_MISSING:{ref}", f"line {ref} missing from receipt")
             continue
         for name in ("sku", "unit", "base_quantity", "price_unit"):
             if got.get(name) != line[name] or isinstance(got.get(name), bool):
-                p.append(f"line {ref} {name}: receipt {got.get(name)!r} != approved {line[name]!r}")
+                add(f"LINE_MISMATCH:{ref}.{name}",
+                    f"line {ref} {name}: receipt {got.get(name)!r} != approved {line[name]!r}")
         for name in ("quantity", "unit_price", "amount"):
             value = _decimal(got.get(name))
             if value is None or value != _decimal(line[name]):
-                p.append(f"line {ref} {name}: receipt {got.get(name)!r} != approved {line[name]!r}")
-    p.extend(f"receipt has unexpected line {ref}" for ref in mapped)
+                add(f"LINE_MISMATCH:{ref}.{name}",
+                    f"line {ref} {name}: receipt {got.get(name)!r} != approved {line[name]!r}")
+    for ref in mapped:
+        add("LINE_UNEXPECTED", f"receipt has unexpected line {ref!r}")
     return check

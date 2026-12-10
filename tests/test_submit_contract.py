@@ -86,7 +86,7 @@ def test_a_rejection_needs_all_three_guarantees_fresh_or_replayed(status, missin
     (201, b"\xff\xfe", "not JSON"),
     (201, b'["SO-1"]', "not an object"),
     (201, b"null", "not an object"),
-    (201, b'{"order_id": 17}', "without an order id"),
+    (201, b'{"order_id": 17}', "malformed order id"),
     (201, b'{"order_id": ""}', "without an order id"),
     (409, b'{"error": "conflict"}', "without a no-create guarantee"),
     (429, b'{"error": {"code": "THROTTLED"}}', "without a no-create guarantee"),
@@ -192,3 +192,60 @@ def test_the_worker_refuses_to_start_without_erp_config(monkeypatch):
         lambda cls: Settings("postgresql://x", "b", "us-east-1", None, "dev-local")))
     with pytest.raises(SystemExit, match="HARBOR_ERP_URL, HARBOR_ERP_TOKEN"):
         worker.main()
+
+
+# --- hostile shapes (review of 225d000) ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("token", ["1e400", "-1e400", "NaN", "Infinity", "-Infinity"])
+def test_a_non_finite_number_never_reaches_hashing(token):
+    text = json.dumps(receipt()).replace('"subtotal": "28.80"', f'"subtotal": {token}')
+    out = classify(201, text.encode())
+    assert out.kind == "CREATED" and out.raw == text and "non-finite" in out.detail
+    assert out.body["subtotal"] == out.body["accepted"]["subtotal"] == "<non-finite number>"
+    problems = check(out.body)                       # no exception: the hash of `accepted` is just a mismatch
+    assert any("accepted payload" in p for p in problems) and any("subtotal" in p for p in problems)
+
+
+def test_verify_receipt_survives_an_unhashable_accepted_payload():
+    assert "MISMATCH:accepted_sha256" in verify_receipt(COMMAND, receipt(accepted={"x": float("inf")}),
+                                                        expected_sha256=SHA, expected_dataset="ds-1").codes
+
+
+@pytest.mark.parametrize(("content", "detail"), [
+    (b"[" * 100_000 + b"]" * 100_000, "not JSON"),
+    (b'{"order_id": "SO-1", "n": ' + b"9" * 5000 + b"}", "not JSON"),     # beyond Python's int-from-text limit
+    (b'{"order_id": "SO 1; DROP"}', "malformed order id"),
+    (b'{"order_id": "' + b"S" * 101 + b'"}', "malformed order id"),
+])
+def test_unrepresentable_or_suspicious_bodies_are_unknown_with_raw_kept_when_unparsed(content, detail):
+    out = classify(201, content)
+    assert out.kind == "UNKNOWN" and detail in out.detail
+    if out.body is None:
+        assert out.raw is not None and len(out.raw) <= 65_536
+
+
+def test_nul_is_replaced_so_the_body_can_be_stored():
+    out = classify(201, json.dumps({**receipt(), "customer_id": "CUS\u00001001"}).encode())
+    assert out.body["customer_id"] == "CUS�1001" and "\x00" not in out.raw and out.kind == "CREATED"
+
+
+@pytest.mark.parametrize("value", ["1e300", "86401", "Fri, 31 Dec 9999 23:59:59 GMT", "1" * 400])
+def test_a_retry_after_beyond_the_bound_is_throttled_with_no_schedule(value):
+    out = classify(429, THROTTLE, value)
+    assert (out.kind, out.retry_after) == ("THROTTLED", None) and value not in out.detail
+
+
+def test_details_and_codes_never_repeat_destination_values():
+    secret = "PLANTED-SECRET-1"
+    for status, body, header in [(409, {"error": {"code": secret.lower(), "no_order_created": True}}, None),
+                                 (400, {"error": {"code": secret, "no_order_created": True}}, None),
+                                 (503, {"error": {"code": f"x {secret}"}}, None),
+                                 (429, {"error": {"no_order_created": True}}, secret)]:
+        out = classify(status, j(body), header)
+        assert secret not in (out.detail or "") and secret.lower() not in (out.detail or "")
+    r = receipt(customer_id=secret, committed_at=secret)
+    r["lines"].append({"line_ref": secret})
+    r["lines"][0]["sku"] = secret
+    result = verify_receipt(COMMAND, r, expected_sha256=SHA, expected_dataset="ds-1")
+    assert secret in " ".join(result.problems) and secret not in " ".join(result.codes)
+    assert len(result.codes) == len(result.problems)

@@ -80,8 +80,9 @@ CURRENCY_UNSUPPORTED, INJECTED_REJECTION.
 
 A rejection counts only with all three guarantees present as JSON `true`, fresh or replayed; anything less is UNKNOWN
 (v1.2). A 400, 409 or 429 without `error.no_order_created: true` is UNKNOWN too, and so is any body that is not a JSON
-object. An unusable `Retry-After` (absent, negative, not a number or HTTP date) leaves the class THROTTLED with no wait
-time and the reason recorded (`harbor.erp.classify`).
+object. An unusable `Retry-After` (absent, negative, not a number or HTTP date, or longer than 86,400 s) leaves the
+class THROTTLED with no wait time and the reason recorded (`harbor.erp.classify`). Non-finite numbers and NUL
+characters in a response are replaced before it is hashed or stored, and the raw text is kept with the outcome.
 
 A rejection is the key's final result: the same key replays it. A corrected order is sent under a new key with the
 same external reference (SU-07).

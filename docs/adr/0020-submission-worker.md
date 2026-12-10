@@ -47,6 +47,25 @@ To prove byte equality at the destination, the sandbox (contract v1.2) logs the 
 raw body in `received_requests`. That is simulator-only ground truth for tests; the order API never returns it, and
 production reconciliation (RC1-749) must rely on the public contract.
 
+### 2a. Hostile answers are evidence, never a crash, never a log line
+Found in review of 225d000 (three fixes before merge):
+- **Parsing.** `harbor.erp.parse_response` turns a non-finite number (`1e400`, `NaN`, `Infinity`) into the marker
+  string `<non-finite number>` and replaces NUL with U+FFFD, so the body can always be hashed and stored as `jsonb`.
+  Before, `1e400` parsed to infinity and hashing the accepted payload raised `ValueError`, killing the worker before
+  the outcome was recorded. Anything that is not JSON (including nesting deep enough to exhaust the parser, or an
+  integer beyond Python's digit limit) is UNKNOWN. Whenever the stored body is absent or not a faithful copy, the
+  outcome row keeps the bounded raw text (`response_raw`, at most 65,536 characters). `verify_receipt` treats an
+  unhashable `accepted` payload as a mismatch, not an exception. A success whose `order_id` is not a plain
+  identifier is UNKNOWN.
+- **Retry-After bound.** A wait above 86,400 s (1 day), like any unusable value, is THROTTLED with no scheduled
+  time and the reason recorded. Before, `1e300` reached Postgres interval arithmetic, failed, and rolled back the
+  outcome transaction.
+- **Logs.** Case events, job hold reasons, results and log lines carry identifiers, classifications and stable
+  codes only: receipt problems have value-free codes (`MISMATCH:subtotal`, `LINE_MISMATCH:L1.amount`, built from
+  field names and the approved line references), destination error and reason codes are repeated only if they
+  look like codes (`^[A-Z][A-Z0-9_]{0,63}$`, else `UNRECOGNIZED`), and `detail` never quotes a received value. The
+  received values stay in the outcome row (and a rejection's proof on the intent).
+
 ### 3. Outcome mapping
 
 | Adapter class | Intent | Case | Job |
@@ -131,6 +150,11 @@ All on local Postgres and the sandbox; CI runs the same tests.
     and nothing is sent again; after the answer, one order and nothing sent again.
   - Late outcomes: the original worker returning after a takeover, in both orders of arrival, leaves its answer as
     evidence only.
+  - Hostile answers through the worker: `1e400`, `-1e400`, `NaN`, `Infinity` in a receipt are recorded (raw text
+    kept) and the case held `RECEIPT_MISMATCH`; NUL characters and an unparseable body are stored; a Retry-After of
+    `1e300`, `86401`, year 9999 or `nan` keeps the throttle with no schedule. A planted secret in a receipt, a
+    rejection, a conflict code, a Retry-After header and a 5xx body never appears in logs, results, case events or
+    hold reasons, and is present in the outcome record.
 
 "Exactly once" is not claimed. 748 shows one order per approved intent in the cases above, read at the destination.
 Recovery under concurrency and lost responses is RC1-749's.

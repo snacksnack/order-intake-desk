@@ -84,6 +84,9 @@ CREATE TABLE submission_attempt_outcomes (
     retry_after       numeric CHECK (retry_after IS NULL OR retry_after >= 0),
     detail            text,
     response          jsonb,
+    -- The response text when `response` is absent or not a faithful copy (not JSON, not an object, a non-finite
+    -- number or a NUL replaced). Bounded; invalid UTF-8 and NUL replaced so it can always be stored.
+    response_raw      text CHECK (length(response_raw) <= 65536),
     receipt_problems  jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(receipt_problems) = 'array'),
     verified          boolean NOT NULL,
     order_id          text,

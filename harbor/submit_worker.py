@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor.erp import CreateOutcome, ErpAdapter, canonical_bytes, verify_receipt
+from harbor.erp import CreateOutcome, ErpAdapter, ReceiptCheck, canonical_bytes, stable_code, verify_receipt
 from harbor.hashing import sha256_bytes
 from harbor.states import transition
 from harbor.submission_jobs import StaleClaim, SubmitClaim, claim, fence
@@ -82,16 +82,18 @@ def _set_job(conn: psycopg.Connection, job_id: int, state: str, reason: str | No
                  (state, reason, retry_after, retry_after, job_id))
 
 
-def _outcome_row(outcome: CreateOutcome, problems: list[str], verified: bool) -> dict:
+def _outcome_row(outcome: CreateOutcome, check: ReceiptCheck) -> dict:
+    """The protected evidence: the full response (or its raw text) and the full receipt problems, values included."""
     body = outcome.body if isinstance(outcome.body, dict) else None
-    order_id = body.get("order_id") if body and isinstance(body.get("order_id"), str) else None
+    order_id = body["order_id"] if outcome.kind == "CREATED" else None   # classify validated its shape
     return {"classification": outcome.kind, "http_status": outcome.status, "replayed": outcome.replayed,
             "retry_after": outcome.retry_after, "detail": outcome.detail, "response": body,
-            "receipt_problems": problems, "verified": verified, "order_id": order_id}
+            "response_raw": outcome.raw, "receipt_problems": check.problems,
+            "verified": outcome.kind == "CREATED" and check.ok, "order_id": order_id}
 
 
-_COMPARED = ("classification", "http_status", "replayed", "detail", "response", "receipt_problems", "verified",
-             "order_id")
+_COMPARED = ("classification", "http_status", "replayed", "detail", "response", "response_raw", "receipt_problems",
+             "verified", "order_id")
 
 
 def record_outcome(conn: psycopg.Connection, attempt_id: int, token: int, row: dict, *, applied: bool) -> bool:
@@ -99,10 +101,10 @@ def record_outcome(conn: psycopg.Connection, attempt_id: int, token: int, row: d
     False; a different outcome for the same attempt is refused (evidence is never overwritten)."""
     inserted = conn.execute(
         "INSERT INTO submission_attempt_outcomes (attempt_id, fencing_token, classification, http_status, replayed, "
-        "retry_after, detail, response, receipt_problems, verified, order_id, applied) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (attempt_id) DO NOTHING RETURNING 1",
+        "retry_after, detail, response, response_raw, receipt_problems, verified, order_id, applied) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (attempt_id) DO NOTHING RETURNING 1",
         (attempt_id, token, row["classification"], row["http_status"], row["replayed"], row["retry_after"],
-         row["detail"], Jsonb(row["response"]) if row["response"] is not None else None,
+         row["detail"], Jsonb(row["response"]) if row["response"] is not None else None, row["response_raw"],
          Jsonb(row["receipt_problems"]), row["verified"], row["order_id"], applied)).fetchone()
     if inserted:
         return True
@@ -181,19 +183,20 @@ def start(conn: psycopg.Connection, c: SubmitClaim) -> Attempt | Result:
 # --- 2. dispatch -----------------------------------------------------------------------------------------------------
 
 def dispatch(adapter: ErpAdapter, command: dict, command_sha256: str, dataset: str, body: bytes,
-             key: str) -> tuple[CreateOutcome, list[str]]:
+             key: str) -> tuple[CreateOutcome, ReceiptCheck]:
     """Send the bytes and check a CREATED receipt against the stored command, hash and dataset. Pure apart from the
     one HTTP call, so the measurement uses exactly this function."""
     outcome = adapter.send_order(body, key)
     if outcome.kind != "CREATED":
-        return outcome, []
-    return outcome, verify_receipt(command, outcome.body, expected_sha256=command_sha256,
-                                   expected_dataset=dataset).problems
+        return outcome, ReceiptCheck()
+    return outcome, verify_receipt(command, outcome.body, expected_sha256=command_sha256, expected_dataset=dataset)
 
 
 # --- 3. outcome ------------------------------------------------------------------------------------------------------
 
-def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, problems: list[str]) -> Result:
+def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, check: ReceiptCheck) -> Result:
+    """Case events, job reasons, results and logs carry identifiers, classifications and stable codes only. What the
+    destination actually said stays in the outcome row (and, for a rejection, the intent's proof)."""
     ref = {"job_id": c.job_id, "intent_id": c.intent_id, "attempt_id": attempt.id,
            "classification": outcome.kind, "http_status": outcome.status}
     kind = outcome.kind
@@ -202,7 +205,7 @@ def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, probl
         transition(conn, c.case_id, status, actor=SERVICE_ACTOR, reason=reason, ref={**ref, **extra},
                    expect_from=("submitting",))
 
-    if kind == "CREATED" and not problems:
+    if kind == "CREATED" and check.ok:
         order_id = outcome.body["order_id"]
         _set_intent(conn, c.intent_id, "confirmed")
         case_to("submitted", "destination receipt verified", order_id=order_id, replayed=outcome.replayed)
@@ -210,20 +213,21 @@ def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, probl
         return Result("submitted", {"order_id": order_id})
     if kind == "CREATED":   # AT-27: an order exists, but not provably the approved one
         _set_intent(conn, c.intent_id, "outcome_unknown")
-        case_to("submission_hold", "RECEIPT_MISMATCH", order_id=outcome.body.get("order_id"), problems=problems)
+        case_to("submission_hold", "RECEIPT_MISMATCH", order_id=outcome.body["order_id"], codes=check.codes)
         _set_job(conn, c.job_id, "held", "RECEIPT_MISMATCH")
-        log.error("ALERT receipt mismatch: case %s attempt %s: %s", c.case_id, attempt.id, "; ".join(problems))
-        return Result("held", {"reason": "RECEIPT_MISMATCH", "problems": problems})
+        log.error("ALERT receipt mismatch: case %s attempt %s: %s", c.case_id, attempt.id, ",".join(check.codes))
+        return Result("held", {"reason": "RECEIPT_MISMATCH", "codes": check.codes})
     if kind == "REJECTED":  # AT-25: the destination guarantees no order and no reservation
         body = outcome.body
         proof = {"classification": "REJECTED", "no_order_created": True, "no_stock_reserved": True,
                  "attempt_id": attempt.id, "http_status": outcome.status, "replayed": outcome.replayed,
                  "reasons": body.get("reasons") if isinstance(body.get("reasons"), list) else []}
         _set_intent(conn, c.intent_id, "rejected_no_create", proof)
-        case_to("submission_rejected", "destination rejected the order with a no-create guarantee",
-                reasons=[r.get("code") for r in proof["reasons"] if isinstance(r, dict)])
+        codes = [(stable_code(r.get("code")) if isinstance(r, dict) else None) or "UNRECOGNIZED"
+                 for r in proof["reasons"]]
+        case_to("submission_rejected", "destination rejected the order with a no-create guarantee", reasons=codes)
         _set_job(conn, c.job_id, "done", None)
-        return Result("rejected", {"reasons": proof["reasons"]})
+        return Result("rejected", {"reasons": codes})
     if kind in ("CONFLICT", "INVALID"):
         # Nothing was created by this request, but that is not a no-create proof for the logical order (an order
         # may exist under another key), so the intent keeps its reservation.
@@ -246,8 +250,8 @@ def _apply(conn, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome, probl
 
 
 def finish(conn: psycopg.Connection, c: SubmitClaim, attempt: Attempt, outcome: CreateOutcome,
-           problems: list[str]) -> Result:
-    row = _outcome_row(outcome, problems, verified=outcome.kind == "CREATED" and not problems)
+           check: ReceiptCheck) -> Result:
+    row = _outcome_row(outcome, check)
     try:
         with conn.transaction():
             fence(conn, c)
@@ -255,7 +259,7 @@ def finish(conn: psycopg.Connection, c: SubmitClaim, attempt: Attempt, outcome: 
             if intent["status"] != "dispatching":
                 raise StaleClaim(f"intent {c.intent_id} is {intent['status']}")
             record_outcome(conn, attempt.id, c.token, row, applied=True)
-            return _apply(conn, c, attempt, outcome, problems)
+            return _apply(conn, c, attempt, outcome, check)
     except StaleClaim:
         # The fenced transaction rolled back. Keep what the destination said, bound to this attempt and token.
         with conn.transaction():
@@ -275,10 +279,10 @@ def process(conn: psycopg.Connection, adapter: ErpAdapter, c: SubmitClaim, hook:
     hook("started")
     intent = conn.execute("SELECT command, command_sha256, dataset FROM submission_intents WHERE id = %s",
                           (c.intent_id,)).fetchone()
-    outcome, problems = dispatch(adapter, intent["command"], intent["command_sha256"].strip(), intent["dataset"],
+    outcome, check = dispatch(adapter, intent["command"], intent["command_sha256"].strip(), intent["dataset"],
                                  started.body, started.key)
     hook("sent")
-    result = finish(conn, c, started, outcome, problems)
+    result = finish(conn, c, started, outcome, check)
     log.info("submit job %s attempt %s: %s %s", c.job_id, started.id, result.action, json.dumps(result.detail,
                                                                                                  default=str))
     return result

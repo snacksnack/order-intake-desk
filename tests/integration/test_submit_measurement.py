@@ -79,8 +79,8 @@ def test_measured_every_approvable_frozen_command_creates_one_verified_order_in_
         sha = sha256_json(cmd)
         body, key = canonical_bytes(cmd), f"measure-{dataset}-{i}"
         assert sha256_bytes(body) == sha
-        outcome, problems = dispatch(erp, cmd, sha, dataset, body, key)
-        assert outcome.kind == "CREATED" and problems == [], (case, outcome.kind, outcome.body, problems)
+        outcome, check = dispatch(erp, cmd, sha, dataset, body, key)
+        assert outcome.kind == "CREATED" and check.ok, (case, outcome.kind, outcome.body, check.problems)
         orders, reserved = _orders(sandbox, dataset)
         assert [(o["external_ref"], o["payload_sha256"].strip()) for o in orders] == [(cmd["external_ref"], sha)]
         assert reserved == _need([(case, cmd)])
@@ -97,10 +97,10 @@ def test_measured_one_order_per_logical_order_when_every_run_is_sent(sandbox, ht
     kinds, first = Counter(), {}
     for i, (_, cmd) in enumerate(cmds):
         sha = sha256_json(cmd)
-        outcome, problems = dispatch(erp, cmd, sha, dataset, canonical_bytes(cmd), f"shared-{dataset}-{i}")
+        outcome, check = dispatch(erp, cmd, sha, dataset, canonical_bytes(cmd), f"shared-{dataset}-{i}")
         kinds[(outcome.kind, outcome.detail)] += 1
         if outcome.kind == "CREATED":
-            assert problems == [] and cmd["external_ref"] not in first
+            assert check.ok and cmd["external_ref"] not in first
             first[cmd["external_ref"]] = cmds[i]
         else:
             assert (outcome.kind, outcome.detail) == ("CONFLICT", "EXTERNAL_REFERENCE_EXISTS")
