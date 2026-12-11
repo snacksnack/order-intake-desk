@@ -26,7 +26,7 @@ from harbor.money import format_amount, format_price, line_amount, subtotal
 from harbor.reference import load_reference
 from sandbox_erp.app import create_app
 from sandbox_erp.db import connect, migrate
-from sandbox_erp.seed import _insert_dataset, sandbox_id, seed_new_dataset
+from sandbox_erp.seed import _insert_dataset, sandbox_id, seed_named, seed_new_dataset
 from sandbox_erp.settings import SandboxSettings
 from tests.integration.conftest import drop_sandbox_database, new_sandbox_database
 
@@ -420,6 +420,27 @@ def test_the_owner_resets_by_compare_and_set_and_a_retired_dataset_never_returns
                 "INSERT INTO sandbox_identity (singleton) VALUES (true)", "TRUNCATE sandbox_identity"):
         with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
             conn.execute(sql)
+
+
+def test_two_identical_resets_at_once_answer_seeded_then_already_current(sandbox):
+    """The second waits on the reset lock and then sees the first's commit whole: ALREADY_CURRENT, never a false
+    RETIRED_FOREVER (which Harbor would take as permanent refutation)."""
+    dataset = f"harbor-v1-twin-{uuid.uuid4().hex[:8]}"
+    with connect(sandbox.database_url, autocommit=True) as first:
+        expected = first.execute("SELECT id FROM datasets WHERE retired_at IS NULL").fetchone()["id"]
+        with ThreadPoolExecutor(1) as pool:
+            with first.transaction():
+                assert seed_named(first, dataset, expected)[0] == "SEEDED"
+                second = pool.submit(lambda: seed_named(connect(sandbox.database_url, autocommit=True), dataset,
+                                                        expected))
+                deadline = time.monotonic() + 10
+                while not first.execute("SELECT count(*) AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid = "
+                                        "l.pid WHERE NOT l.granted AND a.datname = current_database()"
+                                        ).fetchone()["n"]:
+                    assert time.monotonic() < deadline, "the second reset did not wait"
+                    time.sleep(0.02)
+            code, detail = second.result(timeout=10)
+    assert (code, detail["current"]) == ("ALREADY_CURRENT", dataset)
 
 
 def test_a_create_racing_the_retirement_commits_first_or_is_refused(sandbox, erp):

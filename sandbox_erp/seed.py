@@ -77,10 +77,14 @@ def _meta(conn: psycopg.Connection, dataset: str) -> dict:
                         "FROM datasets WHERE id = %s", (dataset,)).fetchone()
 
 
+RESET_LOCK = 7480002   # one key for every dataset reset in this sandbox database (migrations use 7480001)
+
+
 def seed_new_dataset(conn: psycopg.Connection, version: str = "v1") -> str:
     """Retire the current dataset (if any) and seed a fresh one. One transaction."""
     dataset = f"harbor-{version}-{datetime.now(UTC):%Y%m%d}-{uuid.uuid4().hex[:6]}"
     with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (RESET_LOCK,))
         conn.execute("SELECT id FROM datasets WHERE retired_at IS NULL FOR UPDATE")
         conn.execute("UPDATE datasets SET retired_at = now() WHERE retired_at IS NULL")
         _insert_dataset(conn, dataset, version)
@@ -100,13 +104,18 @@ def seed_named(conn: psycopg.Connection, dataset: str, expect_current: str,
     - current = `expect_current`: retire it, seed `dataset`: SEEDED;
     - otherwise: STALE_RESET with the actual current dataset, nothing written."""
     with conn.transaction():
+        # Every reset takes this lock first, so resets run one at a time. Under READ COMMITTED each statement after
+        # it sees the previous reset's commit whole: never the retirement without the dataset it seeded.
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (RESET_LOCK,))
         current = conn.execute("SELECT id FROM datasets WHERE retired_at IS NULL FOR UPDATE").fetchone()
         current = current["id"] if current else None
         if current == dataset:
             return ALREADY_CURRENT, {**_meta(conn, dataset), "current": dataset}
         named = conn.execute("SELECT retired_at FROM datasets WHERE id = %s", (dataset,)).fetchone()
-        if named is not None:
+        if named is not None and named["retired_at"] is not None:
             return RETIRED_FOREVER, {"dataset": dataset, "current": current}
+        if named is not None:   # active but not the current row: impossible under the lock, so never a refutation
+            raise RuntimeError(f"dataset {dataset} is active but not current")
         if current != expect_current:
             return STALE, {"dataset": dataset, "expect_current": expect_current, "current": current}
         conn.execute("UPDATE datasets SET retired_at = now() WHERE id = %s", (current,))

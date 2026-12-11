@@ -36,8 +36,12 @@ CREATE TABLE dataset_requests (
     scope              text NOT NULL,
     reason             text NOT NULL CHECK (reason = btrim(reason) AND length(reason) BETWEEN 3 AND 500),
     request_id         text,
+    -- A completion names the reset it asked to complete, so its replay finds it whoever made the call or published
+    -- the gate (foreign key added below, once the chain exists).
+    target_event       bigint,
     created_at         timestamptz NOT NULL DEFAULT clock_timestamp(),
-    UNIQUE (actor, client_request_id)
+    UNIQUE (actor, client_request_id),
+    CONSTRAINT dataset_requests_target CHECK ((action = 'complete') = (target_event IS NOT NULL))
 );
 
 -- --- the chain --------------------------------------------------------------------------------------------------------
@@ -75,6 +79,9 @@ CREATE TABLE dataset_events (
     CHECK (supersedes IS NULL OR supersedes = follows),
     CHECK (divergence IS NULL OR (divergence ? 'bound' AND divergence ? 'observed'))
 );
+
+ALTER TABLE dataset_requests ADD CONSTRAINT dataset_requests_target_event
+    FOREIGN KEY (target_event) REFERENCES dataset_events (id);
 
 CREATE TABLE dataset_seed_calls (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

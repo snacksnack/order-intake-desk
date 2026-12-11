@@ -12,7 +12,11 @@ Revision 4 records what implementation settled. None of it changes approved beha
 - the fence-hold columns are listed (section 7);
 - local configuration lives in `.env.example`, not compose (section 11);
 - the timeline kinds are named (section 12);
-- the test fixtures are described (Tests).
+- the test fixtures are described (Tests);
+- review of PR #51 found three concurrency defects, now fixed:
+  - the sandbox serializes resets on one lock and refutes only a retired dataset (4.2);
+  - completion requests for one reset are serialized (4.3);
+  - a completion stores the reset it targets (4.3).
 
 Revision 3 adds the review corrections to revision 2: completion and supersession are serialized (4.3, 4.4), the
 epoch rule is defined independently of sequence numbers (section 2), completion requests are idempotent and audited
@@ -63,7 +67,7 @@ Harbor's single source of truth is the append-only chain `dataset_events` (one r
 `seq, kind ('bind' | 'reset'), epoch, follows, follows_seq, follows_epoch, scope, sandbox_id, dataset,
 expect_current, observed_current, supersedes, divergence, legacy_intents, request, created_at`. `request` references
 `dataset_requests (actor, client_request_id, action ('bind' | 'reset' | 'complete'), fingerprint, scope, reason,
-request_id)`, unique on `(actor, client_request_id)`. Every request is stored there, including completion requests
+request_id, target_event)`, unique on `(actor, client_request_id)`. Every request is stored there, including completion requests
 that never become an event, so actor and reason live in one place.
 - The **current epoch** is the head's `epoch`. Each event opens exactly one epoch, numbered independently of `seq`:
   a root `bind` opens epoch 1, a root `reset` opens epoch 2, and every later event is a `reset` opening its
@@ -114,8 +118,11 @@ The commit opens the new epoch for intake, retires the previous epoch for every 
 for approval.
 
 #### 4.2 The sandbox side: compare-and-set, never reactivate
-`POST /admin/datasets {dataset, expect_current, owner}`, in one transaction holding the `datasets` current row
-`FOR UPDATE`:
+`POST /admin/datasets {dataset, expect_current, owner}`, in one transaction. It first takes one transaction-scoped
+advisory lock that every reset in the sandbox takes, then holds the `datasets` current row `FOR UPDATE`. Two resets
+therefore never interleave, and each statement of the second sees the first's commit whole: never the retirement
+without the row it seeded. Only a row whose `retired_at` is set is `RETIRED_FOREVER`. The repeat of an identical
+reset answers `ALREADY_CURRENT`:
 | Sandbox state | Answer | Writes |
 |---|---|---|
 | current = `expect_current` and `dataset` unknown | `201 SEEDED` | retire current, seed `dataset` |
@@ -142,6 +149,11 @@ call rows stay as they are. All of these tables are append-only. A call always s
   event is still the head, still pending, has no negative answer, and has no positive answer recorded yet, the
   request authorizes the next call. If a positive answer is already recorded (a crash before the gate), the request
   publishes the gate from it and authorizes no call.
+- Completion requests for one reset run one at a time, under a transaction-scoped advisory lock keyed by the event.
+  The checks, the budget count and the call number are read after it, so two requests never choose one call number.
+  This lock is not the dataset lock, and no reset or bind takes it.
+- A completion request stores its target event (`target_event`, required exactly for `complete`, a foreign key).
+  Its replay reads the event from there, even if another request made the call or published the gate.
 
 An exact retry of either request (same actor, client id and fingerprint) never authorizes another call, even if the
 earlier answer was lost. It returns the recorded answer, or `pending` with the unanswered call number. The same

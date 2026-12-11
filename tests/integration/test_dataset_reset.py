@@ -599,9 +599,10 @@ def _violates(url, constraint, sql, *args):
 def _request_row(url, action="reset", scope=OWNER) -> int:
     with psycopg.connect(url) as conn:
         return conn.execute(
-            "INSERT INTO dataset_requests (actor, client_request_id, action, fingerprint, scope, reason) "
-            "VALUES ('dev:local', %s, %s, repeat('0', 64), %s, 'by hand') RETURNING id",
-            (rid(), action, scope)).fetchone()[0]
+            "INSERT INTO dataset_requests (actor, client_request_id, action, fingerprint, scope, reason, target_event) "
+            "VALUES ('dev:local', %s, %s, repeat('0', 64), %s, 'by hand', "
+            "CASE WHEN %s = 'complete' THEN (SELECT max(id) FROM dataset_events) END) RETURNING id",
+            (rid(), action, scope, action)).fetchone()[0]
 
 
 def test_the_database_enforces_the_chain_shape_and_one_owner(url, sb):
@@ -678,6 +679,50 @@ def test_the_database_guards_calls_answers_and_the_gate(bound, sb):
               third, complete_call["request"])                # a STALE answer is on record: never a gate
 
 
+def test_concurrent_completion_requests_take_one_call_number_each(bound, sb):
+    """Two distinct completion requests for one pending reset: the second waits on the per-reset completion lock,
+    then reads the budget and the call number after the first committed. No duplicate call number, no error."""
+    sb.answers = [UNKNOWN, UNKNOWN, UNKNOWN]
+    event = reset(bound, sb)[1]["event"]["id"]
+    first = Held(lambda hook: complete(bound, sb, event, hook=hook), "completion_locked").wait()
+    second = []
+    thread = threading.Thread(target=lambda: second.append(complete(bound, sb, event)))
+    thread.start()
+    wait_for_waiter(bound)                         # the second request queues behind the first
+    assert first.release()[0] == 202
+    thread.join(30)
+    assert second[0][0] == 202
+    assert [c["call_no"] for c in rows(bound, "SELECT call_no FROM dataset_seed_calls WHERE event_id = %s "
+                                               "ORDER BY call_no", event)] == [1, 2, 3]
+
+
+def test_a_completion_whose_gate_another_request_published_stays_replayable(bound, sb):
+    """A completion commits its request, then another request publishes the gate first. The first owns neither a
+    call nor the seeding row; its exact retry still finds its reset (stored with the request) and replays."""
+    class Stop(Exception):
+        pass
+
+    def stop(point):
+        if point == "recorded_answer":
+            raise Stop
+
+    with pytest.raises(Stop):
+        reset(bound, sb, hook=stop)                # SEEDED is recorded; the gate is not yet published
+    with connect(bound) as conn:
+        event = datasets.head(conn)["id"]
+    original = Held(lambda hook: complete(bound, sb, event, request="completion-original", hook=hook),
+                    "publishing").wait()           # holding the shared lock, before its gate check
+    assert complete(bound, sb, event, request="completion-other")[0] == 201   # this one publishes
+    status, out = original.release()
+    assert (status, out["event"]["status"], out["call"]) == (201, "open", None)
+    status, out = complete(bound, sb, event, request="completion-original")
+    assert (status, out["outcome"], out["event"]["status"]) == (200, "replayed", "open")
+    assert len(sb.calls) == 1                      # neither completion called the sandbox
+    [req] = rows(bound, "SELECT target_event FROM dataset_requests WHERE client_request_id = %s",
+                 "completion-original")
+    assert req["target_event"] == event
+
+
 def test_an_open_reset_takes_no_more_calls(bound, sb):
     opened = reset(bound, sb)[1]["event"]
     _violates(bound, "dataset_seed_calls_pending_head",
@@ -744,3 +789,14 @@ def test_fence_holds_match_their_job_and_the_retiring_event(bound, sb):
     _violates(bound, None, "INSERT INTO dataset_fence_holds (job_id, fencing_token, intent_id, case_id, scope, "
               "dataset_epoch, event_id, disposition, intent_status) "
               "VALUES (1, 1, %s, %s, 'harbor', 1, 1, 'held', 'pending')", uuid.uuid4(), uuid.uuid4())
+
+
+def test_only_a_completion_names_a_target_reset_and_it_must_exist(bound):
+    insert = ("INSERT INTO dataset_requests (actor, client_request_id, action, fingerprint, scope, reason, "
+              "target_event) VALUES ('dev:local', %s, %s, repeat('0', 64), %s, 'by hand', %s)")
+    for action, target in (("complete", None), ("reset", head(bound)["id"]), ("bind", head(bound)["id"])):
+        with psycopg.connect(bound) as conn, pytest.raises(psycopg.errors.CheckViolation) as err:
+            conn.execute(insert, (rid(), action, OWNER, target))
+        assert err.value.diag.constraint_name == "dataset_requests_target"
+    with psycopg.connect(bound) as conn, pytest.raises(psycopg.errors.ForeignKeyViolation):
+        conn.execute(insert, (rid(), "complete", OWNER, 10**9))

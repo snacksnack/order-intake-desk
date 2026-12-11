@@ -44,6 +44,7 @@ from harbor.hashing import sha256_json
 log = logging.getLogger("harbor.datasets")
 
 LOCK_NAMESPACE, LOCK_KEY = 7740001, 0
+COMPLETION_NAMESPACE = 7740003   # (namespace, reset event id): serializes completion requests for one reset
 BUSY_SECONDS = 5.0
 BUSY_POLL_SECONDS = 0.05
 MAX_SEED_CALLS = 8
@@ -274,11 +275,11 @@ def _prior(conn: psycopg.Connection, actor: str, client_request_id: str, fp: str
 
 
 def _request(conn: psycopg.Connection, *, actor: str, client_request_id: str, action: str, fp: str, scope: str,
-             reason: str, request_id: str | None) -> int:
+             reason: str, request_id: str | None, target_event: int | None = None) -> int:
     return conn.execute(
-        "INSERT INTO dataset_requests (actor, client_request_id, action, fingerprint, scope, reason, request_id) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (actor, client_request_id, action, fp, scope, reason, request_id)).fetchone()["id"]
+        "INSERT INTO dataset_requests (actor, client_request_id, action, fingerprint, scope, reason, request_id, "
+        "target_event) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (actor, client_request_id, action, fp, scope, reason, request_id, target_event)).fetchone()["id"]
 
 
 def _observe(control: SandboxControl) -> Observation:
@@ -565,15 +566,12 @@ def _result(database_url: str, event_id: int, request: int, outcome: str,
 
 def _replay(database_url: str, prior: dict, hook: Hook) -> tuple[int, dict]:
     """An exact retry: never a new call. It may publish the gate from answers already recorded."""
-    with connect(database_url) as conn:
-        call = conn.execute("SELECT * FROM dataset_seed_calls WHERE request = %s", (prior["id"],)).fetchone()
-        if prior["action"] == "reset":
-            event_id = conn.execute("SELECT id FROM dataset_events WHERE request = %s", (prior["id"],)).fetchone()["id"]
-        elif call is not None:
-            event_id = call["event_id"]
-        else:
-            event_id = conn.execute("SELECT event_id FROM dataset_seedings WHERE published_by = %s",
-                                    (prior["id"],)).fetchone()["event_id"]
+    if prior["action"] == "complete":
+        event_id = prior["target_event"]   # stored with the request: it may own no call and no seeding row
+    else:
+        with connect(database_url) as conn:
+            event_id = conn.execute("SELECT id FROM dataset_events WHERE request = %s",
+                                    (prior["id"],)).fetchone()["id"]
     _publish(database_url, event_id, prior["id"], hook)
     return _result(database_url, event_id, prior["id"], "replayed", 200)
 
@@ -596,6 +594,10 @@ def complete(database_url: str, control: SandboxControl, event_id: int, *, scope
     with connect(database_url) as conn:
         try:
             with conn.transaction():
+                # One completion at a time per reset (ADR 0031 section 4.3): the budget check and the call number
+                # are read after this lock, so two distinct requests never choose the same call.
+                conn.execute("SELECT pg_advisory_xact_lock(%s, %s::int)", (COMPLETION_NAMESPACE, event_id))
+                hook("completion_locked")
                 ev = conn.execute("SELECT * FROM dataset_events WHERE id = %s", (event_id,)).fetchone()
                 if ev is None or ev["kind"] != "reset":
                     raise DatasetRefused(404, "NO_SUCH_RESET", "No such reset.")
@@ -622,7 +624,7 @@ def complete(database_url: str, control: SandboxControl, event_id: int, *, scope
                                          "once the sandbox refuses it, or restore the sandbox's write isolation and "
                                          "investigate.", {"event": event_view(conn, ev)})
                 req = _request(conn, actor=actor, client_request_id=client_request_id, action="complete", fp=fp,
-                               scope=scope, reason=reason, request_id=request_id)
+                               scope=scope, reason=reason, request_id=request_id, target_event=event_id)
                 call = None if positive is not None else _insert_call(conn, ev, req, n + 1)
         except psycopg.errors.UniqueViolation:
             prior = _prior(conn, actor, client_request_id, fp)

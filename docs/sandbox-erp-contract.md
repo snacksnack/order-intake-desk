@@ -39,7 +39,9 @@ Order API: `Authorization: Bearer <service token>`. Admin API: a separate admin 
 
 `POST /admin/datasets {dataset, expect_current, owner}` with `Authorization: Bearer <reset token>`
 (`SANDBOX_RESET_TOKEN`, accepted by this endpoint only). `owner` must equal `SANDBOX_RESET_OWNER`, which must be set,
-otherwise `403 NOT_OWNER`. One transaction, holding the current dataset row `FOR UPDATE`:
+otherwise `403 NOT_OWNER`. One transaction, serialized with every other reset by one advisory lock, then holding the
+current dataset row `FOR UPDATE` (only a retired row is ever `RETIRED_FOREVER`; an identical repeat is
+`ALREADY_CURRENT`):
 
 | Sandbox state | Answer | Writes |
 |---|---|---|
