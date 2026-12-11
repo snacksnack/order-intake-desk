@@ -1,0 +1,12 @@
+{
+  "_comment": "Originals bucket CORS (RC1-762, ADR 0025). The reviewer screen fetches an original's bytes with a presigned GET from HARBOR_PUBLIC_ORIGIN only; Range lets a PDF viewer read part of a file. No HEAD: links are signed for GET, and a GET-signed URL refuses HEAD (measured). Changed only by an operator running scripts/bucket_cors.py apply; CI and the app only check.",
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["${HARBOR_PUBLIC_ORIGIN}"],
+      "AllowedMethods": ["GET"],
+      "AllowedHeaders": ["Range"],
+      "ExposeHeaders": ["Accept-Ranges", "Content-Disposition", "Content-Length", "Content-Range", "Content-Type"],
+      "MaxAgeSeconds": 600
+    }
+  ]
+}

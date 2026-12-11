@@ -273,6 +273,22 @@ def verify_evidence(docs: dict[str, ParsedDocument | Source], item: dict) -> Non
                           item["position"])
 
 
+def with_sources(sources: dict, evidence: list[dict]) -> list[dict]:
+    """Evidence as stored: each verified quote records the parse it was verified against (RC1-762, ADR 0025): the
+    case whose original it is, the position and the parser version. Recorded at write time because nothing else can
+    prove it later: a revision's timestamp is its transaction's start, and an inherited source may deliberately use
+    an older parse. Copies of a choice into later revisions keep the record of the revision that made it. The client
+    can never send `source` (parse_batch accepts exactly artifact, segment and quote)."""
+    out = []
+    for ev in evidence:
+        src = sources.get(ev["artifact"]) if "quote" in ev else None
+        if isinstance(src, Source):
+            ev = {**ev, "source": {"case_id": str(src.case_id), "position": src.position,
+                                   "parser_version": src.parser_version}}
+        out.append(ev)
+    return out
+
+
 # --- applying a batch ------------------------------------------------------------------------------------------------
 
 @dataclass

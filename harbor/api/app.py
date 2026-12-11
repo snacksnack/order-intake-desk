@@ -4,7 +4,7 @@ import uuid
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
@@ -13,6 +13,7 @@ from harbor.api.auth import Principal, check_config, cross_site_refusal, require
 from harbor.api.oidc import TXN_COOKIE, TXN_SECONDS, oidc_router
 from harbor.api.policy import Capability
 from harbor.approval import ApprovalRefused, Confirmation, approve, preview
+from harbor.evidence import EvidenceRefused, case_evidence
 from harbor.intake.service import (
     PDF_MEDIA_TYPE,
     TEXT_MEDIA_TYPE,
@@ -24,6 +25,7 @@ from harbor.intake.service import (
     validate_upload,
 )
 from harbor.link_decisions import DecisionRefused, decide
+from harbor.originals import OriginalRefused, mint_link
 from harbor.reference import load_reference
 from harbor.rejection import RejectionRefused, reject
 from harbor.revisions import RevisionRefused, carry_forward, revalidate, revise
@@ -109,6 +111,16 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         return response
 
     @app.middleware("http")
+    async def data_not_markup(request: Request, call_next):
+        # RC1-762: API answers carry untrusted document text as JSON strings. Never sniffed into markup, never cached
+        # (they hold document text, and a link answer holds a bearer URL).
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.middleware("http")
     async def same_origin_writes(request: Request, call_next):
         reason = cross_site_refusal(request)
         if reason is not None:
@@ -152,6 +164,16 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
     async def submission_resume_refused(request: Request, exc: SubmissionResumeRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(OriginalRefused)
+    async def original_refused(request: Request, exc: OriginalRefused):
+        headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after is not None else None
+        return JSONResponse(status_code=exc.status, headers=headers,
+                            content={"error": {"code": exc.code, "message": exc.message}})
+
+    @app.exception_handler(EvidenceRefused)
+    async def evidence_refused(request: Request, exc: EvidenceRefused):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -201,6 +223,19 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         if case is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         return {"case": case}
+
+    @app.get("/api/cases/{case_id}/evidence")
+    def read_evidence(case_id: uuid.UUID, who: Reader, revision: Annotated[int | None, Query(ge=1)] = None):
+        """Every evidence reference of one revision (default: the current one), resolved to its locator (RC1-762).
+        No URLs: an original is opened through the link endpoint, one click at a time."""
+        return case_evidence(settings.database_url, str(case_id), scope=who.scope, revision=revision)
+
+    @app.post("/api/cases/{case_id}/originals/{sha256}/link")
+    def original_link(request: Request, case_id: uuid.UUID, sha256: str, who: Reader):
+        """A presigned GET for one original this case holds or was granted (RC1-762, ADR 0025). POST because it
+        writes the audit row; the row is committed before the URL is returned."""
+        return mint_link(settings.database_url, app.state.store, str(case_id), sha256, scope=who.scope,
+                         actor=who.actor, request_id=request.state.request_id)
 
     @app.post("/api/cases/{case_id}/resume")
     def resume_case(case_id: uuid.UUID, who: Resumer):
