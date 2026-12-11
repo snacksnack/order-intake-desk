@@ -51,6 +51,20 @@ def pytest_sessionfinish(session, exitstatus):
             reporter.write_line("browser tests: none passed or some were skipped; the browser job requires them all")
 
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """On any failing browser test, add what the page saw (Watched.report) to the failure report, before the page's
+    fixtures close it."""
+    outcome = yield
+    rep = outcome.get_result()
+    if not rep.failed:
+        return
+    for name in ("screen", "viewer_screen"):
+        w = item.funcargs.get(name) if hasattr(item, "funcargs") else None
+        if isinstance(w, Watched):
+            rep.sections.append((f"browser diagnostics: {name} ({rep.when})", w.report()))
+
+
 def web_dist() -> Path:
     root = Path(os.environ.get("HARBOR_WEB_DIR") or DEFAULT_WEB_DIR)
     if not (root / "index.html").is_file():
@@ -166,32 +180,158 @@ def browser():
 
 
 class Watched:
-    """A page with every CSP violation, page error and console error collected, from the page and its workers."""
+    """A page with every CSP violation, page error and console error collected, from the page and its workers. It
+    also keeps, for a failing test's report (pytest_runtest_makereport below), every console message, every request
+    of the context (S3 and the pdf.js worker included) with its status and timing, and a timeline of the screen's
+    refresh and viewer attributes."""
 
     def __init__(self, page: Page):
         self.page = page
         self.violations: list[dict] = []
         self.errors: list[str] = []
         self.responses: list[tuple[int, str]] = []
+        self.console: list[str] = []
+        self.requests: dict[object, dict] = {}
+        self.t0 = time.monotonic()
         page.on("response", lambda r: self.responses.append((r.status, r.url)))
         page.expose_function("__harborViolation", lambda v: self.violations.append(v))
         page.add_init_script("""
             document.addEventListener('securitypolicyviolation', (e) => window.__harborViolation({
               directive: e.effectiveDirective, blocked: e.blockedURI, sample: e.sample, source: e.sourceFile }));
         """)
+        page.add_init_script(TIMELINE)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
         page.on("console", self._console)
-        page.on("worker", lambda w: w.on("console", self._console))
+        page.on("worker", self._worker)
+        context = page.context
+        context.on("request", self._request)
+        context.on("response", lambda r: self._done(r.request, r.status))
+        context.on("requestfinished", lambda r: self._done(r, None, finished=True))
+        context.on("requestfailed", lambda r: self._done(r, f"failed: {r.failure}", finished=True))
 
-    def _console(self, msg):
+    def _now(self) -> float:
+        return round(time.monotonic() - self.t0, 3)
+
+    def _console(self, msg, where: str = "page"):
         text = msg.text
+        self.console.append(f"{self._now():8.3f} {where} console.{msg.type}: {text}")
         if msg.type == "error" or "Content Security Policy" in text or "Trusted Type" in text:
             self.errors.append(f"console.{msg.type}: {text}")
+
+    def _worker(self, w):
+        self.console.append(f"{self._now():8.3f} worker started: {w.url}")
+        w.on("console", lambda m: self._console(m, f"worker {w.url.rsplit('/', 1)[-1]}"))
+        w.on("close", lambda _: self.console.append(f"{self._now():8.3f} worker closed: {w.url}"))
+
+    def _request(self, r):
+        self.requests[r] = {"start": self._now(), "method": r.method, "url": r.url, "status": None, "end": None}
+
+    def _done(self, r, status, finished: bool = False):
+        rec = self.requests.get(r)
+        if rec is None:
+            return
+        if status is not None:
+            rec["status"] = status
+        if finished:
+            rec["end"] = self._now()
+
+    def report(self) -> str:
+        """Everything a CI-only failure needs: errors, console, requests with timing, the screen's state now and
+        how its refresh and viewer attributes moved."""
+        lines = [f"at {self._now():.3f}s after the page opened"]
+        try:
+            state = self.page.evaluate(STATE)
+        except Exception as e:  # the page may be gone; say so rather than lose the rest
+            state = f"(state unavailable: {e})"
+        lines.append(f"screen state: {state}")
+        try:
+            timeline = self.page.evaluate("() => window.__harborTimeline || []")
+        except Exception as e:
+            timeline = [f"(timeline unavailable: {e})"]
+        lines.append(f"timeline ({len(timeline)} changes):")
+        lines += [f"  {t}" for t in timeline]
+        lines.append(f"workers now: {[w.url for w in self.page.workers]}")
+        lines.append(f"violations: {self.violations}")
+        lines.append(f"errors: {self.errors}")
+        lines.append(f"console ({len(self.console)}):")
+        lines += [f"  {c}" for c in self.console]
+        lines.append(f"requests ({len(self.requests)}):")
+        for rec in self.requests.values():
+            took = "pending" if rec["end"] is None else f"{(rec['end'] - rec['start']) * 1000:7.0f} ms"
+            url = rec["url"]
+            if "X-Amz-Signature" in url:   # a presigned link: never print the signature
+                url = url.split("?", 1)[0] + "?(presigned query omitted)"
+            lines.append(f"  {rec['start']:8.3f} {took:>10} {rec['status']!s:>4} {rec['method']:6} {url}")
+        return "\n".join(lines)
 
     def clean(self, allow=()) -> None:
         errors = [e for e in self.errors if not any(a in e for a in allow)]
         assert not self.violations, self.violations
         assert not errors, errors
+
+
+# Test-side only: records each change to the screen's refresh and viewer attributes, with a page clock, so a failing
+# test's report shows whether the PDF ever painted, repainted, or the screen kept refreshing.
+TIMELINE = """
+(() => {
+  const log = window.__harborTimeline = [];
+  const watched = ['data-refreshing', 'data-revision', 'data-painted', 'data-page'];
+  const describe = (el) => el.matches('main.case-screen') ? 'screen'
+    : el.matches('.pdf-page') ? 'pdf-page' : el.tagName;
+  const note = (what) => log.push(`${(performance.now() / 1000).toFixed(3)} ${what}`);
+  const start = () => {
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.type === 'attributes') {
+          note(`${describe(r.target)} ${r.attributeName}=${r.target.getAttribute(r.attributeName)}`);
+        } else {
+          for (const n of r.addedNodes) {
+            if (n.nodeType !== 1 || !n.matches('.pdf-page, main.case-screen, [role=alert], [role=status]')) continue;
+            note(`added ${describe(n)} ${n.getAttribute('role') || ''} ${(n.textContent || '').slice(0, 160)}`);
+          }
+          for (const n of r.removedNodes) {
+            if (n.nodeType === 1 && n.matches('.pdf-page, main.case-screen')) note(`removed ${describe(n)}`);
+          }
+        }
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: watched });
+  };
+  if (document.documentElement) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+"""
+
+# The screen and viewer state when a test fails: refresh attributes, alerts and notes, the source pane, the canvas
+# (default 300x150 = the page was never sized; sized but no ink = the render never finished), the tray's conflict.
+STATE = """
+() => {
+  const main = document.querySelector('main.case-screen');
+  const pdf = document.querySelector('.pdf-page');
+  const canvas = pdf && pdf.querySelector('canvas');
+  let ink = null;
+  if (canvas && canvas.width && canvas.height) {
+    try {
+      const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      ink = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] < 384 && px[i + 3] > 0) ink++;
+    } catch (e) { ink = `unreadable: ${e}`; }
+  }
+  const texts = (sel) => Array.from(document.querySelectorAll(sel), (e) => e.textContent.trim().slice(0, 200));
+  return {
+    url: location.href,
+    screen: main && { refreshing: main.dataset.refreshing, revision: main.dataset.revision },
+    loading: texts('main > p[role=status]'),
+    alerts: texts('[role=alert]'),
+    notes: texts('[role=status]:not(.sr-only), .badge.warn'),
+    announce: texts('.sr-only[role=status]'),
+    source_actions: texts('.source-actions'),
+    pdf: pdf && { painted: pdf.dataset.painted, page: pdf.dataset.page, boxes: pdf.querySelectorAll('.pdf-box').length,
+                  canvas: canvas && { width: canvas.width, height: canvas.height, style: canvas.style.cssText, ink } },
+    tray: { items: document.querySelectorAll('.tray-item').length, conflict: texts('.tray .conflict, .tray .badge'),
+            buttons: Array.from(document.querySelectorAll('.tray button'),
+                                (b) => `${b.textContent.trim()}${b.disabled ? ' [disabled]' : ''}`) },
+  };
+}
+"""
 
 
 def open_page(browser, origin: str = ORIGIN) -> Watched:

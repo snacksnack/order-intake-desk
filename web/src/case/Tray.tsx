@@ -3,7 +3,9 @@
 //
 // Refusals are not all the same:
 // - STALE_REVISION (someone saved first): the diff is shown; "Apply to revision N" is offered only after the reviewer
-//   confirms they reviewed it, and server-bound price acceptances are rebuilt from the newer report first.
+//   confirms they reviewed it and the screen has loaded revision N (RC1-770: a click before the reload landed was
+//   read as "the case moved" and saved nothing), and server-bound price acceptances are rebuilt from the newer report
+//   first.
 // - A case that cannot take corrections now (frozen, closed, rejected, repeat, carry-forward required, submission
 //   conflict, external amendment): explained, with no resubmit.
 // - Item refusals (evidence, values, acceptance figures): shown against the item; the tray stays editable.
@@ -37,6 +39,8 @@ type Conflict =
 interface Props {
   caseId: string;
   view: CaseView;
+  /** The case store is reading; the view may not be the revision a refusal named yet. */
+  refreshing: boolean;
   reference: ReferenceDisplay | null;
   store: CaseStore;
   items: TrayItem[];
@@ -83,7 +87,7 @@ function Diff({ error }: { error: StaleRevisionError }) {
   );
 }
 
-export function Tray({ caseId, view, reference, store, items, setItems, picking, onPick, onSaved }: Props) {
+export function Tray({ caseId, view, refreshing, reference, store, items, setItems, picking, onPick, onSaved }: Props) {
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [saving, setSaving] = useState(false);
   const revision = view.revision?.number ?? null;
@@ -93,6 +97,9 @@ export function Tray({ caseId, view, reference, store, items, setItems, picking,
   const closed = conflict?.kind === "closed";
   const canSave = !saving && !closed && items.length > 0 && problems.every((p) => p === null) && revision !== null
     && conflict?.kind !== "stale";
+  // Apply only once the screen shows the revision the refusal named (or a later one, which applyToCurrent explains).
+  const staleLoading = conflict?.kind === "stale"
+    && (refreshing || revision === null || revision < conflict.error.current_revision.number);
 
   async function save(asRevision: number, batch: TrayItem[]) {
     setSaving(true);
@@ -246,10 +253,14 @@ export function Tray({ caseId, view, reference, store, items, setItems, picking,
                    onChange={(e) => setConflict({ ...conflict, reviewed: e.target.checked })} />
             I reviewed these changes and my corrections still apply.
           </label>
-          <button type="button" disabled={!conflict.reviewed || saving || items.some((x) => problem(x) !== null)}
+          <button type="button" aria-describedby="tray-apply-wait"
+                  disabled={!conflict.reviewed || saving || staleLoading || items.some((x) => problem(x) !== null)}
                   onClick={applyToCurrent}>
             Apply to revision {conflict.error.current_revision.number}
           </button>
+          {staleLoading && (
+            <span id="tray-apply-wait" className="muted">Loading revision {conflict.error.current_revision.number}...</span>
+          )}
           <button type="button" onClick={() => setConflict(null)}>Edit first</button>
         </div>
       )}

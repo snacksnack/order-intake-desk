@@ -99,7 +99,7 @@ export function CaseScreen({ caseId, me, fetchers = api as Fetchers }: { caseId:
                             onClose={() => setComparing(null)} />
           )}
           {canCorrect && (
-            <Tray caseId={caseId} view={view} reference={state.reference} store={store} items={items} setItems={setItems} picking={picking}
+            <Tray caseId={caseId} view={view} refreshing={state.refreshing} reference={state.reference} store={store} items={items} setItems={setItems} picking={picking}
                   onPick={(id) => { setPicking(id); if (id) setOpenRequest((n) => n + 1); }}
                   onSaved={setAnnounce} />
           )}

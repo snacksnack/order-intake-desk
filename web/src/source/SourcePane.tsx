@@ -182,11 +182,13 @@ export function SourcePane({ caseId, evidence, sources, refs, selectionLabel, pi
     }
   }, [caseId]);
 
-  // One mint per click: only a new open request (a click on a field, an exception or "Open original") fetches.
+  // One mint per click: only a new open request (a click on a field, an exception or "Open original") fetches. A click
+  // while this original is already downloading joins that download (RC1-770: a second copy of the bytes replaced the
+  // first mid-open).
   useEffect(() => {
     if (!sha || openRequest === lastRequest.current) return;
     lastRequest.current = openRequest;
-    if (load.state === "ready" && load.sha === sha) return;
+    if ((load.state === "ready" || load.state === "loading") && load.sha === sha) return;
     if (load.state === "error" && load.retryAt && Date.now() < load.retryAt) return;
     void open(sha);
   }, [openRequest, sha, open, load]);
