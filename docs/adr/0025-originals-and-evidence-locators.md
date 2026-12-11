@@ -1,6 +1,6 @@
 # 25. Originals through presigned URLs, and evidence locators
 
-Status: Proposed (RC1-762, 2026-12-10).
+Status: Accepted (RC1-762, 2026-12-10, after implementation review of PR #33).
 
 ## Context
 PRD 6.2 (clicking a field or exception opens the page, cell or quoted text), 13.1 (`GET /api/cases/{id}/evidence`:
