@@ -1,6 +1,7 @@
 # 31. Resetting the demo dataset with job fencing
 
-Status: Proposed (RC1-774, revision 4, 2026-12-11; design approved for implementation by Reid).
+Status: Accepted (RC1-774, revision 4; accepted by Reid 2026-12-11). Implemented in PR #51, including the
+publication fix in 0877183.
 
 Revision 4 records what implementation settled. None of it changes approved behavior:
 - one request table, `dataset_requests`, for bind, reset and completion, holding actor and reason (sections 2, 4.3);
