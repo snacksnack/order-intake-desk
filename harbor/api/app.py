@@ -15,6 +15,11 @@ from harbor.api.policy import Capability
 from harbor.api.web import install as install_web
 from harbor.api.web import web_dir
 from harbor.approval import ApprovalRefused, Confirmation, approve, preview
+from harbor.conflict_resolution import ConflictResolutionRefused
+from harbor.conflict_resolution import renew as renew_verification
+from harbor.conflict_resolution import resolve as resolve_conflicts
+from harbor.conflict_resolution import state as conflict_state
+from harbor.conflict_resolution import verify as verify_conflicts
 from harbor.dispatch_control import DispatchControlRefused
 from harbor.dispatch_control import control as dispatch_control
 from harbor.dispatch_control import state as dispatch_state
@@ -101,6 +106,17 @@ class DispatchControlRequest(BaseModel):
     client_request_id: str     # 8-200 characters; reused only to retry this same request
 
 
+class ConflictVerifyRequest(BaseModel):
+    reason: str                # 3-500 characters after trimming; kept with the episode
+    client_request_id: str     # 8-200 characters; reused only to retry this same request
+
+
+class ConflictResolveRequest(BaseModel):
+    reason: str                # 3-500 characters after trimming; kept with the resolution
+    client_request_id: str     # 8-200 characters; reused only to retry this same request
+    conflict_ids: list[int]    # the open conflicts the caller reviewed (GET .../conflicts); the server re-checks them
+
+
 class ResumeSubmissionRequest(BaseModel):
     reason: str                # why it is safe to continue (3-500 characters); kept with the resume record
     client_request_id: str     # 8-200 characters; reused only to retry this same request
@@ -181,6 +197,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(DispatchControlRefused)
     async def dispatch_control_refused(request: Request, exc: DispatchControlRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(ConflictResolutionRefused)
+    async def conflict_resolution_refused(request: Request, exc: ConflictResolutionRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
@@ -384,6 +405,44 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         window, never before the destination's own wait. 201 resumed; 200 replay or already resumed."""
         status, out = resume_submission(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
                                         reason=body.reason, client_request_id=body.client_request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.get("/api/submissions/{intent_id}/conflicts")
+    def read_conflicts(intent_id: uuid.UUID, who: Reader):
+        """The PO's open and resolved submission conflicts, the verification budget, and what the evidence proves
+        now (RC1-777, ADR 0028). Advisory: resolve re-checks everything under its locks."""
+        return conflict_state(settings.database_url, str(intent_id), scope=who.scope)
+
+    @app.post("/api/submissions/{intent_id}/conflicts/verify")
+    def verify_submission_conflicts(request: Request, intent_id: uuid.UUID, body: ConflictVerifyRequest,
+                                    who: Operator):
+        """Ask for fresh evidence: a lookup-only verification episode (at most nine lookups in 30 minutes, shared
+        by everyone). 201 opened; 200 joined, exhausted or replayed. Never a POST."""
+        status, out = verify_conflicts(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
+                                       reason=body.reason, client_request_id=body.client_request_id,
+                                       request_id=request.state.request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/submissions/{intent_id}/conflicts/verify/renew")
+    def renew_submission_verification(request: Request, intent_id: uuid.UUID, body: ConflictVerifyRequest,
+                                      who: Operator):
+        """Open a new verification budget after the current window closed. Explicit and audited; never automatic.
+        201 renewed; 200 replayed; 409 BUDGET_NOT_EXHAUSTED while the window is open."""
+        status, out = renew_verification(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
+                                         reason=body.reason, client_request_id=body.client_request_id,
+                                         request_id=request.state.request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/submissions/{intent_id}/conflicts/resolve")
+    def resolve_submission_conflicts(request: Request, intent_id: uuid.UUID, body: ConflictResolveRequest,
+                                     who: Operator):
+        """Record that the evidence proves the order was created, closing the named conflicts. The server derives
+        the outcome; there is no override and no "not created". 201 resolved; 200 already resolved or replayed;
+        409 UNRESOLVED (with codes), EVIDENCE_CHANGED or REQUEST_ID_REUSED. Never reopens, resumes or sends."""
+        status, out = resolve_conflicts(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
+                                        reason=body.reason, client_request_id=body.client_request_id,
+                                        conflict_ids=body.conflict_ids, request_id=request.state.request_id,
+                                        hook=app.state.hook or (lambda _: None))
         return JSONResponse(status_code=status, content=out)
 
     @app.get("/api/admin/dispatch")

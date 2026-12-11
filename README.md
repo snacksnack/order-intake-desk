@@ -29,8 +29,8 @@ harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, re
                      preview and approve, carry forward after a rejection, reject an unsubmitted case,
                      decide an amendment or PO collision (reviewer), resume a held submission (administrator),
                      evidence locators and presigned links to originals (ADR 0025), the case audit timeline
-                     (ADR 0029), health
-harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
+                     (ADR 0029), submission conflicts: view, verify, resolve from evidence (ADR 0028), health
+harbor/worker.py     worker loop: submit jobs first, then conflict verification lookups, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
 harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions, carry-forward
@@ -51,6 +51,9 @@ harbor/submit_worker.py    per claim: decide from evidence, else look up, else t
                            rejection invalidates the approval and reopens review (ADR 0020, 0021, 0022)
 harbor/retry_policy.py     backoff, Retry-After, dispatch and lookup budgets, the 30-minute window (ADR 0021)
 harbor/submission_resume.py  an administrator's resume of a held submission: once per hold, same intent (ADR 0021)
+harbor/conflict_resolution.py  resolve a submission conflict only to "created", from a fresh verified lookup;
+                             never "not created"; verification budget per episode (ADR 0028)
+harbor/conflict_verify.py    the lookup-only verification job: one lookup per claim, never a POST (ADR 0028)
 harbor/dispatch_control.py   pause and resume dispatch per scope: no new POST authorized once a pause commits;
                              lookups continue (ADR 0030)
 harbor/evidence.py   resolve every evidence reference of a revision to its page/line/box, cell or offsets, against

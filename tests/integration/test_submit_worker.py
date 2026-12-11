@@ -558,7 +558,8 @@ def test_a_submission_hold_is_frozen_keeps_its_po_and_has_no_extraction_resume(c
                              "'rejected_no_create'", (case,)).fetchone()[0]
         edges = conn.execute("SELECT to_status FROM case_transitions WHERE from_status = 'submission_hold'").fetchall()
     assert open_ == 1                          # the PO stays reserved
-    assert {e[0] for e in edges} == {"approved", "submitting", "outcome_unknown"}   # never back to extraction
+    # Never back to extraction. `submitted` only with a resolution confirming the intent (RC1-777, migration 0018).
+    assert {e[0] for e in edges} == {"approved", "submitting", "outcome_unknown", "submitted"}
     again = client.post(f"/api/cases/{case}/approve", json=body_from(preview(client, case)))
     assert again.status_code == 200 and again.json()["outcome"] == "already_approved"  # same approver, no new intent
 

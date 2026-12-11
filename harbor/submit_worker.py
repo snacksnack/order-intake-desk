@@ -284,6 +284,12 @@ class Verdict:
     evidence: dict = field(default_factory=dict)
 
 
+def set_aside_filter(alias: str, column: str) -> str:
+    """SQL: the answer was not set aside by a conflict resolution (RC1-777, ADR 0028)."""
+    return (f"NOT EXISTS (SELECT 1 FROM submission_resolution_evidence sa WHERE sa.{column} = {alias}.{column} "
+            "AND sa.role = 'set_aside')")
+
+
 def verdict(conn: psycopg.Connection, intent_id: str) -> Verdict:
     """Decide from every persisted answer about this intent, whoever recorded it. Call holding the intent row.
 
@@ -294,14 +300,20 @@ def verdict(conn: psycopg.Connection, intent_id: str) -> Verdict:
     - a verified receipt checked against this intent's hash and dataset: confirm
     - a REJECTED answer with all three guarantees and no order seen: reject
     - otherwise open: nothing proves anything yet.
+
+    Answers a conflict resolution set aside as contradicted by its proof (RC1-777) are adjudicated: they stay in the
+    record and are left out here, so recomputing the old contradiction does not reopen it, while any new answer that
+    contradicts the proof is a new conflict.
     """
     outcomes = conn.execute(
         "SELECT o.attempt_id, o.classification, o.verified, o.order_id, o.checked_sha256 IS NOT NULL AS checked "
         "FROM submission_attempt_outcomes o JOIN submission_attempts a ON a.id = o.attempt_id "
-        "WHERE a.intent_id = %s ORDER BY o.attempt_id", (intent_id,)).fetchall()
+        f"WHERE a.intent_id = %s AND {set_aside_filter('o', 'attempt_id')} ORDER BY o.attempt_id",
+        (intent_id,)).fetchall()
     lookups = conn.execute("SELECT o.lookup_id AS id, o.verified, o.order_id FROM submission_lookup_outcomes o "
                            "JOIN submission_lookups l ON l.id = o.lookup_id "
-                           "WHERE l.intent_id = %s AND o.classification = 'FOUND' ORDER BY o.lookup_id",
+                           "WHERE l.intent_id = %s AND o.classification = 'FOUND' "
+                           f"AND {set_aside_filter('o', 'lookup_id')} ORDER BY o.lookup_id",
                            (intent_id,)).fetchall()
     created = ([("outcome", o["attempt_id"], o["verified"], o["order_id"], o["checked"]) for o in outcomes
                 if o["classification"] == "CREATED"]
