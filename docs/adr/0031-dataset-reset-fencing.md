@@ -1,6 +1,18 @@
 # 31. Resetting the demo dataset with job fencing
 
-Status: Proposed (RC1-774, revision 3, 2026-12-11; design approved for implementation by Reid).
+Status: Proposed (RC1-774, revision 4, 2026-12-11; design approved for implementation by Reid).
+
+Revision 4 records what implementation settled. None of it changes approved behavior:
+- one request table, `dataset_requests`, for bind, reset and completion, holding actor and reason (sections 2, 4.3);
+- the sandbox's negative answer code is `RETIRED_FOREVER` (4.2);
+- a completion request publishes from an already recorded positive answer without a new call, and its fingerprint
+  includes the reason (4.3);
+- the scope and dataset refusals apply as worded in section 6;
+- an intake that loses a duplicate-artifact claim to a reset retries in the new epoch (section 5);
+- the fence-hold columns are listed (section 7);
+- local configuration lives in `.env.example`, not compose (section 11);
+- the timeline kinds are named (section 12);
+- the test fixtures are described (Tests).
 
 Revision 3 adds the review corrections to revision 2: completion and supersession are serialized (4.3, 4.4), the
 epoch rule is defined independently of sequence numbers (section 2), completion requests are idempotent and audited
@@ -36,7 +48,8 @@ In v1, one Harbor deployment owns one sandbox, through one scope. This is enforc
   root's `scope` and `sandbox_id`. The reset, bind and complete endpoints refuse unless the session's scope equals
   `settings.scope` and the chain's owner scope (`403 NOT_DATASET_OWNER`). Readiness and the intent insert trigger
   refuse an approval in any other scope (`DATASET_NOT_OWNED`).
-- **Sandbox identity.** A sandbox migration creates a singleton `sandbox_identity (sandbox_id uuid)`.
+- **Sandbox identity.** A sandbox migration creates a singleton `sandbox_identity (sandbox_id uuid)`, set once and
+  immutable by trigger (no update, delete, second insert or truncate).
   `/v1/capabilities` returns it. Bind records it. Before every seeding call, Harbor reads `/v1/capabilities` and
   refuses to send the reset credential to a sandbox whose `sandbox_id` differs (`SANDBOX_MISMATCH`). A database
   restore keeps the id, since it lives in the restored database.
@@ -47,8 +60,11 @@ In v1, one Harbor deployment owns one sandbox, through one scope. This is enforc
 
 ### 2. What "current dataset" means, and where it lives
 Harbor's single source of truth is the append-only chain `dataset_events` (one root, linear, like ADR 0030's chain):
-`seq, kind ('bind' | 'reset'), epoch, follows, scope, sandbox_id, dataset, expect_current, supersedes, divergence,
-actor, client_request_id, reason, request_id, created_at`.
+`seq, kind ('bind' | 'reset'), epoch, follows, follows_seq, follows_epoch, scope, sandbox_id, dataset,
+expect_current, observed_current, supersedes, divergence, legacy_intents, request, created_at`. `request` references
+`dataset_requests (actor, client_request_id, action ('bind' | 'reset' | 'complete'), fingerprint, scope, reason,
+request_id)`, unique on `(actor, client_request_id)`. Every request is stored there, including completion requests
+that never become an event, so actor and reason live in one place.
 - The **current epoch** is the head's `epoch`. Each event opens exactly one epoch, numbered independently of `seq`:
   a root `bind` opens epoch 1, a root `reset` opens epoch 2, and every later event is a `reset` opening its
   predecessor's epoch + 1. A `bind` is only ever the root. The database enforces this: `(follows, follows_epoch)`
@@ -104,8 +120,9 @@ for approval.
 |---|---|---|
 | current = `expect_current` and `dataset` unknown | `201 SEEDED` | retire current, seed `dataset` |
 | current = `dataset` | `200 ALREADY_CURRENT` | nothing |
-| `dataset` exists and is retired | `409 DATASET_RETIRED_FOREVER` | nothing |
+| `dataset` exists and is retired | `409 RETIRED_FOREVER` | nothing |
 | otherwise | `409 STALE_RESET {current}` | nothing |
+Every answer names the sandbox's `sandbox_id` and its current dataset; Harbor records `STALE_RESET` as `STALE`.
 A trigger makes `retired_at` immutable once set. Seeding only ever creates new ids. So a retired dataset is never
 current again, through this endpoint, the CLI, or a replay. The CLI's `--reset` calls the same function with
 `--dataset` and `--expect-current`.
@@ -121,9 +138,10 @@ call rows stay as they are. All of these tables are append-only. A call always s
 **Requests.** A call is authorized only by a request, and each request authorizes at most one call:
 - the reset request itself authorizes call 1;
 - `POST /api/admin/dataset-reset/{event_id}/complete {reason, client_request_id}` (`admin.operate`, owner scope) is a
-  `dataset_completion_requests` row: actor, client request id, server request id, and a fingerprint binding action
-  `complete`, scope and event. If the event is still the head and still pending, the request authorizes the next
-  call.
+  `dataset_requests` row with action `complete` and a fingerprint binding action, scope, event and reason. If the
+  event is still the head, still pending, has no negative answer, and has no positive answer recorded yet, the
+  request authorizes the next call. If a positive answer is already recorded (a crash before the gate), the request
+  publishes the gate from it and authorizes no call.
 
 An exact retry of either request (same actor, client id and fingerprint) never authorizes another call, even if the
 earlier answer was lost. It returns the recorded answer, or `pending` with the unanswered call number. The same
@@ -174,13 +192,20 @@ also requires the epoch to be the current one, open for approval and in the owne
 `dataset` to be the epoch's bound dataset. It takes the shared lock itself. No case, intent or job ever moves to
 another epoch.
 
+Intake's duplicate-artifact check runs once without locks, as before, and again under the lock in the chosen epoch.
+If the unlocked check found a case but the locked one does not (that case's epoch was retired in between), intake
+starts its transaction again and creates the case in the current epoch. It tries at most three times and has no new
+refusal code. The intake answer and the case view report `dataset: {epoch, status}`, where status is `open`,
+`pending`, `unbound`, `retired` or `superseded`.
+
 ### 6. Approval gate
 Under the existing locks plus the shared dataset lock, readiness refuses, in this order:
-1. `DATASET_NOT_OWNED`: the case is not in the owner scope.
+1. `DATASET_NOT_OWNED`: the chain is bound and the case is not in its owner scope.
 2. `DATASET_UNBOUND`: the chain is empty.
 3. `DATASET_RETIRED`: the case's epoch is not current. This is final for the case.
 4. `DATASET_SEEDING_PENDING`: the current epoch has no committed `dataset_seedings` row.
 5. `DATASET_MISMATCH`: the latest report's facts name a dataset other than the epoch's bound dataset. Revalidate.
+   Facts that name no dataset are not ERP facts and are already refused when the report is built.
 
 The intent insert trigger repeats checks 1-5 as the database guard.
 
@@ -195,8 +220,9 @@ The intent insert trigger repeats checks 1-5 as the database guard.
 
 "Retired" means "not the head's epoch", so the fence applies from the moment the reset commits, even while its
 seeding is still pending. A database trigger on `submission_attempts` refuses an attempt for a retired-epoch intent.
-It takes the shared lock itself. Each fenced claim appends one `dataset_fence_holds` row (job, fencing token,
-window, intent, case, scope, the event that retired the epoch, disposition, intent status). The row is
+It takes the shared lock itself. Each fenced claim appends one `dataset_fence_holds` row (`job_id`,
+`fencing_token`, `window_started_at`, `intent_id`, `case_id`, `scope`, `dataset_epoch`, `event_id` (the event that
+retired the epoch), `disposition` (`held` or `lookup_scheduled`), `intent_status`, `not_before`). The row is
 trigger-matched to its job and append-only.
 
 **A job claimed at the moment of reset.** Authorization holds the shared lock until it commits, so either the
@@ -266,8 +292,10 @@ amends, grants to, blocks, or is discovered as a replacement for a new-epoch cas
 Intake idempotency is unchanged: replaying an upload request returns its original case, in its original epoch.
 
 ### 11. Seeding locally and in deployment; restore
-- **Local and CI:** `docker compose` sets the sandbox's `SANDBOX_RESET_TOKEN` and `SANDBOX_RESET_OWNER` and Harbor's
-  `HARBOR_ERP_RESET_TOKEN`. First run: seed the sandbox (`python -m sandbox_erp.seed`), then bind (section 3).
+- **Local and CI:** compose runs only the databases and object store. `.env.example` sets the sandbox's
+  `SANDBOX_RESET_TOKEN` and `SANDBOX_RESET_OWNER` and Harbor's `HARBOR_ERP_RESET_TOKEN`. First run: seed the sandbox
+  (`python -m sandbox_erp.seed`), then bind (section 3). Harbor's dataset endpoints answer `503 SANDBOX_NOT_CONFIGURED`
+  without the ERP URL, token and reset token.
 - **Deployment (RC1-757):** the same flow against the Fly sandbox. Variable names only appear in the notes.
 - **Neon branch restore is a separate procedure and never replaces fencing.** An already-authorized request can reach
   a restored sandbox before the Harbor reset that follows the restore, and a Harbor pause cannot recall it. So the
@@ -282,13 +310,18 @@ Intake idempotency is unchanged: replaying an upload request returns its origina
 - **Pause (ADR 0030):** a reset is allowed paused or not and never changes a pause record. Parked old-epoch jobs are
   fenced at their first claim after resume.
 - **Conflicts and resolutions (ADR 0028):** unchanged apart from the epoch scope in section 10.
-- **Timeline (ADR 0029):** bind and reset events appear on cases of the epoch they opened or retired. Seed calls and
-  seeding rows appear as details of their event. `dataset_fence_holds` rows appear on their case.
+- **Timeline (ADR 0029):** bind and reset events (`dataset.bound`, `dataset.reset`) appear on cases of the epoch they
+  opened or retired (`case_epoch: opened | retired`). Seed call and answer counts and the seeding time are details
+  of their event. `dataset_fence_holds` rows appear on their case as `submission.dataset_fenced`.
 
 This is an application-enforced audit record. It is not a complete audit log: RC1-778 (role separation) and
 RC1-779 (retry events) are outstanding.
 
-## Tests (after approval)
+## Tests
+
+`tests/integration/test_dataset_reset.py` covers the chain, requests, completion, races and database guards on
+per-test databases with a stand-in sandbox. `tests/integration/test_dataset_fencing.py` covers fencing against the
+real sandbox. `tests/integration/test_sandbox_erp.py` covers the sandbox side. The list:
 - AT-32 end to end.
 - A job claimed at reset, in both lock orders, with test seams.
 - Intake/reset races and approval/reset races, in both orders.
@@ -313,9 +346,15 @@ RC1-779 (retry events) are outstanding.
 - Database guards: chain shape, single owner, epoch immutability, the intent, attempt, link and grant triggers, the
   seeding-row trigger, fence-hold matching.
 
-xdist: each session already has its own Harbor and sandbox databases. The shared test helper that resets the
-sandbox before a submission test changes from `/admin/reset` to a Harbor reset plus completion, so no test changes
-the sandbox outside the chain.
+Fixtures (xdist-safe):
+- Each session's Harbor database binds epoch 1 through a stand-in sandbox.
+- Each session migrates one sandbox template, and every module's sandbox database is cloned from it, so they share
+  one identity, as a restore would. The session's chain therefore has one sandbox owner.
+- Modules that submit to the real sandbox use an autouse `fresh_dataset` fixture. It runs a Harbor reset, seeded by
+  the sandbox's compare-and-set, before each test's cases exist. Harbor tests no longer call `/admin/reset`, and no
+  Harbor test changes the sandbox outside the chain.
+- The reset tests use per-test databases cloned from a migrated template. Their lock assertions read `pg_locks` for
+  the current database only.
 
 ## Consequences
 - A reset makes the old epoch's cases permanently unapprovable, and so does a superseded epoch's.
