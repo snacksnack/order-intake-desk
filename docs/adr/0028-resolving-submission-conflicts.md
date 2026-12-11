@@ -1,6 +1,6 @@
 # 28. Resolving submission conflicts from evidence
 
-Status: Proposed (RC1-777, 2026-12-11). Design reviewed by Reid on 2026-12-11. Approved: Q5 (one administrator), Q6
+Status: Accepted (RC1-777; accepted by Reid 2026-12-11). Design reviewed by Reid on 2026-12-11. Approved: Q5 (one administrator), Q6
 (nine lookups per 30-minute episode, plus an explicit renewal) and the replacement limitation. The ORDER_IDS_DIFFER
 row was revised. Implemented in migration 0018, `harbor/conflict_resolution.py` and `harbor/conflict_verify.py`.
 
