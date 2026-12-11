@@ -36,6 +36,8 @@ from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.submission_resume import SubmissionResumeRefused
 from harbor.submission_resume import resume as resume_submission
+from harbor.timeline import TimelineRefused
+from harbor.timeline import page as timeline_page
 from harbor.worker import ResumeRefused, resume
 
 Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
@@ -187,6 +189,10 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
     async def screen_data_refused(request: Request, exc: ScreenDataRefused):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
 
+    @app.exception_handler(TimelineRefused)
+    async def timeline_refused(request: Request, exc: TimelineRefused):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
         detail = exc.detail if isinstance(exc.detail, dict) else {"code": "ERROR", "message": str(exc.detail)}
@@ -242,6 +248,15 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         No URLs: an original is opened through the link endpoint, one click at a time."""
         return case_evidence(settings.database_url, str(case_id), scope=who.scope, revision=revision)
 
+    @app.get("/api/cases/{case_id}/timeline")
+    def read_timeline(case_id: uuid.UUID, who: Reader, cursor: Annotated[str | None, Query(max_length=1000)] = None,
+                      limit: Annotated[int | None, Query()] = None):
+        """The case's audit timeline (RC1-750, ADR 0029): append-only records in event timestamp order, which is
+        not causal or commit order. The first page captures a snapshot that later pages read through the cursor;
+        it expires (410 CURSOR_EXPIRED). Reading it writes only that temporary snapshot."""
+        return timeline_page(settings.database_url, str(case_id), scope=who.scope, actor=who.actor, cursor=cursor,
+                             limit=limit)
+
     @app.get("/api/cases/{case_id}/sources")
     def read_sources(case_id: uuid.UUID, who: Reader):
         """Every original a correction on this case may quote, with its parsed segments (RC1-760): own originals
@@ -276,12 +291,13 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         return JSONResponse(status_code=202, content={"case": case})
 
     @app.post("/api/cases/{case_id}/revalidate")
-    def revalidate_case(case_id: uuid.UUID, body: RevalidateRequest, who: Revalidator):
+    def revalidate_case(case_id: uuid.UUID, body: RevalidateRequest, who: Revalidator, request: Request):
         """Queue a fresh validation of the current revision against live ERP facts (RC1-759). The worker writes a
         new report; the draft and earlier reports are untouched. 202 with the job, pending or newly queued."""
         if get_case(settings.database_url, str(case_id), who.scope) is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
-        job = revalidate(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor)
+        job = revalidate(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
+                         request_id=request.state.request_id)
         return JSONResponse(status_code=202, content={"validation_job": job})
 
     @app.post("/api/cases/{case_id}/revisions")
