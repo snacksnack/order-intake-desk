@@ -1,6 +1,6 @@
 # 26. The review screen: source, draft and blockers side by side
 
-Status: Proposed (RC1-760, 2026-12-10). Stays Proposed until Reid's implementation review.
+Status: Accepted (RC1-760, 2026-12-10, after implementation review of PR #35).
 
 ## Context
 PRD 6.2 to 6.4 and AT-18. Every server piece behind a reviewer's decision existed (ADRs 0016 to 0025): the case view,
