@@ -1,6 +1,6 @@
 # 29. Case audit timeline
 
-Status: Proposed (RC1-750, 2026-12-11).
+Status: Accepted (RC1-750, 2026-12-11, after review of PR #44).
 
 ## Context
 PRD AP-06 asks for appended events for intake, processing, edits, exception resolution, validation, approval,
