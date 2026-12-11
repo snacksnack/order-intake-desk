@@ -116,10 +116,14 @@ def enqueue_validation(conn: psycopg.Connection, case_id: str, revision_id: int,
     return None if row is None else row["id"]
 
 
-def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor: str) -> dict:
+def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor: str,
+               request_id: str | None = None) -> dict:
     """Queue a fresh validation of the current revision (RC1-759): new facts, a new report, the draft untouched.
     The caller names the revision it looked at; one that is no longer current is refused (409). If a validation
-    of that revision is already pending, that job is returned instead of queuing another."""
+    of that revision is already pending, that job is returned instead of queuing another.
+
+    An accepted request is recorded in revalidation_requests in this transaction (RC1-750): `queued` names the new
+    job, `already_pending` the job that was pending, with no new job. A refused request records nothing."""
     with connect(database_url) as conn, conn.transaction():
         case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
         if case is None:
@@ -135,6 +139,9 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
         if not queued:
             job_id = conn.execute("SELECT id FROM jobs WHERE revision_id = %s AND kind = 'validate' "
                                   "AND state IN ('queued', 'running')", (head["id"],)).fetchone()["id"]
+        conn.execute("INSERT INTO revalidation_requests (case_id, revision_id, job_id, outcome, actor, request_id) "
+                     "VALUES (%s, %s, %s, %s, %s, %s)",
+                     (case_id, head["id"], job_id, "queued" if queued else "already_pending", actor, request_id))
     return {"job_id": job_id, "revision": head["number"], "queued": queued}
 
 

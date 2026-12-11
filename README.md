@@ -28,7 +28,8 @@ harbor/intake/       intake service: validate, store the original, create case a
 harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, resume a hold, revalidate, approval
                      preview and approve, carry forward after a rejection, reject an unsubmitted case,
                      decide an amendment or PO collision (reviewer), resume a held submission (administrator),
-                     evidence locators and presigned links to originals (ADR 0025), health
+                     evidence locators and presigned links to originals (ADR 0025), the case audit timeline
+                     (ADR 0029), health
 harbor/worker.py     worker loop: submit jobs first, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
@@ -55,6 +56,8 @@ harbor/evidence.py   resolve every evidence reference of a revision to its page/
 harbor/originals.py  presigned GET links to an original the case holds or was granted: rate limit and audit row in
                      one transaction, committed before the URL leaves (ADR 0025)
 harbor/logging_policy.py  botocore's signer never logs a presigned URL's signature or session token (ADR 0025)
+harbor/timeline.py   one case's audit timeline from the append-only tables: whitelisted entries in event timestamp
+                     order (not causal or commit order), paged through an expiring snapshot (ADR 0029)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)
