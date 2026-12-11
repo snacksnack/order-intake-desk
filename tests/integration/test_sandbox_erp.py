@@ -4,10 +4,12 @@ Payloads are built with the application's harbor.money arithmetic; the sandbox c
 accepted order therefore also cross-checks the two implementations.
 """
 
+import dataclasses
 import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -24,33 +26,23 @@ from harbor.money import format_amount, format_price, line_amount, subtotal
 from harbor.reference import load_reference
 from sandbox_erp.app import create_app
 from sandbox_erp.db import connect, migrate
-from sandbox_erp.seed import seed_new_dataset
+from sandbox_erp.seed import _insert_dataset, sandbox_id, seed_new_dataset
 from sandbox_erp.settings import SandboxSettings
+from tests.integration.conftest import drop_sandbox_database, new_sandbox_database
 
-ADMIN_URL = os.environ.get("SANDBOX_TEST_ADMIN_URL", "postgresql://sandbox:sandbox-local@127.0.0.1:55433/sandbox")
 REPO = Path(__file__).resolve().parent.parent.parent
 REF = load_reference()
 API, ADMIN = "test-service-token", "test-admin-token"
 
 
 @pytest.fixture(scope="module")
-def sandbox():
-    try:
-        psycopg.connect(ADMIN_URL, connect_timeout=2).close()
-    except psycopg.OperationalError:
-        if os.environ.get("HARBOR_REQUIRE_INTEGRATION") == "1":
-            pytest.fail("sandbox Postgres unreachable (docker compose up -d --wait)")
-        pytest.skip("sandbox Postgres not running")
-    name = f"sandbox_test_{uuid.uuid4().hex[:8]}"
-    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
-        conn.execute(f'CREATE DATABASE "{name}"')
-    url = ADMIN_URL.rsplit("/", 1)[0] + f"/{name}"
+def sandbox(sandbox_template):
+    url = new_sandbox_database(sandbox_template)   # migrated, with the session's sandbox identity
     migrate(url)
     with connect(url, autocommit=True) as conn:
         seed_new_dataset(conn)
     yield SandboxSettings(database_url=url, api_token=API, admin_token=ADMIN, faults_enabled=True)
-    with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
-        conn.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+    drop_sandbox_database(url)
 
 
 @pytest.fixture(scope="module")
@@ -376,6 +368,86 @@ def test_orders_and_receipts_are_append_only(sandbox, erp):
         conn.execute("UPDATE orders SET subtotal = 0")
     with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute("DELETE FROM idempotency_records")
+
+
+# --- the owner's compare-and-set reset (RC1-774, ADR 0031 section 4.2) ------------------------------------------------
+
+OWNER, RESET = "harbor:harbor", "test-reset-token"
+
+
+def owned(sandbox, **over):
+    values = {"reset_owner": OWNER, "reset_token": RESET, **over}
+    return TestClient(create_app(dataclasses.replace(sandbox, **values)))
+
+
+def cas(client, dataset, expect_current, owner=OWNER, token=RESET):
+    return client.post("/admin/datasets", json={"dataset": dataset, "expect_current": expect_current, "owner": owner},
+                       headers={"Authorization": f"Bearer {token}"})
+
+
+def test_the_owner_resets_by_compare_and_set_and_a_retired_dataset_never_returns(sandbox, erp):
+    c = owned(sandbox)
+    caps = c.get("/v1/capabilities", headers={"Authorization": f"Bearer {API}"}).json()
+    with connect(sandbox.database_url) as conn:
+        identity = sandbox_id(conn)
+    assert caps["sandbox_id"] == identity and uuid.UUID(identity)
+    before = caps["dataset"]
+    assert cas(c, "harbor-v1-cas-0001", before, token=ADMIN).status_code == 401      # never the admin token
+    assert cas(c, "harbor-v1-cas-0001", before, token=API).status_code == 401
+    r = cas(c, "harbor-v1-cas-0001", before, owner="harbor:another")
+    assert (r.status_code, r.json()["error"]["code"]) == (403, "NOT_OWNER")
+    unowned = owned(sandbox, reset_owner="")
+    assert cas(unowned, "harbor-v1-cas-0001", before).status_code == 403
+    r = cas(c, "harbor-v1-cas-0001", "harbor-v1-not-current")
+    assert (r.status_code, r.json()["code"], r.json()["current"]) == (409, "STALE_RESET", before)
+    assert dataset(erp) == before                                                      # nothing written
+    r = cas(c, "harbor-v1-cas-0001", before)
+    assert (r.status_code, r.json()["code"], r.json()["sandbox_id"]) == (201, "SEEDED", identity)
+    assert dataset(erp) == "harbor-v1-cas-0001"
+    r = cas(c, "harbor-v1-cas-0001", before)                                           # a replay
+    assert (r.status_code, r.json()["code"]) == (200, "ALREADY_CURRENT")
+    r = cas(c, before, "harbor-v1-cas-0001")                                           # never reactivated
+    assert (r.status_code, r.json()["code"]) == (409, "RETIRED_FOREVER")
+    r = c.post("/admin/reset", headers={"Authorization": f"Bearer {ADMIN}"})
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "OWNED_USE_CAS")
+    with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute("UPDATE datasets SET retired_at = NULL WHERE id = %s", (before,))
+    with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute("UPDATE datasets SET retired_at = now() WHERE id = %s", (before,))   # set once
+    with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute("DELETE FROM datasets WHERE id = %s", (before,))
+    for sql in ("UPDATE sandbox_identity SET sandbox_id = gen_random_uuid()", "DELETE FROM sandbox_identity",
+                "INSERT INTO sandbox_identity (singleton) VALUES (true)", "TRUNCATE sandbox_identity"):
+        with connect(sandbox.database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(sql)
+
+
+def test_a_create_racing_the_retirement_commits_first_or_is_refused(sandbox, erp):
+    """The create checks its dataset inside its own transaction, holding the row FOR SHARE; seeding holds it FOR
+    UPDATE. A create that passed the early check while seeding was retiring the dataset waits, then is refused."""
+    payload = make_payload(erp, [("BND-4002", "binder", 1)])
+    out = []
+    with connect(sandbox.database_url) as seeding:
+        seeding.execute("SELECT id FROM datasets WHERE id = %s FOR UPDATE", (payload["dataset"],))
+        creating = threading.Thread(target=lambda: out.append(erp.create_order(payload, key())))
+        creating.start()
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            with connect(sandbox.database_url) as probe:
+                if probe.execute("SELECT count(*) AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid = l.pid "
+                                 "WHERE NOT l.granted AND a.datname = current_database()").fetchone()["n"]:
+                    break
+            time.sleep(0.02)
+        else:
+            raise AssertionError("the create did not wait for the seeding")
+        seeding.execute("UPDATE datasets SET retired_at = now() WHERE id = %s", (payload["dataset"],))
+        _insert_dataset(seeding, f"harbor-v1-race-{uuid.uuid4().hex[:6]}", "v1")
+        seeding.commit()
+    creating.join(30)
+    assert out[0].kind == "CONFLICT" and out[0].detail == "DATASET_RETIRED"
+    with connect(sandbox.database_url) as conn:
+        assert conn.execute("SELECT count(*) AS n FROM orders WHERE external_ref = %s",
+                            (payload["external_ref"],)).fetchone()["n"] == 0
 
 
 def test_reset_retires_the_dataset_so_old_requests_cannot_create(erp, http):
