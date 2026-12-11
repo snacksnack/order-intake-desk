@@ -24,3 +24,9 @@ def pytest_ignore_collect(collection_path, config):
     if collection_path.name == "browser" and collection_path.parent == ROOT / "tests":
         return os.environ.get("HARBOR_BROWSER") != "1"
     return None
+
+
+def pytest_runtest_setup(item):
+    """A serial test restarts shared services, which would break every other xdist worker mid-test."""
+    if item.get_closest_marker("serial") and os.environ.get("PYTEST_XDIST_WORKER"):
+        pytest.fail("serial test under pytest-xdist: run it alone with -m serial", pytrace=False)
