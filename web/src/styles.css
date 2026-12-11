@@ -1,0 +1,7 @@
+:root { font-family: system-ui, sans-serif; color: #1b1f24; background: #f6f7f9; }
+.pdf-page { position: relative; display: inline-block; background: #fff; }
+.pdf-box { position: absolute; box-sizing: border-box; border: 2px solid transparent; background: transparent; padding: 0; }
+.pdf-box.evidence { border-color: #b35c00; background: rgb(255 180 0 / 0.18); }
+.pdf-box.pickable { border-color: rgb(30 90 200 / 0.35); cursor: pointer; }
+.pdf-box.pickable:hover, .pdf-box.pickable:focus-visible { border-color: #1e5ac8; outline: none; background: rgb(30 90 200 / 0.12); }
+.pdf-box.picked { border-color: #1e5ac8; background: rgb(30 90 200 / 0.22); }

@@ -9,6 +9,7 @@ are enforced on the server.
 """
 
 import logging
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -27,12 +28,22 @@ SCOPES = "openid profile email groups"
 TXN_COOKIE = "harbor_signin"
 TXN_SECONDS = 600
 LEEWAY_SECONDS = 60
-AFTER_SIGN_IN = "/api/me"
+AFTER_SIGN_IN = "/"          # the review screen (RC1-760); `next` may name one of its routes instead
+NEXT_KEY = "next"
+# The screen's own routes, exactly. Matched against the decoded value as a whole, so an external URL, a protocol-
+# relative `//host`, a backslash, a percent sign (an encoded or double-encoded bypass), a query or a fragment never
+# passes.
+_NEXT = re.compile(r"^/(cases/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$")
 log = logging.getLogger("harbor.auth")
 
 
 def _signin_failed(status: int, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": "SIGN_IN_FAILED", "message": message})
+
+
+def safe_next(value: object) -> str | None:
+    """A supported local route to return to after sign-in, or None."""
+    return value if isinstance(value, str) and len(value) <= 64 and _NEXT.fullmatch(value) else None
 
 
 def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None = None) -> APIRouter:
@@ -58,6 +69,10 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
     @router.get("/auth/login")
     async def login(request: Request):
         request.session.clear()   # one sign-in attempt at a time; a stale attempt cannot be completed later
+        # Kept with this sign-in transaction (the signed /auth cookie), never in a URL the identity provider echoes.
+        target = safe_next(request.query_params.get(NEXT_KEY))
+        if target is not None:
+            request.session[NEXT_KEY] = target
         try:
             return await okta.authorize_redirect(request, redirect_uri)
         except httpx2.HTTPError as exc:
@@ -65,6 +80,7 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
 
     @router.get("/auth/callback")
     async def callback(request: Request):
+        target = safe_next(request.session.get(NEXT_KEY)) or AFTER_SIGN_IN   # checked again: read before clearing
         try:
             token = await okta.authorize_access_token(
                 request, leeway=LEEWAY_SECONDS,
@@ -103,7 +119,7 @@ def oidc_router(settings: Settings, transport: httpx2.AsyncBaseTransport | None 
                 "expires_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 (token_hash(session_token), settings.oidc_issuer, claims["sub"], claims.get("email"),
                  claims.get("name"), sorted(roles), settings.scope, now, now + lifetime))
-        response = RedirectResponse(AFTER_SIGN_IN, status_code=303)
+        response = RedirectResponse(target, status_code=303)
         response.set_cookie(SESSION_COOKIE, session_token, max_age=int(lifetime.total_seconds()), path="/",
                             httponly=True, secure=secure, samesite="lax")
         return response

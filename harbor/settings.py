@@ -2,9 +2,12 @@
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 ROLES = ("viewer", "reviewer", "approver", "administrator")
 DEFAULT_GROUPS = {role: f"harbor-{role}" for role in ROLES}
+# The repository's build output, and the same place in the image (/app/web/dist).
+DEFAULT_WEB_DIR = Path(__file__).resolve().parents[1] / "web" / "dist"
 
 
 @dataclass(frozen=True)
@@ -25,6 +28,7 @@ class Settings:
     dev_roles: tuple[str, ...] = ("reviewer",)
     erp_url: str | None = None                # the ERP's order API; the worker reads live prices and stock from it
     erp_token: str | None = field(default=None, repr=False)   # the order desk's service token for that API
+    web_dir: str | None = None                # the built review screen (RC1-760); None serves the API alone
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -47,4 +51,5 @@ class Settings:
             dev_roles=tuple(r.strip() for r in env.get("HARBOR_DEV_ROLES", "reviewer").split(",") if r.strip()),
             erp_url=(env.get("HARBOR_ERP_URL") or "").rstrip("/") or None,
             erp_token=env.get("HARBOR_ERP_TOKEN") or None,
+            web_dir=env.get("HARBOR_WEB_DIR") or str(DEFAULT_WEB_DIR),
         )

@@ -85,6 +85,13 @@ class ObjectStore:
         signed_at = datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
         return SignedLink(url, signed_at, signed_at + timedelta(seconds=LINK_SECONDS))
 
+    def link_origin(self) -> str:
+        """The origin a presigned GET points at (RC1-760): the screen's CSP allows fetches to it and nothing else.
+        Computed by signing a dummy key locally, so it is exact for a local endpoint and for AWS addressing alike."""
+        parts = urlsplit(self.client.generate_presigned_url("get_object", ExpiresIn=1,
+                                                            Params={"Bucket": self.bucket, "Key": "csp-probe"}))
+        return f"{parts.scheme}://{parts.netloc}"
+
     def get(self, key: str) -> bytes:
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 

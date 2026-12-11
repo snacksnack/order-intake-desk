@@ -11,7 +11,7 @@ import hashlib
 import json
 import time
 import uuid
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import httpx
 import httpx2
@@ -139,8 +139,9 @@ def user(*groups: str, sub: str | None = None) -> dict:
             "groups": list(groups)}
 
 
-def sign_in(client: TestClient, idp: MockOkta, who: dict, tamper: str | None = None) -> httpx.Response:
-    start = client.get("/auth/login")
+def sign_in(client: TestClient, idp: MockOkta, who: dict, tamper: str | None = None,
+            login: str = "/auth/login") -> httpx.Response:
+    start = client.get(login)
     assert start.status_code == 302
     return client.get(idp.authorize(start.headers["location"], who, tamper))
 
@@ -148,8 +149,36 @@ def sign_in(client: TestClient, idp: MockOkta, who: dict, tamper: str | None = N
 def signed_in(app, idp, *groups) -> TestClient:
     c = browser(app)
     r = sign_in(c, idp, user(*groups))
-    assert r.status_code == 303 and r.headers["location"] == "/api/me"
+    assert r.status_code == 303 and r.headers["location"] == "/"
     return c
+
+
+CASE = "/cases/0b6f2d4e-3c1a-4f7e-9a2b-5d8c7e6f1a20"
+
+
+@pytest.mark.parametrize("given, lands", [
+    (None, "/"), ("/", "/"), (CASE, CASE),
+    # Refused, all landing on the screen's home: external, protocol-relative, backslash, encoded and double-encoded
+    # slashes, scheme tricks, other local paths, a query or fragment, upper-case or malformed ids.
+    ("https://evil.example/", "/"), ("//evil.example/cases", "/"), ("/\\evil.example", "/"),
+    ("%2F%2Fevil.example", "/"), ("%252F%252Fevil.example", "/"), ("/%2e%2e/api/me", "/"),
+    ("javascript:alert(1)", "/"), ("/api/me", "/"), ("/auth/logout", "/"), (CASE + "?x=1", "/"),
+    (CASE + "#x", "/"), (CASE.upper(), "/"), ("/cases/not-a-uuid", "/"), (CASE + "/", "/"),
+    ("/cases/0b6f2d4e-3c1a-4f7e-9a2b-5d8c7e6f1a20%0d%0aSet-Cookie:x=1", "/"),
+])
+def test_sign_in_returns_only_to_a_supported_local_route(app, idp, given, lands):
+    """RC1-760: `next` is kept with the sign-in transaction (the signed /auth cookie) and must name one of the
+    screen's routes exactly; anything else is dropped and sign-in lands on the screen's home."""
+    c = browser(app)
+    login = "/auth/login" if given is None else f"/auth/login?next={quote(given, safe='')}"
+    r = sign_in(c, idp, user("harbor-reviewer"), login=login)
+    assert r.status_code == 303 and r.headers["location"] == lands
+
+
+def test_next_is_not_carried_in_the_identity_provider_round_trip(app, idp):
+    c = browser(app)
+    start = c.get(f"/auth/login?next={quote(CASE, safe='')}")
+    assert CASE not in start.headers["location"] and "cases" not in start.headers["location"]
 
 
 def test_sign_in_creates_a_server_side_session(app, idp, okta_settings):
