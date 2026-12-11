@@ -27,6 +27,7 @@ fixtures = [
 ]
 dev = [
     "pytest>=9.0",
+    "pytest-xdist>=3.8",
     "ruff>=0.8",
 ]
 # The review screen's browser tests (RC1-760): collected only with HARBOR_BROWSER=1, in their own CI job.
@@ -37,6 +38,9 @@ browser = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = [
+    "serial: restarts the shared compose stores; run alone (-m serial), never under pytest-xdist",
+]
 
 [tool.ruff]
 line-length = 120

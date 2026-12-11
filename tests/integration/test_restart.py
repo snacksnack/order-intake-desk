@@ -13,6 +13,9 @@ from harbor.hashing import sha256_bytes
 from harbor.storage import object_key
 
 REPO = Path(__file__).resolve().parent.parent.parent
+# Restarting Postgres and S3 drops every other connection: CI runs this alone, after the parallel pass.
+pytestmark = pytest.mark.serial
+
 PDF = (REPO / "fixtures" / "LF-01" / "WM-PO-24-0187.pdf").read_bytes()
 
 
