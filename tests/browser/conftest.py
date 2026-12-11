@@ -20,6 +20,7 @@ import psycopg
 import pytest
 import uvicorn
 from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from psycopg.types.json import Jsonb
 
 from harbor.api.app import create_app
@@ -220,10 +221,19 @@ def goto_case(w: Watched, case_id: str):
 
 
 def settled(w: Watched, revision: int | None = None, timeout: int = 15000) -> None:
+    """Wait until the screen leaves refreshing (at `revision`, if given). On a timeout, say what the screen showed
+    and which answers it got, so a CI-only failure can be read from the log."""
     sel = "main.case-screen[data-refreshing='false']"
     if revision is not None:
         sel = f"main.case-screen[data-refreshing='false'][data-revision='{revision}']"
-    w.page.wait_for_selector(sel, timeout=timeout)
+    try:
+        w.page.wait_for_selector(sel, timeout=timeout)
+    except PlaywrightTimeoutError:
+        main = w.page.locator("main.case-screen")
+        state = {k: main.get_attribute(f"data-{k}") for k in ("refreshing", "revision")} if main.count() else None
+        alerts = w.page.locator("[role='alert'], .conflict, .error").all_inner_texts()
+        raise AssertionError(f"screen not settled at revision {revision}: {state}; alerts {alerts}; "
+                             f"last answers {w.responses[-12:]}; errors {w.errors}") from None
 
 
 def corrupt_segment(settings, case_id: str, segment: str, text: str) -> None:
