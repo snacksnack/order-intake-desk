@@ -1,0 +1,122 @@
+{
+  "body": {
+    "revision": {
+      "added_lines": [
+        {
+          "line": 3,
+          "position": 1
+        }
+      ],
+      "kind": "correction",
+      "number": 2,
+      "payload_sha256": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
+      "resolution": {
+        "customer": {
+          "candidates": [],
+          "customer_id": "CUS-1001",
+          "reasons": [
+            {
+              "detail": "Account number WM-20417 is Whitlock & Marsh LLP's",
+              "evidence": [
+                {
+                  "quote": "Account: WM-20417",
+                  "segment": "a1.p1.l3.c1"
+                }
+              ],
+              "rule": "account_number"
+            },
+            {
+              "detail": "Buyer name 'Whitlock & Marsh LLP' is a configured name of Whitlock & Marsh LLP",
+              "evidence": [
+                {
+                  "quote": "Whitlock & Marsh LLP",
+                  "segment": "a1.p1.l1.c1"
+                }
+              ],
+              "rule": "customer_alias"
+            }
+          ],
+          "ship_to_address_id": "ADR-1001-01",
+          "status": "resolved"
+        },
+        "exceptions": [],
+        "lines": [
+          {
+            "base_qty": 20,
+            "base_unit": "ream",
+            "candidates": [],
+            "line": 1,
+            "order_qty": "2",
+            "order_unit": "carton",
+            "reasons": [
+              {
+                "detail": "Item code PAP-1001 is a catalog SKU",
+                "evidence": [
+                  {
+                    "quote": "PAP-1001",
+                    "segment": "a1.p1.l6.c1"
+                  }
+                ],
+                "rule": "exact_sku"
+              },
+              {
+                "detail": "'carton' is PAP-1001's carton",
+                "evidence": [
+                  {
+                    "quote": "carton",
+                    "segment": "a1.p1.l6.c4"
+                  }
+                ],
+                "rule": "packaging"
+              }
+            ],
+            "sku": "PAP-1001",
+            "status": "resolved"
+          },
+          {
+            "base_qty": 10,
+            "base_unit": "ream",
+            "candidates": [],
+            "line": 3,
+            "order_qty": "1",
+            "order_unit": "carton",
+            "reasons": [
+              {
+                "detail": "Item code PAP-1002 is a catalog SKU",
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "rule": "exact_sku"
+              },
+              {
+                "detail": "'carton' is PAP-1002's carton",
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "rule": "packaging"
+              }
+            ],
+            "sku": "PAP-1002",
+            "status": "resolved"
+          }
+        ],
+        "reference_version": "v1",
+        "reference_versions": {
+          "catalog": "v1.1",
+          "directory": "v1.1",
+          "inventory": "INV-v1-2026-12-08T14:00:00Z",
+          "mapping": "v1.1",
+          "price_list": "v1.1",
+          "profile": "v1.1"
+        },
+        "resolver_version": "resolve-0.2"
+      },
+      "validation_job": 8
+    }
+  },
+  "status": 201
+}

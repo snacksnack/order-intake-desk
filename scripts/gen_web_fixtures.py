@@ -49,6 +49,7 @@ ADMIN_URL = os.environ.get("HARBOR_TEST_ADMIN_URL", "postgresql://harbor:harbor-
 S3_ENDPOINT = os.environ.get("HARBOR_TEST_S3_ENDPOINT", "http://127.0.0.1:57070")
 ORIGIN = "http://testserver"
 PO = "WM-PO-FIXTURE1"
+PO_LINES = "WM-PO-FIXTURE2"     # the line-edit case (RC1-763): another PO, so the two cases never link
 
 _UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -156,6 +157,10 @@ def scenario(run: Run) -> None:
     base = f"/api/cases/{case_id}"
 
     case = run.get("case_blocked", base)["case"]
+    run.post("error_line_edits_disabled", f"{base}/revisions",
+             {"revision": 1, "corrections": [{"kind": "remove_line", "basis": "instruction", "line": 2,
+                                              "reason": "The buyer cancelled it.",
+                                              "evidence": [{"note": "Buyer, by phone"}]}]}, 422)
     run.get("evidence_r1", f"{base}/evidence?revision=1")
     run.get("sources", f"{base}/sources")
     run.get("approval_blocked", f"{base}/approval")
@@ -201,6 +206,30 @@ def scenario(run: Run) -> None:
     run.post("error_case_frozen", f"{base}/revisions", {"revision": 2, "corrections": [fix]}, 409)
 
 
+def line_edit_scenario(run: Run) -> None:
+    """A second case with line edits enabled (RC1-763, ADR 0027): an instruction removal and an instruction add in
+    one revision, the case after validation, and a stale writer told the line went."""
+    data = make_pdf(PO_LINES, ref="contract-fixture-lines")
+    r = run.client.post("/api/intakes", files={"file": ("po.pdf", data, "application/pdf")},
+                        headers={"Idempotency-Key": "fixture-intake-0002"})
+    assert r.status_code == 201, r.text
+    case_id = r.json()["case"]["case_id"]
+    assert work_one(run.settings, ObjectStore(run.settings), stub(response(extraction(PO_LINES))), BUDGET, run.facts)
+    run.pump()
+    base = f"/api/cases/{case_id}"
+    note = [{"note": "Buyer, by phone"}]
+    edits = [{"kind": "remove_line", "basis": "instruction", "line": 2, "reason": "The buyer cancelled the pens.",
+              "evidence": note},
+             {"kind": "add_line", "basis": "instruction", "reason": "The buyer added a carton of 24 lb paper.",
+              "fields": {"item_code": "PAP-1002", "quantity": "1", "unit": "carton"}, "evidence": note}]
+    run.post("revision_line_edits_201", f"{base}/revisions", {"revision": 1, "corrections": edits}, 201)
+    late = {"kind": "set_field", "basis": "instruction", "field": "quantity", "line": 2, "value": "3",
+            "reason": "A second reviewer's reading.", "evidence": note}
+    run.post("error_stale_line_removed", f"{base}/revisions", {"revision": 1, "corrections": [late]}, 409)
+    run.pump()
+    run.get("case_line_edits", base)
+
+
 def generate() -> dict[str, str]:
     name = f"harbor_fixture_{uuid.uuid4().hex[:8]}"
     bucket = f"harbor-fixture-{uuid.uuid4().hex[:8]}"
@@ -217,6 +246,9 @@ def generate() -> dict[str, str]:
                             auth_mode="dev-local", dev_roles=("reviewer", "approver"))
         run = Run(dataclasses.replace(settings))
         scenario(run)
+        lines = Run(dataclasses.replace(settings, line_edits=True))
+        line_edit_scenario(lines)
+        run.captured.update(lines.captured)
     finally:
         with psycopg.connect(ADMIN_URL, autocommit=True) as conn:
             conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')

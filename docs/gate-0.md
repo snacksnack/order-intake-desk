@@ -183,3 +183,6 @@ uncertain prior outcome.
   equals the customer's price (recorded on every check), and a past requested date is a warning, not a block.
   Freshness is enforced at approval against live ERP facts (RC1-759, RC1-747); snapshot facts are never fresh.
   Resolver `resolve-0.2` also matches a ship-to by street line and postal code.
+- 2026-12-10: validation `validate-1.2` (RC1-763, ADR 0027). No rule in this document changed. Document arithmetic
+  still uses only what the document states: a line a reviewer added or removed by instruction changes the order,
+  never the document's arithmetic; a transcription line edit corrects what extraction read the document as stating.

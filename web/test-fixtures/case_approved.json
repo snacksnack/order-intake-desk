@@ -700,6 +700,7 @@
           ]
         },
         "kind": "correction",
+        "line_edits": [],
         "number": 2,
         "payload_sha256": "dba0082ec68e72d47fa926dcc91fb9b00961ceb4342554a0c2aa567144a5a6d3",
         "reason": "The document shows 3 boxes.",
@@ -1299,7 +1300,7 @@
         },
         "report_id": 3,
         "revision": 2,
-        "ruleset_version": "validate-1.1",
+        "ruleset_version": "validate-1.2",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }

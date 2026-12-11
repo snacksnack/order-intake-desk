@@ -74,7 +74,7 @@ export interface ResolutionCandidate {
 export interface Reason {
   rule: string;
   detail: string;
-  evidence: EvidenceQuote[];
+  evidence: EvidenceItem[];   // a reviewer's selection may rest on a note (RC1-746)
 }
 
 export interface LineResolution {
@@ -104,6 +104,40 @@ export interface Resolution {
   resolver_version: string;
 }
 
+/** A field of a line added by a reviewer (RC1-763): its evidence is the add's own (a note for an instruction). */
+export interface AddedField extends Omit<DraftField, "evidence"> {
+  evidence: EvidenceItem[];
+  source?: string;        // transcription | instruction
+  revision?: number;
+  actor?: string;
+  reason?: string;
+}
+
+/** What the server examined when a line was removed as not in the document. Diagnostic only, never proof. */
+export interface RemovalDiagnostics {
+  line_evidence: string;  // none | verified | unverified | partly_verified
+  examined: { field: string; segment: string; quote: string; verified: boolean;
+              parse: { case_id: string; position: number; parser_version: string } | null }[];
+  shares_segments_with: number[];
+}
+
+/**
+ * A whole-line edit (RC1-763, ADR 0027). `add` gives a new stable line ID; `remove` retires one, never reused.
+ * Transcription changes what the document says (source view); instruction changes only the order.
+ */
+export interface LineEdit {
+  op: string;             // add | remove
+  basis: string;          // transcription | instruction
+  line: number;
+  revision: number;
+  actor: string;
+  reason: string;
+  evidence: EvidenceItem[];
+  fields?: Record<string, AddedField>;
+  finding?: { kind: string; duplicate_of?: number };
+  diagnostics?: RemovalDiagnostics;
+}
+
 export interface Revision {
   number: number;
   kind: string;
@@ -113,6 +147,7 @@ export interface Revision {
   selections: Record<string, unknown>[];
   corrections: Correction[];
   acceptances: Record<string, unknown>[];
+  line_edits: LineEdit[];
   rule_versions: Record<string, string>;
   created_by: string;
   reason: string | null;
@@ -491,6 +526,17 @@ export interface MintedLinkResponse {
   access_id: number;
 }
 
+/** 201 from POST /api/cases/{id}/revisions. `added_lines` names the IDs this revision gave its added lines. */
+export interface RevisionCreated {
+  revision: { number: number; kind: string; payload_sha256: string; resolution: Resolution;
+              validation_job: number | null; added_lines: { position: number; line: number }[] };
+}
+
+export interface ApiError {
+  error: { code: string; message: string; item?: number; detail?: Record<string, unknown> };
+}
+
+/** A diff entry. A line added to or removed from the order is one entry: path `lines.N`, field `line`. */
 export interface StaleRevisionError {
   code: string;
   message: string;

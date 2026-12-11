@@ -223,7 +223,7 @@ def material_terms(payload: dict) -> dict:
         if amount and amount_c is None:
             gaps.append(f"line {i} amount unparseable: {amount!r}")
         product = ref.product(r["sku"]) if r.get("sku") else None
-        per = quote_unit(product, _present(source_lines[i].get("unit")), r.get("order_unit"))
+        per = quote_unit(product, _present(source_lines.get(i, {}).get("unit")), r.get("order_unit"))
         a = accepted.get(i)
         lines.append({"sku": r.get("sku"), "order_unit": r.get("order_unit"),
                       "quantity": _qty(qty) if qty else None,

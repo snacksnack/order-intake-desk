@@ -1,0 +1,1411 @@
+{
+  "body": {
+    "case": {
+      "approval": {
+        "ready": true,
+        "refusals": [],
+        "report_id": 5,
+        "revalidating": false,
+        "revision": 2
+      },
+      "artifacts": [
+        {
+          "delivery": {
+            "channel": "upload",
+            "declared_media_type": "application/pdf",
+            "received_at": "2026-01-01T00:00:00+00:00",
+            "request_id": "00000000-0000-4000-8000-000000000006",
+            "size_bytes": 2026
+          },
+          "filename": "po.pdf",
+          "media_type": "application/pdf",
+          "pages": 1,
+          "position": 1,
+          "sha256": "4dc776a81b9ac9c85a9364a5050815faf826211393fae0b7fbce9b93f45a4cdf",
+          "size_bytes": 2026
+        }
+      ],
+      "blockers": [],
+      "case_id": "00000000-0000-4000-8000-000000000005",
+      "channel": "upload",
+      "deliveries": [
+        {
+          "artifact_sha256": "4dc776a81b9ac9c85a9364a5050815faf826211393fae0b7fbce9b93f45a4cdf",
+          "case_id": "00000000-0000-4000-8000-000000000005",
+          "channel": "upload",
+          "filename": "po.pdf",
+          "kind": "first",
+          "received_at": "2026-01-01T00:00:00+00:00",
+          "submitted_by": "dev:local"
+        }
+      ],
+      "exception_history": [
+        {
+          "code": "INVALID_QUANTITY",
+          "events": [
+            {
+              "actor": null,
+              "at": "2026-01-01T00:00:00+00:00",
+              "cause": "first_validation",
+              "caused_by_revision": null,
+              "detail": {
+                "message": "Quantity None is not a number"
+              },
+              "event": "opened",
+              "reason": null,
+              "report_id": 4,
+              "revision": 1,
+              "trigger": "first",
+              "why": {}
+            },
+            {
+              "actor": "dev:local",
+              "at": "2026-01-01T00:00:00+00:00",
+              "cause": "correction",
+              "caused_by_revision": 2,
+              "detail": {
+                "actor": "dev:local",
+                "basis": "instruction",
+                "how": "line_removed",
+                "reason": "The buyer cancelled the pens.",
+                "revision": 2
+              },
+              "event": "superseded",
+              "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens.",
+              "report_id": 5,
+              "revision": 2,
+              "trigger": "revision",
+              "why": {
+                "inputs_changed": [
+                  "lines.2"
+                ],
+                "line_edits": [
+                  {
+                    "basis": "instruction",
+                    "change": "removed",
+                    "line": 2,
+                    "revision": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "field": "quantity",
+          "key": "52740ed19ccaec7ea6b2260b",
+          "line": 2,
+          "open_since_revision": 1,
+          "rule": "line.quantity",
+          "sku": null,
+          "status": "superseded"
+        }
+      ],
+      "extraction": {
+        "at": "2026-01-01T00:00:00+00:00",
+        "draft": {
+          "charges": [],
+          "header": {
+            "bill_to": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "buyer_account": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Account: WM-20417",
+                  "segment": "a1.p1.l3.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "WM-20417"
+            },
+            "buyer_name": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Whitlock & Marsh LLP",
+                  "segment": "a1.p1.l1.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "Whitlock & Marsh LLP"
+            },
+            "currency": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "po_date": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "po_number": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "PO Number: WM-PO-FIXTURE2",
+                  "segment": "a1.p1.l2.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "WM-PO-FIXTURE2"
+            },
+            "requested_date": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "ship_to": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+                  "segment": "a1.p1.l4.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+            },
+            "stated_subtotal": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "$136.80",
+                  "segment": "a1.p1.l8.c2"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "$136.80"
+            }
+          },
+          "instructions_in_document": [],
+          "lines": [
+            {
+              "amount": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$108.00",
+                    "segment": "a1.p1.l6.c6"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$108.00"
+              },
+              "description": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "Copy paper, letter, 20 lb, white",
+                    "segment": "a1.p1.l6.c2"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "Copy paper, letter, 20 lb, white"
+              },
+              "item_code": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "PAP-1001",
+                    "segment": "a1.p1.l6.c1"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "PAP-1001"
+              },
+              "line_ref": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "quantity": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "2",
+                    "segment": "a1.p1.l6.c3"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "2"
+              },
+              "unit": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "carton",
+                    "segment": "a1.p1.l6.c4"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "carton"
+              },
+              "unit_price": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$54.00",
+                    "segment": "a1.p1.l6.c5"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$54.00"
+              }
+            },
+            {
+              "amount": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$28.80",
+                    "segment": "a1.p1.l7.c6"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$28.80"
+              },
+              "description": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "Ballpoint pen, medium, blue, stick",
+                    "segment": "a1.p1.l7.c2"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "Ballpoint pen, medium, blue, stick"
+              },
+              "item_code": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "PEN-2001",
+                    "segment": "a1.p1.l7.c1"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "PEN-2001"
+              },
+              "line_ref": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "quantity": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "unit": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "box",
+                    "segment": "a1.p1.l7.c4"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "box"
+              },
+              "unit_price": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$9.60",
+                    "segment": "a1.p1.l7.c5"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$9.60"
+              }
+            }
+          ]
+        },
+        "exceptions": [],
+        "hold_reason": null,
+        "status": "draft",
+        "values_checked": 16,
+        "versions": {
+          "budget": "0.2-spike",
+          "effort": "medium",
+          "input_hash": "4e90553f9801bdb5a4ffd95a5bb57ae6da23a144e8849221bbde00d9dba4fad3",
+          "model": "claude-haiku-5-5",
+          "parser": "0.1.0",
+          "prompt": "5f32fbfab9b662cf",
+          "schema": "extraction-0.1"
+        }
+      },
+      "identity": {
+        "blockers": [],
+        "customer_id": "CUS-1001",
+        "decided_secondaries": [],
+        "decision": null,
+        "link": null,
+        "logical_case_id": null,
+        "po_norm_version": "po-norm-1",
+        "po_normalized": "wm-po-fixture2",
+        "po_original": "WM-PO-FIXTURE2",
+        "role": "logical"
+      },
+      "jobs": [
+        {
+          "attempts": 1,
+          "hold_reason": null,
+          "kind": "extract",
+          "resumes": 0,
+          "state": "done"
+        },
+        {
+          "attempts": 1,
+          "hold_reason": null,
+          "kind": "validate",
+          "resumes": 0,
+          "state": "done"
+        },
+        {
+          "attempts": 1,
+          "hold_reason": null,
+          "kind": "validate",
+          "resumes": 0,
+          "state": "done"
+        }
+      ],
+      "received_at": "2026-01-01T00:00:00+00:00",
+      "rejection": null,
+      "revalidating": false,
+      "revision": {
+        "acceptances": [],
+        "at": "2026-01-01T00:00:00+00:00",
+        "corrections": [],
+        "created_by": "dev:local",
+        "draft": {
+          "charges": [],
+          "header": {
+            "bill_to": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "buyer_account": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Account: WM-20417",
+                  "segment": "a1.p1.l3.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "WM-20417"
+            },
+            "buyer_name": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Whitlock & Marsh LLP",
+                  "segment": "a1.p1.l1.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "Whitlock & Marsh LLP"
+            },
+            "currency": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "po_date": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "po_number": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "PO Number: WM-PO-FIXTURE2",
+                  "segment": "a1.p1.l2.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "WM-PO-FIXTURE2"
+            },
+            "requested_date": {
+              "candidates": [],
+              "evidence": [],
+              "note": null,
+              "status": "missing",
+              "value": null
+            },
+            "ship_to": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+                  "segment": "a1.p1.l4.c1"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+            },
+            "stated_subtotal": {
+              "candidates": [],
+              "evidence": [
+                {
+                  "quote": "$136.80",
+                  "segment": "a1.p1.l8.c2"
+                }
+              ],
+              "note": null,
+              "status": "present",
+              "value": "$136.80"
+            }
+          },
+          "instructions_in_document": [],
+          "lines": [
+            {
+              "amount": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$108.00",
+                    "segment": "a1.p1.l6.c6"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$108.00"
+              },
+              "description": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "Copy paper, letter, 20 lb, white",
+                    "segment": "a1.p1.l6.c2"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "Copy paper, letter, 20 lb, white"
+              },
+              "item_code": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "PAP-1001",
+                    "segment": "a1.p1.l6.c1"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "PAP-1001"
+              },
+              "line_ref": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "quantity": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "2",
+                    "segment": "a1.p1.l6.c3"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "2"
+              },
+              "unit": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "carton",
+                    "segment": "a1.p1.l6.c4"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "carton"
+              },
+              "unit_price": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$54.00",
+                    "segment": "a1.p1.l6.c5"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$54.00"
+              }
+            },
+            {
+              "amount": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$28.80",
+                    "segment": "a1.p1.l7.c6"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$28.80"
+              },
+              "description": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "Ballpoint pen, medium, blue, stick",
+                    "segment": "a1.p1.l7.c2"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "Ballpoint pen, medium, blue, stick"
+              },
+              "item_code": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "PEN-2001",
+                    "segment": "a1.p1.l7.c1"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "PEN-2001"
+              },
+              "line_ref": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "quantity": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "unit": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "box",
+                    "segment": "a1.p1.l7.c4"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "box"
+              },
+              "unit_price": {
+                "candidates": [],
+                "evidence": [
+                  {
+                    "quote": "$9.60",
+                    "segment": "a1.p1.l7.c5"
+                  }
+                ],
+                "note": null,
+                "status": "present",
+                "value": "$9.60"
+              }
+            }
+          ]
+        },
+        "kind": "correction",
+        "line_edits": [
+          {
+            "actor": "dev:local",
+            "basis": "instruction",
+            "evidence": [
+              {
+                "note": "Buyer, by phone"
+              }
+            ],
+            "fields": {
+              "amount": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "description": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "item_code": {
+                "actor": "dev:local",
+                "candidates": [],
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "note": null,
+                "prior": {
+                  "source": "none",
+                  "status": "missing",
+                  "value": null
+                },
+                "reason": "The buyer added a carton of 24 lb paper.",
+                "revision": 2,
+                "source": "instruction",
+                "status": "present",
+                "value": "PAP-1002"
+              },
+              "line_ref": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              },
+              "quantity": {
+                "actor": "dev:local",
+                "candidates": [],
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "note": null,
+                "prior": {
+                  "source": "none",
+                  "status": "missing",
+                  "value": null
+                },
+                "reason": "The buyer added a carton of 24 lb paper.",
+                "revision": 2,
+                "source": "instruction",
+                "status": "present",
+                "value": "1"
+              },
+              "unit": {
+                "actor": "dev:local",
+                "candidates": [],
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "note": null,
+                "prior": {
+                  "source": "none",
+                  "status": "missing",
+                  "value": null
+                },
+                "reason": "The buyer added a carton of 24 lb paper.",
+                "revision": 2,
+                "source": "instruction",
+                "status": "present",
+                "value": "carton"
+              },
+              "unit_price": {
+                "candidates": [],
+                "evidence": [],
+                "note": null,
+                "status": "missing",
+                "value": null
+              }
+            },
+            "line": 3,
+            "op": "add",
+            "reason": "The buyer added a carton of 24 lb paper.",
+            "revision": 2
+          },
+          {
+            "actor": "dev:local",
+            "basis": "instruction",
+            "evidence": [
+              {
+                "note": "Buyer, by phone"
+              }
+            ],
+            "line": 2,
+            "op": "remove",
+            "reason": "The buyer cancelled the pens.",
+            "revision": 2
+          }
+        ],
+        "number": 2,
+        "payload_sha256": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
+        "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens.",
+        "resolution": {
+          "customer": {
+            "candidates": [],
+            "customer_id": "CUS-1001",
+            "reasons": [
+              {
+                "detail": "Account number WM-20417 is Whitlock & Marsh LLP's",
+                "evidence": [
+                  {
+                    "quote": "Account: WM-20417",
+                    "segment": "a1.p1.l3.c1"
+                  }
+                ],
+                "rule": "account_number"
+              },
+              {
+                "detail": "Buyer name 'Whitlock & Marsh LLP' is a configured name of Whitlock & Marsh LLP",
+                "evidence": [
+                  {
+                    "quote": "Whitlock & Marsh LLP",
+                    "segment": "a1.p1.l1.c1"
+                  }
+                ],
+                "rule": "customer_alias"
+              }
+            ],
+            "ship_to_address_id": "ADR-1001-01",
+            "status": "resolved"
+          },
+          "exceptions": [],
+          "lines": [
+            {
+              "base_qty": 20,
+              "base_unit": "ream",
+              "candidates": [],
+              "line": 1,
+              "order_qty": "2",
+              "order_unit": "carton",
+              "reasons": [
+                {
+                  "detail": "Item code PAP-1001 is a catalog SKU",
+                  "evidence": [
+                    {
+                      "quote": "PAP-1001",
+                      "segment": "a1.p1.l6.c1"
+                    }
+                  ],
+                  "rule": "exact_sku"
+                },
+                {
+                  "detail": "'carton' is PAP-1001's carton",
+                  "evidence": [
+                    {
+                      "quote": "carton",
+                      "segment": "a1.p1.l6.c4"
+                    }
+                  ],
+                  "rule": "packaging"
+                }
+              ],
+              "sku": "PAP-1001",
+              "status": "resolved"
+            },
+            {
+              "base_qty": 10,
+              "base_unit": "ream",
+              "candidates": [],
+              "line": 3,
+              "order_qty": "1",
+              "order_unit": "carton",
+              "reasons": [
+                {
+                  "detail": "Item code PAP-1002 is a catalog SKU",
+                  "evidence": [
+                    {
+                      "note": "Buyer, by phone"
+                    }
+                  ],
+                  "rule": "exact_sku"
+                },
+                {
+                  "detail": "'carton' is PAP-1002's carton",
+                  "evidence": [
+                    {
+                      "note": "Buyer, by phone"
+                    }
+                  ],
+                  "rule": "packaging"
+                }
+              ],
+              "sku": "PAP-1002",
+              "status": "resolved"
+            }
+          ],
+          "reference_version": "v1",
+          "reference_versions": {
+            "catalog": "v1.1",
+            "directory": "v1.1",
+            "inventory": "INV-v1-2026-12-08T14:00:00Z",
+            "mapping": "v1.1",
+            "price_list": "v1.1",
+            "profile": "v1.1"
+          },
+          "resolver_version": "resolve-0.2"
+        },
+        "rule_versions": {
+          "parser": "0.1.0",
+          "prompt": "5f32fbfab9b662cf",
+          "reference": "v1",
+          "reference_catalog": "v1.1",
+          "reference_directory": "v1.1",
+          "reference_inventory": "INV-v1-2026-12-08T14:00:00Z",
+          "reference_mapping": "v1.1",
+          "reference_price_list": "v1.1",
+          "reference_profile": "v1.1",
+          "resolver": "resolve-0.2",
+          "schema": "extraction-0.1"
+        },
+        "selections": []
+      },
+      "spend": {
+        "calls_sent": 1,
+        "spent_usd": "0.001425"
+      },
+      "status": "draft_ready",
+      "submitted_by": "dev:local",
+      "validation": {
+        "approvable": true,
+        "checks": [
+          {
+            "blocked_by": null,
+            "code": "CUSTOMER_UNRESOLVED",
+            "detail": {},
+            "evidence": [
+              {
+                "detail": "Account number WM-20417 is Whitlock & Marsh LLP's",
+                "evidence": [
+                  {
+                    "quote": "Account: WM-20417",
+                    "segment": "a1.p1.l3.c1"
+                  }
+                ],
+                "rule": "account_number"
+              },
+              {
+                "detail": "Buyer name 'Whitlock & Marsh LLP' is a configured name of Whitlock & Marsh LLP",
+                "evidence": [
+                  {
+                    "quote": "Whitlock & Marsh LLP",
+                    "segment": "a1.p1.l1.c1"
+                  }
+                ],
+                "rule": "customer_alias"
+              }
+            ],
+            "expected": null,
+            "field": "customer",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "Customer CUS-1001",
+            "observed": "CUS-1001",
+            "outcome": "pass",
+            "rule": "header.customer",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "PO_MISSING_OR_COLLISION",
+            "detail": {},
+            "evidence": [
+              {
+                "quote": "PO Number: WM-PO-FIXTURE2",
+                "segment": "a1.p1.l2.c1"
+              }
+            ],
+            "expected": null,
+            "field": "po_number",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "PO WM-PO-FIXTURE2",
+            "observed": "WM-PO-FIXTURE2",
+            "outcome": "pass",
+            "rule": "header.po",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "ADDRESS_UNRESOLVED",
+            "detail": {},
+            "evidence": [
+              {
+                "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+                "segment": "a1.p1.l4.c1"
+              }
+            ],
+            "expected": null,
+            "field": "ship_to",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "Ship-to ADR-1001-01",
+            "observed": "ADR-1001-01",
+            "outcome": "pass",
+            "rule": "header.ship_to",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "REQUESTED_DATE_UNSUPPORTED",
+            "detail": {},
+            "evidence": [],
+            "expected": null,
+            "field": "requested_date",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "No requested date; it stays absent",
+            "observed": null,
+            "outcome": "pass",
+            "rule": "header.requested_date",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "UNSUPPORTED_TERMS",
+            "detail": {},
+            "evidence": [],
+            "expected": "USD",
+            "field": "currency",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "USD",
+            "observed": null,
+            "outcome": "pass",
+            "rule": "header.currency",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "AMBIGUOUS_PRODUCT",
+            "detail": {},
+            "evidence": [
+              {
+                "detail": "Item code PAP-1001 is a catalog SKU",
+                "evidence": [
+                  {
+                    "quote": "PAP-1001",
+                    "segment": "a1.p1.l6.c1"
+                  }
+                ],
+                "rule": "exact_sku"
+              },
+              {
+                "detail": "'carton' is PAP-1001's carton",
+                "evidence": [
+                  {
+                    "quote": "carton",
+                    "segment": "a1.p1.l6.c4"
+                  }
+                ],
+                "rule": "packaging"
+              }
+            ],
+            "expected": null,
+            "field": "sku",
+            "index": null,
+            "line": 1,
+            "lines": [],
+            "message": "PAP-1001",
+            "observed": "PAP-1001",
+            "outcome": "pass",
+            "rule": "line.product",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "INVALID_QUANTITY",
+            "detail": {},
+            "evidence": [],
+            "expected": {
+              "base_qty": 20,
+              "base_unit": "ream"
+            },
+            "field": "quantity",
+            "index": null,
+            "line": 1,
+            "lines": [],
+            "message": "2 carton = 20 ream",
+            "observed": {
+              "order_qty": "2",
+              "order_unit": "carton"
+            },
+            "outcome": "pass",
+            "rule": "line.quantity",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "PRICE_MISMATCH",
+            "detail": {
+              "quote_basis": "order_unit"
+            },
+            "evidence": [
+              {
+                "quote": "$54.00",
+                "segment": "a1.p1.l6.c5"
+              }
+            ],
+            "expected": "54.00",
+            "field": "unit_price",
+            "index": null,
+            "line": 1,
+            "lines": [],
+            "message": "Quote 54.00 per carton matches",
+            "observed": "54.00",
+            "outcome": "pass",
+            "rule": "line.price",
+            "severity": "blocking",
+            "sku": "PAP-1001"
+          },
+          {
+            "blocked_by": null,
+            "code": "AMBIGUOUS_PRODUCT",
+            "detail": {},
+            "evidence": [
+              {
+                "detail": "Item code PAP-1002 is a catalog SKU",
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "rule": "exact_sku"
+              },
+              {
+                "detail": "'carton' is PAP-1002's carton",
+                "evidence": [
+                  {
+                    "note": "Buyer, by phone"
+                  }
+                ],
+                "rule": "packaging"
+              }
+            ],
+            "expected": null,
+            "field": "sku",
+            "index": null,
+            "line": 3,
+            "lines": [],
+            "message": "PAP-1002",
+            "observed": "PAP-1002",
+            "outcome": "pass",
+            "rule": "line.product",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "INVALID_QUANTITY",
+            "detail": {},
+            "evidence": [],
+            "expected": {
+              "base_qty": 10,
+              "base_unit": "ream"
+            },
+            "field": "quantity",
+            "index": null,
+            "line": 3,
+            "lines": [],
+            "message": "1 carton = 10 ream",
+            "observed": {
+              "order_qty": "1",
+              "order_unit": "carton"
+            },
+            "outcome": "pass",
+            "rule": "line.quantity",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "PRICE_MISMATCH",
+            "detail": {},
+            "evidence": [],
+            "expected": "64.80",
+            "field": "unit_price",
+            "index": null,
+            "line": 3,
+            "lines": [],
+            "message": "No quote; authoritative 64.80 per carton used",
+            "observed": null,
+            "outcome": "pass",
+            "rule": "line.price",
+            "severity": "blocking",
+            "sku": "PAP-1002"
+          },
+          {
+            "blocked_by": null,
+            "code": null,
+            "detail": {},
+            "evidence": [],
+            "expected": "64.80",
+            "field": "unit_price",
+            "index": null,
+            "line": 3,
+            "lines": [],
+            "message": "System-derived price: 64.80 per carton (the customer quoted none)",
+            "observed": null,
+            "outcome": "fail",
+            "rule": "line.price_derived",
+            "severity": "warning",
+            "sku": "PAP-1002"
+          },
+          {
+            "blocked_by": null,
+            "code": "TOTAL_MISMATCH",
+            "detail": {},
+            "evidence": [],
+            "expected": "108.00",
+            "field": "amount",
+            "index": null,
+            "line": 1,
+            "lines": [],
+            "message": "Stated line amount reconciles",
+            "observed": "108.00",
+            "outcome": "pass",
+            "rule": "line.arithmetic",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "TOTAL_MISMATCH",
+            "detail": {},
+            "evidence": [],
+            "expected": null,
+            "field": "stated_subtotal",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "Stated subtotal reconciles",
+            "observed": "136.80",
+            "outcome": "pass",
+            "rule": "order.subtotal_arithmetic",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": null,
+            "detail": {},
+            "evidence": [],
+            "expected": null,
+            "field": "stated_subtotal",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "The document's subtotal 136.80 was for the order as written; lines [2, 3] changed since",
+            "observed": null,
+            "outcome": "fail",
+            "rule": "order.stated_subtotal_obsolete",
+            "severity": "warning",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "INSUFFICIENT_STOCK",
+            "detail": {},
+            "evidence": [],
+            "expected": 20,
+            "field": null,
+            "index": null,
+            "line": null,
+            "lines": [
+              1
+            ],
+            "message": "20 of 970 available",
+            "observed": 970,
+            "outcome": "pass",
+            "rule": "stock.available",
+            "severity": "blocking",
+            "sku": "PAP-1001"
+          },
+          {
+            "blocked_by": null,
+            "code": "INSUFFICIENT_STOCK",
+            "detail": {},
+            "evidence": [],
+            "expected": 10,
+            "field": null,
+            "index": null,
+            "line": null,
+            "lines": [
+              3
+            ],
+            "message": "10 of 2830 available",
+            "observed": 2830,
+            "outcome": "pass",
+            "rule": "stock.available",
+            "severity": "blocking",
+            "sku": "PAP-1002"
+          },
+          {
+            "blocked_by": null,
+            "code": "VALIDATION_STALE",
+            "detail": {},
+            "evidence": [],
+            "expected": "<= 300 s",
+            "field": "facts",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "0 s old",
+            "observed": "2026-01-01T00:00:00+00:00",
+            "outcome": "pass",
+            "rule": "facts.freshness",
+            "severity": "blocking",
+            "sku": null
+          },
+          {
+            "blocked_by": null,
+            "code": "VALIDATION_STALE",
+            "detail": {},
+            "evidence": [],
+            "expected": null,
+            "field": "facts",
+            "index": null,
+            "line": null,
+            "lines": [],
+            "message": "Facts match the revision's reference versions",
+            "observed": {
+              "inventory": "INV-v1-2026-12-08T14:00:00Z",
+              "price_list": "v1.1"
+            },
+            "outcome": "pass",
+            "rule": "facts.versions",
+            "severity": "blocking",
+            "sku": null
+          }
+        ],
+        "complete": true,
+        "exceptions": [],
+        "facts": {
+          "detail": {
+            "dataset": "harbor-test-ds",
+            "reference_version": "v1"
+          },
+          "observed_at": "2026-01-01T00:00:00+00:00",
+          "source": "erp",
+          "versions": {
+            "inventory": "INV-v1-2026-12-08T14:00:00Z",
+            "price_list": "v1.1"
+          }
+        },
+        "order": {
+          "currency": "USD",
+          "customer_id": "CUS-1001",
+          "lines": [
+            {
+              "base_qty": 20,
+              "base_unit": "ream",
+              "line": 1,
+              "line_amount": "108.00",
+              "order_qty": "2",
+              "order_unit": "carton",
+              "price_source": "quoted",
+              "price_unit": "carton",
+              "quoted_price": "$54.00",
+              "sku": "PAP-1001",
+              "unit_price": "54.00"
+            },
+            {
+              "base_qty": 10,
+              "base_unit": "ream",
+              "line": 3,
+              "line_amount": "64.80",
+              "order_qty": "1",
+              "order_unit": "carton",
+              "price_source": "derived",
+              "price_unit": "carton",
+              "quoted_price": null,
+              "sku": "PAP-1002",
+              "unit_price": "64.80"
+            }
+          ],
+          "po_number": "WM-PO-FIXTURE2",
+          "requested_date": null,
+          "ship_to_address_id": "ADR-1001-01",
+          "subtotal": "172.80"
+        },
+        "report_id": 5,
+        "revision": 2,
+        "ruleset_version": "validate-1.2",
+        "validated_at": "2026-01-01T00:00:00+00:00",
+        "warnings": [
+          {
+            "field": "unit_price",
+            "line": 3,
+            "message": "System-derived price: 64.80 per carton (the customer quoted none)",
+            "rule": "line.price_derived"
+          },
+          {
+            "field": "stated_subtotal",
+            "line": null,
+            "message": "The document's subtotal 136.80 was for the order as written; lines [2, 3] changed since",
+            "rule": "order.stated_subtotal_obsolete"
+          }
+        ]
+      }
+    }
+  },
+  "status": 200
+}

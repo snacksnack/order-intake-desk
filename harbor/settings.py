@@ -29,6 +29,9 @@ class Settings:
     erp_url: str | None = None                # the ERP's order API; the worker reads live prices and stock from it
     erp_token: str | None = field(default=None, repr=False)   # the order desk's service token for that API
     web_dir: str | None = None                # the built review screen (RC1-760); None serves the API alone
+    # Adding and removing lines (RC1-763, ADR 0027). Off until the review screen shows added and removed lines:
+    # a writable API must not run beside a screen that hides added lines or shows removed ones as active.
+    line_edits: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -52,4 +55,5 @@ class Settings:
             erp_url=(env.get("HARBOR_ERP_URL") or "").rstrip("/") or None,
             erp_token=env.get("HARBOR_ERP_TOKEN") or None,
             web_dir=env.get("HARBOR_WEB_DIR") or str(DEFAULT_WEB_DIR),
+            line_edits=env.get("HARBOR_LINE_EDITS", "") == "1",
         )

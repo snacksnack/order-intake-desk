@@ -29,7 +29,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Protocol
 
-from harbor.draft_views import acceptance, effective_view, instructions_on, source_view
+from harbor.draft_views import acceptance, effective_view, instructions_on, removal, source_view
 from harbor.draft_views import lines as draft_lines
 from harbor.hashing import sha256_json
 from harbor.money import (
@@ -46,9 +46,9 @@ from harbor.money import (
     within_tolerance,
 )
 from harbor.reference import Product, ReferenceSet
-from harbor.resolution import parse_quantity, quote_unit
+from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
 
-RULESET_VERSION = "validate-1.1"
+RULESET_VERSION = "validate-1.2"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -266,7 +266,9 @@ def _expected_quote(authoritative: Decimal, basis: _Quote, order_pack: int, pric
 
 def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datetime) -> Report:
     """Validate one revision payload (as stored by harbor.revisions). The order is the effective view; document
-    arithmetic is checked on the source view (ADR 0018)."""
+    arithmetic is checked on the source view (ADR 0018). Their lines can differ (validate-1.2, ADR 0027): a line the
+    customer added by instruction is in the order with no document quote, so it takes the authoritative price; a line
+    the customer cancelled by instruction is out of the order but still in the document's arithmetic."""
     draft, source, resolution = effective_view(payload), source_view(payload), payload["resolution"]
     source_lines = dict(draft_lines(source))
     header = draft.get("header", {})
@@ -342,7 +344,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     res_lines = {ln["line"]: ln for ln in resolution["lines"]}
     skus = sorted({ln["sku"] for ln in resolution["lines"] if ln.get("sku")})
     order_lines: list[dict] = []
-    doc_lines: list[DocLine] = []
+    doc_by_line: dict[int, DocLine] = {}
     for i, line in draft_lines(draft):
         rl = res_lines[i]
         sku, base_qty = rl.get("sku"), rl.get("base_qty")
@@ -375,7 +377,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                       line=i, field="quantity", blocked_by="line.product"))
 
         # The quote, the stated amount and the quantity they go with are read as the document states them.
-        src = source_lines[i]
+        src = source_lines.get(i, {})      # {}: added by instruction, so the document states nothing for it
         q_status, q_text = _field(src.get("unit_price"))
         quote = _parse(q_text, parse_unit_price) if q_status == "present" else None
         a_status, a_text = _field(src.get("amount"))
@@ -389,9 +391,16 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                                                 quote, stated, qty, src, q_unit, acceptance(payload, i))
         checks.extend(price_check)
         order_lines.append(order_line)
-        doc_lines.append(DocLine(i, qty if qty is not None else Decimal(0),
-                                 quote if qty is not None else None, stated,
-                                 basis.qty_unit_size, basis.price_unit_size))
+        if i in source_lines:
+            doc_by_line[i] = DocLine(i, qty if qty is not None else Decimal(0), quote if qty is not None else None,
+                                     stated, basis.qty_unit_size, basis.price_unit_size)
+
+    # Document lines that are not in the order (cancelled by instruction): read as the document states them, with
+    # the units of the product their own text resolves to, if any.
+    for i, src in source_lines.items():
+        if i not in doc_by_line:
+            doc_by_line[i] = _document_only_line(ref, i, src, customer_id)
+    doc_lines = [doc_by_line[i] for i in source_lines]
 
     # --- document arithmetic (TOTAL_MISMATCH, two steps) on the source view; the boundary of ADR 0018 ----------------
     s_status, s_text = _field(source.get("header", {}).get("stated_subtotal"))
@@ -400,16 +409,26 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     by_line = {x.line: x for x in issues if x.line is not None}
     amounts = {ol["line"]: ol["line_amount"] for ol in order_lines}
     changed_lines = set()
+    effective_ids = {i for i, _ in draft_lines(draft)}
+    changed_lines |= effective_ids - set(source_lines)        # added to the order by instruction
     for dl in doc_lines:
         calc = document_line_amount(dl)
         confirmed = _last(instructions_on(payload, dl.line, {"amount"}))
         changed = _last(instructions_on(payload, dl.line, {"quantity", "unit"})) or acceptance(payload, dl.line)
-        if confirmed or changed:
+        cancelled = removal(payload, dl.line) if dl.line not in effective_ids else None
+        if confirmed or changed or cancelled:
             changed_lines.add(dl.line)
         if dl.line in by_line:
             x = by_line[dl.line]
             text = f"Stated line amount {x.stated} is not quantity x quoted price ({x.calculated})"
-            if confirmed:
+            if cancelled:
+                # The customer cancelled the line: its stated amount no longer prices the order. The failure stays
+                # visible as a warning, superseded by the removal, never erased.
+                add(Check("line.arithmetic", FAIL, WARNING, "TOTAL_MISMATCH",
+                          f"{text}; the line was removed from the order in revision {cancelled['revision']}",
+                          line=dl.line, field="amount", observed=format_amount(x.stated),
+                          expected=format_amount(x.calculated), detail={"superseded_by": _by(cancelled)}))
+            elif confirmed:
                 # Addressed: the failure stays visible as a warning, with what superseded it.
                 add(Check("line.arithmetic", FAIL, WARNING, "TOTAL_MISMATCH",
                           f"{text}; superseded by the amount confirmed in revision {confirmed['revision']}",
@@ -431,6 +450,11 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
         if confirmed:
             checks.append(_confirmed("line.confirmed_amount", confirmed, amounts.get(dl.line), line=dl.line,
                                      fld="amount"))
+    for i in sorted(effective_ids - set(source_lines)):
+        # An amount the customer confirmed for a line they added is checked against the order like any other.
+        confirmed = _last(instructions_on(payload, i, {"amount"}))
+        if confirmed:
+            checks.append(_confirmed("line.confirmed_amount", confirmed, amounts.get(i), line=i, fld="amount"))
 
     confirmed_total = _last(instructions_on(payload, None, {"stated_subtotal"}))
     header_issue = next((x for x in issues if x.line is None), None)
@@ -513,13 +537,30 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                   exceptions=exceptions, warnings=warnings, order=order)
 
 
+def _document_only_line(ref: ReferenceSet, i: int, src: dict, customer_id: str | None) -> DocLine:
+    """A line the document states that is not in the order, read for document arithmetic only."""
+    q_status, q_text = _field(src.get("unit_price"))
+    quote = _parse(q_text, parse_unit_price) if q_status == "present" else None
+    a_status, a_text = _field(src.get("amount"))
+    stated = _parse(a_text, parse_amount) if a_status == "present" else None
+    s_qty_status, s_qty_text = _field(src.get("quantity"))
+    qty = parse_quantity(s_qty_text) if s_qty_status == "present" else None
+    res, _ = resolve_product(ref, i, src, customer_id)
+    resolve_unit(ref, res, src, customer_id)
+    product = ref.product(res.sku) if res.sku else None
+    q_unit = quote_unit(product, _field(src.get("unit"))[1], res.order_unit)
+    basis = _quote_basis(product, q_unit, qty, quote, stated, None)
+    return DocLine(i, qty if qty is not None else Decimal(0), quote if qty is not None else None, stated,
+                   basis.qty_unit_size, basis.price_unit_size)
+
+
 def _last(items: list[dict]) -> dict | None:
     return items[-1] if items else None
 
 
 def _by(c: dict) -> dict:
     """Who changed what, for a report: a correction or a price acceptance."""
-    keys = ("field", "basis", "value", "unit_price", "address_id", "revision", "actor", "reason")
+    keys = ("op", "field", "basis", "value", "unit_price", "address_id", "revision", "actor", "reason")
     return {k: c.get(k) for k in keys if k in c}
 
 

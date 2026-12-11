@@ -2,8 +2,8 @@
 // checked by `tsc` (npm run typecheck includes this file); the runtime checks pin the facts the screen relies on.
 import { describe, expect, it } from "vitest";
 import type {
-  ApprovalPreview, ApproveResult, CaseResponse, EvidenceResponse, Me, MintedLinkResponse, ReferenceDisplay,
-  SourcesResponse, StaleRevisionError,
+  ApiError, ApprovalPreview, ApproveResult, CaseResponse, EvidenceResponse, Me, MintedLinkResponse, ReferenceDisplay,
+  RevisionCreated, SourcesResponse, StaleRevisionError,
 } from "./types";
 import approvalApproved from "../../test-fixtures/approval_approved.json";
 import approvalBlocked from "../../test-fixtures/approval_blocked.json";
@@ -15,13 +15,18 @@ import caseApproved from "../../test-fixtures/case_approved.json";
 import caseBlocked from "../../test-fixtures/case_blocked.json";
 import caseCleared from "../../test-fixtures/case_cleared.json";
 import casePending from "../../test-fixtures/case_pending.json";
+import caseLineEdits from "../../test-fixtures/case_line_edits.json";
 import caseRevalidating from "../../test-fixtures/case_revalidating.json";
+import errorLineEditsDisabled from "../../test-fixtures/error_line_edits_disabled.json";
+import errorStaleLineRemoved from "../../test-fixtures/error_stale_line_removed.json";
 import errorStale from "../../test-fixtures/error_stale_revision.json";
 import evidenceR1 from "../../test-fixtures/evidence_r1.json";
 import evidenceR2 from "../../test-fixtures/evidence_r2.json";
 import link from "../../test-fixtures/link.json";
 import me from "../../test-fixtures/me.json";
 import reference from "../../test-fixtures/reference_v1.json";
+import revision201 from "../../test-fixtures/revision_201.json";
+import revisionLineEdits from "../../test-fixtures/revision_line_edits_201.json";
 import sources from "../../test-fixtures/sources.json";
 
 const cases: CaseResponse[] = [caseBlocked.body, casePending.body, caseCleared.body, caseRevalidating.body,
@@ -35,8 +40,21 @@ const ref: ReferenceDisplay = reference.body;
 const who: Me = me.body;
 const minted: MintedLinkResponse = link.body;
 const stale: StaleRevisionError = errorStale.body.error;
+const lineEditCase: CaseResponse = caseLineEdits.body;
+const created: RevisionCreated[] = [revision201.body, revisionLineEdits.body];
+const disabled: ApiError = errorLineEditsDisabled.body;
+const staleLine: StaleRevisionError = errorStaleLineRemoved.body.error;
 
 describe("contract fixtures", () => {
+  it("carry line edits (RC1-763) without changing anything else", () => {
+    expect(created.map((c) => c.revision.added_lines)).toEqual([[], [{ position: 1, line: 3 }]]);
+    expect(lineEditCase.case.revision?.line_edits.map((e) => [e.op, e.line, e.basis]))
+      .toEqual([["add", 3, "instruction"], ["remove", 2, "instruction"]]);
+    expect(caseBlocked.body.case.revision?.line_edits).toEqual([]);
+    expect(disabled.error.code).toBe("LINE_EDITS_DISABLED");
+    expect(staleLine.diff?.map((d) => [d.path, d.field])).toEqual([["lines.2", "line"], ["lines.3", "line"]]);
+  });
+
   it("cover the scripted case end to end", () => {
     expect(cases.map((c) => [c.case.status, c.case.revision?.number, c.case.validation?.report_id ?? null,
                              c.case.revalidating]))
