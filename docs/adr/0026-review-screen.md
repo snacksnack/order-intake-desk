@@ -140,7 +140,8 @@ typed against `web/src/api/types.ts` and their facts asserted in `contract.test.
 
 ## Addendum: added and removed lines (RC1-769)
 
-Status: Proposed (RC1-769, 2026-12-11). It implements ADR 0027's contract on this screen and changes no API.
+Status: Accepted (RC1-769, 2026-12-11, after implementation review of PR #42). It implements ADR 0027's contract on
+this screen and changes no API.
 
 Reid approved the plan on 2026-12-11 with four adjustments: instruction-added lines are priced derived with nothing to
 accept; a correction stranded by a removal is tested against the server's 422 LINE_REMOVED; removed lines are left
