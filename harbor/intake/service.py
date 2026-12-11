@@ -272,6 +272,7 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "draft": revision[2]["draft"],
             "resolution": revision[2]["resolution"], "selections": revision[2]["selections"],
             "corrections": revision[2].get("corrections", []), "acceptances": revision[2].get("acceptances", []),
+            "line_edits": revision[2].get("line_edits", []),
             "rule_versions": revision[4], "created_by": revision[5], "reason": revision[6],
             "at": revision[7].isoformat()},
         "validation": None if report is None else {

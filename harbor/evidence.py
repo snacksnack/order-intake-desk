@@ -3,8 +3,8 @@
 `GET /api/cases/{id}/evidence[?revision=N]` answers for one revision (default: the current one), in four sections:
 
 - `revision`: every reference in that revision's payload: the extracted draft (implicit references: a segment and a
-  quote, no artifact), and the selections, corrections and acceptances it carries (explicit: artifact, segment,
-  quote), including their copies inside the resolution's reasons.
+  quote, no artifact), and the selections, corrections, acceptances and line edits (RC1-763) it carries (explicit:
+  artifact, segment, quote), including their copies inside the resolution's reasons.
 - `validation`: the references in that revision's latest validation report.
 - `decisions`: link decisions that compared this revision (as the secondary's or the logical case's revision). A
   decision on any other revision is not listed: it is not this revision's evidence.
@@ -39,7 +39,7 @@ from harbor.extraction.schema import Evidence
 from harbor.parsing import ParsedDocument, Segment
 
 _POSITION = re.compile(r"^a(\d+)\.")
-_CHOICES = ("selections", "corrections", "acceptances")
+_CHOICES = ("selections", "corrections", "acceptances", "line_edits")
 
 
 class EvidenceRefused(Exception):
@@ -202,7 +202,7 @@ class _Resolver:
 
 def _origin(payload: dict, path: str) -> int | None:
     """The revision that made the choice a payload path sits in (choices carry it), else None."""
-    m = re.match(r"^(selections|corrections|acceptances)\[(\d+)\]", path)
+    m = re.match(r"^(selections|corrections|acceptances|line_edits)\[(\d+)\]", path)
     if not m:
         return None
     choice = payload.get(m.group(1), [])[int(m.group(2))]

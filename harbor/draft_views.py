@@ -7,8 +7,16 @@
   document arithmetic is checked on it. The *effective view* applies instructions on top: it is the order, and
   resolution, identity and every other check read it.
 
-Lines carry stable IDs: the number a line had in extraction order. Nothing renumbers them; RC1-763 adds new IDs and
-retires removed ones without reuse.
+Lines carry stable IDs: the number a line had in extraction order. Nothing renumbers them.
+
+`payload["line_edits"]` (RC1-763, ADR 0027) adds and removes whole lines, each with a basis like a field correction:
+- a *transcription* add is a line the document contains that extraction dropped; a transcription removal is a line
+  the document does not contain. Both change the source view, so document arithmetic sees them;
+- an *instruction* add or removal changes only the order (the effective view). A line the customer cancelled stays
+  in the source view, because the document still states it.
+
+An added line takes the next ID after every ID the case has used; a removed line's ID is never used again, and its
+removal record stays in the payload. Line edits apply before field corrections of the same basis.
 """
 
 import copy
@@ -26,6 +34,21 @@ def lines(draft: dict) -> Iterator[tuple[int, dict]]:
     """(stable line ID, line) for every line of a draft or view."""
     for pos, line in enumerate(draft.get("lines", []), start=1):
         yield line.get("line_id", pos), line
+
+
+def known_ids(payload: dict) -> set[int]:
+    """Every line ID the case has used: the extracted lines and every line edit, removed lines included."""
+    return {lid for lid, _ in lines(payload["draft"])} | {e["line"] for e in payload.get("line_edits", [])}
+
+
+def next_id(payload: dict) -> int:
+    return max(known_ids(payload), default=0) + 1
+
+
+def removal(payload: dict, line: int) -> dict | None:
+    """The latest removal of a line, or None."""
+    return next((e for e in reversed(payload.get("line_edits", [])) if e["op"] == "remove" and e["line"] == line),
+                None)
 
 
 def _with_ids(draft: dict) -> dict:
@@ -54,16 +77,32 @@ def _apply(draft: dict, corrections: list[dict]) -> dict:
     return draft
 
 
+def _edit_lines(draft: dict, edits: list[dict]) -> dict:
+    for e in edits:
+        if e["op"] == "add":
+            line = copy.deepcopy(e["fields"])
+            line["line_id"] = e["line"]
+            line["edit"] = {"op": "add", "basis": e["basis"], "revision": e["revision"], "actor": e["actor"]}
+            draft.setdefault("lines", []).append(line)
+        else:
+            draft["lines"] = [ln for ln in draft.get("lines", []) if ln.get("line_id") != e["line"]]
+    return draft
+
+
+def _of(payload: dict, key: str, basis: str) -> list[dict]:
+    return [c for c in payload.get(key, []) if c["basis"] == basis]
+
+
 def source_view(payload: dict) -> dict:
-    """What the document says: the extracted draft with transcription corrections."""
-    draft = _with_ids(payload["draft"])
-    return _apply(draft, [c for c in payload.get("corrections", []) if c["basis"] == TRANSCRIPTION])
+    """What the document says: the extracted draft with transcription line edits and corrections."""
+    draft = _edit_lines(_with_ids(payload["draft"]), _of(payload, "line_edits", TRANSCRIPTION))
+    return _apply(draft, _of(payload, "corrections", TRANSCRIPTION))
 
 
 def effective_view(payload: dict) -> dict:
-    """The order: the source view with instruction corrections."""
-    draft = source_view(payload)
-    return _apply(draft, [c for c in payload.get("corrections", []) if c["basis"] == INSTRUCTION])
+    """The order: the source view with instruction line edits and corrections."""
+    draft = _edit_lines(source_view(payload), _of(payload, "line_edits", INSTRUCTION))
+    return _apply(draft, _of(payload, "corrections", INSTRUCTION))
 
 
 def field_source(f: dict | None) -> str:

@@ -7,7 +7,11 @@ revision. A blocking exception's history is a sequence of events on its stable `
   still open writes nothing: "still open since" is read from its last opening.
 - `resolved`: the same check, on the same scope, ran and passed.
 - `superseded`: the key no longer blocks for another reason. The check now gives another key (its SKU changed), cannot
-  run because an earlier check failed, its line is gone, or it was addressed and is kept as a warning.
+  run because an earlier check failed, its line was removed (`line_removed`, naming the removal's basis, revision,
+  actor and finding: RC1-763), or it was addressed and is kept as a warning.
+
+A line edit in a revision that changed a rule's inputs is named in the event's `why.line_edits` with its basis, so a
+transcription that repaired the document's lines reads differently from an instruction that changed the order.
 
 Each event says what triggered the comparison (a new revision, or a revalidation of the same revision with new facts)
 and its cause, judged from the rule's own inputs and the facts it reads, not from "something on this line changed":
@@ -31,7 +35,7 @@ BLOCKING = "blocking"
 OPEN = ("opened", "reopened")
 FACT_RULES = frozenset({"line.price", "stock.available", "facts.freshness", "facts.versions", "line.confirmed_amount",
                         "order.confirmed_subtotal"})
-_LINE_DOC = ("quantity", "unit", "unit_price", "amount", "product", "price_acceptance")
+_LINE_DOC = ("quantity", "unit", "unit_price", "amount", "product", "price_acceptance", "line", "status")
 
 
 def _lines(e: dict) -> list[int]:
@@ -45,10 +49,14 @@ def _inputs(scope: dict):
 
     def line_part(path: str) -> tuple[int | None, str]:
         parts = path.split(".")
-        return (int(parts[1]), parts[2]) if parts[0] == "lines" else (None, path)
+        if parts[0] != "lines":
+            return None, path
+        return int(parts[1]), parts[2] if len(parts) > 2 else "line"
 
     def reads(path: str) -> bool:
         line, part = line_part(path)
+        if part in ("line", "status") and line in lines:
+            return True                 # the whole line was added or removed: every rule on it read it
         if rule in ("line.price", "line.price_accepted"):
             return path == "customer" or (line in lines and part in ("product", "unit_price", "unit",
                                                                      "price_acceptance"))
@@ -89,6 +97,14 @@ def _facts_seen(report: dict, scope: dict, sku: str | None) -> object:
     return None
 
 
+def _line_edit(change: dict) -> dict:
+    """A whole-line diff entry as history names it: which line, added or removed, on what basis, in which revision."""
+    side = change["after"] if change["after"] and "status" in change["after"] else change["before"] or {}
+    status = side.get("status") or {}
+    state = "added" if change["before"] is None or not any(k != "status" for k in change["before"]) else "removed"
+    return {"line": change["line"], "change": state, "basis": status.get("basis"), "revision": status.get("revision")}
+
+
 def _same_skus(a: list, b: list) -> bool:
     """Price facts are comparable only for the same products: a product change is an input change, not a fact."""
     return [x[0] for x in a if isinstance(x, tuple | list)] == [x[0] for x in b if isinstance(x, tuple | list)]
@@ -100,8 +116,9 @@ def _state(conn: psycopg.Connection, case_id: str) -> dict[str, dict]:
         "FROM exception_events WHERE case_id = %s ORDER BY exception_key, id DESC", (case_id,)).fetchall()}
 
 
-def _closing(prev: dict, report: dict) -> tuple[str, dict]:
-    """Why an open key no longer blocks: resolved (its check passed) or superseded (and how)."""
+def _closing(prev: dict, report: dict, removed: dict[int, dict] | None = None) -> tuple[str, dict]:
+    """Why an open key no longer blocks: resolved (its check passed) or superseded (and how). `removed` holds the
+    current revision's removal records by line."""
     scope = (prev["rule"], prev["line"], prev["field"], prev["sku"], prev["detail"].get("index"))
     for c in report["checks"]:
         if (c["rule"], c["line"], c["field"], c["sku"], c.get("index")) == scope and c["outcome"] == "pass":
@@ -118,6 +135,13 @@ def _closing(prev: dict, report: dict) -> tuple[str, dict]:
         return "superseded", {"how": "scope_changed", "now": [c.get("sku") for c in same_place]}
     lines_now = {ln["line"] for ln in report["order"]["lines"]}
     if prev["line"] is not None and prev["line"] not in lines_now:
+        edit = (removed or {}).get(prev["line"])
+        if edit is not None:
+            out = {"how": "line_removed", "basis": edit["basis"], "revision": edit["revision"], "actor": edit["actor"],
+                   "reason": edit["reason"]}
+            if edit.get("finding"):
+                out["finding"] = edit["finding"]
+            return "superseded", out
         return "superseded", {"how": "line_gone"}
     return "superseded", {"how": "not_checked"}
 
@@ -130,7 +154,7 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
     case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE", (case_id,)).fetchone()
     if case is None or case["status"] in ("rejected", "linked_closed", "linked_repeat"):
         return None
-    head = conn.execute("SELECT id, number FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1",
+    head = conn.execute("SELECT id, number, payload FROM revisions WHERE case_id = %s ORDER BY number DESC LIMIT 1",
                         (case_id,)).fetchone()
     if head is None or head["id"] != revision_id:
         return None
@@ -159,12 +183,15 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
         if trigger == "first":
             return {"cause": "first_validation"}
         reads = _inputs(scope)
-        touching = [(rev, [c["path"] for c in changes if reads(c["path"])]) for rev, changes in steps]
-        touching = [(rev, paths) for rev, paths in touching if paths]
+        touching = [(rev, [c for c in changes if reads(c["path"])]) for rev, changes in steps]
+        touching = [(rev, [c["path"] for c in hit], hit) for rev, hit in touching if hit]
+        edits = [_line_edit(c) for _, _, hit in touching for c in hit if c["field"] == "line"]
         seen_before, seen_now = _facts_seen(before, scope, sku), _facts_seen(report, scope, sku)
         facts_moved = seen_before is not None and seen_before != seen_now and (
             not touching or scope["rule"].startswith("facts.") or _same_skus(seen_before, seen_now))
-        detail = {"inputs_changed": sorted({p for _, paths in touching for p in paths})}
+        detail = {"inputs_changed": sorted({p for _, paths, _ in touching for p in paths})}
+        if edits:
+            detail["line_edits"] = edits
         if facts_moved:
             detail["facts"] = {"before": seen_before, "after": seen_now}
         if touching:
@@ -175,6 +202,7 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
             return {"cause": "facts", "why": detail}
         return {"cause": "uncertain" if scope["rule"] in FACT_RULES else "dependency", "why": detail}
 
+    removed = {e["line"]: e for e in head["payload"].get("line_edits", []) if e["op"] == "remove"}
     state = _state(conn, case_id)
     blocking = {e["key"]: e for e in report["exceptions"] if e["severity"] == BLOCKING}
     events = []
@@ -189,7 +217,7 @@ def record(conn: psycopg.Connection, case_id: str, revision_id: int, report_id: 
     for key, last in state.items():
         if last["event"] not in OPEN or key in blocking:
             continue
-        event, detail = _closing(last, report)
+        event, detail = _closing(last, report, removed)
         events.append({"key": key, "event": event, "code": last["code"], "rule": last["rule"], "line": last["line"],
                        "field": last["field"], "sku": last["sku"],
                        "scope": {"rule": last["rule"], "field": last["field"], "lines": last["detail"]["lines"]},

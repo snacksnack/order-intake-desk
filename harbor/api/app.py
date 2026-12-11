@@ -291,7 +291,7 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         if get_case(settings.database_url, str(case_id), who.scope) is None:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "No such case."})
         out = revise(settings.database_url, str(case_id), expected_revision=body.revision, actor=who.actor,
-                     corrections=body.corrections)
+                     corrections=body.corrections, line_edits=settings.line_edits)
         return JSONResponse(status_code=201, content={"revision": out})
 
     @app.post("/api/cases/{case_id}/carry-forward")
@@ -345,7 +345,7 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
                              decision=body.decision, revisions=body.revisions, reason=body.reason,
                              evidence=body.evidence, corrections=body.corrections,
                              client_request_id=body.client_request_id, request_id=request.state.request_id,
-                             hook=app.state.hook)
+                             hook=app.state.hook, line_edits=settings.line_edits)
         return JSONResponse(status_code=status, content=out)
 
     @app.post("/api/submissions/{intent_id}/resume")

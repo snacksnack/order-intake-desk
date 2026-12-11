@@ -111,6 +111,7 @@ def fingerprint(scope: str, case_id: str, link_id: int, revisions: tuple[int, in
 
 
 def _check_shape(*, actor: str, decision: object, revisions: object, reason: object, evidence: object,
+                 line_edits: bool = False,
                  corrections: object, client_request_id: object) -> tuple[str, tuple[int, int], list, list | None]:
     if not isinstance(client_request_id, str) or not 8 <= len(client_request_id) <= 200:
         raise DecisionRefused(400, "CLIENT_REQUEST_ID_REQUIRED", "client_request_id must be 8-200 characters.")
@@ -137,7 +138,7 @@ def _check_shape(*, actor: str, decision: object, revisions: object, reason: obj
     items = None
     if decision == "apply_amendment":
         try:
-            items = order_batch(parse_batch(corrections))
+            items = order_batch(parse_batch(corrections, line_edits=line_edits))
         except CorrectionRefused as err:
             detail = {k: v for k, v in (("item", err.item), ("detail", err.detail or None)) if v}
             raise DecisionRefused(err.status, err.code, err.message, detail) from None
@@ -360,12 +361,14 @@ def _decide_locked(conn: psycopg.Connection, case_id: str, link_id: int, *, scop
 
 def decide(database_url: str, case_id: str, link_id: int, *, scope: str, actor: str, decision: object,
            revisions: object, reason: object, evidence: object = None, corrections: object = None,
-           client_request_id: object, request_id: str | None = None, hook: Hook | None = None) -> tuple[int, dict]:
+           client_request_id: object, request_id: str | None = None, hook: Hook | None = None,
+           line_edits: bool = False) -> tuple[int, dict]:
     """Returns (HTTP status, body): 201 for a new decision, 200 for an exact replay. Raises DecisionRefused and then
     writes nothing."""
     hook = hook or (lambda point: None)
     case_id = str(case_id)
     text, revs, ev, items = _check_shape(actor=actor, decision=decision, revisions=revisions, reason=reason,
+                                         line_edits=line_edits,
                                          evidence=evidence, corrections=corrections,
                                          client_request_id=client_request_id)
     fp = fingerprint(scope, case_id, link_id, revs, decision, text, ev, items)

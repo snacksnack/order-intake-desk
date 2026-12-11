@@ -341,7 +341,8 @@ def evidence(payload: dict) -> dict:
         "lines": [{"line_ref": f"L{line_id}", "line": line_id, **{name: _field(line.get(name)) for name in _LINE}}
                   for line_id, line in draft_lines(view)],
         "decisions": {"selections": payload.get("selections", []), "corrections": payload.get("corrections", []),
-                      "acceptances": payload.get("acceptances", [])},
+                      "acceptances": payload.get("acceptances", []),
+                      **({"line_edits": payload["line_edits"]} if payload.get("line_edits") else {})},
     }
 
 

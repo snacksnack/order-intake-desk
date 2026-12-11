@@ -1,0 +1,128 @@
+{
+  "body": {
+    "error": {
+      "code": "STALE_REVISION",
+      "current_revision": {
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "created_by": "dev:local",
+        "kind": "correction",
+        "number": 2,
+        "payload_sha256": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
+        "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens."
+      },
+      "diff": [
+        {
+          "after": {
+            "status": {
+              "basis": "instruction",
+              "revision": 2,
+              "state": "removed"
+            }
+          },
+          "before": {
+            "amount": {
+              "source": "extraction",
+              "status": "present",
+              "value": "$28.80"
+            },
+            "normalized": {
+              "base_qty": null,
+              "base_unit": null,
+              "order_qty": null,
+              "order_unit": "box"
+            },
+            "price_acceptance": null,
+            "product": {
+              "sku": "PEN-2001",
+              "status": "resolved"
+            },
+            "quantity": {
+              "source": "extraction",
+              "status": "missing",
+              "value": null
+            },
+            "unit": {
+              "source": "extraction",
+              "status": "present",
+              "value": "box"
+            },
+            "unit_price": {
+              "source": "extraction",
+              "status": "present",
+              "value": "$9.60"
+            }
+          },
+          "changed_by": {
+            "actor": "dev:local",
+            "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens.",
+            "revision": 2
+          },
+          "field": "line",
+          "line": 2,
+          "path": "lines.2"
+        },
+        {
+          "after": {
+            "amount": {
+              "source": "extraction",
+              "status": "missing",
+              "value": null
+            },
+            "normalized": {
+              "base_qty": 10,
+              "base_unit": "ream",
+              "order_qty": "1",
+              "order_unit": "carton"
+            },
+            "price_acceptance": null,
+            "product": {
+              "sku": "PAP-1002",
+              "status": "resolved"
+            },
+            "quantity": {
+              "source": "instruction@r2",
+              "status": "present",
+              "value": "1"
+            },
+            "status": {
+              "basis": "instruction",
+              "revision": 2,
+              "state": "added"
+            },
+            "unit": {
+              "source": "instruction@r2",
+              "status": "present",
+              "value": "carton"
+            },
+            "unit_price": {
+              "source": "extraction",
+              "status": "missing",
+              "value": null
+            }
+          },
+          "before": null,
+          "changed_by": {
+            "actor": "dev:local",
+            "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens.",
+            "revision": 2
+          },
+          "field": "line",
+          "line": 3,
+          "path": "lines.3"
+        }
+      ],
+      "message": "Revision 1 is not current.",
+      "since": [
+        {
+          "created_at": "2026-01-01T00:00:00+00:00",
+          "created_by": "dev:local",
+          "kind": "correction",
+          "number": 2,
+          "payload_sha256": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
+          "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens."
+        }
+      ]
+    }
+  },
+  "status": 409
+}

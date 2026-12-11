@@ -9,7 +9,7 @@
             "detail": {
               "approvable": false,
               "complete": true,
-              "ruleset": "validate-1.1"
+              "ruleset": "validate-1.2"
             },
             "message": "The latest validation of this revision does not allow approval."
           }
@@ -656,6 +656,7 @@
           ]
         },
         "kind": "resolved_draft",
+        "line_edits": [],
         "number": 1,
         "payload_sha256": "01dc6054f16adcd6557fd9261016d679b2b3ad2b4b1da6d19449e8ebe02697bf",
         "reason": null,
@@ -1255,7 +1256,7 @@
         },
         "report_id": 1,
         "revision": 1,
-        "ruleset_version": "validate-1.1",
+        "ruleset_version": "validate-1.2",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }

@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "LINE_EDITS_DISABLED",
+      "item": 0,
+      "message": "adding and removing lines is not enabled in this deployment"
+    }
+  },
+  "status": 422
+}

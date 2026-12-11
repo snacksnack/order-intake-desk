@@ -71,15 +71,17 @@ class Built:
 
 
 def build(ref: ReferenceSet, draft: dict, sender_addresses: list[str], selections: list[dict],
-          corrections: list[dict] = (), acceptances: list[dict] = ()) -> Built:
-    """The payload of a revision. `draft` is the extracted draft and is stored unchanged; corrections and price
-    acceptances sit beside it (ADR 0018), and resolution runs on the effective view. The keys are present only when
-    non-empty, so a revision without corrections hashes as before."""
+          corrections: list[dict] = (), acceptances: list[dict] = (), line_edits: list[dict] = ()) -> Built:
+    """The payload of a revision. `draft` is the extracted draft and is stored unchanged; corrections, price
+    acceptances (ADR 0018) and line edits (ADR 0027) sit beside it, and resolution runs on the effective view. The
+    keys are present only when non-empty, so a revision without them hashes as before."""
     payload = {"draft": draft, "sender_addresses": list(sender_addresses), "selections": list(selections)}
     if corrections:
         payload["corrections"] = list(corrections)
     if acceptances:
         payload["acceptances"] = list(acceptances)
+    if line_edits:
+        payload["line_edits"] = list(line_edits)
     resolution = resolve(ref, effective_view(payload), sender_addresses, selections)
     payload["resolution"] = resolution.to_json()
     return Built(payload, sha256_json(payload), resolution)
@@ -263,13 +265,14 @@ def corrected(conn: psycopg.Connection, head: dict, items: list[dict], *, actor:
             for item in items:
                 if item["kind"] == "accept_authoritative_price":
                     prices[item["line"]] = check_acceptance(report, item)
-        choices = apply_batch(head["payload"], items, revision=number, actor=actor, accepted_prices=prices)
+        choices = apply_batch(head["payload"], items, revision=number, actor=actor, accepted_prices=prices,
+                              sources=sources)
     except CorrectionRefused as err:
         raise _refused(err) from err
     ref = reference(head["rule_versions"]["reference"])
     try:
         built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"],
-                      choices.selections, choices.corrections, choices.acceptances)
+                      choices.selections, choices.corrections, choices.acceptances, choices.line_edits)
     except SelectionRefused as err:
         raise RevisionRefused(422, err.code, str(err)) from err
     _check_units(ref, built, items)
@@ -281,15 +284,16 @@ Hook = Callable[[str], None]
 
 
 def revise(database_url: str, case_id: str, *, expected_revision: int, actor: str, corrections: object,
-           hook: Hook | None = None) -> dict:
+           hook: Hook | None = None, line_edits: bool = False) -> dict:
     """Append one revision recording a batch of evidenced corrections (RC1-746, ADR 0018). The batch succeeds or
     fails as a whole. The caller names the revision it looked at; if it is no longer current the write is refused
     with 409 and a diff. Actor and revision number are set here, never by the client. Quotes may cite the case's own
     originals and, for anything but a transcription, the originals an applied amendment granted it (RC1-761).
-    `hook` names points for race tests."""
+    `hook` names points for race tests. `line_edits` enables add_line and remove_line (ADR 0027); the API passes
+    the deployment's setting, and it is off unless set."""
     hook = hook or (lambda point: None)
     try:
-        items = order_batch(parse_batch(corrections))
+        items = order_batch(parse_batch(corrections, line_edits=line_edits))
     except CorrectionRefused as err:
         raise _refused(err) from err
     try:
@@ -322,7 +326,8 @@ def revise(database_url: str, case_id: str, *, expected_revision: int, actor: st
         with connect(database_url) as conn:
             raise stale(conn, case_id, expected_revision) from None
     return {"number": row["number"], "kind": kind, "payload_sha256": row["payload_sha256"].strip(),
-            "resolution": built.resolution.to_json(), "validation_job": job["id"] if job else None}
+            "resolution": built.resolution.to_json(), "validation_job": job["id"] if job else None,
+            "added_lines": out.choices.added}
 
 
 def _refused(err: CorrectionRefused) -> RevisionRefused:
