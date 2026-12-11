@@ -12,7 +12,8 @@ timeline_snapshots, a temporary copy that expires. Later pages read that fixed c
 while a client pages never shift, duplicate or drop an entry, and the same cursor always returns the same page. No
 database transaction stays open between requests. The copy is bound to the case and scope; every request is
 authorized again. It is not an audit record: expired copies are deleted, and an actor keeps at most
-MAX_LIVE_SNAPSHOTS (a new capture evicts that actor's oldest). A cursor whose copy is gone answers 410.
+MAX_LIVE_SNAPSHOTS (a new capture evicts that actor's oldest, under the actor's advisory lock). A page is read in one
+statement, so a copy deleted at any moment is read whole or not found; a cursor whose copy is gone answers 410.
 
 This is an application-enforced log. Ordinary UPDATE, DELETE and TRUNCATE of the source tables are refused while their
 triggers are enabled; the runtime role owns the tables and can bypass that (RC1-778). It is not cryptographic proof.
@@ -412,63 +413,86 @@ def _case_scope(conn: psycopg.Connection, case_id: str, scope: str) -> None:
         raise TimelineRefused(404, "NOT_FOUND", "No such case.")
 
 
-def _capture(database_url: str, case_id: str, scope: str, actor: str) -> tuple[dict, int]:
-    """Write one snapshot of the case's timeline; returns (snapshot row, entry count)."""
+_LOCK_NAMESPACE = 7500001   # pg_advisory_xact_lock(namespace, hashtext(actor)): one publisher per actor at a time
+
+
+def _capture(database_url: str, case_id: str, scope: str, actor: str) -> str:
+    """Write one snapshot of the case's timeline; returns its id.
+
+    Reading and publishing are two transactions. The read is REPEATABLE READ and read-only, so every source agrees
+    and no lock is held while it runs. Publishing takes the actor's advisory lock first, then evicts and inserts in
+    READ COMMITTED: each statement after the lock sees every earlier publisher's commit, so concurrent captures by one
+    actor never leave more than MAX_LIVE_SNAPSHOTS."""
     with connect(database_url) as conn:
-        with conn.transaction():   # cleanup in its own short transaction: these copies are not audit records
-            conn.execute("DELETE FROM timeline_snapshots WHERE expires_at <= now()")
-            conn.execute("DELETE FROM timeline_snapshots WHERE captured_by = %s AND id NOT IN (SELECT id FROM "
-                         "timeline_snapshots WHERE captured_by = %s ORDER BY captured_at DESC, id LIMIT %s)",
-                         (actor, actor, MAX_LIVE_SNAPSHOTS - 1))
         conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
+        conn.read_only = True
         with conn.transaction():
             # The first statement fixes the snapshot every read below sees; captured_at is taken by it.
             captured_at = conn.execute("SELECT clock_timestamp() AS t").fetchone()["t"]
             _case_scope(conn, case_id, scope)
             entries = collect(conn, case_id, scope)
-            if len(entries) > MAX_ENTRIES:
-                raise TimelineRefused(422, "TIMELINE_TOO_LARGE",
-                                      f"This case has more than {MAX_ENTRIES} timeline entries.")
-            snap = {"id": str(uuid.uuid4()), "case_id": case_id, "scope": scope, "captured_at": captured_at,
-                    "expires_at": captured_at + SNAPSHOT_TTL, "entry_count": len(entries)}
+        if len(entries) > MAX_ENTRIES:
+            raise TimelineRefused(422, "TIMELINE_TOO_LARGE", f"This case has more than {MAX_ENTRIES} timeline entries.")
+        conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
+        conn.read_only = False
+        sid = str(uuid.uuid4())
+        with conn.transaction():
+            conn.execute("SELECT pg_advisory_xact_lock(%s, hashtext(%s))", (_LOCK_NAMESPACE, actor))
+            # These copies are not audit records: expired ones go, and the actor's oldest beyond the cap.
+            conn.execute("DELETE FROM timeline_snapshots WHERE expires_at <= now()")
+            conn.execute("DELETE FROM timeline_snapshots WHERE captured_by = %s AND id NOT IN (SELECT id FROM "
+                         "timeline_snapshots WHERE captured_by = %s ORDER BY captured_at DESC, id LIMIT %s)",
+                         (actor, actor, MAX_LIVE_SNAPSHOTS - 1))
             conn.execute("INSERT INTO timeline_snapshots (id, case_id, scope, captured_by, captured_at, expires_at, "
                          "entry_count) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                         (snap["id"], case_id, scope, actor, captured_at, snap["expires_at"], len(entries)))
+                         (sid, case_id, scope, actor, captured_at, captured_at + SNAPSHOT_TTL, len(entries)))
             with conn.cursor() as cur:
                 cur.executemany("INSERT INTO timeline_snapshot_entries (snapshot_id, position, entry) "
-                                "VALUES (%s, %s, %s)", [(snap["id"], i, Jsonb(e)) for i, e in enumerate(entries)])
-    return snap, len(entries)
+                                "VALUES (%s, %s, %s)", [(sid, i, Jsonb(e)) for i, e in enumerate(entries)])
+    return sid
+
+
+# The snapshot's metadata and one page of its entries in one statement, so both come from one database snapshot: a
+# copy deleted (expired or evicted) at any moment is either read whole or not found. Never half.
+_READ = ("SELECT s.id::text AS id, s.case_id::text AS case_id, s.scope, s.captured_at, s.expires_at, s.entry_count, "
+         "s.expires_at <= now() AS expired, "
+         "coalesce((SELECT jsonb_agg(e.entry ORDER BY e.position) FROM (SELECT entry, position "
+         "FROM timeline_snapshot_entries WHERE snapshot_id = s.id AND position >= %(pos)s "
+         "ORDER BY position LIMIT %(n)s) e), '[]'::jsonb) AS entries "
+         "FROM timeline_snapshots s WHERE s.id = %(sid)s")
+
+
+def _noop(point: str) -> None:
+    pass
 
 
 def page(database_url: str, case_id: str, *, scope: str, actor: str, cursor: str | None = None,
-         limit: int | None = None) -> dict:
-    """One page of the case's timeline. Without a cursor: capture a snapshot and return its first page."""
+         limit: int | None = None, hook=_noop) -> dict:
+    """One page of the case's timeline. Without a cursor: capture a snapshot and return its first page. The first
+    page and every later page are read the same way, through _READ. `hook` lets tests act before that read."""
     if limit is not None and not 1 <= limit <= MAX_LIMIT:
         raise TimelineRefused(400, "INVALID_LIMIT", f"limit is 1..{MAX_LIMIT}.")
     if cursor is None:
         n = limit or DEFAULT_LIMIT
-        snap, _ = _capture(database_url, case_id, scope, actor)
-        position = 0
+        sid, position = _capture(database_url, case_id, scope, actor), 0
     else:
         sid, position, n = _decode(cursor)
         if limit is not None and limit != n:
             raise TimelineRefused(400, "INVALID_LIMIT", "A cursor keeps the page size it was issued with.")
-        snap = None
     with connect(database_url) as conn:
         _case_scope(conn, case_id, scope)            # authorized again on every request
-        if snap is None:
-            snap = conn.execute("SELECT id::text, case_id::text, scope, captured_at, expires_at, entry_count, "
-                                "expires_at <= now() AS expired FROM timeline_snapshots WHERE id = %s",
-                                (sid,)).fetchone()
-            if snap is None or snap["expired"]:
-                raise TimelineRefused(410, "CURSOR_EXPIRED", EXPIRED)
-            if snap["case_id"] != case_id or snap["scope"] != scope:
-                raise TimelineRefused(400, "INVALID_CURSOR", "The cursor belongs to another timeline.")
-            if position > snap["entry_count"]:
-                raise TimelineRefused(400, "INVALID_CURSOR", "The cursor is past the end of its snapshot.")
-        entries = [r["entry"] for r in conn.execute(
-            "SELECT entry FROM timeline_snapshot_entries WHERE snapshot_id = %s AND position >= %s "
-            "ORDER BY position LIMIT %s", (snap["id"], position, n)).fetchall()]
+        hook("before_read")
+        snap = conn.execute(_READ, {"sid": sid, "pos": position, "n": n}).fetchone()
+    if snap is None or snap["expired"]:
+        raise TimelineRefused(410, "CURSOR_EXPIRED", EXPIRED)
+    if snap["case_id"] != case_id or snap["scope"] != scope:
+        raise TimelineRefused(400, "INVALID_CURSOR", "The cursor belongs to another timeline.")
+    if position > snap["entry_count"]:
+        raise TimelineRefused(400, "INVALID_CURSOR", "The cursor is past the end of its snapshot.")
+    entries = snap["entries"]
+    if len(entries) != min(n, snap["entry_count"] - position):
+        # Cannot happen with one statement over rows deleted together; refused rather than returned short.
+        raise TimelineRefused(410, "CURSOR_EXPIRED", EXPIRED)
     end = position + len(entries)
     return {
         "case_id": case_id,

@@ -12,8 +12,10 @@ Every test makes its own cases, so the module is xdist-safe.
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
 
 import dataclasses
+import threading
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 import psycopg
@@ -525,3 +527,68 @@ def test_scope_role_and_cursor_binding(client, settings, store, case):
         with psycopg.connect(settings.database_url) as conn:
             conn.execute("UPDATE cases SET scope = 'harbor' WHERE id = %s", (case,))
     assert fetch(client, case)["entries"]
+
+
+# --- races (review of 93b40eb) ----------------------------------------------------------------------------------------
+
+
+def test_concurrent_captures_by_one_actor_never_exceed_the_cap(settings, case, monkeypatch):
+    """Eight captures read at once (held together inside collect), then publish. The actor's advisory lock
+    serializes eviction and publication, so at most the cap is live afterwards. Each request gets its page or a 410
+    for a copy a later capture evicted, never an empty success."""
+    monkeypatch.setattr(tl, "MAX_LIVE_SNAPSHOTS", 2)
+    original, barrier = tl.collect, threading.Barrier(8)
+
+    def together(*args):
+        barrier.wait(timeout=30)
+        return original(*args)
+
+    monkeypatch.setattr(tl, "collect", together)
+    actor = f"okta:race-{uuid.uuid4().hex[:8]}"
+
+    def one(_):
+        try:
+            return tl.page(settings.database_url, case, scope="harbor", actor=actor, limit=2)
+        except tl.TimelineRefused as err:
+            return err
+
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(one, range(8)))
+    with connect(settings.database_url) as conn:
+        live = conn.execute("SELECT count(*) AS n FROM timeline_snapshots WHERE captured_by = %s",
+                            (actor,)).fetchone()["n"]
+    assert live == 2
+    for r in results:
+        if isinstance(r, tl.TimelineRefused):
+            assert (r.status, r.code) == (410, "CURSOR_EXPIRED")
+        else:
+            assert len(r["entries"]) == 2 and r["next_cursor"]
+    assert any(not isinstance(r, tl.TimelineRefused) for r in results)
+
+
+def _delete_before_read(settings, sid_of):
+    def hook(point):
+        if point == "before_read":
+            with psycopg.connect(settings.database_url) as other:
+                other.execute("DELETE FROM timeline_snapshots WHERE id = %s", (sid_of(),))
+    return hook
+
+
+def test_a_copy_deleted_before_a_page_read_answers_410_not_an_empty_page(settings, case):
+    first = tl.page(settings.database_url, case, scope="harbor", actor="dev:local", limit=1)
+    sid, _, _ = tl._decode(first["next_cursor"])
+    with pytest.raises(tl.TimelineRefused) as err:
+        tl.page(settings.database_url, case, scope="harbor", actor="dev:local", cursor=first["next_cursor"],
+                hook=_delete_before_read(settings, lambda: sid))
+    assert (err.value.status, err.value.code) == (410, "CURSOR_EXPIRED")
+
+
+def test_the_first_page_is_read_from_its_published_copy_and_410s_if_it_is_gone(settings, case):
+    def latest():
+        with connect(settings.database_url) as conn:
+            return conn.execute("SELECT id FROM timeline_snapshots WHERE case_id = %s ORDER BY captured_at DESC "
+                                "LIMIT 1", (case,)).fetchone()["id"]
+    with pytest.raises(tl.TimelineRefused) as err:
+        tl.page(settings.database_url, case, scope="harbor", actor="dev:local", limit=1,
+                hook=_delete_before_read(settings, latest))
+    assert (err.value.status, err.value.code) == (410, "CURSOR_EXPIRED")

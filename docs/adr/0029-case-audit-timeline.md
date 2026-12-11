@@ -130,8 +130,15 @@ opaque cursor: base64 of `{snapshot id, position, page size}`. Later pages read 
   `CURSOR_EXPIRED`; the client starts again without a cursor.
 - **Bounded:** at most 10,000 entries per copy (more is refused with 422, never truncated), and at most 20 live
   copies per actor (a new capture evicts that actor's oldest).
-- **Cleanup:** every capture first deletes expired copies, in its own short transaction. No database transaction
-  stays open between HTTP requests.
+- **Capture is two transactions.** The read is REPEATABLE READ and read-only, and holds no lock. Publishing is
+  READ COMMITTED: it first takes the actor's advisory lock, then deletes expired copies and the actor's oldest
+  beyond the cap, then inserts. Concurrent captures by one actor therefore publish one at a time, and each eviction
+  sees every earlier publisher's commit, so the cap holds (eight simultaneous captures with a cap of two leave two).
+- **A page is one statement.** The copy's metadata and the page's entries are read by a single SELECT, so a copy
+  deleted at any moment (expired or evicted) is read whole or not found, never half. A missing copy answers 410; a
+  page shorter than the metadata promises is refused with 410 rather than returned. The first page is read the same
+  way from the copy just published, so a copy evicted before that read also answers 410.
+- No database transaction stays open between HTTP requests.
 - **`snapshot.captured_at`** is when the copy was taken. It does not promise that every event stamped before it is
   included: a transaction that stamped earlier and committed later is not.
 
@@ -154,6 +161,8 @@ insert take an earlier timestamp, and an unrelated idle transaction could hide r
 - Focused scenarios: technical hold and resume; submission hold, lookups and an administrator's resume; a no-create
   rejection, invalidation, reopening and a late conflict; a reviewer's rejection; links and an applied amendment on
   both cases with an inherited original; a second approver's reconfirmation.
+- Races: eight concurrent captures by one actor with the cap at two leave exactly two, and each request gets its page
+  or 410; a copy deleted just before a page read (cursor and first page) answers 410, never an empty page.
 - Paging: pages join to the snapshot; the same cursor repeats its page; a late commit stamped before the cursor plus
   an ordinary append during paging change nothing; equal timestamps order by source then row key numerically;
   expiry and eviction answer 410; cross-case, malformed and wrong-size cursors; viewer access; another scope is 404.
