@@ -5,6 +5,11 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
+from harbor import diagnostics
+
+# Every process that touches case data imports this module: diagnostics are value-free from here on (ADR 0032).
+diagnostics.install()
+
 MIGRATIONS = Path(__file__).resolve().parent.parent.parent / "migrations"
 
 

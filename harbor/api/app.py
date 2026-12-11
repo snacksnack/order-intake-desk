@@ -5,6 +5,7 @@ from typing import Annotated
 
 import psycopg
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
@@ -25,6 +26,7 @@ from harbor.datasets import bind as bind_dataset
 from harbor.datasets import complete as complete_dataset_reset
 from harbor.datasets import reset as reset_dataset
 from harbor.datasets import state as dataset_state
+from harbor.diagnostics import field_path
 from harbor.dispatch_control import DispatchControlRefused
 from harbor.dispatch_control import control as dispatch_control
 from harbor.dispatch_control import state as dispatch_state
@@ -253,6 +255,16 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
     @app.exception_handler(TimelineRefused)
     async def timeline_refused(request: Request, exc: TimelineRefused):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError):
+        # ADR 0032: where and what kind, never the value. FastAPI's default body echoes `input`, which is the whole
+        # request body when a required field is missing.
+        fields = [{"loc": field_path(e.get("loc", ()), e.get("type")), "type": e.get("type")}
+                  for e in exc.errors()[:20]]
+        return JSONResponse(status_code=422, content={"error": {
+            "code": "INVALID_REQUEST", "message": "The request does not match what this endpoint accepts.",
+            "fields": fields}})
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):

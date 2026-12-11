@@ -84,14 +84,19 @@ def test_no_signature_or_session_token_reaches_any_log_at_debug(debug_everywhere
 
 
 def test_the_capture_does_see_the_leak_without_the_policy(debug_everywhere):
-    """Control: the same capture finds the signature when the filter is absent, so the test above is not vacuous."""
+    """Control: the same capture finds the signature when the filter is absent, so the test above is not vacuous.
+    The diagnostics record factory (ADR 0032) also withholds third-party DEBUG; both layers are lifted here."""
     auth = logging.getLogger(logging_policy.SIGNING_LOGGER)
     installed = [f for f in auth.filters if isinstance(f, logging_policy.SigningDiagnosticsFilter)]
     assert len(installed) == 1
+    factory = logging.getLogRecordFactory()
+    assert getattr(factory, "harbor_diagnostics", False)
     auth.removeFilter(installed[0])
+    logging.setLogRecordFactory(factory.previous)
     try:
         url = store().presign_get("originals/sha256/ab/cd", "application/pdf", "x.pdf").url
     finally:
+        logging.setLogRecordFactory(factory)
         logging_policy.install()
     logged = "\n".join(debug_everywhere.lines)
     assert parse_qs(urlsplit(url).query)["X-Amz-Signature"][0] in logged and TOKEN in logged

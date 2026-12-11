@@ -23,6 +23,7 @@ import anthropic
 from pydantic import ValidationError
 
 from harbor.cost import Budget, CallCaps, Usage
+from harbor.diagnostics import field_path
 from harbor.extraction.evidence import EvidenceFailure, verify, withhold
 from harbor.extraction.prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_message
 from harbor.extraction.schema import SCHEMA_VERSION, Extraction, contract_problems, json_schema
@@ -110,7 +111,7 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
         try:
             rec.counted_prompt_tokens = client.messages.count_tokens(**request).input_tokens
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
-            rec.result, rec.detail = "provider_error", f"count_tokens {type(exc).__name__}: {str(exc)[:200]}"
+            rec.result, rec.detail = "provider_error", f"count_tokens {provider_error(exc)}"
             outcome.status, outcome.hold_reason = "technical_hold", "PROVIDER_ERROR"
             _emit(on_attempt, rec)
             return outcome
@@ -137,7 +138,7 @@ def extract(doc: ParsedDocument, client: anthropic.Anthropic, budget: Budget, *,
             resp = client.messages.create(max_tokens=rec.max_tokens, **request)
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:
             rec.latency_s = round(time.monotonic() - started, 3)
-            rec.result, rec.detail = "provider_error", f"{type(exc).__name__}: {str(exc)[:200]}"
+            rec.result, rec.detail = "provider_error", provider_error(exc)
             rec.billing_unknown = isinstance(exc, anthropic.APIConnectionError)
             outcome.status, outcome.hold_reason = "technical_hold", "PROVIDER_ERROR"
             _emit(on_attempt, rec)
@@ -187,11 +188,43 @@ def _parse(resp) -> tuple[Extraction | None, str | None]:
         return None, "no text block"
     try:
         ex = Extraction.model_validate(json.loads(text))
-    except (json.JSONDecodeError, ValidationError) as exc:
-        return None, f"schema: {str(exc)[:300]}"
+    except json.JSONDecodeError as exc:
+        return None, f"json: {exc.msg} at character {exc.pos}"
+    except ValidationError as exc:
+        return None, schema_problem(exc)
     if problems := contract_problems(ex):
         return None, "contract: " + "; ".join(problems[:5])
     return ex, None
+
+
+# Diagnostics name where and what kind, never the value (ADR 0032): this text is stored in model_calls.detail.
+_MAX_ERRORS = 5
+
+
+def provider_error(exc: Exception) -> str:
+    """The provider's error class, HTTP status and request id. Its message is dropped: it can quote the request."""
+    parts = [type(exc).__name__]
+    status, request_id = getattr(exc, "status_code", None), getattr(exc, "request_id", None)
+    if status is not None:
+        parts.append(f"status={status}")
+    if request_id:
+        parts.append(f"request_id={request_id}")
+    return " ".join(parts)
+
+
+def _loc(loc: tuple, error_type: str) -> str:
+    out = ""
+    for part in field_path(loc, error_type):
+        out += f"[{part}]" if isinstance(part, int) else ("." if out else "") + part
+    return out or "<root>"
+
+
+def schema_problem(exc: ValidationError) -> str:
+    """Where the output broke the schema and how, from `loc` and `type` only: never the input value."""
+    errors = exc.errors(include_url=False, include_context=False, include_input=False)
+    shown = ", ".join(f"{_loc(e['loc'], e['type'])} ({e['type']})" for e in errors[:_MAX_ERRORS])
+    more = f", and {len(errors) - _MAX_ERRORS} more" if len(errors) > _MAX_ERRORS else ""
+    return f"schema: {len(errors)} errors at {shown}{more}"
 
 
 def _emit(cb, rec):

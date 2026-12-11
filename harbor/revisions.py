@@ -244,7 +244,7 @@ def _check_units(ref: ReferenceSet, built: Built, items: list[dict]) -> None:
         if item["kind"] == "set_field" and item["basis"] == INSTRUCTION and item["field"] == "unit":
             ln = res_lines.get(item["line"])
             if ln is not None and ln.sku and pack_unit(ref.product(ln.sku), item["value"]) is None:
-                raise RevisionRefused(422, "UNIT_NOT_DEFINED", f"{ln.sku} has no packaging unit {item['value']!r}")
+                raise RevisionRefused(422, "UNIT_NOT_DEFINED", f"{ln.sku} has no packaging unit with that name")
 
 
 @dataclass(frozen=True)
