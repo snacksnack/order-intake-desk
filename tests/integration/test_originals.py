@@ -67,12 +67,23 @@ def accesses(settings, case_id=None, actor=None) -> list[dict]:
 
 @pytest.fixture
 def signing_clock(monkeypatch):
-    """Shift botocore's signing clock by `seconds` (the clock that writes X-Amz-Date)."""
-    real = botocore.auth.get_current_datetime
+    """Shift botocore's signing clock (the clock that writes X-Amz-Date) by whole `seconds` from the next whole second.
 
-    def shift(seconds: float):
-        monkeypatch.setattr(botocore.auth, "get_current_datetime",
-                            lambda *a, **k: real(*a, **k) + timedelta(seconds=seconds))
+    X-Amz-Date drops fractional seconds, so an unrounded clock signs up to 1 s earlier than the shift says: -119 left
+    0 to 1 s to fetch in, and a busy CI runner spent it (RC1-771). Rounded up first, -119 leaves 1 to 2 s and -121 is
+    still past expiry. Rounding down would change nothing: it is the same truncation. `shift.readings` records what
+    the clock returned, so a test can check nothing was dropped."""
+    real = botocore.auth.get_current_datetime
+    readings = []
+
+    def shift(seconds: int):
+        def clock(*a, **k):
+            now = real(*a, **k)
+            whole = now.replace(microsecond=0) + timedelta(seconds=1 if now.microsecond else 0)
+            readings.append(whole + timedelta(seconds=seconds))
+            return readings[-1]
+        monkeypatch.setattr(botocore.auth, "get_current_datetime", clock)
+    shift.readings = readings
     return shift
 
 
@@ -170,6 +181,8 @@ def test_the_signed_lifetime_is_120_seconds_at_the_stores_clock(settings, store,
         signing_clock(shift)
         signed = store.presign_get(key, media, "x.txt")
         assert signed.expires_at - signed.signed_at == timedelta(seconds=120)
+        # X-Amz-Date is the instant the clock gave, with no fraction dropped: the shift is the margin, exactly.
+        assert signing_clock.readings[-1] == signed.signed_at.replace(tzinfo=None)
         r = httpx.get(signed.url)
         return r.status_code, r.text
 
