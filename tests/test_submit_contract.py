@@ -291,6 +291,7 @@ def test_the_allow_list_covers_every_code_the_sandbox_sends():
     root = Path(__file__).resolve().parent.parent / "sandbox_erp"
     pattern = re.compile(r'(?:_error\(\d+, |reason\(|"code": )"([A-Z][A-Z0-9_]+)"')
     sent = {m for f in ("orders.py", "app.py") for m in pattern.findall((root / f).read_text())}
-    admin_only = {"UNKNOWN_FAULT"}      # the fault-arming endpoint, never on the order API
+    # the fault-arming and dataset-reset endpoints (RC1-774), never on the order API
+    admin_only = {"UNKNOWN_FAULT", "NOT_OWNER", "OWNED_USE_CAS"}
     assert len(sent) >= 20
     assert sent - admin_only <= ERROR_CODES | REJECTION_CODES, sent - admin_only - ERROR_CODES - REJECTION_CODES

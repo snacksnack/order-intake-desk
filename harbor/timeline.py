@@ -49,7 +49,8 @@ READ_TABLES = (
     "submission_lookups", "submission_lookup_outcomes", "submission_conflicts", "submission_resumes",
     "approval_invalidations", "case_reopenings", "case_rejections", "artifact_access", "revalidation_requests",
     "dispatch_pause_holds", "dispatch_control_events", "conflict_verify_episodes", "submission_conflict_resolutions",
-    "submission_conflict_resolution_items", "submission_resolution_evidence",
+    "submission_conflict_resolution_items", "submission_resolution_evidence", "dataset_fence_holds", "dataset_events",
+    "dataset_requests", "dataset_seed_calls", "dataset_seed_answers", "dataset_seedings",
 )
 
 # case_events.ref keys that hold IDs or codes. Anything else (nested evidence, free-form detail) is left out.
@@ -58,7 +59,7 @@ REF_KEYS = (
     "resume_id", "reopening_id", "decision_id", "decision", "link_id", "logical_case_id", "promoted_case_id",
     "revision", "order_id", "confirmed_by", "rejected_by", "trigger", "codes", "reasons", "remote_outcome",
     "intent_status", "hold_reason", "cancelled_jobs", "released_role", "dispatched", "dispatch_paused",
-    "resolution_id", "conflict_ids",
+    "resolution_id", "conflict_ids", "dataset_retired", "dataset_epoch",
 )
 
 
@@ -281,6 +282,24 @@ def _dispatch_control(r):
         {"event_id": r["row_key"], "follows": r["follows"]}, {}, r["request_id"], {"seq": r["seq"]}
 
 
+def _fence_hold(r):
+    # A claim a dataset reset stopped before it authorized a POST (RC1-774). Not a statement about requests sent.
+    return "submission.dataset_fenced", "service:submit", None, \
+        {"dataset_event_id": r["event_id"], "intent_id": str(r["intent_id"]), "job_id": r["job_id"],
+         "fencing_token": r["fencing_token"]}, {}, None, \
+        {"dataset_epoch": r["dataset_epoch"], "disposition": r["disposition"], "intent_status": r["intent_status"],
+         "not_before": _iso(r["not_before"]), "window_started_at": _iso(r["window_started_at"])}
+
+
+def _dataset_event(r):
+    # A database-wide bind or reset (ADR 0031 section 12), shown on the cases of the epoch it opened or retired. Its
+    # seeding calls and the seeding row that opened the epoch for approval are details of the event.
+    kind = "dataset.bound" if r["kind"] == "bind" else "dataset.reset"
+    return kind, r["actor"], r["reason"], {"event_id": r["row_key"], "follows": r["follows"]}, {}, r["request_id"], \
+        {"seq": r["seq"], "epoch": r["epoch"], "case_epoch": r["relation"], "dataset": r["dataset"],
+         "seed_calls": r["seed_calls"], "seed_answers": r["seed_answers"], "seeded_at": _iso(r["seeded_at"])}
+
+
 def _episode(r):
     # A verification budget opened by a person: lookups only. Its lookups appear as reconcile.lookup_* entries.
     kind = "reconcile.verification_opened" if r["opened_reason"] == "new" else "reconcile.verification_renewed"
@@ -402,6 +421,19 @@ SOURCES = (
            "WHERE h.case_id = %(case)s AND h.scope = %(scope)s "
            "AND (h.pause_event_id = e.id OR (e.action = 'resume' AND h.pause_event_id = e.follows)))",
            _dispatch_control),
+    Source("dataset_fence_hold", "dataset_fence_holds", "id",
+           "SELECT id AS row_key, created_at AS at, job_id, fencing_token, window_started_at, intent_id, event_id, "
+           "dataset_epoch, disposition, intent_status, not_before FROM dataset_fence_holds "
+           "WHERE case_id = %(case)s AND scope = %(scope)s", _fence_hold),
+    Source("dataset_event", "dataset_events", "id",
+           "SELECT e.id AS row_key, e.created_at AS at, e.seq, e.kind, e.epoch, e.follows, e.dataset, q.actor, "
+           "q.reason, q.request_id, CASE WHEN e.epoch = c.dataset_epoch THEN 'opened' ELSE 'retired' END AS relation, "
+           "(SELECT count(*) FROM dataset_seed_calls k WHERE k.event_id = e.id) AS seed_calls, "
+           "(SELECT count(*) FROM dataset_seed_answers a WHERE a.event_id = e.id) AS seed_answers, "
+           "(SELECT s.created_at FROM dataset_seedings s WHERE s.event_id = e.id) AS seeded_at "
+           "FROM cases c JOIN dataset_events e ON e.epoch = c.dataset_epoch OR e.follows_epoch = c.dataset_epoch "
+           "JOIN dataset_requests q ON q.id = e.request "
+           "WHERE c.id = %(case)s AND c.scope = %(scope)s AND e.scope = %(scope)s", _dataset_event),
     Source("verification_episode", "conflict_verify_episodes", "id",
            "SELECT id AS row_key, created_at AS at, seq, previous_id, intent_id, opened_reason, actor, reason, "
            "request_id FROM conflict_verify_episodes WHERE case_id = %(case)s AND scope = %(scope)s", _episode),

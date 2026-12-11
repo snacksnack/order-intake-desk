@@ -19,6 +19,7 @@ Counted from the destination's tables (orders, reservations, received requests) 
 import time
 from collections import Counter
 
+from tests.integration.conftest import harbor_reset
 from tests.integration.test_approval import approver_settings, body_from, client, preview  # noqa: F401
 from tests.integration.test_corrections import NOTE, post, validate_next
 from tests.integration.test_recovery_measurement import _new_case
@@ -132,7 +133,7 @@ def test_measured_reject_reopen_reapprove_makes_at_most_one_order_per_logical_po
     per_scenario = Counter()
     for scenario in SCENARIOS:
         for _ in range(REPEATS):
-            admin(http, "/admin/reset")
+            harbor_reset(settings, sandbox)
             case_id = _new_case(client, settings, store)
             scenario(client, settings, sandbox, http, case_id, counts)
 

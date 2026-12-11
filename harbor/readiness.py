@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 import psycopg
 
+from harbor.datasets import approval_refusal, lock_shared
 from harbor.identity import blockers as identity_blockers
 from harbor.revisions import pending_reopening, reference
 from harbor.validation import RULESET_VERSION
@@ -46,18 +47,21 @@ def _refusal(code: str, message: str, **detail) -> dict:
 def approval_readiness(conn: psycopg.Connection, case_id: str, expected_revision: int | None = None, *,
                        lock: bool = True) -> Readiness:
     """`lock=True` inside an approval transaction; `lock=False` for a read-only case view (advisory, may race)."""
-    case = conn.execute("SELECT status FROM cases WHERE id = %s" + (" FOR NO KEY UPDATE" if lock else ""),
+    case = conn.execute("SELECT status, scope, dataset_epoch FROM cases WHERE id = %s"
+                        + (" FOR NO KEY UPDATE" if lock else ""),
                         (case_id,)).fetchone()
     if case is None:
         return Readiness(False, None, None, False, [_refusal("NOT_FOUND", "No such case.")])
     ident = identity_blockers(conn, case_id, lock=lock)
+    if lock:   # after the case and identity locks, held to commit (ADR 0031 section 9)
+        lock_shared(conn)
     head = conn.execute("SELECT id, number, rule_versions FROM revisions WHERE case_id = %s "
                         "ORDER BY number DESC LIMIT 1", (case_id,)).fetchone()
     pending = head is not None and conn.execute(
         "SELECT 1 FROM jobs WHERE revision_id = %s AND kind = 'validate' AND state IN ('queued', 'running')",
         (head["id"],)).fetchone() is not None
     report = None if head is None else conn.execute(
-        "SELECT id, complete, approvable, ruleset_version, facts_observed_at FROM validation_reports "
+        "SELECT id, complete, approvable, ruleset_version, facts_observed_at, facts FROM validation_reports "
         "WHERE revision_id = %s ORDER BY id DESC LIMIT 1", (head["id"],)).fetchone()
     now = conn.execute("SELECT clock_timestamp() AS t").fetchone()["t"]
     out = Readiness(False, head["number"] if head else None, report["id"] if report else None, pending,
@@ -92,6 +96,12 @@ def approval_readiness(conn: psycopg.Connection, case_id: str, expected_revision
         if age > limit:
             refuse(_refusal("VALIDATION_STALE", f"The ERP facts are {age:.0f} s old; the limit is {limit} s. "
                                                 "Revalidate, then approve.", age_seconds=round(age), limit=limit))
+    gate = approval_refusal(conn, scope=case["scope"], epoch=case["dataset_epoch"],
+                            facts_dataset=((report or {}).get("facts") or {}).get("detail", {}).get("dataset"))
+    # Facts that name no dataset (not read from the ERP) are refused when the order is built, as before.
+    facts_dataset = ((report or {}).get("facts") or {}).get("detail", {}).get("dataset")
+    if gate is not None and (gate[0] != "DATASET_MISMATCH" or facts_dataset is not None):
+        refuse(_refusal(gate[0], gate[1], **gate[2]))
     for b in ident:
         refuse(_refusal(b["code"], b["message"], source="identity", key=b["key"]))
     conflict = submission_conflict(conn, case_id)
@@ -108,10 +118,11 @@ def submission_conflict(conn: psycopg.Connection, case_id: str) -> dict | None:
     """An audited conflict about any submission of this case's PO identity (RC1-749): the destination may hold an order
     the evidence cannot pin down, so nothing new is approved for it. Resolving one is an operator action (RC1-750).
     Reliable only under the identity lock, which `blockers(lock=True)` took above."""
-    ident = conn.execute("SELECT scope, customer_id, po_normalized FROM case_identities WHERE case_id = %s",
-                         (case_id,)).fetchone()
+    ident = conn.execute("SELECT scope, dataset_epoch, customer_id, po_normalized FROM case_identities "
+                         "WHERE case_id = %s", (case_id,)).fetchone()
     if ident is None or ident["customer_id"] is None or ident["po_normalized"] is None:
         return None
-    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND customer_id = %s "
-                        "AND po_normalized = %s ORDER BY id LIMIT 1",
-                        (ident["scope"], ident["customer_id"], ident["po_normalized"])).fetchone()
+    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND dataset_epoch = %s "
+                        "AND customer_id = %s AND po_normalized = %s ORDER BY id LIMIT 1",
+                        (ident["scope"], ident["dataset_epoch"], ident["customer_id"],
+                         ident["po_normalized"])).fetchone()

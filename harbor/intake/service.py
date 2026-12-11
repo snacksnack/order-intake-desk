@@ -4,13 +4,16 @@ Order of operations (ADR 0010):
 1. Validate the input. Anything that is not a text-based PDF or non-empty pasted text is refused with an
    actionable error before anything is stored.
 2. If this submitter already used this idempotency key, return that case (same content) or refuse (409).
-3. If these exact bytes already reached a case in this scope (RC1-745), record a repeat delivery and answer with
-   that case's logical case: no new case, no job, no model spend.
+3. If these exact bytes already reached a case in this scope and dataset epoch (RC1-745, RC1-774), record a repeat
+   delivery and answer with that case's logical case: no new case, no job, no model spend. After a dataset reset
+   the same bytes start a new case in the new epoch; the old case stays as it was.
 4. Write the original to S3 under its SHA-256 key. The write is create-only and idempotent.
-5. In one Postgres transaction: artifact row, case, case-artifact link, the first delivery, the scoped artifact
-   identity, the extract job and the idempotency record. A crash before commit leaves at most an unreferenced
-   object, never a case that points at a missing one; a retry with the same key then completes it. If a concurrent
-   upload of the same bytes claimed the artifact identity first, this one becomes its repeat (step 3).
+5. In one Postgres transaction, holding the dataset lock (shared, taken first, before the epoch is chosen and before
+   the duplicate lookup; ADR 0031 section 9): artifact row, case (stamped with the current epoch), case-artifact link,
+   the first delivery, the epoch's artifact identity, the extract job and the idempotency record. A crash before commit
+   leaves at most an unreferenced object, never a case that points at a missing one; a retry with the same key then
+   completes it. If a concurrent upload of the same bytes claimed the artifact identity first, this one becomes its
+   repeat (step 3).
 """
 
 import uuid
@@ -21,6 +24,7 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.datasets import epoch_status, lock_shared
 from harbor.db import connect
 from harbor.exception_history import history as exception_history
 from harbor.hashing import sha256_bytes, sha256_json
@@ -120,12 +124,15 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
     hook = hook or (lambda point: None)
 
     with psycopg.connect(database_url) as conn:
-        prior = _prior(conn, actor, idempotency_key, request_sha)
+        prior = _prior(conn, actor, idempotency_key, request_sha)   # a replay returns its case, whatever the epoch
         if prior:
             return prior
-        if _artifact_case(conn, scope, sha):
-            return _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key, request_sha=request_sha,
-                           sha=sha, channel=channel, filename=filename, request_id=request_id)
+        if _artifact_case(conn, scope, _epoch(conn), sha):   # unlocked: only saves the object write
+            repeat = _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key,
+                             request_sha=request_sha, sha=sha, channel=channel, filename=filename,
+                             request_id=request_id)
+            if repeat is not None:
+                return repeat
 
     key = store.put_original(data, sha, media_type)
     hook("after_object_put")
@@ -133,54 +140,73 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
     delivery = {"channel": channel, "received_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "declared_media_type": declared_type, "size_bytes": len(data), "request_id": request_id}
     with psycopg.connect(database_url) as conn:
-        try:
-            with conn.transaction():
-                conn.execute("INSERT INTO artifacts (sha256, object_key, size_bytes, media_type, pages) "
-                             "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (sha256) DO NOTHING",
-                             (sha, key, len(data), media_type, pages))
-                conn.execute("INSERT INTO cases (id, channel, submitted_by, scope) VALUES (%s, %s, %s, %s)",
-                             (case_id, channel, actor, scope))
-                # Waits for a concurrent upload of the same bytes; if that one commits, this becomes its repeat.
-                claimed = conn.execute("INSERT INTO artifact_identities (scope, artifact_sha256, case_id) "
-                                       "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING RETURNING case_id",
-                                       (scope, sha, case_id)).fetchone()
-                if claimed is None:
-                    raise _AlreadyClaimed
-                conn.execute("INSERT INTO case_artifacts (case_id, position, artifact_sha256, filename, delivery) "
-                             "VALUES (%s, 1, %s, %s, %s)", (case_id, sha, filename, Jsonb(delivery)))
-                conn.execute("INSERT INTO deliveries (case_id, artifact_sha256, kind, channel, submitted_by, "
-                             "idempotency_key, filename, request_id) VALUES (%s, %s, 'first', %s, %s, %s, %s, %s)",
-                             (case_id, sha, channel, actor, idempotency_key, filename, request_id))
-                conn.execute("INSERT INTO jobs (case_id, kind) VALUES (%s, 'extract')", (case_id,))
-                conn.execute("INSERT INTO intake_requests (submitted_by, idempotency_key, request_sha256, case_id) "
-                             "VALUES (%s, %s, %s, %s)", (actor, idempotency_key, request_sha, case_id))
-                hook("before_commit")
-        except _AlreadyClaimed:
-            return _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key, request_sha=request_sha,
-                           sha=sha, channel=channel, filename=filename, request_id=request_id)
-        except psycopg.errors.UniqueViolation:
-            # A concurrent request with the same key committed first: answer as its replay.
-            prior = _prior(conn, actor, idempotency_key, request_sha)
-            if prior:
-                return prior
-            raise
+        for _ in range(3):   # a reset between a lost claim and its repeat lookup: try again in the new epoch
+            try:
+                with conn.transaction():
+                    lock_shared(conn)
+                    epoch = _epoch(conn)
+                    hook("epoch_chosen")
+                    conn.execute("INSERT INTO artifacts (sha256, object_key, size_bytes, media_type, pages) "
+                                 "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (sha256) DO NOTHING",
+                                 (sha, key, len(data), media_type, pages))
+                    conn.execute("INSERT INTO cases (id, channel, submitted_by, scope, dataset_epoch) "
+                                 "VALUES (%s, %s, %s, %s, %s)", (case_id, channel, actor, scope, epoch))
+                    # Waits for a concurrent upload of the same bytes; if that one commits, this becomes its repeat.
+                    claimed = conn.execute("INSERT INTO artifact_identities (scope, dataset_epoch, artifact_sha256, "
+                                           "case_id) VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING case_id",
+                                           (scope, epoch, sha, case_id)).fetchone()
+                    if claimed is None:
+                        raise _AlreadyClaimed
+                    conn.execute("INSERT INTO case_artifacts (case_id, position, artifact_sha256, filename, delivery) "
+                                 "VALUES (%s, 1, %s, %s, %s)", (case_id, sha, filename, Jsonb(delivery)))
+                    conn.execute("INSERT INTO deliveries (case_id, artifact_sha256, kind, channel, submitted_by, "
+                                 "idempotency_key, filename, request_id) VALUES (%s, %s, 'first', %s, %s, %s, %s, %s)",
+                                 (case_id, sha, channel, actor, idempotency_key, filename, request_id))
+                    conn.execute("INSERT INTO jobs (case_id, kind) VALUES (%s, 'extract')", (case_id,))
+                    conn.execute("INSERT INTO intake_requests (submitted_by, idempotency_key, request_sha256, case_id) "
+                                 "VALUES (%s, %s, %s, %s)", (actor, idempotency_key, request_sha, case_id))
+                    hook("before_commit")
+            except _AlreadyClaimed:
+                repeat = _repeat(conn, actor=actor, scope=scope, idempotency_key=idempotency_key,
+                                 request_sha=request_sha, sha=sha, channel=channel, filename=filename,
+                                 request_id=request_id)
+                if repeat is not None:
+                    return repeat
+                continue   # the claiming case's epoch was retired meanwhile: these bytes start a case in the new one
+            except psycopg.errors.UniqueViolation:
+                # A concurrent request with the same key committed first: answer as its replay.
+                prior = _prior(conn, actor, idempotency_key, request_sha)
+                if prior:
+                    return prior
+                raise
+            break
+        else:
+            raise RuntimeError("intake lost the artifact identity to a reset three times")
     assert key == object_key(sha)
     return Accepted(case_id, replayed=False)
 
 
-def _artifact_case(conn, scope: str, sha: str) -> str | None:
-    row = conn.execute("SELECT case_id FROM artifact_identities WHERE scope = %s AND artifact_sha256 = %s",
-                       (scope, sha)).fetchone()
+def _epoch(conn) -> int:
+    return conn.execute("SELECT dataset_current_epoch() AS e").fetchone()[0]
+
+
+def _artifact_case(conn, scope: str, epoch: int, sha: str) -> str | None:
+    row = conn.execute("SELECT case_id FROM artifact_identities WHERE scope = %s AND dataset_epoch = %s "
+                       "AND artifact_sha256 = %s", (scope, epoch, sha)).fetchone()
     return str(row[0]) if row else None
 
 
 def _repeat(conn, *, actor: str, scope: str, idempotency_key: str, request_sha: str, sha: str, channel: str,
-            filename: str | None, request_id: str) -> Accepted:
-    """These bytes already reached a case in this scope: record the delivery on that case and answer with its logical
-    case (itself, or the case it proved to repeat). The idempotency record keeps that answer for replays."""
+            filename: str | None, request_id: str) -> Accepted | None:
+    """These bytes already reached a case in this scope and epoch: record the delivery on that case and answer with
+    its logical case (itself, or the case it proved to repeat). The idempotency record keeps that answer for replays.
+    None when no case in the current epoch has these bytes (a reset retired the one seen before the lock)."""
     try:
         with conn.transaction():
-            first = _artifact_case(conn, scope, sha)
+            lock_shared(conn)
+            first = _artifact_case(conn, scope, _epoch(conn), sha)
+            if first is None:
+                return None
             ident = conn.execute("SELECT role, logical_case_id FROM case_identities WHERE case_id = %s",
                                  (first,)).fetchone()
             target = str(ident[1]) if ident and ident[0] == "repeat" else first
@@ -212,7 +238,7 @@ def _prior(conn, actor: str, idempotency_key: str, request_sha: str) -> Accepted
 def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
     """The case, or None when it does not exist in the caller's scope: a guessed ID from elsewhere looks absent."""
     with psycopg.connect(database_url) as conn:
-        case = conn.execute("SELECT id, channel, status, submitted_by, received_at FROM cases "
+        case = conn.execute("SELECT id, channel, status, submitted_by, received_at, dataset_epoch FROM cases "
                             "WHERE id = %s AND scope = %s", (case_id, scope)).fetchone()
         if case is None:
             return None
@@ -249,12 +275,15 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
         readiness.pop("checked_at")
         history = exception_history(conn, case_id)
         rejection = rejection_summary(conn, case_id)
+        # The case's dataset epoch (RC1-774): pending until its reset seeds the ERP; retired or superseded after a
+        # later reset, when the case stays readable but can never be approved.
+        dataset = {"epoch": case[5], "status": epoch_status(conn, case[5])}
     blockers = [{**e, "source": "validation"} for e in (report[6]["exceptions"] if report else [])
                 if e["severity"] == "blocking"]
     blockers += [{**b, "source": "identity"} for b in (ident or {}).get("blockers", [])]
     return {
         "case_id": str(case[0]), "channel": case[1], "status": case[2], "submitted_by": case[3],
-        "received_at": case[4].isoformat(),
+        "received_at": case[4].isoformat(), "dataset": dataset,
         # Object keys are internal (RC1-762): a client names an original by its SHA-256 and gets a presigned link.
         "artifacts": [{"position": a[0], "filename": a[1], "delivery": a[2], "sha256": a[3].strip(),
                        "size_bytes": a[4], "media_type": a[5], "pages": a[6]} for a in artifacts],

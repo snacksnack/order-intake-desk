@@ -30,7 +30,7 @@ from harbor.storage import ObjectStore
 from harbor.validation_jobs import claim, process
 from harbor.worker import work_one
 from tests.browser.docs import extraction, make_pdf, po_number
-from tests.integration.conftest import S3_ENDPOINT, settings  # noqa: F401  (session fixture: fresh database)
+from tests.integration.conftest import S3_ENDPOINT, sandbox_template, settings  # noqa: F401  (session fixtures)
 from tests.integration.test_approval import ErpLive
 from tests.integration.test_worker import BUDGET, stub
 from tests.test_extraction import response

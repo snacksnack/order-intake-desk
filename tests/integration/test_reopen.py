@@ -52,6 +52,7 @@ from tests.integration.test_submit_worker import (  # noqa: F401
     erp,
     expire_lease,
     fault,
+    fresh_dataset,
     skus_of,
 )
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, stub  # noqa: F401  (autouse fixture)

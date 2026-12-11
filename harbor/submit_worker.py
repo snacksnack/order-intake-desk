@@ -50,7 +50,7 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor import dispatch_control
+from harbor import datasets, dispatch_control
 from harbor import retry_policy as policy
 from harbor.erp import (
     CreateOutcome,
@@ -161,8 +161,9 @@ def _lock_case_and_identity(conn: psycopg.Connection, intent: dict) -> str:
 def open_conflicts(conn: psycopg.Connection, intent: dict) -> list[int]:
     """Conflict ids recorded on the intent's PO identity. Read holding the identity lock to rely on the answer."""
     return [r["id"] for r in conn.execute(
-        "SELECT id FROM submission_conflicts WHERE scope = %s AND customer_id = %s AND po_normalized = %s ORDER BY id",
-        (intent["scope"], intent["customer_id"], intent["po_normalized"])).fetchall()]
+        "SELECT id FROM submission_conflicts WHERE scope = %s AND dataset_epoch = %s AND customer_id = %s "
+        "AND po_normalized = %s ORDER BY id",
+        (intent["scope"], intent["dataset_epoch"], intent["customer_id"], intent["po_normalized"])).fetchall()]
 
 
 def _outcome_row(outcome: CreateOutcome, check: ReceiptCheck, checked_sha256: str, checked_dataset: str) -> dict:
@@ -357,9 +358,11 @@ def _record_conflict(conn: psycopg.Connection, intent: dict, v: Verdict, trigger
     log.error("ALERT submission conflict: case %s intent %s (%s): %s", intent["case_id"], intent["id"], status,
               ",".join(v.codes))
     others = conn.execute(
-        "SELECT id, case_id, status FROM submission_intents WHERE scope = %s AND customer_id = %s "
-        "AND po_normalized = %s AND id <> %s AND status NOT IN ('confirmed', 'rejected_no_create')",
-        (intent["scope"], intent["customer_id"], intent["po_normalized"], intent["id"])).fetchall()
+        "SELECT id, case_id, status FROM submission_intents WHERE scope = %s AND dataset_epoch = %s "
+        "AND customer_id = %s AND po_normalized = %s AND id <> %s "
+        "AND status NOT IN ('confirmed', 'rejected_no_create')",
+        (intent["scope"], intent["dataset_epoch"], intent["customer_id"], intent["po_normalized"],
+         intent["id"])).fetchall()
     for o in others:   # committed before this conflict; its next claim holds before any dispatch
         log.error("ALERT submission conflict: open intent %s of case %s (%s) for the same PO will not dispatch",
                   o["id"], o["case_id"], o["status"])
@@ -538,6 +541,44 @@ def _withhold(conn: psycopg.Connection, c: SubmitClaim, intent: dict, pause_id: 
     return result
 
 
+def _fence(conn: psycopg.Connection, c: SubmitClaim, intent: dict, event_id: int, env: Env, hook: Hook) -> Result:
+    """A reset retired the intent's dataset epoch and this claim would POST (RC1-774, ADR 0031 section 7). Authorize
+    nothing, ever, for this intent:
+
+    - No uncertain send: hold the job (DATASET_RETIRED); the case goes to submission_hold. Nothing resumes it.
+    - An uncertain send: schedule a lookup-only claim within the existing lookup budget and window, or exhaust them.
+      The old dataset stays readable, so its lookups can still settle what happened.
+    Either way one dataset_fence_holds row, in this transaction, records which reset stopped which claim."""
+    extra = {"dataset_retired": event_id, "dataset_epoch": intent["dataset_epoch"]}
+    not_before = None
+    if not _uncertain(conn, c.intent_id):
+        disposition = "held"
+        result = _hold_before_dispatch(conn, c, intent, datasets.FENCED, extra)
+    else:
+        w = _window(conn, c)
+        remote = conn.execute("SELECT remote_not_before FROM jobs WHERE id = %s", (c.job_id,)).fetchone()
+        plan = policy.next_lookup_only(now=env.clock(), window_started_at=c.window_started_at, lookups=w.lookups,
+                                       draw=env.draw(), remote_not_before=remote["remote_not_before"])
+        if plan.exhaust:
+            disposition = "exhausted"
+            result = _exhaust(conn, c, intent, plan.exhaust, extra=extra)
+        else:
+            disposition, not_before = "lookup_scheduled", plan.at
+            _set_job(conn, c.job_id, "retry_scheduled", datasets.LOOKUP_ONLY, not_before=plan.at)
+            result = Result("retry_scheduled", {"reason": datasets.LOOKUP_ONLY, **extra,
+                                                "not_before": plan.at.isoformat(), "lookups": w.lookups})
+    conn.execute(
+        "INSERT INTO dataset_fence_holds (job_id, fencing_token, window_started_at, intent_id, case_id, scope, "
+        "dataset_epoch, event_id, disposition, intent_status, not_before) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (c.job_id, c.token, c.window_started_at, c.intent_id, c.case_id, intent["scope"], intent["dataset_epoch"],
+         event_id, disposition, intent["status"], not_before))
+    hook("fenced")
+    log.warning("submit job %s: dataset epoch %s retired (event %s); no POST authorized; %s", c.job_id,
+                intent["dataset_epoch"], event_id, disposition)
+    return result
+
+
 def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict, env: Env = DEFAULT_ENV,
                    hook: Hook = _noop) -> Attempt | Result:
     """Authorize one POST of the stored bytes under the stored key, committed with the caller's transaction. The only
@@ -553,6 +594,9 @@ def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict, env: 
     blocking = open_conflicts(conn, intent)
     if blocking:
         return _hold_before_dispatch(conn, c, intent, "SUBMISSION_CONFLICT", {"conflicts": blocking})
+    retired = datasets.dispatch_fence(conn, intent)   # the dataset lock, shared, held to commit; before the pause
+    if retired is not None:
+        return _fence(conn, c, intent, retired, env, hook)
     pause_id = dispatch_control.authorization_check(conn, intent["scope"])   # last lock; held to commit
     if pause_id is not None:
         return _withhold(conn, c, intent, pause_id, env, hook)

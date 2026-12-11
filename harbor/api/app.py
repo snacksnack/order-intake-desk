@@ -20,6 +20,11 @@ from harbor.conflict_resolution import renew as renew_verification
 from harbor.conflict_resolution import resolve as resolve_conflicts
 from harbor.conflict_resolution import state as conflict_state
 from harbor.conflict_resolution import verify as verify_conflicts
+from harbor.datasets import DatasetRefused, HttpSandboxControl
+from harbor.datasets import bind as bind_dataset
+from harbor.datasets import complete as complete_dataset_reset
+from harbor.datasets import reset as reset_dataset
+from harbor.datasets import state as dataset_state
 from harbor.dispatch_control import DispatchControlRefused
 from harbor.dispatch_control import control as dispatch_control
 from harbor.dispatch_control import state as dispatch_state
@@ -106,6 +111,18 @@ class DispatchControlRequest(BaseModel):
     client_request_id: str     # 8-200 characters; reused only to retry this same request
 
 
+class DatasetBindRequest(BaseModel):
+    reason: str
+    client_request_id: str
+
+
+class DatasetResetRequest(BaseModel):
+    reason: str
+    client_request_id: str
+    acknowledge_current: str | None = None   # the sandbox's current dataset, when it differs from the bound one
+    supersedes: int | None = None            # the pending reset to give up, after the sandbox refused it
+
+
 class ConflictVerifyRequest(BaseModel):
     reason: str                # 3-500 characters after trimming; kept with the episode
     client_request_id: str     # 8-200 characters; reused only to retry this same request
@@ -123,8 +140,9 @@ class ResumeSubmissionRequest(BaseModel):
 
 
 def create_app(settings: Settings | None = None, store: ObjectStore | None = None, hook=None,
-               idp_transport=None) -> FastAPI:
-    """`hook` and `idp_transport` are test-only seams (fault injection, mock identity provider)."""
+               idp_transport=None, sandbox_control=None) -> FastAPI:
+    """`hook`, `idp_transport` and `sandbox_control` are test-only seams (fault injection, mock identity provider, a
+    stand-in sandbox for the dataset reset)."""
     settings = settings or Settings.from_env()
     check_config(settings)
     app = FastAPI(title="Order Intake Desk", docs_url=None, redoc_url=None, openapi_url=None)
@@ -132,6 +150,9 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
     app.state.store = store or ObjectStore(settings)
     app.state.limits = Limits.from_profile(load_reference().profile)
     app.state.hook = hook
+    if sandbox_control is None and settings.erp_url and settings.erp_token and settings.erp_reset_token:
+        sandbox_control = HttpSandboxControl(settings.erp_url, settings.erp_token, settings.erp_reset_token)
+    app.state.sandbox_control = sandbox_control
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
@@ -197,6 +218,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(DispatchControlRefused)
     async def dispatch_control_refused(request: Request, exc: DispatchControlRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(DatasetRefused)
+    async def dataset_refused(request: Request, exc: DatasetRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
@@ -469,6 +495,51 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         status, out = dispatch_control(settings.database_url, "resume", scope=who.scope, actor=who.actor,
                                        reason=body.reason, client_request_id=body.client_request_id,
                                        request_id=request.state.request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    def _sandbox():
+        if app.state.sandbox_control is None:
+            raise DatasetRefused(503, "SANDBOX_NOT_CONFIGURED", "The sandbox reset credential is not configured; "
+                                 "nothing was recorded.")
+        return app.state.sandbox_control
+
+    def _dataset_hook():
+        return app.state.hook or (lambda _: None)
+
+    @app.get("/api/admin/dataset")
+    def read_dataset(who: Reader):
+        """The demo dataset (RC1-774, ADR 0031): the bound dataset and epoch, whether it is open for approval, the
+        head event with its seeding calls and answers, and what the sandbox reports now when it answers."""
+        return dataset_state(settings.database_url, app.state.sandbox_control)
+
+    @app.post("/api/admin/dataset-bind")
+    def bind_demo_dataset(request: Request, body: DatasetBindRequest, who: Operator):
+        """Bind epoch 1 to the sandbox's current dataset, once, while nothing is bound. Refused (nothing written) if
+        any open submission names another dataset. 201 bound; 200 exact replay."""
+        status, out = bind_dataset(settings.database_url, _sandbox(), scope=who.scope, owner_scope=settings.scope,
+                                   actor=who.actor, reason=body.reason, client_request_id=body.client_request_id,
+                                   request_id=request.state.request_id, hook=_dataset_hook())
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/admin/dataset-reset")
+    def reset_demo_dataset(request: Request, body: DatasetResetRequest, who: Operator):
+        """Reset the demo dataset: record a new epoch (retiring the old one for every approval and dispatch), then ask
+        the sandbox to seed a fresh dataset. 201 the new epoch is open; 202 recorded, seeding pending; 200 exact
+        replay (no new call). Never resumes, reopens, releases, confirms or resolves anything."""
+        status, out = reset_dataset(settings.database_url, _sandbox(), scope=who.scope, owner_scope=settings.scope,
+                                    actor=who.actor, reason=body.reason, client_request_id=body.client_request_id,
+                                    acknowledge_current=body.acknowledge_current, supersedes=body.supersedes,
+                                    request_id=request.state.request_id, hook=_dataset_hook())
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/admin/dataset-reset/{event_id}/complete")
+    def complete_demo_dataset_reset(request: Request, event_id: int, body: DatasetBindRequest, who: Operator):
+        """Finish a pending reset: open its epoch from a recorded positive answer, or make one more seeding call
+        with the stored values (at most eight per reset). 201 open; 202 still pending; 200 exact replay."""
+        status, out = complete_dataset_reset(settings.database_url, _sandbox(), event_id, scope=who.scope,
+                                             owner_scope=settings.scope, actor=who.actor, reason=body.reason,
+                                             client_request_id=body.client_request_id,
+                                             request_id=request.state.request_id, hook=_dataset_hook())
         return JSONResponse(status_code=status, content=out)
 
     @app.get("/api/me")

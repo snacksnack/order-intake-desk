@@ -27,7 +27,7 @@ from harbor.submission import business_of
 from harbor.submission_jobs import claim as claim_submit
 from harbor.worker import work_one
 from sandbox_erp.contract import OrderPayload
-from tests.integration.conftest import SAME_ORIGIN, seed_status
+from tests.integration.conftest import SAME_ORIGIN, open_dataset, seed_status
 from tests.integration.test_corrections import (
     NOTE,
     Live,
@@ -44,7 +44,6 @@ from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, 
 from tests.test_extraction import F, ev, response
 
 REPO = Path(__file__).resolve().parent.parent.parent
-DATASET = "harbor-test-ds"
 
 
 class ErpLive(Live):
@@ -52,7 +51,7 @@ class ErpLive(Live):
 
     def fetch(self, customer_id, skus):
         f = super().fetch(customer_id, skus)
-        return dataclasses.replace(f, source="erp", detail={"dataset": DATASET, "reference_version": "v1"})
+        return dataclasses.replace(f, source="erp", detail={"dataset": open_dataset(), "reference_version": "v1"})
 
 
 BOTH = ("reviewer", "approver")   # one demo identity may hold both capabilities (PRD section 4)
@@ -151,13 +150,13 @@ def test_approval_commits_the_approval_intent_job_and_event_together(client, set
     assert cmd["traceability"] == {"case_id": case, "revision": 3, "approval_id": out["approval"]["id"]}
     OrderPayload.model_validate(cmd)
     assert intent["idempotency_key"] == f"harbor-intent-{intent['id']}"
-    assert cmd["external_ref"] == intent["external_ref"] and cmd["dataset"] == DATASET
+    assert cmd["external_ref"] == intent["external_ref"] and cmd["dataset"] == open_dataset()
 
     with connect(settings.database_url) as conn:
         a = conn.execute("SELECT * FROM approvals WHERE case_id = %s", (case,)).fetchone()
         events = conn.execute("SELECT from_status, to_status, actor, ref FROM case_events WHERE case_id = %s "
                               "ORDER BY id", (case,)).fetchall()
-    assert a["reference_versions"]["dataset"] == DATASET and a["reference_versions"]["reference"] == "v1"
+    assert a["reference_versions"]["dataset"] == open_dataset() and a["reference_versions"]["reference"] == "v1"
     assert a["reference_versions"]["facts"] and a["client_request_id"] == body["client_request_id"]
     assert a["request_id"] and a["report_id"] == body["report_id"] and a["revision_sha256"].strip() == \
         p["revision"]["payload_sha256"]

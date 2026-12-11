@@ -1,4 +1,4 @@
-# Sandbox ERP adapter contract (v1.2)
+# Sandbox ERP adapter contract (v1.3)
 
 The destination the order desk submits to (PRD section 12, RC1-748, ADRs 0005 and 0012). Synthetic: every order
 lands in a test dataset of Harbor Office Supply. Code: `sandbox_erp/` (service), `harbor/erp.py` (adapter).
@@ -7,7 +7,9 @@ Tests: `tests/integration/test_sandbox_erp.py`.
 ## Capabilities
 
 `GET /v1/capabilities` declares what the destination guarantees. The adapter refuses a destination missing any of
-the first four; a weaker connector needs its own design review before activation (12.1).
+the first four; a weaker connector needs its own design review before activation (12.1). Since v1.3 it also states
+`sandbox_id`: a uuid its database creates once (`sandbox_identity`, immutable by trigger; a restore keeps it). Harbor
+checks it before it sends the reset credential (ADR 0031).
 
 | Capability | Meaning |
 |---|---|
@@ -28,9 +30,31 @@ Order API: `Authorization: Bearer <service token>`. Admin API: a separate admin 
 | `POST /v1/orders` + `Idempotency-Key` | Create an order |
 | `GET /v1/orders?dataset=&external_ref=` | Lookup by external reference |
 | `GET /v1/idempotency/{key}?dataset=` | The stored result for a key (a sandbox convenience; Harbor does not call it) |
-| `POST /admin/reset` | Retire the dataset and seed a new one |
+| `POST /admin/reset` | Retire the dataset and seed a new one. Refused `409 OWNED_USE_CAS` once an owner is configured |
+| `POST /admin/datasets` | The owner's compare-and-set reset (v1.3): reset-only token, see below |
 | `POST /admin/faults`, `GET /admin/fault-events` | Fault injection and its ground truth (only if enabled) |
 | `POST /admin/facts` | Change a price or a stock level now (only if faults are enabled; logged as a fault event) |
+
+## Dataset reset by its owner (v1.3, RC1-774, ADR 0031)
+
+`POST /admin/datasets {dataset, expect_current, owner}` with `Authorization: Bearer <reset token>`
+(`SANDBOX_RESET_TOKEN`, accepted by this endpoint only). `owner` must equal `SANDBOX_RESET_OWNER`, which must be set,
+otherwise `403 NOT_OWNER`. One transaction, serialized with every other reset by one advisory lock, then holding the
+current dataset row `FOR UPDATE` (only a retired row is ever `RETIRED_FOREVER`; an identical repeat is
+`ALREADY_CURRENT`):
+
+| Sandbox state | Answer | Writes |
+|---|---|---|
+| current = `dataset` | `200 ALREADY_CURRENT` | nothing |
+| `dataset` exists and is retired | `409 RETIRED_FOREVER` | nothing |
+| current = `expect_current` | `201 SEEDED` | retire current, seed `dataset` |
+| otherwise | `409 STALE_RESET {current}` | nothing |
+
+Every answer is `{code, sandbox_id, current, ...}`. A trigger makes `retired_at` settable once and never cleared, and
+refuses deleting a dataset, so a retired dataset is never current again. A create checks its dataset again inside its
+own transaction, holding the row `FOR SHARE`: it commits before a retirement or is refused `409 DATASET_RETIRED` after
+it. Lookups of a retired dataset keep answering. `python -m sandbox_erp.seed --dataset ID --expect-current ID` calls
+the same function; `--reset` is refused once an owner is set.
 
 ## Versions (v1.1)
 

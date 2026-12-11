@@ -40,6 +40,7 @@ from harbor.storage import ObjectStore  # noqa: E402
 from harbor.validation_jobs import claim, process  # noqa: E402
 from harbor.worker import work_one  # noqa: E402
 from tests.browser.docs import extraction, make_pdf  # noqa: E402
+from tests.integration.conftest import bind_test_dataset  # noqa: E402
 from tests.integration.test_approval import ErpLive  # noqa: E402
 from tests.integration.test_worker import BUDGET, stub  # noqa: E402
 from tests.test_extraction import response  # noqa: E402
@@ -246,6 +247,7 @@ def generate() -> dict[str, str]:
     try:
         url = ADMIN_URL.rsplit("/", 1)[0] + f"/{name}"
         migrate(url)
+        bind_test_dataset(url)   # the demo dataset the scenario's facts name (RC1-774)
         s3.create_bucket(Bucket=bucket)
         settings = Settings(database_url=url, s3_bucket=bucket, s3_region="us-east-1", s3_endpoint_url=S3_ENDPOINT,
                             auth_mode="dev-local", dev_roles=("reviewer", "approver"))

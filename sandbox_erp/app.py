@@ -14,13 +14,13 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from sandbox_erp import faults
 from sandbox_erp.contract import CAPABILITIES, OrderPayload
 from sandbox_erp.db import connect
 from sandbox_erp.orders import Result, create_order, lookup_by_external_ref, lookup_by_key
-from sandbox_erp.seed import current_dataset, seed_new_dataset
+from sandbox_erp.seed import SEEDED, current_dataset, sandbox_id, seed_named, seed_new_dataset
 from sandbox_erp.settings import SandboxSettings
 
 
@@ -30,6 +30,13 @@ class FactChange(BaseModel):
     customer_id: str | None = None
     unit_price: Decimal | None = None
     on_hand: int | None = None
+
+
+class DatasetReset(BaseModel):
+    """The owner's compare-and-set reset (ADR 0031 section 4.2)."""
+    dataset: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+    expect_current: str = Field(min_length=1, max_length=100)
+    owner: str = Field(min_length=1, max_length=200)
 
 
 class FaultSpec(BaseModel):
@@ -55,6 +62,10 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
 
     def admin(authorization: Annotated[str | None, Header()] = None) -> None:
         _token_check(settings.admin_token, authorization)
+
+    def resetter(authorization: Annotated[str | None, Header()] = None) -> None:
+        """The reset-only credential: accepted by POST /admin/datasets and nothing else."""
+        _token_check(settings.reset_token, authorization)
 
     def faults_admin(_: Annotated[None, Depends(admin)]) -> None:
         if not settings.faults_enabled:
@@ -85,7 +96,7 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
     @app.get("/v1/capabilities")
     def capabilities(_: Annotated[None, Depends(service)]):
         with connect(db) as conn:
-            return {**CAPABILITIES, "dataset": current_dataset(conn)}
+            return {**CAPABILITIES, "dataset": current_dataset(conn), "sandbox_id": sandbox_id(conn)}
 
     @app.get("/v1/customers/{customer_id}")
     def customer(customer_id: str, _: Annotated[None, Depends(service)]):
@@ -176,9 +187,28 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
     # --- admin --------------------------------------------------------------------------------------------------
     @app.post("/admin/reset")
     def reset(_: Annotated[None, Depends(admin)]):
-        """Retire the current dataset and seed a new one. Requests naming the old dataset are refused."""
+        """Retire the current dataset and seed a new one. Requests naming the old dataset are refused. An owned
+        sandbox refuses it: only its owner's compare-and-set reset may change the current dataset."""
+        if settings.reset_owner:
+            raise HTTPException(409, {"code": "OWNED_USE_CAS", "message": "This sandbox has an owner; it resets "
+                                      "only through POST /admin/datasets."})
         with connect(db, autocommit=True) as conn:
             return {"dataset": seed_new_dataset(conn)}
+
+    @app.post("/admin/datasets")
+    def seed_dataset(body: DatasetReset, _: Annotated[None, Depends(resetter)]):
+        """Compare-and-set reset by the sandbox's one owner (ADR 0031 section 4.2). 201 SEEDED, 200 ALREADY_CURRENT,
+        409 RETIRED_FOREVER or STALE_RESET (nothing written). Every answer names this sandbox and the current
+        dataset."""
+        if not settings.reset_owner or body.owner != settings.reset_owner:
+            raise HTTPException(403, {"code": "NOT_OWNER", "message": "Only this sandbox's configured owner may "
+                                      "reset it."})
+        with connect(db, autocommit=True) as conn:
+            code, detail = seed_named(conn, body.dataset, body.expect_current)
+            identity = sandbox_id(conn)
+        status = 201 if code == SEEDED else 200 if code == "ALREADY_CURRENT" else 409
+        return JSONResponse(status_code=status, content={"code": code, "sandbox_id": identity,
+                                                         **detail})
 
     @app.post("/admin/faults")
     def arm(spec: FaultSpec, _: Annotated[None, Depends(faults_admin)]):

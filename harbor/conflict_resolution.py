@@ -78,15 +78,22 @@ class _Restart(Exception):
 
 # --- reading ----------------------------------------------------------------------------------------------------------
 
-def identity_of(intent: dict) -> tuple[str, str, str]:
+def identity_of(intent: dict) -> tuple[str, int, str, str]:
+    """The intent's PO identity within its dataset epoch (RC1-774): scope, epoch, customer, PO. Conflicts, episodes,
+    resolutions and other intents count only in the same epoch."""
+    return intent["scope"], intent["dataset_epoch"], intent["customer_id"], intent["po_normalized"]
+
+
+def lock_key(intent: dict) -> tuple[str, str, str]:
+    """The identity's advisory lock, which is shared by every epoch: (scope, customer, PO)."""
     return intent["scope"], intent["customer_id"], intent["po_normalized"]
 
 
-def open_conflicts(conn: psycopg.Connection, ident: tuple[str, str, str]) -> list[dict]:
+def open_conflicts(conn: psycopg.Connection, ident: tuple[str, int, str, str]) -> list[dict]:
     """Conflicts on the PO identity that no resolution has closed. Reliable under the identity lock."""
     return conn.execute(
         "SELECT c.id, c.intent_id, c.codes, c.trigger_ref, c.intent_status, c.created_at FROM submission_conflicts c "
-        "WHERE c.id IN (SELECT id FROM open_submission_conflicts(%s, %s, %s)) ORDER BY c.id", ident).fetchall()
+        "WHERE c.id IN (SELECT id FROM open_submission_conflicts(%s, %s, %s, %s)) ORDER BY c.id", ident).fetchall()
 
 
 def _answers(conn: psycopg.Connection, intent_id: str) -> tuple[list[dict], list[dict]]:
@@ -159,7 +166,8 @@ def evaluate(conn: psycopg.Connection, intent: dict, conflicts: list[dict], now)
         "          WHERE a.intent_id = i.id AND o.classification = 'CREATED') "
         "  OR EXISTS (SELECT 1 FROM submission_lookups l JOIN submission_lookup_outcomes o ON o.lookup_id = l.id "
         "             WHERE l.intent_id = i.id AND o.classification = 'FOUND') AS claims_order "
-        "FROM submission_intents i WHERE i.scope = %s AND i.customer_id = %s AND i.po_normalized = %s AND i.id <> %s",
+        "FROM submission_intents i WHERE i.scope = %s AND i.dataset_epoch = %s AND i.customer_id = %s "
+        "AND i.po_normalized = %s AND i.id <> %s",
         (*identity_of(intent), x)).fetchall()
     if any(o["status"] != "rejected_no_create" for o in others):
         codes.add("REPLACEMENT_RECONCILIATION_REQUIRED")
@@ -230,12 +238,12 @@ def evaluate(conn: psycopg.Connection, intent: dict, conflicts: list[dict], now)
 
 # --- episodes ---------------------------------------------------------------------------------------------------------
 
-def _episodes(conn: psycopg.Connection, ident: tuple[str, str, str]) -> list[dict]:
-    return conn.execute("SELECT * FROM conflict_verify_episodes WHERE scope = %s AND customer_id = %s "
-                        "AND po_normalized = %s ORDER BY seq", ident).fetchall()
+def _episodes(conn: psycopg.Connection, ident: tuple[str, int, str, str]) -> list[dict]:
+    return conn.execute("SELECT * FROM conflict_verify_episodes WHERE scope = %s AND dataset_epoch = %s "
+                        "AND customer_id = %s AND po_normalized = %s ORDER BY seq", ident).fetchall()
 
 
-def current_episode(conn: psycopg.Connection, ident: tuple[str, str, str]) -> dict | None:
+def current_episode(conn: psycopg.Connection, ident: tuple[str, int, str, str]) -> dict | None:
     """The identity's latest episode, unless a resolution closed it."""
     eps = _episodes(conn, ident)
     if not eps:
@@ -304,7 +312,7 @@ def _lock(conn: psycopg.Connection, intent_id: str) -> tuple[dict, str]:
     intent = conn.execute("SELECT * FROM submission_intents WHERE id = %s FOR UPDATE", (intent_id,)).fetchone()
     case = conn.execute("SELECT status FROM cases WHERE id = %s FOR NO KEY UPDATE",
                         (intent["case_id"],)).fetchone()["status"]
-    lock_identity(conn, *identity_of(intent))
+    lock_identity(conn, *lock_key(intent))
     again = [r["id"] for r in conn.execute("SELECT id FROM jobs WHERE intent_id = %s ORDER BY id",
                                            (intent_id,)).fetchall()]
     if again != ids:
@@ -359,9 +367,9 @@ def _need_open(conn: psycopg.Connection, intent: dict) -> list[dict]:
 def _open_episode(conn: psycopg.Connection, intent: dict, *, actor: str, reason: str, request_id: str | None,
                   opened_reason: str, previous: dict | None) -> dict:
     ep = conn.execute(
-        "INSERT INTO conflict_verify_episodes (scope, customer_id, po_normalized, seq, previous_id, previous_seq, "
-        "intent_id, case_id, opened_reason, actor, reason, request_id) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
+        "INSERT INTO conflict_verify_episodes (scope, dataset_epoch, customer_id, po_normalized, seq, previous_id, "
+        "previous_seq, intent_id, case_id, opened_reason, actor, reason, request_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
         (*identity_of(intent), 1 if previous is None else previous["seq"] + 1,
          None if previous is None else previous["id"], None if previous is None else previous["seq"],
          intent["id"], intent["case_id"], opened_reason, actor, reason.strip(), request_id)).fetchone()
@@ -465,7 +473,7 @@ def resolve(database_url: str, intent_id: str, *, scope: str, actor: str, reason
             done = conn.execute(
                 "SELECT DISTINCT resolution_id FROM submission_conflict_resolution_items i "
                 "JOIN submission_conflicts c ON c.id = i.conflict_id WHERE i.conflict_id = ANY(%s) "
-                "AND c.scope = %s AND c.customer_id = %s AND c.po_normalized = %s",
+                "AND c.scope = %s AND c.dataset_epoch = %s AND c.customer_id = %s AND c.po_normalized = %s",
                 (expected, *ident)).fetchall()
             covered = conn.execute(
                 "SELECT count(*) AS n FROM submission_conflict_resolution_items WHERE conflict_id = ANY(%s)",
@@ -482,10 +490,10 @@ def resolve(database_url: str, intent_id: str, *, scope: str, actor: str, reason
                                             "conflict stays open.", {"codes": ev.codes, "conflict_ids": have})
         ep = current_episode(conn, ident)
         rid = conn.execute(
-            "INSERT INTO submission_conflict_resolutions (scope, customer_id, po_normalized, intent_id, case_id, "
-            "episode_id, outcome, proof_lookup_id, order_id, edge, intent_from, case_from, case_to, actor, reason, "
-            "client_request_id, request_id) VALUES (%s, %s, %s, %s, %s, %s, 'created', %s, %s, %s, %s, %s, %s, %s, "
-            "%s, %s, %s) RETURNING id",
+            "INSERT INTO submission_conflict_resolutions (scope, dataset_epoch, customer_id, po_normalized, intent_id, "
+            "case_id, episode_id, outcome, proof_lookup_id, order_id, edge, intent_from, case_from, case_to, actor, "
+            "reason, client_request_id, request_id) VALUES (%s, %s, %s, %s, %s, %s, %s, 'created', %s, %s, %s, %s, "
+            "%s, %s, %s, %s, %s, %s) RETURNING id",
             (*ident, intent["id"], intent["case_id"], None if ep is None else ep["id"], ev.proof_lookup_id,
              ev.order_id, ev.edge, ev.intent_from, ev.case_from, ev.case_to, actor, reason.strip(),
              client_request_id, request_id)).fetchone()["id"]
@@ -536,11 +544,11 @@ def state(database_url: str, intent_id: str, *, scope: str, clock=utc_now) -> di
         case = conn.execute("SELECT status FROM cases WHERE id = %s", (intent["case_id"],)).fetchone()["status"]
         resolved = conn.execute(
             "SELECT i.conflict_id, i.resolution_id FROM submission_conflict_resolution_items i "
-            "JOIN submission_conflicts c ON c.id = i.conflict_id WHERE c.scope = %s AND c.customer_id = %s "
-            "AND c.po_normalized = %s ORDER BY i.conflict_id", ident).fetchall()
+            "JOIN submission_conflicts c ON c.id = i.conflict_id WHERE c.scope = %s AND c.dataset_epoch = %s "
+            "AND c.customer_id = %s AND c.po_normalized = %s ORDER BY i.conflict_id", ident).fetchall()
         resolutions = [_resolution_json(conn, r["id"]) for r in conn.execute(
-            "SELECT id FROM submission_conflict_resolutions WHERE scope = %s AND customer_id = %s "
-            "AND po_normalized = %s ORDER BY id", ident).fetchall()]
+            "SELECT id FROM submission_conflict_resolutions WHERE scope = %s AND dataset_epoch = %s "
+            "AND customer_id = %s AND po_normalized = %s ORDER BY id", ident).fetchall()]
         ep = current_episode(conn, ident)
         latest = _episodes(conn, ident)
         return {

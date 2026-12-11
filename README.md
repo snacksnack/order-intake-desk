@@ -139,6 +139,10 @@ uv run python -c "import boto3,os; boto3.client('s3', endpoint_url=os.environ['H
 uv run uvicorn --factory harbor.api.app:create_app --port 8000
 uv run python -m sandbox_erp.seed           # sandbox ERP: migrate its own database, seed a dataset
 uv run uvicorn --factory sandbox_erp.app:create_app --port 8100   # sandbox ERP
+# Once per database: bind the demo dataset (ADR 0031), as an administrator (HARBOR_DEV_ROLES=administrator locally).
+curl -X POST localhost:8000/api/admin/dataset-bind -H 'Content-Type: application/json' -H 'Origin: http://localhost:8000' \
+  -d '{"reason": "Bind the local demo dataset", "client_request_id": "bind-local-0001"}'
+# Reset the demo dataset: POST /api/admin/dataset-reset; finish a pending one: POST .../dataset-reset/{id}/complete.
 uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_ERP_URL, HARBOR_ERP_TOKEN (and a destination
                                              # declaring the 4 capabilities); --once
 uv run pytest                                # unit and integration tests (integration needs compose)

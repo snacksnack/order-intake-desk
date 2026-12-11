@@ -28,6 +28,9 @@ class Settings:
     dev_roles: tuple[str, ...] = ("reviewer",)
     erp_url: str | None = None                # the ERP's order API; the worker reads live prices and stock from it
     erp_token: str | None = field(default=None, repr=False)   # the order desk's service token for that API
+    # The sandbox's reset-only credential (RC1-774, ADR 0031): accepted only by its compare-and-set dataset reset, and
+    # only for this scope's owner. Never the sandbox's admin token.
+    erp_reset_token: str | None = field(default=None, repr=False)
     web_dir: str | None = None                # the built review screen (RC1-760); None serves the API alone
     # Adding and removing lines (RC1-763, ADR 0027). Off until the review screen shows added and removed lines:
     # a writable API must not run beside a screen that hides added lines or shows removed ones as active.
@@ -54,6 +57,7 @@ class Settings:
             dev_roles=tuple(r.strip() for r in env.get("HARBOR_DEV_ROLES", "reviewer").split(",") if r.strip()),
             erp_url=(env.get("HARBOR_ERP_URL") or "").rstrip("/") or None,
             erp_token=env.get("HARBOR_ERP_TOKEN") or None,
+            erp_reset_token=env.get("HARBOR_ERP_RESET_TOKEN") or None,
             web_dir=env.get("HARBOR_WEB_DIR") or str(DEFAULT_WEB_DIR),
             line_edits=env.get("HARBOR_LINE_EDITS", "") == "1",
         )

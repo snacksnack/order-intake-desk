@@ -189,6 +189,12 @@ def create_order(database_url: str, p: OrderPayload, key: str, faults_on: bool) 
                          (f"{p.dataset}|ref|{p.external_ref}",))
             if (prior := _replay(conn, p, key, sha)) is not None:
                 return prior
+            # The dataset check that decides (RC1-774): inside this transaction, holding the dataset row FOR SHARE,
+            # which a reset's retirement needs FOR UPDATE. The check above only saves work.
+            live = conn.execute("SELECT retired_at FROM datasets WHERE id = %s FOR SHARE", (p.dataset,)).fetchone()
+            if live is None or live["retired_at"] is not None:
+                return _error(409, "DATASET_RETIRED", f"Dataset {p.dataset!r} is not the current dataset. "
+                              "Nothing was created.", no_order_created=True)
             existing = conn.execute("SELECT id FROM orders WHERE dataset = %s AND external_ref = %s",
                                     (p.dataset, p.external_ref)).fetchone()
             if existing:

@@ -54,7 +54,7 @@ from tests.integration.test_submit_recovery import (  # noqa: F401
     go,
     resume,
 )
-from tests.integration.test_submit_worker import SandboxLive, approve, erp, expire_lease  # noqa: F401
+from tests.integration.test_submit_worker import SandboxLive, approve, erp, expire_lease, fresh_dataset  # noqa: F401
 from tests.integration.test_validation_jobs import validate_next as validate_snapshot
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401
 

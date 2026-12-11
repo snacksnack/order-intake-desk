@@ -42,9 +42,16 @@ TRIGGER_REFUSALS = {
     "submission_intents_no_conflict": "SUBMISSION_CONFLICT",
     "submission_intents_prior_closed": "PRIOR_SUBMISSION_UNRESOLVED",
     "approvals_after_carry_forward": "CARRY_FORWARD_REQUIRED",
+    # The dataset gate (migration 0019, RC1-774), repeated under the same shared dataset lock readiness took.
+    "submission_intents_dataset_unbound": "DATASET_UNBOUND",
+    "submission_intents_dataset_not_owned": "DATASET_NOT_OWNED",
+    "submission_intents_dataset_retired": "DATASET_RETIRED",
+    "submission_intents_dataset_seeding_pending": "DATASET_SEEDING_PENDING",
+    "submission_intents_dataset_mismatch": "DATASET_MISMATCH",
 }
 # Readiness refusals that have their own error code (RC1-749, RC1-767), checked in this order.
-OWN_CODE = ("CARRY_FORWARD_REQUIRED", "SUBMISSION_CONFLICT")
+OWN_CODE = ("DATASET_NOT_OWNED", "DATASET_UNBOUND", "DATASET_RETIRED", "DATASET_SEEDING_PENDING", "DATASET_MISMATCH",
+            "CARRY_FORWARD_REQUIRED", "SUBMISSION_CONFLICT")
 
 Hook = Callable[[str], None]
 
@@ -86,9 +93,10 @@ def _prior_external_ref(conn: psycopg.Connection, ident: dict | None) -> str | N
     """The reference an earlier intent for this identity used: a replacement keeps it (SU-07)."""
     if ident is None or ident["customer_id"] is None:
         return None
-    row = conn.execute("SELECT external_ref FROM submission_intents WHERE scope = %s AND customer_id = %s "
-                       "AND po_normalized = %s ORDER BY created_at LIMIT 1",
-                       (ident["scope"], ident["customer_id"], ident["po_normalized"])).fetchone()
+    row = conn.execute("SELECT external_ref FROM submission_intents WHERE scope = %s AND dataset_epoch = %s "
+                       "AND customer_id = %s AND po_normalized = %s ORDER BY created_at LIMIT 1",
+                       (ident["scope"], ident["dataset_epoch"], ident["customer_id"],
+                        ident["po_normalized"])).fetchone()
     return None if row is None else row["external_ref"]
 
 
@@ -96,9 +104,9 @@ def _open_intent_elsewhere(conn: psycopg.Connection, case_id: str, ident: dict |
     if ident is None or ident["customer_id"] is None:
         return None
     return conn.execute(
-        "SELECT id, case_id, status FROM submission_intents WHERE scope = %s AND customer_id = %s "
-        "AND po_normalized = %s AND status <> 'rejected_no_create' AND case_id <> %s",
-        (ident["scope"], ident["customer_id"], ident["po_normalized"], case_id)).fetchone()
+        "SELECT id, case_id, status FROM submission_intents WHERE scope = %s AND dataset_epoch = %s "
+        "AND customer_id = %s AND po_normalized = %s AND status <> 'rejected_no_create' AND case_id <> %s",
+        (ident["scope"], ident["dataset_epoch"], ident["customer_id"], ident["po_normalized"], case_id)).fetchone()
 
 
 def _submission_conflict(conn: psycopg.Connection, ident: dict | None) -> dict | None:
@@ -107,9 +115,10 @@ def _submission_conflict(conn: psycopg.Connection, ident: dict | None) -> dict |
     it in readiness, under the identity lock (`harbor.readiness.submission_conflict`)."""
     if ident is None or ident["customer_id"] is None:
         return None
-    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND customer_id = %s "
-                        "AND po_normalized = %s ORDER BY id LIMIT 1",
-                        (ident["scope"], ident["customer_id"], ident["po_normalized"])).fetchone()
+    return conn.execute("SELECT id, case_id FROM submission_conflicts WHERE scope = %s AND dataset_epoch = %s "
+                        "AND customer_id = %s AND po_normalized = %s ORDER BY id LIMIT 1",
+                        (ident["scope"], ident["dataset_epoch"], ident["customer_id"],
+                         ident["po_normalized"])).fetchone()
 
 
 def _active(conn: psycopg.Connection, case_id: str) -> dict | None:

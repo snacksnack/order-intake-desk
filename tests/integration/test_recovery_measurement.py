@@ -22,6 +22,7 @@ from collections import Counter
 
 from harbor.db import connect
 from harbor.worker import work_one
+from tests.integration.conftest import harbor_reset
 from tests.integration.test_approval import approver_settings, client  # noqa: F401
 from tests.integration.test_corrections import order, text_for
 from tests.integration.test_sandbox_erp import admin, http, sandbox  # noqa: F401
@@ -108,7 +109,7 @@ def test_measured_recovery_under_injected_faults_makes_one_verified_order_per_ap
     per_scenario = Counter()
     for scenario in SCENARIOS:
         for _ in range(REPEATS):
-            admin(http, "/admin/reset")
+            harbor_reset(settings, sandbox)
             erp = fresh(sandbox)
             case_id = _new_case(client, settings, store)
             intent = approve(client, settings, case_id, erp)
