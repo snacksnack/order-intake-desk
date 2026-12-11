@@ -1,6 +1,6 @@
 # 30. Pausing submission dispatch
 
-Status: Proposed (RC1-772, 2026-12-11).
+Status: Accepted (RC1-772; accepted by Reid 2026-12-11). Implemented in PR #46.
 
 ## Context
 PRD NF-07: an administrator can pause dispatch of new submissions while intake and review remain available. Pausing
