@@ -1,11 +1,11 @@
-"""The production build's PDF path under the screen's CSP (ADR 0026), checked before the rest of the screen: the
-worker starts through the one Trusted Types policy, the page paints with its fonts, evidence boxes sit on the ink,
+"""The production build's PDF path under the screen's CSP (ADR 0026), first: the worker starts through the one
+Trusted Types policy, the page paints with its standard fonts from this origin, every segment box sits on its ink,
 and nothing is refused."""
 
-from tests.browser.conftest import ORIGIN
+from tests.browser.conftest import ORIGIN, goto_case
 
-# Measured 2026-12-10 on the reportlab fixture at scale 1.5 (headless Chromium, DPR 1): 16 boxes, ink outside a box
-# at most 0.16 px, left/right edge gap at most 1.14 px. Tolerances in CSS px.
+# Measured 2026-12-10 on the reportlab fixture at scale 1.5 (headless Chromium, DPR 1): 24 boxes (every segment),
+# ink outside a box at most 0.25 px, left/right edge gap at most 1.50 px. Tolerances in CSS px.
 MAX_INK_OUTSIDE_BOX = 1.0
 MAX_HORIZONTAL_GAP = 2.0
 
@@ -30,10 +30,9 @@ INK = """
         ink++; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
       }
     }
-    const toCss = (v, base) => base + v / ratio;
     const left = r.left - origin.left, top = r.top - origin.top;
-    const inkL = toCss(minX, x0 / ratio), inkR = toCss(maxX + 1, x0 / ratio);
-    const inkT = toCss(minY, y0 / ratio), inkB = toCss(maxY + 1, y0 / ratio);
+    const inkL = (x0 + minX) / ratio, inkR = (x0 + maxX + 1) / ratio;
+    const inkT = (y0 + minY) / ratio, inkB = (y0 + maxY + 1) / ratio;
     out.push({ segment: el.dataset.segment, ink,
       outside: Math.max(0, left - inkL, inkR - (left + r.width), top - inkT, inkB - (top + r.height)),
       gap: Math.max(Math.abs(inkL - left), Math.abs(left + r.width - inkR)) });
@@ -46,25 +45,23 @@ INK = """
 def test_a_pdf_original_paints_with_fonts_and_aligned_boxes_under_the_csp(screen, desk):
     case = desk.upload_case()
     page = screen.page
-    response = page.goto(f"/cases/{case['case_id']}")
+    response = goto_case(screen, case["case_id"])
     csp = response.headers["content-security-policy"]
     assert "require-trusted-types-for 'script'" in csp and "trusted-types harbor-pdf-worker" in csp
     assert "unsafe" not in csp and "connect-src 'self' http://127.0.0.1:57070" in csp
-    try:
-        page.wait_for_selector(".pdf-page[data-painted='true']", timeout=15000)
-    except Exception:
-        print("DEBUG", screen.violations, screen.errors, page.content()[:2000], screen.responses)
-        raise
 
-    # The worker started through the policy (a refused Worker would leave nothing painted and a TT violation).
+    # Every segment as a box: start a correction and choose a source segment (pick mode draws them all).
+    page.get_by_role("button", name="Correct Quantity on line 2").click()
+    page.get_by_role("button", name="Choose a source segment").click()
+    page.wait_for_selector(".pdf-page[data-painted='true']", timeout=15000)
+
     worker_urls = [w.url for w in page.workers]
     assert len(worker_urls) == 1 and worker_urls[0].startswith(f"{ORIGIN}/assets/pdf.worker")
-
-    # Fonts: the standard 14 fonts came from this origin, not the system (useSystemFonts is off).
     fonts = [(status, url) for status, url in screen.responses if "/assets/pdfjs-" in url]
     assert fonts and all(status == 200 and url.startswith(ORIGIN) for status, url in fonts), fonts
+
     boxes = page.evaluate(INK)
-    assert len(boxes) >= 10
+    assert len(boxes) == 24, len(boxes)
     assert all(b["ink"] > 0 for b in boxes), [b for b in boxes if not b["ink"]]
     worst_outside = max(b["outside"] for b in boxes)
     worst_gap = max(b["gap"] for b in boxes)

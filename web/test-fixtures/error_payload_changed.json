@@ -1,0 +1,56 @@
+{
+  "body": {
+    "error": {
+      "code": "PAYLOAD_CHANGED",
+      "message": "The payload you confirmed is not the one this revision makes now. Review the current payload.",
+      "payload": {
+        "currency": "USD",
+        "customer_id": "CUS-1001",
+        "dataset": "harbor-test-ds",
+        "external_ref": "HOS-6C3DA590B571CBEB16526BFA16ED52AC",
+        "lines": [
+          {
+            "amount": "108.00",
+            "base_quantity": 20,
+            "line_ref": "L1",
+            "price_unit": "carton",
+            "quantity": "2",
+            "sku": "PAP-1001",
+            "unit": "carton",
+            "unit_price": "54.00"
+          },
+          {
+            "amount": "28.80",
+            "base_quantity": 36,
+            "line_ref": "L2",
+            "price_unit": "box",
+            "quantity": "3",
+            "sku": "PEN-2001",
+            "unit": "box",
+            "unit_price": "9.60"
+          }
+        ],
+        "po_reference": {
+          "normalized": "wm-po-fixture1",
+          "original": "WM-PO-FIXTURE1"
+        },
+        "requested_date": null,
+        "schema_version": "order-1.0",
+        "ship_to": {
+          "address_id": "ADR-1001-01",
+          "city": "Port Calder",
+          "lines": [
+            "Whitlock & Marsh LLP",
+            "Attn: Office Services",
+            "200 Wharf Street, Suite 1400"
+          ],
+          "postal_code": "01999",
+          "state": "MA"
+        },
+        "subtotal": "136.80"
+      },
+      "payload_sha256": "042896dc1966b8a6214e5383aba5b8b931cfa049d17aafa37eb8a77c859b95da"
+    }
+  },
+  "status": 409
+}

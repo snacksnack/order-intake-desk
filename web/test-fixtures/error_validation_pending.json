@@ -1,0 +1,17 @@
+{
+  "body": {
+    "error": {
+      "code": "NOT_READY",
+      "message": "This revision cannot be approved now.",
+      "refusals": [
+        {
+          "code": "VALIDATION_PENDING",
+          "message": "Revalidating: approval waits for the checks on the current revision."
+        }
+      ],
+      "report_id": null,
+      "revision": 2
+    }
+  },
+  "status": 409
+}

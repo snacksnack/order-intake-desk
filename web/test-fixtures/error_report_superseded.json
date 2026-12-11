@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "REPORT_SUPERSEDED",
+      "current_report_id": 3,
+      "message": "A newer validation of this revision exists; review it."
+    }
+  },
+  "status": 409
+}

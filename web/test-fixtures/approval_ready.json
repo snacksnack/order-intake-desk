@@ -1,0 +1,312 @@
+{
+  "body": {
+    "approval": null,
+    "case_status": "draft_ready",
+    "evidence": {
+      "decisions": {
+        "acceptances": [],
+        "corrections": [
+          {
+            "actor": "dev:local",
+            "basis": "transcription",
+            "evidence": [
+              {
+                "artifact": "8c09b37123eb0d9dcec63788149e576b1614ed481ad002512d0a47a09cbf59fc",
+                "quote": "3",
+                "segment": "a1.p1.l7.c3",
+                "source": {
+                  "case_id": "00000000-0000-4000-8000-000000000001",
+                  "parser_version": "0.1.0",
+                  "position": 1
+                }
+              }
+            ],
+            "field": "quantity",
+            "line": 2,
+            "prior": {
+              "source": "extraction",
+              "status": "missing",
+              "value": null
+            },
+            "reason": "The document shows 3 boxes.",
+            "revision": 2,
+            "value": "3"
+          }
+        ],
+        "selections": []
+      },
+      "header": {
+        "buyer_account": {
+          "evidence": [
+            {
+              "quote": "Account: WM-20417",
+              "segment": "a1.p1.l3.c1"
+            }
+          ],
+          "status": "present",
+          "value": "WM-20417"
+        },
+        "buyer_name": {
+          "evidence": [
+            {
+              "quote": "Whitlock & Marsh LLP",
+              "segment": "a1.p1.l1.c1"
+            }
+          ],
+          "status": "present",
+          "value": "Whitlock & Marsh LLP"
+        },
+        "currency": {
+          "evidence": [],
+          "status": "missing",
+          "value": null
+        },
+        "po_number": {
+          "evidence": [
+            {
+              "quote": "PO Number: WM-PO-FIXTURE1",
+              "segment": "a1.p1.l2.c1"
+            }
+          ],
+          "status": "present",
+          "value": "WM-PO-FIXTURE1"
+        },
+        "requested_date": {
+          "evidence": [],
+          "status": "missing",
+          "value": null
+        },
+        "ship_to": {
+          "evidence": [
+            {
+              "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+              "segment": "a1.p1.l4.c1"
+            }
+          ],
+          "status": "present",
+          "value": "200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+        },
+        "stated_subtotal": {
+          "evidence": [
+            {
+              "quote": "$136.80",
+              "segment": "a1.p1.l8.c2"
+            }
+          ],
+          "status": "present",
+          "value": "$136.80"
+        }
+      },
+      "lines": [
+        {
+          "amount": {
+            "evidence": [
+              {
+                "quote": "$108.00",
+                "segment": "a1.p1.l6.c6"
+              }
+            ],
+            "status": "present",
+            "value": "$108.00"
+          },
+          "description": {
+            "evidence": [
+              {
+                "quote": "Copy paper, letter, 20 lb, white",
+                "segment": "a1.p1.l6.c2"
+              }
+            ],
+            "status": "present",
+            "value": "Copy paper, letter, 20 lb, white"
+          },
+          "item_code": {
+            "evidence": [
+              {
+                "quote": "PAP-1001",
+                "segment": "a1.p1.l6.c1"
+              }
+            ],
+            "status": "present",
+            "value": "PAP-1001"
+          },
+          "line": 1,
+          "line_ref": "L1",
+          "quantity": {
+            "evidence": [
+              {
+                "quote": "2",
+                "segment": "a1.p1.l6.c3"
+              }
+            ],
+            "status": "present",
+            "value": "2"
+          },
+          "unit": {
+            "evidence": [
+              {
+                "quote": "carton",
+                "segment": "a1.p1.l6.c4"
+              }
+            ],
+            "status": "present",
+            "value": "carton"
+          },
+          "unit_price": {
+            "evidence": [
+              {
+                "quote": "$54.00",
+                "segment": "a1.p1.l6.c5"
+              }
+            ],
+            "status": "present",
+            "value": "$54.00"
+          }
+        },
+        {
+          "amount": {
+            "evidence": [
+              {
+                "quote": "$28.80",
+                "segment": "a1.p1.l7.c6"
+              }
+            ],
+            "status": "present",
+            "value": "$28.80"
+          },
+          "description": {
+            "evidence": [
+              {
+                "quote": "Ballpoint pen, medium, blue, stick",
+                "segment": "a1.p1.l7.c2"
+              }
+            ],
+            "status": "present",
+            "value": "Ballpoint pen, medium, blue, stick"
+          },
+          "item_code": {
+            "evidence": [
+              {
+                "quote": "PEN-2001",
+                "segment": "a1.p1.l7.c1"
+              }
+            ],
+            "status": "present",
+            "value": "PEN-2001"
+          },
+          "line": 2,
+          "line_ref": "L2",
+          "quantity": {
+            "evidence": [
+              {
+                "artifact": "8c09b37123eb0d9dcec63788149e576b1614ed481ad002512d0a47a09cbf59fc",
+                "quote": "3",
+                "segment": "a1.p1.l7.c3",
+                "source": {
+                  "case_id": "00000000-0000-4000-8000-000000000001",
+                  "parser_version": "0.1.0",
+                  "position": 1
+                }
+              }
+            ],
+            "status": "present",
+            "value": "3"
+          },
+          "unit": {
+            "evidence": [
+              {
+                "quote": "box",
+                "segment": "a1.p1.l7.c4"
+              }
+            ],
+            "status": "present",
+            "value": "box"
+          },
+          "unit_price": {
+            "evidence": [
+              {
+                "quote": "$9.60",
+                "segment": "a1.p1.l7.c5"
+              }
+            ],
+            "status": "present",
+            "value": "$9.60"
+          }
+        }
+      ]
+    },
+    "payload": {
+      "currency": "USD",
+      "customer_id": "CUS-1001",
+      "dataset": "harbor-test-ds",
+      "external_ref": "HOS-6C3DA590B571CBEB16526BFA16ED52AC",
+      "lines": [
+        {
+          "amount": "108.00",
+          "base_quantity": 20,
+          "line_ref": "L1",
+          "price_unit": "carton",
+          "quantity": "2",
+          "sku": "PAP-1001",
+          "unit": "carton",
+          "unit_price": "54.00"
+        },
+        {
+          "amount": "28.80",
+          "base_quantity": 36,
+          "line_ref": "L2",
+          "price_unit": "box",
+          "quantity": "3",
+          "sku": "PEN-2001",
+          "unit": "box",
+          "unit_price": "9.60"
+        }
+      ],
+      "po_reference": {
+        "normalized": "wm-po-fixture1",
+        "original": "WM-PO-FIXTURE1"
+      },
+      "requested_date": null,
+      "schema_version": "order-1.0",
+      "ship_to": {
+        "address_id": "ADR-1001-01",
+        "city": "Port Calder",
+        "lines": [
+          "Whitlock & Marsh LLP",
+          "Attn: Office Services",
+          "200 Wharf Street, Suite 1400"
+        ],
+        "postal_code": "01999",
+        "state": "MA"
+      },
+      "subtotal": "136.80"
+    },
+    "payload_sha256": "042896dc1966b8a6214e5383aba5b8b931cfa049d17aafa37eb8a77c859b95da",
+    "readiness": {
+      "checked_at": "2026-01-01T00:00:00+00:00",
+      "ready": true,
+      "refusals": [],
+      "report_id": 3,
+      "revalidating": false,
+      "revision": 2
+    },
+    "report": {
+      "approvable": true,
+      "complete": true,
+      "facts_expire_at": "2026-01-01T00:05:00+00:00",
+      "facts_observed_at": "2026-01-01T00:00:00+00:00",
+      "facts_source": "erp",
+      "freshness_limit_seconds": 300,
+      "id": 3,
+      "report_sha256": "dfd5922f5aa9441e95d21ed58bb9f2209a004912a1232e89f75f725bd37f3d4a",
+      "ruleset_version": "validate-1.1",
+      "validated_at": "2026-01-01T00:00:00+00:00"
+    },
+    "revision": {
+      "number": 2,
+      "payload_sha256": "dba0082ec68e72d47fa926dcc91fb9b00961ceb4342554a0c2aa567144a5a6d3"
+    },
+    "unbuildable": null,
+    "warnings": []
+  },
+  "status": 200
+}

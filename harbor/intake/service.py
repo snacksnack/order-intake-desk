@@ -267,6 +267,9 @@ def get_case(database_url: str, case_id: str, scope: str) -> dict | None:
             "at": result[12].isoformat()},
         "revision": None if revision is None else {
             "number": revision[0], "kind": revision[1], "payload_sha256": revision[3].strip(),
+            # The revision's own extracted draft (RC1-760): the screen derives its views from this revision, never
+            # from the latest extraction.
+            "draft": revision[2]["draft"],
             "resolution": revision[2]["resolution"], "selections": revision[2]["selections"],
             "corrections": revision[2].get("corrections", []), "acceptances": revision[2].get("acceptances", []),
             "rule_versions": revision[4], "created_by": revision[5], "reason": revision[6],

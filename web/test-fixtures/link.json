@@ -1,0 +1,16 @@
+{
+  "body": {
+    "access_id": 1,
+    "expires_at": "2026-01-01T00:02:00+00:00",
+    "lifetime_seconds": 120,
+    "media_type": "application/pdf",
+    "position": 1,
+    "sha256": "8c09b37123eb0d9dcec63788149e576b1614ed481ad002512d0a47a09cbf59fc",
+    "signed_at": "2026-01-01T00:00:00+00:00",
+    "size_bytes": 2020,
+    "source_case_id": "00000000-0000-4000-8000-000000000001",
+    "url": "https://store.invalid/originals/fixture?X-Amz-Signature=fixture",
+    "via": "own"
+  },
+  "status": 200
+}

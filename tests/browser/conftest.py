@@ -20,6 +20,7 @@ import psycopg
 import pytest
 import uvicorn
 from playwright.sync_api import Page, sync_playwright
+from psycopg.types.json import Jsonb
 
 from harbor.api.app import create_app
 from harbor.db import connect
@@ -209,3 +210,33 @@ def viewer_screen(browser, server):
     w = open_page(browser, VIEWER_ORIGIN)
     yield w
     w.page.context.close()
+
+
+def goto_case(w: Watched, case_id: str):
+    """Open a case and wait until its three resources agree (the screen leaves refreshing)."""
+    response = w.page.goto(f"/cases/{case_id}")
+    w.page.wait_for_selector("main.case-screen[data-refreshing='false']", timeout=15000)
+    return response
+
+
+def settled(w: Watched, revision: int | None = None, timeout: int = 15000) -> None:
+    sel = "main.case-screen[data-refreshing='false']"
+    if revision is not None:
+        sel = f"main.case-screen[data-refreshing='false'][data-revision='{revision}']"
+    w.page.wait_for_selector(sel, timeout=timeout)
+
+
+def corrupt_segment(settings, case_id: str, segment: str, text: str) -> None:
+    """Test-only: damage one stored segment, as parser drift or a bad parse would. The immutability trigger is
+    disabled inside this one transaction; application code has no such bypass."""
+    with psycopg.connect(settings.database_url) as conn:
+        conn.execute("ALTER TABLE parsed_documents DISABLE TRIGGER parsed_documents_immutable")
+        row = conn.execute("SELECT position, parser_version, document FROM parsed_documents WHERE case_id = %s",
+                           (case_id,)).fetchone()
+        doc = row[2]
+        for seg in doc["segments"]:
+            if seg["id"] == segment:
+                seg["text"] = text
+        conn.execute("UPDATE parsed_documents SET document = %s WHERE case_id = %s AND position = %s "
+                     "AND parser_version = %s", (Jsonb(doc), case_id, row[0], row[1]))
+        conn.execute("ALTER TABLE parsed_documents ENABLE TRIGGER parsed_documents_immutable")

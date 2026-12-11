@@ -18,7 +18,8 @@ def po_number() -> str:
     return f"WM-PO-{uuid.uuid4().hex[:8].upper()}"
 
 
-def make_pdf(po: str) -> bytes:
+def make_pdf(po: str, ref: str | None = None) -> bytes:
+    """`ref` makes the bytes unique; the contract fixtures pass a fixed one so the bytes (and hash) are stable."""
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=letter, invariant=1)
     c.setTitle("Purchase order")
@@ -42,7 +43,7 @@ def make_pdf(po: str) -> bytes:
     c.drawString(467, h - 204, "Subtotal")
     c.drawString(526, h - 204, "$136.80")
     c.setFont("Helvetica", 7)
-    c.drawString(54, h - 730, f"SYNTHETIC DEMO DOCUMENT - fictional. Ref {uuid.uuid4()}")
+    c.drawString(54, h - 730, f"SYNTHETIC DEMO DOCUMENT - fictional. Ref {ref or uuid.uuid4()}")
     c.showPage()
     c.save()
     return buf.getvalue()

@@ -1,0 +1,2189 @@
+{
+  "body": {
+    "customers": [
+      {
+        "account_number": "WM-20417",
+        "addresses": [
+          {
+            "city": "Port Calder",
+            "id": "ADR-1001-01",
+            "label": "Main office",
+            "lines": [
+              "Whitlock & Marsh LLP",
+              "Attn: Office Services",
+              "200 Wharf Street, Suite 1400"
+            ],
+            "postal_code": "01999",
+            "ship_to_ref": null,
+            "state": "MA"
+          }
+        ],
+        "id": "CUS-1001",
+        "name": "Whitlock & Marsh LLP"
+      },
+      {
+        "account_number": "CVUSD-0042",
+        "addresses": [
+          {
+            "city": "Calder Valley",
+            "id": "ADR-1002-00",
+            "label": "District office",
+            "lines": [
+              "Calder Valley USD",
+              "Purchasing",
+              "40 Commons Road"
+            ],
+            "postal_code": "01998",
+            "ship_to_ref": "CV-DO",
+            "state": "MA"
+          },
+          {
+            "city": "Calder Valley",
+            "id": "ADR-1002-01",
+            "label": "Calder Valley High School",
+            "lines": [
+              "Calder Valley High School",
+              "Receiving",
+              "1 Falcon Way"
+            ],
+            "postal_code": "01998",
+            "ship_to_ref": "CV-HS",
+            "state": "MA"
+          },
+          {
+            "city": "Calder Valley",
+            "id": "ADR-1002-02",
+            "label": "Ridgeline Middle School",
+            "lines": [
+              "Ridgeline Middle School",
+              "Main Office",
+              "85 Ridgeline Drive"
+            ],
+            "postal_code": "01998",
+            "ship_to_ref": "CV-RMS",
+            "state": "MA"
+          },
+          {
+            "city": "Calder Valley",
+            "id": "ADR-1002-03",
+            "label": "Alder Elementary School",
+            "lines": [
+              "Alder Elementary School",
+              "Main Office",
+              "12 Alder Lane"
+            ],
+            "postal_code": "01998",
+            "ship_to_ref": "CV-AES",
+            "state": "MA"
+          },
+          {
+            "city": "North Calder",
+            "id": "ADR-1002-04",
+            "label": "Brookside Elementary School",
+            "lines": [
+              "Brookside Elementary School",
+              "Main Office",
+              "300 Brook Street"
+            ],
+            "postal_code": "01997",
+            "ship_to_ref": "CV-BES",
+            "state": "MA"
+          }
+        ],
+        "id": "CUS-1002",
+        "name": "Calder Valley Unified School District"
+      },
+      {
+        "account_number": "BHD-311",
+        "addresses": [
+          {
+            "city": "Port Calder",
+            "id": "ADR-1003-01",
+            "label": "Harbor Street office",
+            "lines": [
+              "Bright Harbor Dental Group",
+              "18 Harbor Street"
+            ],
+            "postal_code": "01999",
+            "ship_to_ref": null,
+            "state": "MA"
+          },
+          {
+            "city": "Port Calder",
+            "id": "ADR-1003-02",
+            "label": "Westside office",
+            "lines": [
+              "Bright Harbor Dental - Westside",
+              "702 Mill Road, Unit B"
+            ],
+            "postal_code": "01999",
+            "ship_to_ref": null,
+            "state": "MA"
+          }
+        ],
+        "id": "CUS-1003",
+        "name": "Bright Harbor Dental Group"
+      }
+    ],
+    "products": [
+      {
+        "base_unit": "set",
+        "description": "Tempera paint, washable, 16 oz, assorted 6-color set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "ART-9101",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 4,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Watercolor set, 8 colors with brush",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "ART-9102",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 36,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "ART-9103",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "price_unit": "ream",
+        "replaced_by": null,
+        "sku": "ART-9104",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 4,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "ART-9105",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 12,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "binder",
+        "description": "View binder, 1 in, round ring, white",
+        "price_unit": "binder",
+        "replaced_by": null,
+        "sku": "BND-4001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "binder"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "binder",
+        "description": "View binder, 1.5 in, round ring, white",
+        "price_unit": "binder",
+        "replaced_by": null,
+        "sku": "BND-4002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "binder"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "binder",
+        "description": "View binder, 2 in, D-ring, white",
+        "price_unit": "binder",
+        "replaced_by": null,
+        "sku": "BND-4003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "binder"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "binder",
+        "description": "View binder, 3 in, D-ring, white",
+        "price_unit": "binder",
+        "replaced_by": null,
+        "sku": "BND-4004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "binder"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "BND-4005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "BND-4006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 24,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "BND-4007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 24,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "BND-4008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 10,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "binder",
+        "description": "View binder, 1 in, slant ring, white",
+        "price_unit": "binder",
+        "replaced_by": "BND-4001",
+        "sku": "BND-4090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "binder"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pod",
+        "description": "Coffee pods, medium roast, single-serve",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "BRK-7001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pod"
+          },
+          {
+            "base_units": 24,
+            "unit": "box"
+          },
+          {
+            "base_units": 96,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "cup",
+        "description": "Hot cup, 12 oz, paper, white",
+        "price_unit": "sleeve",
+        "replaced_by": null,
+        "sku": "BRK-7002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cup"
+          },
+          {
+            "base_units": 50,
+            "unit": "sleeve"
+          },
+          {
+            "base_units": 1000,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Paper towel, multifold, white",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "BRK-7003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 16,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "BRK-7004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "bottle",
+        "description": "Bottled water, 16.9 oz",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "BRK-7005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "bottle"
+          },
+          {
+            "base_units": 24,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "BRK-7006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "canister",
+        "description": "Disinfecting wipes, canister of 75",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "BRK-7007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "canister"
+          },
+          {
+            "base_units": 6,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "refill",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "BRK-7008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "refill"
+          },
+          {
+            "base_units": 4,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "stapler",
+        "description": "Stapler, full strip, desktop, black",
+        "price_unit": "stapler",
+        "replaced_by": null,
+        "sku": "DSK-8001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "stapler"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "DSK-8002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 5,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "dispenser",
+        "description": "Tape dispenser, desktop, weighted",
+        "price_unit": "dispenser",
+        "replaced_by": null,
+        "sku": "DSK-8003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "dispenser"
+          }
+        ]
+      },
+      {
+        "base_unit": "roll",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "DSK-8004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "roll"
+          },
+          {
+            "base_units": 12,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pair",
+        "description": "Scissors, 8 in, straight handle",
+        "price_unit": "pair",
+        "replaced_by": null,
+        "sku": "DSK-8005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pair"
+          }
+        ]
+      },
+      {
+        "base_unit": "ruler",
+        "description": "Ruler, 12 in, plastic, clear",
+        "price_unit": "ruler",
+        "replaced_by": null,
+        "sku": "DSK-8006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ruler"
+          },
+          {
+            "base_units": 24,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "bag",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "price_unit": "bag",
+        "replaced_by": null,
+        "sku": "DSK-8007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "bag"
+          }
+        ]
+      },
+      {
+        "base_unit": "calculator",
+        "description": "Calculator, desktop, 12-digit",
+        "price_unit": "calculator",
+        "replaced_by": null,
+        "sku": "DSK-8008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "calculator"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "DSK-8009",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "DSK-8010",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Appointment cards, blank, box of 500",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "DSK-8011",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "ENV-5001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "ENV-5002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 5,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "ENV-5003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 5,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "ENV-5004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Shipping labels, 2x4 in, white, 10 per sheet, 100 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "ENV-5005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "File folder labels, 1/3-cut, assorted colors",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "ENV-5006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 12,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 100,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 100,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 25,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 25,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pocket",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pocket"
+          },
+          {
+            "base_units": 10,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "FIL-3006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 12,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "clip",
+        "description": "Binder clip, small 3/4 in",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "clip"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "clip",
+        "description": "Binder clip, medium 1-1/4 in",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "clip"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "clip",
+        "description": "Binder clip, large 2 in",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "FIL-3009",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "clip"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Paper clips, #1 standard, box of 100",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "FIL-3010",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "File folder, letter, manila, straight-cut tab",
+        "price_unit": "box",
+        "replaced_by": "FIL-3001",
+        "sku": "FIL-3090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 100,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "GLV-7101",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Nitrile exam gloves, powder-free, medium, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "GLV-7102",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "GLV-7103",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 10,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "roll",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "MED-9201",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "roll"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "bib",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "price_unit": "case",
+        "replaced_by": null,
+        "sku": "MED-9202",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "bib"
+          },
+          {
+            "base_units": 500,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "MED-9203",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 3,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "marker",
+        "description": "Dry-erase marker, chisel tip, black",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "MKR-2201",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "marker"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "MKR-2202",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 6,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "marker",
+        "description": "Permanent marker, fine tip, black",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "MKR-2203",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "marker"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "highlighter",
+        "description": "Highlighter, chisel tip, yellow",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "MKR-2204",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "highlighter"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "MKR-2205",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 12,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Washable marker, broad, 8-color set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "MKR-2206",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 24,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "NTE-2301",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 12,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "NTE-2302",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 12,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Sticky notes, 4x6 in, lined, yellow",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "NTE-2303",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 6,
+            "unit": "pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "price_unit": "dozen",
+        "replaced_by": null,
+        "sku": "NTE-2304",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 12,
+            "unit": "dozen"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "price_unit": "dozen",
+        "replaced_by": null,
+        "sku": "NTE-2305",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 12,
+            "unit": "dozen"
+          }
+        ]
+      },
+      {
+        "base_unit": "notebook",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "price_unit": "notebook",
+        "replaced_by": null,
+        "sku": "NTE-2306",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "notebook"
+          },
+          {
+            "base_units": 24,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 5,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel blue",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "PAP-1009",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Laser paper, letter 8.5x11, 28 lb, 98 bright, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1010",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1011",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 8,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1012",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1013",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1014",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "price_unit": "carton",
+        "replaced_by": null,
+        "sku": "PAP-1015",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "ream",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 88 bright, white",
+        "price_unit": "carton",
+        "replaced_by": "PAP-1001",
+        "sku": "PAP-1090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "ream"
+          },
+          {
+            "base_units": 10,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "pencil",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "price_unit": "dozen",
+        "replaced_by": null,
+        "sku": "PCL-2101",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pencil"
+          },
+          {
+            "base_units": 12,
+            "unit": "dozen"
+          },
+          {
+            "base_units": 144,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pencil",
+        "description": "Mechanical pencil, 0.5 mm",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PCL-2102",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pencil"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pencil",
+        "description": "Mechanical pencil, 0.7 mm",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PCL-2103",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pencil"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "set",
+        "description": "Colored pencils, 12-color set",
+        "price_unit": "set",
+        "replaced_by": null,
+        "sku": "PCL-2104",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "set"
+          },
+          {
+            "base_units": 24,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          },
+          {
+            "base_units": 144,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          },
+          {
+            "base_units": 144,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2009",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          },
+          {
+            "base_units": 36,
+            "unit": "value pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2010",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          },
+          {
+            "base_units": 36,
+            "unit": "value pack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2011",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Felt-tip pen, fine, black ink",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "PEN-2012",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pen",
+        "description": "Ballpoint pen, medium, blue ink, stick, classic barrel",
+        "price_unit": "box",
+        "replaced_by": "PEN-2001",
+        "sku": "PEN-2090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pen"
+          },
+          {
+            "base_units": 12,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Construction paper, 9x12 in, assorted colors, 50 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "SCH-9001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 20,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Construction paper, 12x18 in, assorted colors, 50 sheets",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "SCH-9002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 10,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "stick",
+        "description": "Glue stick, 0.21 oz, washable",
+        "price_unit": "stick",
+        "replaced_by": null,
+        "sku": "SCH-9003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "stick"
+          },
+          {
+            "base_units": 12,
+            "unit": "pack"
+          },
+          {
+            "base_units": 30,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "box",
+        "description": "Crayons, 24-color box",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "SCH-9004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "box"
+          },
+          {
+            "base_units": 24,
+            "unit": "classpack"
+          }
+        ]
+      },
+      {
+        "base_unit": "pad",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "price_unit": "pad",
+        "replaced_by": null,
+        "sku": "SCH-9005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pad"
+          },
+          {
+            "base_units": 4,
+            "unit": "carton"
+          }
+        ]
+      },
+      {
+        "base_unit": "folder",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "price_unit": "box",
+        "replaced_by": null,
+        "sku": "SCH-9006",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "folder"
+          },
+          {
+            "base_units": 25,
+            "unit": "box"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "price_unit": "pack",
+        "replaced_by": null,
+        "sku": "SCH-9007",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 50,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "notebook",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "price_unit": "notebook",
+        "replaced_by": null,
+        "sku": "SCH-9008",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "notebook"
+          },
+          {
+            "base_units": 24,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "pack",
+        "description": "Construction paper, 9x12 in, assorted, 48 sheets, budget grade",
+        "price_unit": "pack",
+        "replaced_by": "SCH-9001",
+        "sku": "SCH-9090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "pack"
+          },
+          {
+            "base_units": 20,
+            "unit": "case"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "price_unit": "cartridge",
+        "replaced_by": null,
+        "sku": "TON-6001",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor laser toner HT-58, black, high yield",
+        "price_unit": "cartridge",
+        "replaced_by": null,
+        "sku": "TON-6002",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor laser toner HT-76, black, standard yield",
+        "price_unit": "cartridge",
+        "replaced_by": null,
+        "sku": "TON-6003",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "price_unit": "cartridge",
+        "replaced_by": null,
+        "sku": "TON-6004",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "price_unit": "cartridge",
+        "replaced_by": null,
+        "sku": "TON-6005",
+        "status": "active",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      },
+      {
+        "base_unit": "cartridge",
+        "description": "Harbor laser toner HT-25, black, standard yield",
+        "price_unit": "cartridge",
+        "replaced_by": "TON-6001",
+        "sku": "TON-6090",
+        "status": "discontinued",
+        "units": [
+          {
+            "base_units": 1,
+            "unit": "cartridge"
+          }
+        ]
+      }
+    ],
+    "version": "v1"
+  },
+  "status": 200
+}

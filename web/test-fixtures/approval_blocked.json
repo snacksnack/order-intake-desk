@@ -1,0 +1,241 @@
+{
+  "body": {
+    "approval": null,
+    "case_status": "draft_ready",
+    "evidence": {
+      "decisions": {
+        "acceptances": [],
+        "corrections": [],
+        "selections": []
+      },
+      "header": {
+        "buyer_account": {
+          "evidence": [
+            {
+              "quote": "Account: WM-20417",
+              "segment": "a1.p1.l3.c1"
+            }
+          ],
+          "status": "present",
+          "value": "WM-20417"
+        },
+        "buyer_name": {
+          "evidence": [
+            {
+              "quote": "Whitlock & Marsh LLP",
+              "segment": "a1.p1.l1.c1"
+            }
+          ],
+          "status": "present",
+          "value": "Whitlock & Marsh LLP"
+        },
+        "currency": {
+          "evidence": [],
+          "status": "missing",
+          "value": null
+        },
+        "po_number": {
+          "evidence": [
+            {
+              "quote": "PO Number: WM-PO-FIXTURE1",
+              "segment": "a1.p1.l2.c1"
+            }
+          ],
+          "status": "present",
+          "value": "WM-PO-FIXTURE1"
+        },
+        "requested_date": {
+          "evidence": [],
+          "status": "missing",
+          "value": null
+        },
+        "ship_to": {
+          "evidence": [
+            {
+              "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+              "segment": "a1.p1.l4.c1"
+            }
+          ],
+          "status": "present",
+          "value": "200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+        },
+        "stated_subtotal": {
+          "evidence": [
+            {
+              "quote": "$136.80",
+              "segment": "a1.p1.l8.c2"
+            }
+          ],
+          "status": "present",
+          "value": "$136.80"
+        }
+      },
+      "lines": [
+        {
+          "amount": {
+            "evidence": [
+              {
+                "quote": "$108.00",
+                "segment": "a1.p1.l6.c6"
+              }
+            ],
+            "status": "present",
+            "value": "$108.00"
+          },
+          "description": {
+            "evidence": [
+              {
+                "quote": "Copy paper, letter, 20 lb, white",
+                "segment": "a1.p1.l6.c2"
+              }
+            ],
+            "status": "present",
+            "value": "Copy paper, letter, 20 lb, white"
+          },
+          "item_code": {
+            "evidence": [
+              {
+                "quote": "PAP-1001",
+                "segment": "a1.p1.l6.c1"
+              }
+            ],
+            "status": "present",
+            "value": "PAP-1001"
+          },
+          "line": 1,
+          "line_ref": "L1",
+          "quantity": {
+            "evidence": [
+              {
+                "quote": "2",
+                "segment": "a1.p1.l6.c3"
+              }
+            ],
+            "status": "present",
+            "value": "2"
+          },
+          "unit": {
+            "evidence": [
+              {
+                "quote": "carton",
+                "segment": "a1.p1.l6.c4"
+              }
+            ],
+            "status": "present",
+            "value": "carton"
+          },
+          "unit_price": {
+            "evidence": [
+              {
+                "quote": "$54.00",
+                "segment": "a1.p1.l6.c5"
+              }
+            ],
+            "status": "present",
+            "value": "$54.00"
+          }
+        },
+        {
+          "amount": {
+            "evidence": [
+              {
+                "quote": "$28.80",
+                "segment": "a1.p1.l7.c6"
+              }
+            ],
+            "status": "present",
+            "value": "$28.80"
+          },
+          "description": {
+            "evidence": [
+              {
+                "quote": "Ballpoint pen, medium, blue, stick",
+                "segment": "a1.p1.l7.c2"
+              }
+            ],
+            "status": "present",
+            "value": "Ballpoint pen, medium, blue, stick"
+          },
+          "item_code": {
+            "evidence": [
+              {
+                "quote": "PEN-2001",
+                "segment": "a1.p1.l7.c1"
+              }
+            ],
+            "status": "present",
+            "value": "PEN-2001"
+          },
+          "line": 2,
+          "line_ref": "L2",
+          "quantity": {
+            "evidence": [],
+            "status": "missing",
+            "value": null
+          },
+          "unit": {
+            "evidence": [
+              {
+                "quote": "box",
+                "segment": "a1.p1.l7.c4"
+              }
+            ],
+            "status": "present",
+            "value": "box"
+          },
+          "unit_price": {
+            "evidence": [
+              {
+                "quote": "$9.60",
+                "segment": "a1.p1.l7.c5"
+              }
+            ],
+            "status": "present",
+            "value": "$9.60"
+          }
+        }
+      ]
+    },
+    "payload": null,
+    "payload_sha256": null,
+    "readiness": {
+      "checked_at": "2026-01-01T00:00:00+00:00",
+      "ready": false,
+      "refusals": [
+        {
+          "code": "NOT_APPROVABLE",
+          "detail": {
+            "approvable": false,
+            "complete": true,
+            "ruleset": "validate-1.1"
+          },
+          "message": "The latest validation of this revision does not allow approval."
+        }
+      ],
+      "report_id": 1,
+      "revalidating": false,
+      "revision": 1
+    },
+    "report": {
+      "approvable": false,
+      "complete": true,
+      "facts_expire_at": "2026-01-01T00:05:00+00:00",
+      "facts_observed_at": "2026-01-01T00:00:00+00:00",
+      "facts_source": "erp",
+      "freshness_limit_seconds": 300,
+      "id": 1,
+      "report_sha256": "bf7be128c7d4dc05da04c62f93c864bf00620d58d53613b228ba8085440cf858",
+      "ruleset_version": "validate-1.1",
+      "validated_at": "2026-01-01T00:00:00+00:00"
+    },
+    "revision": {
+      "number": 1,
+      "payload_sha256": "01dc6054f16adcd6557fd9261016d679b2b3ad2b4b1da6d19449e8ebe02697bf"
+    },
+    "unbuildable": [
+      "ORDER_INCOMPLETE: line 2: no order_qty, base_qty, price_unit, unit_price, line_amount"
+    ],
+    "warnings": []
+  },
+  "status": 200
+}

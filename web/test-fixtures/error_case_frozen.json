@@ -1,0 +1,9 @@
+{
+  "body": {
+    "error": {
+      "code": "CASE_FROZEN",
+      "message": "This case is approved; it cannot change until its submission is reconciled."
+    }
+  },
+  "status": 409
+}
