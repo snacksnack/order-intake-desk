@@ -137,3 +137,46 @@ typed against `web/src/api/types.ts` and their facts asserted in `contract.test.
 - The screen adds a Node toolchain to CI and to the image build stage; the runtime image still holds only Python and
   static files.
 - No deploy (RC1-757).
+
+## Addendum: added and removed lines (RC1-769)
+
+Status: Proposed (RC1-769, 2026-12-11). It implements ADR 0027's contract on this screen and changes no API.
+
+Reid approved the plan on 2026-12-11 with four adjustments: instruction-added lines are priced derived with nothing to
+accept; a correction stranded by a removal is tested against the server's 422 LINE_REMOVED; removed lines are left
+out of every count and of the focus order; and evidence lookup by stable ID leaves unedited cases unchanged.
+
+### Decision
+- **Rows by stable line ID** (`lineRows` in `case/model.ts`): the extracted draft lines in order (ID = `line_id`,
+  else position), then the lines `revision.line_edits` added, in order. Nothing is inferred: a line is removed when
+  the revision holds a removal for it.
+- **An added line** is labeled `Added: <basis>@r<N>` and shows the add's values with the usual field controls. A line
+  added by instruction has no document text: a correction on it defaults to instruction and transcription is disabled
+  (the server would refuse it), and its price shows as derived, with no acceptance offered.
+- **A removed line** stays in place, struck through, labeled `Removed: not in order`, with revision, basis, actor,
+  reason, finding (transcription removals only) and the removal's evidence as text. Its interpreted columns show no
+  values. It has no controls and no focus stop. The subtotal, payload and blocker count are the server's, so it is
+  counted nowhere.
+- **Evidence by ID**: a field's references are found at the draft line holding that ID, or at the add that created
+  it (`line_edits[k].fields.<field>`), never at a position. For unedited cases, ID and position are the same, so
+  nothing changes.
+- **The stale-revision diff** shows a whole-line entry (path `lines.N`, field `line`) as `Line N added/removed
+  (<basis>@r<N>)`, with a readable summary of the line on each side instead of JSON.
+- **A correction stranded by a removal** stays in the tray. Once the revision that removed its line is on screen, it
+  names the removal and blocks Save and Apply until the reviewer removes it. The server refuses the same item as 422
+  LINE_REMOVED whether or not line editing is on. Candidate comparison, source picking and a selection on a removed
+  line close on refresh.
+- **No add or remove actions** on this screen. They stay with RC1-756, with the inbox and the accessibility pass.
+
+### Gate
+`HARBOR_LINE_EDITS` stays unset in every deployment. This story removes the reason it had to: the screen no longer
+hides added lines or shows removed ones as active. Turning it on is a separate decision. No deploy (RC1-757).
+
+### Measured, no model spend
+- Vitest 51 (41 before). The two RC1-763 fixtures are rendered through the screen and the tray, and three answers
+  were added to `scripts/gen_web_fixtures.py`: the line-edit case's evidence and approval preview, and the 422
+  LINE_REMOVED. File names sort before the older fixtures, so the normalizer renumbers placeholder hashes in nine
+  existing files; no other content changes.
+- Browser 9 (8 before): `tests/browser/test_line_edits.py` covers a stale correction, then a removal, the stranded
+  correction, the order pane and the payload. Against main's build it fails on the first new assertion. On main the
+  diff shows JSON, line 3 is missing and line 2 shows as active with its correction controls.

@@ -4,6 +4,7 @@ import type {
 } from "../api/types";
 import approvalApproved from "../../test-fixtures/approval_approved.json";
 import approvalBlocked from "../../test-fixtures/approval_blocked.json";
+import approvalLineEdits from "../../test-fixtures/approval_line_edits.json";
 import approvalPending from "../../test-fixtures/approval_pending.json";
 import approvalReady from "../../test-fixtures/approval_ready.json";
 import approve201 from "../../test-fixtures/approve_201.json";
@@ -11,13 +12,17 @@ import approveReplay from "../../test-fixtures/approve_replay_200.json";
 import caseApproved from "../../test-fixtures/case_approved.json";
 import caseBlocked from "../../test-fixtures/case_blocked.json";
 import caseCleared from "../../test-fixtures/case_cleared.json";
+import caseLineEdits from "../../test-fixtures/case_line_edits.json";
 import casePending from "../../test-fixtures/case_pending.json";
 import caseReady from "../../test-fixtures/case_ready.json";
 import errorFrozen from "../../test-fixtures/error_case_frozen.json";
+import errorLineRemoved from "../../test-fixtures/error_line_removed.json";
 import errorPayload from "../../test-fixtures/error_payload_changed.json";
 import errorReport from "../../test-fixtures/error_report_superseded.json";
+import errorStaleLineRemoved from "../../test-fixtures/error_stale_line_removed.json";
 import errorStale from "../../test-fixtures/error_stale_revision.json";
 import errorPending from "../../test-fixtures/error_validation_pending.json";
+import evidenceLineEdits from "../../test-fixtures/evidence_line_edits.json";
 import evidenceR1 from "../../test-fixtures/evidence_r1.json";
 import evidenceR2 from "../../test-fixtures/evidence_r2.json";
 import evidenceReady from "../../test-fixtures/evidence_ready.json";
@@ -50,6 +55,12 @@ export const fx = {
   errorPayload: () => clone(errorPayload.body.error),
   errorReport: () => clone(errorReport.body.error),
   errorPending: () => clone(errorPending.body.error),
+  // RC1-769: a second case whose revision 2 removed line 2 and added line 3, both by instruction (ADR 0027).
+  caseLineEdits: () => clone(caseLineEdits.body.case) as CaseView,
+  evidenceLineEdits: () => clone(evidenceLineEdits.body) as EvidenceResponse,
+  approvalLineEdits: () => clone(approvalLineEdits.body) as ApprovalPreview,
+  errorStaleLineRemoved: () => clone(errorStaleLineRemoved.body.error) as StaleRevisionError,
+  errorLineRemoved: () => clone(errorLineRemoved),
 };
 
 /** A promise the test resolves when it chooses: lets a test deliver answers in any order. */

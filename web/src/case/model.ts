@@ -3,7 +3,8 @@
 // (`missing`): "Missing" when a blocker targets the field, "Not stated" otherwise. No value is ever inferred to be
 // "not applicable", and no blocker is hidden.
 import type {
-  Blocker, CaseView, Correction, DraftField, EvidenceReference, EvidenceResponse, ReferenceDisplay,
+  AddedField, Blocker, CaseView, Correction, DraftField, EvidenceReference, EvidenceResponse, LineEdit,
+  ReferenceDisplay, Revision,
 } from "../api/types";
 import permittedJson from "./permitted.json";
 
@@ -58,8 +59,75 @@ export function blockersFor(view: CaseView, line: number | null, field: string):
   return view.blockers.filter((b) => (b.line ?? null) === line && b.field === field);
 }
 
-function draftPath(line: number | null, field: string): string {
-  return line === null ? `draft.header.${field}.` : `draft.lines[${line - 1}].${field}.`;
+// --- lines by stable ID (RC1-769, ADR 0027) ---------------------------------------------------------------------------
+// A revision's lines are the extracted draft lines (ID = line_id, else position) plus the lines its line edits added.
+// A removed line keeps its row, in place, but is not part of the order: it is shown, never counted or acted on.
+
+export type LineState = "extracted" | "added" | "removed";
+
+export interface LineRow {
+  id: number;
+  state: LineState;
+  /** The values the row shows: the draft's for an extracted line, the add's for an added one. */
+  fields: Partial<Record<string, DraftField | AddedField>>;
+  /** The add that created the line (null for an extracted line). */
+  added: LineEdit | null;
+  /** The latest removal of the line, when it is removed. */
+  removed: LineEdit | null;
+}
+
+/** Every line the revision has had, by stable ID, extracted first in draft order, then added lines in order. */
+export function lineRows(rev: Revision): LineRow[] {
+  const edits = rev.line_edits ?? [];
+  const removal = (id: number) => [...edits].reverse().find((e) => e.op === "remove" && e.line === id) ?? null;
+  const rows: LineRow[] = rev.draft.lines.map((ln, i) => {
+    const id = ln.line_id ?? i + 1;
+    return { id, state: "extracted", fields: ln as unknown as LineRow["fields"], added: null, removed: removal(id) };
+  });
+  for (const e of edits) {
+    if (e.op !== "add" || rows.some((r) => r.id === e.line)) continue;
+    rows.push({ id: e.line, state: "added", fields: e.fields ?? {}, added: e, removed: removal(e.line) });
+  }
+  return rows.map((r) => (r.removed ? { ...r, state: "removed" } : r));
+}
+
+/** The removal of a line in the revision on screen, or null when the line is in the order. */
+export function removalOf(view: CaseView, line: number | null): LineEdit | null {
+  if (line === null || !view.revision) return null;
+  return lineRows(view.revision).find((r) => r.id === line)?.removed ?? null;
+}
+
+/** The instruction add that created a line, or null. Such a line has no document text: nothing about it can be
+ * transcribed, and its price has no quote to accept (ADR 0027 section 9). */
+export function instructionAdd(view: CaseView, line: number | null): LineEdit | null {
+  if (line === null || !view.revision) return null;
+  const row = lineRows(view.revision).find((r) => r.id === line);
+  return row?.added?.basis === "instruction" ? row.added : null;
+}
+
+/** "Line 2 was removed in revision 2 (instruction, by dev:local)". */
+export function removedText(line: number, e: Pick<LineEdit, "revision" | "basis" | "actor">): string {
+  return `Line ${line} was removed in revision ${e.revision} (${e.basis}, by ${e.actor})`;
+}
+
+export const FINDINGS: Record<string, string> = {
+  not_in_document: "not in the document", duplicate: "a duplicate", not_an_item: "not an item",
+};
+
+export function findingText(f: LineEdit["finding"]): string | null {
+  if (!f) return null;
+  const what = FINDINGS[f.kind] ?? f.kind;
+  return f.kind === "duplicate" && f.duplicate_of !== undefined ? `${what} of line ${f.duplicate_of}` : what;
+}
+
+/** Where a field's evidence sits in the revision payload: the draft line holding that ID, or the add that made it. */
+function linePrefixes(rev: Revision | null, line: number | null, field: string): string[] {
+  if (line === null) return [`draft.header.${field}.`];
+  if (!rev) return [];
+  const index = rev.draft.lines.findIndex((ln, i) => (ln.line_id ?? i + 1) === line);
+  if (index >= 0) return [`draft.lines[${index}].${field}.`];
+  return (rev.line_edits ?? []).flatMap((e, k) => (e.op === "add" && e.line === line
+    ? [`line_edits[${k}].fields.${field}.`] : []));
 }
 
 /** Evidence references that support a target, from the evidence of the revision on screen. */
@@ -69,7 +137,7 @@ export function refsFor(view: CaseView, evidence: EvidenceResponse | null, targe
     const corrections = view.revision?.corrections ?? [];
     const own = corrections.flatMap((c, i) => (c.field === target.field && (c.line ?? null) === target.line
       ? [`corrections[${i}].`] : []));
-    const prefixes = [...own, draftPath(target.line, target.field)];
+    const prefixes = [...own, ...linePrefixes(view.revision, target.line, target.field)];
     return evidence.references.filter((r) => r.section === "revision" && prefixes.some((p) => r.path.startsWith(p)));
   }
   const exceptions = view.validation?.exceptions ?? [];

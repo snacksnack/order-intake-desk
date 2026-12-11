@@ -14,7 +14,7 @@ import { api } from "../api/endpoints";
 import { ApiError } from "../api/http";
 import type { CaseView, EvidenceQuote, ReferenceDisplay, StaleRevisionError } from "../api/types";
 import type { CaseStore } from "../state/caseStore";
-import { FIELD_NAMES } from "./model";
+import { FIELD_NAMES, instructionAdd } from "./model";
 import { type TrayItem, problem, refreshAcceptances, toRequest } from "./trayModel";
 
 export const CLOSED: Record<string, string> = {
@@ -72,7 +72,7 @@ function Diff({ error }: { error: StaleRevisionError }) {
           <caption>What changed since the revision you corrected</caption>
           <thead><tr><th scope="col">Field</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">By</th></tr></thead>
           <tbody>
-            {error.diff.map((d, i) => (
+            {error.diff.map((d, i) => d.field === "line" ? <LineDiff key={i} d={d} /> : (
               <tr key={i}>
                 <td>{d.line !== null ? `Line ${d.line} · ` : ""}{FIELD_NAMES[d.field] ?? d.field}</td>
                 <td><code>{JSON.stringify(d.before)}</code></td>
@@ -87,13 +87,44 @@ function Diff({ error }: { error: StaleRevisionError }) {
   );
 }
 
+type DiffEntry = NonNullable<StaleRevisionError["diff"]>[number];
+type Snapshot = Record<string, { value?: string | null; sku?: string | null; order_qty?: string | null;
+                                 order_unit?: string | null; state?: string; basis?: string; revision?: number } | null>;
+
+/** A line as a diff snapshot shows it: product, quantity and amount, in words. */
+function lineSummary(s: Snapshot | null): string {
+  if (!s) return "";
+  const sku = s.product?.sku ?? "no product";
+  const qty = s.quantity?.value ?? "no quantity";
+  const unit = s.unit?.value ?? s.normalized?.order_unit ?? "";
+  const amount = s.amount?.value ? `, amount ${s.amount.value}` : "";
+  return `${sku}, ${qty} ${unit}`.trim() + amount;
+}
+
+/** A whole-line entry of a stale-revision diff (ADR 0027): a line added or removed, not fields going to null. */
+function LineDiff({ d }: { d: DiffEntry }) {
+  const before = d.before as Snapshot | null;
+  const after = d.after as Snapshot | null;
+  const status = after?.status ?? null;
+  const added = before === null;
+  const how = status ? ` (${status.basis}@r${status.revision})` : "";
+  return (
+    <tr className={added ? "diff-line-added" : "diff-line-removed"}>
+      <td>Line {d.line} {added ? "added" : "removed"}{how}</td>
+      <td>{added ? <span className="muted">Not in the order</span> : <del>{lineSummary(before)}</del>}</td>
+      <td>{added ? lineSummary(after) : <span className="muted">Removed: not in order</span>}</td>
+      <td>{d.changed_by ? `r${d.changed_by.revision}, ${d.changed_by.actor}` : ""}</td>
+    </tr>
+  );
+}
+
 export function Tray({ caseId, view, refreshing, reference, store, items, setItems, picking, onPick, onSaved }: Props) {
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [saving, setSaving] = useState(false);
   const revision = view.revision?.number ?? null;
   const update = (id: string, patch: Partial<TrayItem>) =>
     setItems(items.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-  const problems = items.map(problem);
+  const problems = items.map((it) => problem(it, view));
   const closed = conflict?.kind === "closed";
   const canSave = !saving && !closed && items.length > 0 && problems.every((p) => p === null) && revision !== null
     && conflict?.kind !== "stale";
@@ -169,6 +200,7 @@ export function Tray({ caseId, view, refreshing, reference, store, items, setIte
                   <fieldset disabled={closed}>
                     <legend>Basis</legend>
                     <label><input type="radio" name={`${fieldId}-basis`} checked={it.basis === "transcription"}
+                                  disabled={instructionAdd(view, it.line) !== null}
                                   onChange={() => update(it.id, { basis: "transcription", evidence: it.evidence.filter((e) => "quote" in e) })} />
                       Transcription: the document says this</label>
                     <label><input type="radio" name={`${fieldId}-basis`} checked={it.basis === "instruction"}
@@ -254,7 +286,7 @@ export function Tray({ caseId, view, refreshing, reference, store, items, setIte
             I reviewed these changes and my corrections still apply.
           </label>
           <button type="button" aria-describedby="tray-apply-wait"
-                  disabled={!conflict.reviewed || saving || staleLoading || items.some((x) => problem(x) !== null)}
+                  disabled={!conflict.reviewed || saving || staleLoading || problems.some((p) => p !== null)}
                   onClick={applyToCurrent}>
             Apply to revision {conflict.error.current_revision.number}
           </button>

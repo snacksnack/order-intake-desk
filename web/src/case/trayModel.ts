@@ -1,6 +1,7 @@
 // The correction tray: corrections a reviewer is preparing, kept apart from what the panes show, so comparing
 // candidates, opening sources or a refused save never loses them. Saved as one RC1-746 batch (one revision).
 import type { CaseView, EvidenceItem } from "../api/types";
+import { instructionAdd, removalOf, removedText } from "./model";
 
 export type Basis = "transcription" | "instruction";
 
@@ -48,8 +49,15 @@ export function toRequest(item: TrayItem): Record<string, unknown> {
   }
 }
 
-/** Why an item cannot be saved yet, or null. The server checks again; this only spares a round trip. */
-export function problem(item: TrayItem): string | null {
+/** Why an item cannot be saved yet, or null. The server checks again; this only spares a round trip. With `view`,
+ * an item on a line the revision on screen removed is held back (the server would refuse it as LINE_REMOVED), and a
+ * transcription on a line added by instruction is refused (the document never stated that line). */
+export function problem(item: TrayItem, view?: CaseView): string | null {
+  const gone = view ? removalOf(view, item.line) : null;
+  if (gone && item.line !== null) return `${removedText(item.line, gone)}. Remove this correction.`;
+  if (view && item.kind === "set_field" && item.basis === "transcription" && instructionAdd(view, item.line)) {
+    return `Line ${item.line} was added by instruction: the document never stated it. Use an instruction.`;
+  }
   if (item.reason.trim().length < 3) return "Give a reason.";
   if (item.kind === "set_field") {
     if (!item.value?.trim()) return "Enter the value.";
@@ -70,7 +78,7 @@ export function problem(item: TrayItem): string | null {
 /** The authoritative price a reviewer can accept for a line, bound to the report on screen (ADR 0018). */
 export function acceptanceFor(view: CaseView, line: number): Pick<TrayItem, "sku" | "price" | "price_unit" | "currency"> | null {
   const report = view.validation;
-  if (!report) return null;
+  if (!report || removalOf(view, line) || instructionAdd(view, line)) return null;
   const flagged = report.checks.some((c) => c.rule === "line.price" && c.line === line && c.outcome !== "pass"
     && (c.code === "PRICE_MISMATCH" || c.code === "SOURCE_CONFLICT") && !c.blocked_by);
   const ol = report.order.lines.find((l) => l.line === line);
