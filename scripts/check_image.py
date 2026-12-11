@@ -3,6 +3,7 @@
     uv run python scripts/check_image.py IMAGE
 
 Lists every file in the image's /app tree (docker export) and refuses eval/, scripts/, tests/ and fixtures/.
+Requires the built review screen (web/dist) and refuses its sources, node_modules and source maps (ADR 0026).
 Also refuses declared volumes, so nothing from the repository can be mounted over /app by default.
 """
 
@@ -11,9 +12,11 @@ import subprocess
 import sys
 import tarfile
 
-FORBIDDEN_DIRS = ("app/eval/", "app/scripts/", "app/tests/", "app/fixtures/")
+FORBIDDEN_DIRS = ("app/eval/", "app/scripts/", "app/tests/", "app/fixtures/", "app/web/src/", "app/web/node_modules/",
+                  "app/web/test-fixtures/")
 FORBIDDEN_FILES = ("render_fixtures.py", "gen_extraction_gold.py", "spike.py")
-REQUIRED = ("app/harbor/api/app.py", "app/reference/v1/MANIFEST.json", "app/migrations/0001_intake.sql")
+REQUIRED = ("app/harbor/api/app.py", "app/reference/v1/MANIFEST.json", "app/migrations/0001_intake.sql",
+            "app/web/dist/index.html")
 
 
 def main(image: str) -> int:
@@ -30,7 +33,10 @@ def main(image: str) -> int:
     finally:
         subprocess.run(["docker", "rm", container], check=True, capture_output=True)
     app = [n for n in names if n.startswith("app/") and not n.startswith("app/.venv/")]
-    problems += [n for n in app if n.startswith(FORBIDDEN_DIRS) or n.rsplit("/", 1)[-1] in FORBIDDEN_FILES]
+    problems += [n for n in app if n.startswith(FORBIDDEN_DIRS) or n.rsplit("/", 1)[-1] in FORBIDDEN_FILES
+                 or n.endswith(".map")]
+    if not any(n.startswith("app/web/dist/assets/pdf.worker") for n in app):
+        problems.append("missing the bundled pdf.js worker under app/web/dist/assets/")
     problems += [f"missing {r}" for r in REQUIRED if r not in names]
     if problems:
         print("image check FAILED:\n  " + "\n  ".join(problems))

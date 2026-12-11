@@ -6,4 +6,16 @@
 !reference/
 !config/
 !migrations/
+# The review screen's sources, built in the image's web stage; only web/dist reaches the final image.
+!web/package.json
+!web/package-lock.json
+!web/index.html
+!web/vite.config.ts
+!web/tsconfig.json
+!web/src/
+web/node_modules
+web/dist
+web/src/**/*.test.ts
+web/src/**/*.test.tsx
+web/src/test/
 **/__pycache__
