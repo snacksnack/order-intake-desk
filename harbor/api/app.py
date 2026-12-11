@@ -15,6 +15,9 @@ from harbor.api.policy import Capability
 from harbor.api.web import install as install_web
 from harbor.api.web import web_dir
 from harbor.approval import ApprovalRefused, Confirmation, approve, preview
+from harbor.dispatch_control import DispatchControlRefused
+from harbor.dispatch_control import control as dispatch_control
+from harbor.dispatch_control import state as dispatch_state
 from harbor.evidence import EvidenceRefused, case_evidence
 from harbor.intake.service import (
     PDF_MEDIA_TYPE,
@@ -49,6 +52,7 @@ Approver = Annotated[Principal, Depends(require(Capability.CASE_APPROVE))]
 Rejecter = Annotated[Principal, Depends(require(Capability.CASE_REJECT))]
 Decider = Annotated[Principal, Depends(require(Capability.CASE_DECIDE))]
 SubmissionResumer = Annotated[Principal, Depends(require(Capability.SUBMISSION_RESUME))]
+Operator = Annotated[Principal, Depends(require(Capability.ADMIN_OPERATE))]
 
 
 class PastedOrder(BaseModel):
@@ -90,6 +94,11 @@ class DecisionRequest(BaseModel):
     evidence: list[dict] | None = None  # quotes or notes (required to rule on a collision)
     corrections: list[dict] | None = None   # apply_amendment only: the RC1-746 batch, as instructions or selections
     client_request_id: str              # 8-200 characters; reused only to retry this same request
+
+
+class DispatchControlRequest(BaseModel):
+    reason: str                # 3-500 characters after trimming
+    client_request_id: str     # 8-200 characters; reused only to retry this same request
 
 
 class ResumeSubmissionRequest(BaseModel):
@@ -167,6 +176,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(DecisionRefused)
     async def decision_refused(request: Request, exc: DecisionRefused):
+        return JSONResponse(status_code=exc.status,
+                            content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
+
+    @app.exception_handler(DispatchControlRefused)
+    async def dispatch_control_refused(request: Request, exc: DispatchControlRefused):
         return JSONResponse(status_code=exc.status,
                             content={"error": {"code": exc.code, "message": exc.message, **(exc.detail or {})}})
 
@@ -370,6 +384,32 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         window, never before the destination's own wait. 201 resumed; 200 replay or already resumed."""
         status, out = resume_submission(settings.database_url, str(intent_id), scope=who.scope, actor=who.actor,
                                         reason=body.reason, client_request_id=body.client_request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.get("/api/admin/dispatch")
+    def read_dispatch(who: Reader):
+        """Whether submission dispatch is paused in the caller's scope (RC1-772), with the event in force and the
+        submit jobs a pause is holding."""
+        return dispatch_state(settings.database_url, scope=who.scope)
+
+    @app.post("/api/admin/dispatch/pause")
+    def pause_dispatch(request: Request, body: DispatchControlRequest, who: Operator):
+        """Pause dispatch in the caller's scope (RC1-772, ADR 0030): once this commits, no new POST is authorized,
+        same-key retries included. A request authorized earlier may still reach the ERP. Lookups and decisions from
+        evidence continue. 201 paused; 200 exact replay; 409 ALREADY_PAUSED or REQUEST_ID_REUSED."""
+        status, out = dispatch_control(settings.database_url, "pause", scope=who.scope, actor=who.actor,
+                                       reason=body.reason, client_request_id=body.client_request_id,
+                                       request_id=request.state.request_id)
+        return JSONResponse(status_code=status, content=out)
+
+    @app.post("/api/admin/dispatch/resume")
+    def resume_dispatch(request: Request, body: DispatchControlRequest, who: Operator):
+        """Resume dispatch in the caller's scope: committed intents only, with their stored bytes and keys; budgets,
+        windows and destination waits are not reset. 201 resumed; 200 exact replay; 409 NOT_PAUSED or
+        REQUEST_ID_REUSED."""
+        status, out = dispatch_control(settings.database_url, "resume", scope=who.scope, actor=who.actor,
+                                       reason=body.reason, client_request_id=body.client_request_id,
+                                       request_id=request.state.request_id)
         return JSONResponse(status_code=status, content=out)
 
     @app.get("/api/me")

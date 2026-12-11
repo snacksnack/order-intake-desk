@@ -51,6 +51,8 @@ harbor/submit_worker.py    per claim: decide from evidence, else look up, else t
                            rejection invalidates the approval and reopens review (ADR 0020, 0021, 0022)
 harbor/retry_policy.py     backoff, Retry-After, dispatch and lookup budgets, the 30-minute window (ADR 0021)
 harbor/submission_resume.py  an administrator's resume of a held submission: once per hold, same intent (ADR 0021)
+harbor/dispatch_control.py   pause and resume dispatch per scope: no new POST authorized once a pause commits;
+                             lookups continue (ADR 0030)
 harbor/evidence.py   resolve every evidence reference of a revision to its page/line/box, cell or offsets, against
                      the parse it was verified against; drift reported per reference (ADR 0025)
 harbor/originals.py  presigned GET links to an original the case holds or was granted: rate limit and audit row in

@@ -48,6 +48,7 @@ READ_TABLES = (
     "approval_requests", "submission_intents", "submission_attempts", "submission_attempt_outcomes",
     "submission_lookups", "submission_lookup_outcomes", "submission_conflicts", "submission_resumes",
     "approval_invalidations", "case_reopenings", "case_rejections", "artifact_access", "revalidation_requests",
+    "dispatch_pause_holds", "dispatch_control_events",
 )
 
 # case_events.ref keys that hold IDs or codes. Anything else (nested evidence, free-form detail) is left out.
@@ -55,7 +56,7 @@ REF_KEYS = (
     "job_id", "fencing_token", "extraction_result_id", "intent_id", "approval_id", "attempt_id", "rejection_id",
     "resume_id", "reopening_id", "decision_id", "decision", "link_id", "logical_case_id", "promoted_case_id",
     "revision", "order_id", "confirmed_by", "rejected_by", "trigger", "codes", "reasons", "remote_outcome",
-    "intent_status", "hold_reason", "cancelled_jobs", "released_role", "dispatched",
+    "intent_status", "hold_reason", "cancelled_jobs", "released_role", "dispatched", "dispatch_paused",
 )
 
 
@@ -262,6 +263,22 @@ def _revalidation(r):
         {"outcome": r["outcome"]}
 
 
+def _pause_hold(r):
+    # A claim the pause stopped before it authorized a POST. It is not a statement about requests already sent.
+    return "submission.dispatch_withheld", "service:submit", None, \
+        {"pause_event_id": r["pause_event_id"], "intent_id": str(r["intent_id"]), "job_id": r["job_id"],
+         "fencing_token": r["fencing_token"]}, {}, None, \
+        {"disposition": r["disposition"], "intent_status": r["intent_status"], "not_before": _iso(r["not_before"]),
+         "window_started_at": _iso(r["window_started_at"])}
+
+
+def _dispatch_control(r):
+    # A scope-wide event, shown on a case only when a claim of that case was withheld under it (the pause) or it
+    # ended such a pause (the resume).
+    return f"dispatch.{'paused' if r['action'] == 'pause' else 'resumed'}", r["actor"], r["reason"], \
+        {"event_id": r["row_key"], "follows": r["follows"]}, {}, r["request_id"], {"seq": r["seq"]}
+
+
 _INTENTS = "JOIN submission_intents i ON i.id = {t}.intent_id AND i.case_id = %(case)s"
 # Rows that name two cases (links, decisions) appear on both; both must be in the caller's scope.
 _BOTH_IN_SCOPE = ("JOIN cases ca ON ca.id = {t}.case_id AND ca.scope = %(scope)s "
@@ -355,6 +372,16 @@ SOURCES = (
            "SELECT id AS row_key, created_at AS at, actor, artifact_sha256, via, source_case_id, position, "
            "inherited_source_id, signed_at, expires_at, request_id FROM artifact_access WHERE case_id = %(case)s",
            _access),
+    Source("pause_hold", "dispatch_pause_holds", "id",
+           "SELECT id AS row_key, created_at AS at, job_id, fencing_token, window_started_at, intent_id, "
+           "pause_event_id, disposition, intent_status, not_before FROM dispatch_pause_holds "
+           "WHERE case_id = %(case)s AND scope = %(scope)s", _pause_hold),
+    Source("dispatch_control", "dispatch_control_events", "id",
+           "SELECT e.id AS row_key, e.created_at AS at, e.seq, e.action, e.follows, e.actor, e.reason, e.request_id "
+           "FROM dispatch_control_events e WHERE e.scope = %(scope)s AND EXISTS (SELECT 1 FROM dispatch_pause_holds h "
+           "WHERE h.case_id = %(case)s AND h.scope = %(scope)s "
+           "AND (h.pause_event_id = e.id OR (e.action = 'resume' AND h.pause_event_id = e.follows)))",
+           _dispatch_control),
     Source("revalidation_request", "revalidation_requests", "id",
            "SELECT q.id AS row_key, q.created_at AS at, q.revision_id, r.number, q.job_id, q.outcome, q.actor, "
            "q.request_id FROM revalidation_requests q JOIN revisions r ON r.id = q.revision_id "

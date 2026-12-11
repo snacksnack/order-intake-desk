@@ -106,3 +106,29 @@ def test_a_lookup_with_unstorable_values_keeps_its_raw_text():
     out = classify_lookup(200, b'{"order_id": "SO-1", "subtotal": 1e400, "note": "\\ud800\\u0000"}')
     assert out.kind == "FOUND" and out.body["subtotal"] == "<non-finite number>" and out.body["note"] == "��"
     assert out.raw is not None and "1e400" in out.raw
+
+
+# --- lookup-only claims while dispatch is paused (RC1-772, ADR 0030) --------------------------------------------------
+
+def lookup_only(now=T0, start=T0, lookups=1, draw=0.0, remote=None):
+    return p.next_lookup_only(now=now, window_started_at=start, lookups=lookups, draw=draw, remote_not_before=remote)
+
+
+def test_paused_lookups_back_off_like_any_retry_and_never_busy_poll():
+    waits = [(lookup_only(lookups=n).at - T0).total_seconds() for n in range(1, 9)]
+    assert waits == [5, 10, 20, 40, 80, 160, 300, 300]
+    assert min(waits) >= p.BASE_SECONDS
+
+
+def test_paused_lookups_stop_at_the_lookup_budget_and_the_window():
+    assert lookup_only(lookups=p.MAX_LOOKUPS).exhaust == p.EXHAUSTED
+    assert lookup_only(lookups=p.MAX_LOOKUPS - 1).at is not None
+    near_end = T0 + timedelta(seconds=p.WINDOW_SECONDS - 7)
+    assert lookup_only(now=near_end, lookups=3).at == p.deadline(T0) - timedelta(seconds=p.FINAL_MARGIN_SECONDS)
+    assert lookup_only(now=p.deadline(T0), lookups=3).exhaust == p.EXHAUSTED
+
+
+def test_paused_lookups_honor_a_destination_wait_still_on_the_job():
+    remote = T0 + timedelta(seconds=90)
+    assert lookup_only(lookups=1, remote=remote).at == remote
+    assert lookup_only(lookups=1, remote=T0 - timedelta(seconds=1)).at == T0 + timedelta(seconds=5)

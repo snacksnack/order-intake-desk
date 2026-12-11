@@ -30,8 +30,14 @@ identity, the case moves `submission_rejected -> draft_ready` with a `case_reope
 case stays `submission_rejected` until RC1-750 resolves it. A conflict on the identity also stops any further dispatch
 for it (`SUBMISSION_CONFLICT` hold before the POST), so an approval that committed before the conflict cannot send.
 
+**A pause withholds authorization, not evidence** (RC1-772, ADR 0030). The pause check runs in the transaction that
+would insert the attempt row, after every other pre-dispatch hold. Paused: no attempt row is written. With no uncertain
+send the job is parked until dispatch resumes; with an uncertain send it is scheduled for a lookup-only claim (same
+budgets, same window, backoff between lookups), so reconciliation and decisions from evidence carry on.
+
 No model is on this path (tests/test_boundary.py). Lock order everywhere: job row, then intent row, then case row, then
-the identity key (advisory, last). The late-evidence path holds no job row: intent row, then case row, then identity.
+the identity key (advisory), then the scope's dispatch control lock (advisory, shared; authorization only). The
+late-evidence path holds no job row: intent row, then case row, then identity.
 """
 
 import json
@@ -44,6 +50,7 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor import dispatch_control
 from harbor import retry_policy as policy
 from harbor.erp import (
     CreateOutcome,
@@ -420,12 +427,13 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
 
 
 def _exhaust(conn: psycopg.Connection, c: SubmitClaim, intent: dict, reason: str,
-             remote_not_before: datetime | None = None, remote_wait_unresolved: bool = False) -> Result:
+             remote_not_before: datetime | None = None, remote_wait_unresolved: bool = False,
+             extra: dict | None = None) -> Result:
     """Budget spent: hold the case, keep the intent exactly as it is, and say what is known about the destination."""
     known = remote_outcome(conn, c.intent_id)
     w = _window(conn, c) if c.window_started_at else Window(0, 0)
     ref = {"job_id": c.job_id, "intent_id": c.intent_id, "remote_outcome": known, "intent_status": intent["status"],
-           "dispatches": w.dispatches, "lookups": w.lookups}
+           "dispatches": w.dispatches, "lookups": w.lookups, **(extra or {})}
     if _case_status(conn, c.case_id) in OPEN_CASE:
         transition(conn, c.case_id, "submission_hold", actor=SERVICE_ACTOR, reason=reason, ref=ref,
                    expect_from=OPEN_CASE)
@@ -457,6 +465,17 @@ def _schedule(conn: psycopg.Connection, c: SubmitClaim, intent: dict, outcome: C
 
 # --- 1. begin --------------------------------------------------------------------------------------------------------
 
+def _claims_without_pause(conn: psycopg.Connection, c: SubmitClaim) -> int:
+    """Claims in this budget window that may have been lost before dispatch: every claim, less the earlier claims of
+    this same window that a pause parked (their hold row committed with the hold). A claim that died before its hold
+    committed left no row and still counts; rows from an earlier window never count against this one."""
+    parked = conn.execute(
+        "SELECT count(*) AS n FROM dispatch_pause_holds WHERE job_id = %s AND window_started_at = %s "
+        "AND fencing_token < %s AND disposition = 'parked'",
+        (c.job_id, c.window_started_at, c.token)).fetchone()["n"]
+    return c.window_claims - parked
+
+
 def _hold_before_dispatch(conn, c: SubmitClaim, intent: dict, reason: str, detail: dict) -> Result:
     """Refused before any call of this claim. The job is held and the case leaves its open state for
     `submission_hold` so nothing treats it as queued."""
@@ -470,8 +489,48 @@ def _hold_before_dispatch(conn, c: SubmitClaim, intent: dict, reason: str, detai
     return Result("held", {"reason": reason, "dispatched": dispatched, **detail})
 
 
-def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> Attempt | Result:
-    """Authorize one POST of the stored bytes under the stored key, committed with the caller's transaction."""
+def _withhold(conn: psycopg.Connection, c: SubmitClaim, intent: dict, pause_id: int, env: Env,
+              hook: Hook) -> Result:
+    """Dispatch is paused and this claim would POST. Authorize nothing; keep the intent and the case as they are.
+
+    - No uncertain send (intent pending, or every attempt proven not created): park the job until dispatch resumes.
+    - An uncertain send: schedule a lookup-only claim within the existing lookup budget and window, or exhaust them.
+    Either way one dispatch_pause_holds row, in this transaction, records which pause stopped which claim."""
+    w = _window(conn, c)
+    extra = {"dispatch_paused": pause_id}
+    not_before = None
+    if not _uncertain(conn, c.intent_id):
+        disposition = "parked"
+        _set_job(conn, c.job_id, "held", dispatch_control.PARKED)
+        result = Result("held", {"reason": dispatch_control.PARKED, "pause_event_id": pause_id})
+    else:
+        remote = conn.execute("SELECT remote_not_before FROM jobs WHERE id = %s", (c.job_id,)).fetchone()
+        plan = policy.next_lookup_only(now=env.clock(), window_started_at=c.window_started_at, lookups=w.lookups,
+                                       draw=env.draw(), remote_not_before=remote["remote_not_before"])
+        if plan.exhaust:
+            disposition = "exhausted"
+            result = _exhaust(conn, c, intent, plan.exhaust, extra=extra)
+        else:
+            disposition, not_before = "lookup_scheduled", plan.at
+            _set_job(conn, c.job_id, "retry_scheduled", dispatch_control.LOOKUP_ONLY, not_before=plan.at)
+            result = Result("retry_scheduled", {"reason": dispatch_control.LOOKUP_ONLY, "pause_event_id": pause_id,
+                                                "not_before": plan.at.isoformat(), "lookups": w.lookups})
+    conn.execute(
+        "INSERT INTO dispatch_pause_holds (job_id, fencing_token, window_started_at, intent_id, case_id, scope, "
+        "pause_event_id, disposition, intent_status, not_before) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (c.job_id, c.token, c.window_started_at, c.intent_id, c.case_id, intent["scope"], pause_id, disposition,
+         intent["status"], not_before))
+    hook("withheld")    # still inside the transaction: a kill here leaves no hold row and the claim still counts
+    log.warning("submit job %s: dispatch paused (event %s); no POST authorized; %s", c.job_id, pause_id,
+                disposition)
+    return result
+
+
+def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict, env: Env = DEFAULT_ENV,
+                   hook: Hook = _noop) -> Attempt | Result:
+    """Authorize one POST of the stored bytes under the stored key, committed with the caller's transaction. The only
+    writer of submission_attempts: every dispatch path (first attempt, same-key retry, fall-through after a lookup,
+    a reclaimed or resumed job) authorizes here."""
     body = canonical_bytes(intent["command"])
     body_sha = sha256_bytes(body)
     stored = intent["command_sha256"].strip()
@@ -482,6 +541,10 @@ def _start_attempt(conn: psycopg.Connection, c: SubmitClaim, intent: dict) -> At
     blocking = open_conflicts(conn, intent)
     if blocking:
         return _hold_before_dispatch(conn, c, intent, "SUBMISSION_CONFLICT", {"conflicts": blocking})
+    pause_id = dispatch_control.authorization_check(conn, intent["scope"])   # last lock; held to commit
+    if pause_id is not None:
+        return _withhold(conn, c, intent, pause_id, env, hook)
+    hook("authorizing")   # test seam: holding the shared control lock, about to write the attempt row
     number = conn.execute("SELECT count(*) + 1 AS n FROM submission_attempts WHERE intent_id = %s",
                           (c.intent_id,)).fetchone()["n"]
     attempt_id = conn.execute(
@@ -514,10 +577,10 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV,
         if policy.window_over(env.clock(), c.window_started_at):
             return _exhaust(conn, c, intent, policy.EXHAUSTED)
         if intent["status"] == "pending":
-            if c.window_claims > MAX_CLAIMS:
-                return _hold_before_dispatch(conn, c, intent, "WORKER_LOST_BEFORE_DISPATCH",
-                                             {"claims": c.window_claims})
-            return _start_attempt(conn, c, intent)
+            claims = _claims_without_pause(conn, c)
+            if claims > MAX_CLAIMS:
+                return _hold_before_dispatch(conn, c, intent, "WORKER_LOST_BEFORE_DISPATCH", {"claims": claims})
+            return _start_attempt(conn, c, intent, env, hook)
         w = _window(conn, c)
         if _uncertain(conn, c.intent_id):
             if w.lookups >= policy.MAX_LOOKUPS:
@@ -525,7 +588,7 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV,
             return _authorize_lookup(conn, c, intent)
         if w.dispatches >= policy.MAX_DISPATCHES:
             return _exhaust(conn, c, intent, policy.EXHAUSTED)
-        return _start_attempt(conn, c, intent)
+        return _start_attempt(conn, c, intent, env, hook)
 
 
 # --- 2. lookup -------------------------------------------------------------------------------------------------------
@@ -547,7 +610,7 @@ def after_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk:
             w = _window(conn, c)
             if w.dispatches >= policy.MAX_DISPATCHES or policy.window_over(env.clock(), c.window_started_at):
                 return _exhaust(conn, c, intent, policy.EXHAUSTED)
-            return _start_attempt(conn, c, intent)
+            return _start_attempt(conn, c, intent, env, hook)
     except StaleClaim:
         with conn.transaction():
             intent = _lock_intent(conn, c.intent_id)
