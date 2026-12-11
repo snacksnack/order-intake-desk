@@ -1,9 +1,9 @@
 // One PDF page painted to a canvas, with boxes from the parse on top. The boxes are the only interactive part:
 // highlighted evidence, and (when picking transcription evidence) every segment of this page as a button.
 import { useEffect, useRef, useState } from "react";
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { AnnotationMode } from "pdfjs-dist";
-import { cssBox, loadPdf } from "./pdf";
+import { closePdf, cssBox, loadPdf } from "./pdf";
 
 export interface PageBox {
   id: string;           // segment id
@@ -27,19 +27,35 @@ export function PdfView({ bytes, page, boxes, scale = 1.5, onPick, onPages, onEr
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [view, setView] = useState<number[] | null>(null);
   const [painted, setPainted] = useState(false);
+  // The parent passes new callbacks on every render; reading them through a ref keeps a re-render from repainting
+  // the page (RC1-770: every store refresh cancelled and restarted the paint).
+  const onErrorRef = useRef(onError);
+  useEffect(() => {
+    onErrorRef.current = onError;
+  });
 
   useEffect(() => {
     let live = true;
+    let task: PDFDocumentLoadingTask | null = null;
     setDoc(null);
-    const task = loadPdf(bytes);
-    task.promise.then((d) => {
-      if (!live) return;
-      setDoc(d);
-      onPages?.(d.numPages);
-    }, () => live && onError?.("This PDF could not be displayed."));
+    (async () => {
+      try {
+        task = await loadPdf(bytes);
+        if (!live) {
+          closePdf(task);
+          return;
+        }
+        const d = await task.promise;
+        if (!live) return;
+        setDoc(d);
+        onPages?.(d.numPages);
+      } catch {
+        if (live) onErrorRef.current?.("This PDF could not be displayed.");
+      }
+    })();
     return () => {
       live = false;
-      void task.destroy();
+      if (task) closePdf(task);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bytes]);
@@ -66,14 +82,14 @@ export function PdfView({ bytes, page, boxes, scale = 1.5, onPick, onPages, onEr
         setView([...p.view]);
         setPainted(true);
       }, (e: Error) => {
-        if (live && e?.name !== "RenderingCancelledException") onError?.("This page could not be displayed.");
+        if (live && e?.name !== "RenderingCancelledException") onErrorRef.current?.("This page could not be displayed.");
       });
-    }, () => live && onError?.("This page could not be displayed."));
+    }, () => live && onErrorRef.current?.("This page could not be displayed."));
     return () => {
       live = false;
       cancel?.();
     };
-  }, [doc, page, scale, onError]);
+  }, [doc, page, scale]);
 
   return (
     <div className="pdf-page" data-painted={painted ? "true" : "false"} data-page={page}>

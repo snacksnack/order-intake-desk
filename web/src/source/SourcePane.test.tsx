@@ -1,12 +1,12 @@
 // Document text is rendered as text, and an unresolved reference is labeled, never shown as confirmed.
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fx } from "../test/fixtures";
+import { deferred, fx } from "../test/fixtures";
 import { SourcePane, TextView } from "./SourcePane";
 
 vi.mock("./PdfView", () => ({ PdfView: () => null }));
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const HOSTILE = '<img src=x onerror="window.hacked=1"><script>window.hacked=2</script>';
 
@@ -42,5 +42,19 @@ describe("SourcePane", () => {
     rerender(<TextView bytes={bytes} marks={[seg(6, 11, "ABC-1")]} />);   // UTF-16 offsets would be off by one
     expect(container.querySelector("mark")).toBeNull();
     expect(screen.getByText(/Some offsets did not match/)).toBeInTheDocument();
+  });
+
+  it("joins a download in flight instead of minting a second link for the same original (RC1-770)", () => {
+    const pending = deferred<Response>();
+    const fetch = vi.fn(() => pending.promise);
+    vi.stubGlobal("fetch", fetch);
+    const evidence = fx.evidenceR1();
+    const props = { caseId: "c1", evidence, sources: fx.sources(), refs: evidence.references, selectionLabel: "x",
+                    pick: null };
+    const { rerender } = render(<SourcePane {...props} openRequest={1} />);
+    expect(fetch).toHaveBeenCalledTimes(1);                       // the link for the first click
+    rerender(<SourcePane {...props} openRequest={2} />);          // a second click while it downloads
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Opening..." })).toBeDisabled();
   });
 });

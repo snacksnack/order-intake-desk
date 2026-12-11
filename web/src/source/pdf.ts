@@ -41,7 +41,19 @@ function workerPort(): Worker {
   return port;
 }
 
-export function loadPdf(bytes: ArrayBuffer): PDFDocumentLoadingTask {
+// Every document shares the one worker port, and pdf.js refuses a new document on a port while an earlier one is still
+// being destroyed (RC1-770). Closing goes through closePdf, and loadPdf opens only once every close has finished.
+let closing: Promise<unknown> = Promise.resolve();
+
+export function closePdf(task: PDFDocumentLoadingTask): void {
+  closing = Promise.all([closing, task.destroy().catch(() => {})]);
+}
+
+export async function loadPdf(bytes: ArrayBuffer): Promise<PDFDocumentLoadingTask> {
+  for (let wait = closing; ; wait = closing) {
+    await wait;
+    if (wait === closing) break;    // nothing started closing meanwhile
+  }
   workerPort();
   // pdf.js transfers the buffer to its worker; give it a copy so the cached bytes stay usable. pdf.js 6 has no eval
   // path to switch off (its build contains no eval or new Function; checked when upgrading).

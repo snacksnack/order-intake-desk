@@ -17,11 +17,11 @@ const ITEM: TrayItem = {
   reason: "The document shows 3 boxes.", evidence: [{ artifact: ARTIFACT, segment: "a1.p1.l7.c3", quote: "3" }],
 };
 
-function Harness({ view }: { view: CaseView }) {
+function Harness({ view, refreshing = false }: { view: CaseView; refreshing?: boolean }) {
   const [items, setItems] = useState<TrayItem[]>([ITEM]);
   const store = { beginWrite: vi.fn(), load: vi.fn(async () => {}) } as unknown as CaseStore;
-  return <Tray caseId="c1" view={view} reference={fx.reference()} store={store} items={items} setItems={setItems}
-               picking={null} onPick={() => {}} onSaved={() => {}} />;
+  return <Tray caseId="c1" view={view} refreshing={refreshing} reference={fx.reference()} store={store} items={items}
+               setItems={setItems} picking={null} onPick={() => {}} onSaved={() => {}} />;
 }
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -43,6 +43,26 @@ describe("Tray", () => {
 
     rerender(<Harness view={fx.casePending()} />);        // the store reloaded: revision 2 is on screen
     fireEvent.click(screen.getByLabelText("I reviewed these changes and my corrections still apply."));
+    fireEvent.click(screen.getByRole("button", { name: "Apply to revision 2" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetch.mock.calls[1]![1].body).revision).toBe(2);
+  });
+
+  it("does not apply to revision 2 until the screen shows revision 2 (RC1-770)", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json(409, staleFixture.body))
+      .mockResolvedValueOnce(json(201, { revision: { number: 3 } }));
+    vi.stubGlobal("fetch", fetch);
+    const { rerender } = render(<Harness view={fx.caseBlocked()} refreshing />);
+    fireEvent.click(screen.getByRole("button", { name: "Save as a new revision (from revision 1)" }));
+    await screen.findByText(/someone saved revision 2 first/);
+    fireEvent.click(screen.getByLabelText("I reviewed these changes and my corrections still apply."));
+    // Reviewed, but the reload after the refusal has not landed: revision 1 is still on screen.
+    expect(screen.getByRole("button", { name: "Apply to revision 2" })).toBeDisabled();
+    expect(screen.getByText("Loading revision 2...")).toBeInTheDocument();
+    rerender(<Harness view={fx.casePending()} refreshing />);   // revision 2 arrived, its reads still settling
+    expect(screen.getByRole("button", { name: "Apply to revision 2" })).toBeDisabled();
+    rerender(<Harness view={fx.casePending()} />);
     fireEvent.click(screen.getByRole("button", { name: "Apply to revision 2" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     expect(JSON.parse(fetch.mock.calls[1]![1].body).revision).toBe(2);

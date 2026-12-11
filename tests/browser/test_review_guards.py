@@ -2,6 +2,8 @@
 diff and resubmits only after review; an unresolved reference is never shown as source-confirmed (IN-06); bytes
 that do not match their SHA-256 are never displayed."""
 
+import re
+
 import httpx
 from playwright.sync_api import expect
 
@@ -60,6 +62,67 @@ def test_a_stale_correction_shows_the_diff_and_applies_only_after_review(screen,
     rev = desk.case(case["case_id"])["revision"]
     assert rev["number"] == 3 and {c["basis"] for c in rev["corrections"]} == {"transcription", "instruction"}
     screen.clean(allow=("409 (Conflict)",))
+
+
+def test_apply_waits_until_the_screen_shows_the_revision_it_names(screen, desk):
+    """RC1-770: a click on "Apply to revision 2" before the reload after the refusal landed saved nothing. The reload
+    is held here, so the click can only come first."""
+    case = desk.upload_case()
+    page = screen.page
+    goto_case(screen, case["case_id"])
+    page.get_by_role("button", name="Correct Quantity on line 2").click()
+    page.get_by_role("button", name="Choose a source segment").click()
+    page.locator(".pdf-box.pickable[data-segment='a1.p1.l7.c3']").click()
+    page.get_by_label("New value").fill("3")
+    page.get_by_label("Reason").fill("The document shows 3 boxes.")
+    other = {"kind": "set_field", "basis": "instruction", "field": "quantity", "line": 2, "value": "4",
+             "reason": "Customer confirmed 4 by phone.", "evidence": [{"note": "Phone call 12-10 09:40"}]}
+    assert desk.api.post(f"/api/cases/{case['case_id']}/revisions",
+                         json={"revision": 1, "corrections": [other]}).status_code == 201
+
+    held = []
+    case_read = re.compile(rf".*/api/cases/{case['case_id']}$")
+    page.route(case_read, lambda route: held.append(route) if route.request.method == "GET" else route.continue_())
+    page.get_by_role("button", name="Save as a new revision (from revision 1)").click()
+    expect(page.locator(".conflict").get_by_text("someone saved revision 2 first")).to_be_visible()
+    page.get_by_label("I reviewed these changes and my corrections still apply.").check()
+    apply = page.get_by_role("button", name="Apply to revision 2")
+    expect(page.locator("main.case-screen")).to_have_attribute("data-revision", "1")   # the reload is held
+    expect(apply).to_be_disabled()
+    expect(page.get_by_text("Loading revision 2...")).to_be_visible()
+
+    assert held
+    for route in held:
+        route.continue_()
+    page.unroute(case_read)
+    expect(apply).to_be_enabled()
+    apply.click()
+    settled(screen, 3)
+    assert desk.case(case["case_id"])["revision"]["number"] == 3
+    screen.clean(allow=("409 (Conflict)",))
+
+
+def test_a_second_click_while_the_original_downloads_joins_that_download(screen, desk):
+    """RC1-770: a second click minted a second link; the second copy of the bytes replaced the first while pdf.js was
+    still opening it, pdf.js refused, and the throw took the whole screen down. The download is held here, so the
+    second click always lands while it is in flight."""
+    case = desk.upload_case()
+    page = screen.page
+    held = []
+    page.route("http://127.0.0.1:57070/**", held.append)
+    goto_case(screen, case["case_id"])
+    page.get_by_role("button", name="Correct Quantity on line 2").click()
+    expect(page.get_by_role("button", name="Opening...")).to_be_visible()
+    page.get_by_role("button", name="Choose a source segment").click()
+    expect(page.get_by_role("button", name="Stop choosing")).to_be_visible()
+    for route in held:
+        route.continue_()
+    page.unroute("http://127.0.0.1:57070/**")
+    page.wait_for_selector(".pdf-page[data-painted='true']", timeout=15000)
+    expect(page.locator(".pdf-box.pickable[data-segment='a1.p1.l7.c3']")).to_be_visible()
+    mints = [url for status, url in screen.responses if url.endswith("/link")]
+    assert len(held) == 1 and len(mints) == 1, (held, mints)
+    screen.clean()
 
 
 def test_an_unresolved_reference_is_labeled_and_never_highlighted(screen, desk, app_settings):
