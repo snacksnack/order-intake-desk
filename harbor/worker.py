@@ -31,7 +31,7 @@ import anthropic
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor import submit_worker, validation_jobs
+from harbor import conflict_verify, submit_worker, validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.db import connect
 from harbor.erp import CapabilityError, ErpAdapter
@@ -302,15 +302,16 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
 
 def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, facts: FactsSource,
              hook: Hook | None = None, *, orders: ErpAdapter | None = None) -> bool:
-    """Claim and process one job: a submission first, then an extraction, else a validation. Returns False when
-    every queue is empty.
+    """Claim and process one job: a submission first, then a conflict verification lookup, then an extraction, else
+    a validation. Returns False when every queue is empty.
 
     `facts` is where validation reads prices and stock: the live ERP when deployed (RC1-759). There is no default,
     so nothing falls back to the never-fresh reference snapshot by accident.
 
-    `orders` is the destination adapter for submit jobs (RC1-748). Approved orders go first: each is one bounded
-    call, and an approved intent should not wait behind model calls (PRD 16 warns at five minutes). Without it this
-    process takes no submit jobs and they stay queued, untouched; `main` refuses to start without it.
+    `orders` is the destination adapter for submit jobs (RC1-748) and conflict verification lookups (RC1-777).
+    Approved orders go first: each is one bounded call, and an approved intent should not wait behind model calls
+    (PRD 16 warns at five minutes). Without it this process takes no submit or verification jobs and they stay
+    queued, untouched; `main` refuses to start without it.
     """
     with connect(settings.database_url) as conn:
         conn.autocommit = True   # each step commits on its own; transactions are explicit
@@ -320,6 +321,12 @@ def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, fac
                     return True
             except StaleClaim:
                 log.warning("submit job: claim lost to another worker before the attempt started")
+                return True
+            try:   # lookup-only verification of a submission conflict (RC1-777): never a POST
+                if conflict_verify.work_one(conn, orders) is not None:
+                    return True
+            except StaleClaim:
+                log.warning("verify job: claim lost to another worker before the lookup started")
                 return True
         c = claim(conn)
         if c is None:

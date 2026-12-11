@@ -48,7 +48,8 @@ READ_TABLES = (
     "approval_requests", "submission_intents", "submission_attempts", "submission_attempt_outcomes",
     "submission_lookups", "submission_lookup_outcomes", "submission_conflicts", "submission_resumes",
     "approval_invalidations", "case_reopenings", "case_rejections", "artifact_access", "revalidation_requests",
-    "dispatch_pause_holds", "dispatch_control_events",
+    "dispatch_pause_holds", "dispatch_control_events", "conflict_verify_episodes", "submission_conflict_resolutions",
+    "submission_conflict_resolution_items", "submission_resolution_evidence",
 )
 
 # case_events.ref keys that hold IDs or codes. Anything else (nested evidence, free-form detail) is left out.
@@ -57,6 +58,7 @@ REF_KEYS = (
     "resume_id", "reopening_id", "decision_id", "decision", "link_id", "logical_case_id", "promoted_case_id",
     "revision", "order_id", "confirmed_by", "rejected_by", "trigger", "codes", "reasons", "remote_outcome",
     "intent_status", "hold_reason", "cancelled_jobs", "released_role", "dispatched", "dispatch_paused",
+    "resolution_id", "conflict_ids",
 )
 
 
@@ -279,6 +281,24 @@ def _dispatch_control(r):
         {"event_id": r["row_key"], "follows": r["follows"]}, {}, r["request_id"], {"seq": r["seq"]}
 
 
+def _episode(r):
+    # A verification budget opened by a person: lookups only. Its lookups appear as reconcile.lookup_* entries.
+    kind = "reconcile.verification_opened" if r["opened_reason"] == "new" else "reconcile.verification_renewed"
+    return kind, r["actor"], r["reason"], \
+        {"episode_id": r["row_key"], "intent_id": str(r["intent_id"]), "previous_episode_id": r["previous_id"]}, \
+        {}, r["request_id"], {"seq": r["seq"]}
+
+
+def _resolution(r):
+    # A created outcome proven by a fresh verified lookup. Answers it set aside stay in the record unchanged.
+    return "reconcile.conflict_resolved", r["actor"], r["reason"], \
+        {"resolution_id": r["row_key"], "intent_id": str(r["intent_id"]), "episode_id": r["episode_id"],
+         "proof_lookup_id": r["proof_lookup_id"], "order_id": r["order_id"],
+         "conflict_ids": _scalars(r["conflict_ids"])}, {}, r["request_id"], \
+        {"outcome": r["outcome"], "edge": r["edge"], "intent_from": r["intent_from"], "case_from": r["case_from"],
+         "case_to": r["case_to"], "corroborating": r["corroborating"], "set_aside": r["set_aside"]}
+
+
 _INTENTS = "JOIN submission_intents i ON i.id = {t}.intent_id AND i.case_id = %(case)s"
 # Rows that name two cases (links, decisions) appear on both; both must be in the caller's scope.
 _BOTH_IN_SCOPE = ("JOIN cases ca ON ca.id = {t}.case_id AND ca.scope = %(scope)s "
@@ -382,6 +402,19 @@ SOURCES = (
            "WHERE h.case_id = %(case)s AND h.scope = %(scope)s "
            "AND (h.pause_event_id = e.id OR (e.action = 'resume' AND h.pause_event_id = e.follows)))",
            _dispatch_control),
+    Source("verification_episode", "conflict_verify_episodes", "id",
+           "SELECT id AS row_key, created_at AS at, seq, previous_id, intent_id, opened_reason, actor, reason, "
+           "request_id FROM conflict_verify_episodes WHERE case_id = %(case)s AND scope = %(scope)s", _episode),
+    Source("conflict_resolution", "submission_conflict_resolutions", "id",
+           "SELECT r.id AS row_key, r.created_at AS at, r.intent_id, r.episode_id, r.proof_lookup_id, r.order_id, "
+           "r.outcome, r.edge, r.intent_from, r.case_from, r.case_to, r.actor, r.reason, r.request_id, "
+           "ARRAY(SELECT i.conflict_id FROM submission_conflict_resolution_items i WHERE i.resolution_id = r.id "
+           "      ORDER BY i.conflict_id) AS conflict_ids, "
+           "(SELECT count(*) FROM submission_resolution_evidence e WHERE e.resolution_id = r.id "
+           " AND e.role = 'corroborates') AS corroborating, "
+           "(SELECT count(*) FROM submission_resolution_evidence e WHERE e.resolution_id = r.id "
+           " AND e.role = 'set_aside') AS set_aside "
+           "FROM submission_conflict_resolutions r WHERE r.case_id = %(case)s AND r.scope = %(scope)s", _resolution),
     Source("revalidation_request", "revalidation_requests", "id",
            "SELECT q.id AS row_key, q.created_at AS at, q.revision_id, r.number, q.job_id, q.outcome, q.actor, "
            "q.request_id FROM revalidation_requests q JOIN revisions r ON r.id = q.revision_id "
