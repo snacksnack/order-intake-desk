@@ -62,6 +62,15 @@ are guessable for content someone already has: privacy rests on the bucket being
 signing, never on key secrecy. A URL is a bearer token for its lifetime, so it is never written to logs or to the
 audit. Deleting originals under IN-08 retention must count references across cases (a later story).
 
+**Signing diagnostics are suppressed.** botocore's signer (logger `botocore.auth`) logs at DEBUG the canonical request
+(X-Amz-Credential and, for temporary credentials, X-Amz-Security-Token), the string to sign and the exact signature:
+enough to rebuild a presigned URL (found in review of PR #33 and reproduced; no other botocore logger carries them
+while presigning). `harbor.logging_policy` installs one filter on that logger when `harbor.storage` is imported,
+before any client exists, and never toggles it per call, so it holds for every thread. A logger's filters run before
+its handlers and before propagation, so it also holds with root or `boto3.set_stream_logger("botocore")` at DEBUG.
+Records below WARNING from `botocore.auth` are dropped; higher ones have signing values redacted. Limit: a
+`logging.config.dictConfig` entry for `botocore.auth` itself would replace its filters; Harbor has none.
+
 ### 4. Presigning
 - Signed locally by botocore (SigV4): no call to the store. No HEAD first: the database is the source of truth and
   ADR 0010 writes the object before the row. Nothing in the app detects an individually missing original (`/readyz`
@@ -150,6 +159,9 @@ the tests set up through the S3 API.
   control).
 - **Rate limit at the boundary:** 57 rows in the window, 10 simultaneous requests (held 50 ms inside the lock): 3
   succeed, 7 get 429, 60 rows. A failure at signing, after signing, or before commit leaves no row and no URL.
+- **Logs at DEBUG** (tests/test_logging_policy.py): 8 threads presign with a session token while root and botocore
+  log at DEBUG; no record holds a signature, the token or a signed query, and nothing from `botocore.auth` is
+  emitted. Control: with the filter removed, the same capture holds the signature and the token.
 - **Operator path:** `check` on a bucket with no rules exits 1 with `"actual": null`; `apply` writes and the follow-up
   check exits 0 (run by hand on a local throwaway bucket, 2026-12-10; CI never runs `apply`).
 

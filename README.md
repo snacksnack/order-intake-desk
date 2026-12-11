@@ -54,6 +54,7 @@ harbor/evidence.py   resolve every evidence reference of a revision to its page/
                      the parse it was verified against; drift reported per reference (ADR 0025)
 harbor/originals.py  presigned GET links to an original the case holds or was granted: rate limit and audit row in
                      one transaction, committed before the URL leaves (ADR 0025)
+harbor/logging_policy.py  botocore's signer never logs a presigned URL's signature or session token (ADR 0025)
 harbor/states.py     the one path that changes a case's state; the database writes its audit event (ADR 0019)
 harbor/validation.py commercial and stock validation of one revision; facts behind FactsSource (ADR 0015)
 harbor/validation_jobs.py  validate jobs, immutable reports and exceptions (ADR 0015)

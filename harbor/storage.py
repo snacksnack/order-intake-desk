@@ -18,7 +18,11 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
+from harbor import logging_policy
 from harbor.settings import Settings
+
+# Before any client exists: botocore's signer must never log a presigned URL's credential (ADR 0025).
+logging_policy.install()
 
 LINK_SECONDS = 120   # the signed lifetime of a presigned GET (ADR 0025); see SignedLink for what it does not promise
 
