@@ -86,5 +86,25 @@ def next_claim(*, now: datetime, window_started_at: datetime, dispatches: int, l
     return Plan(at=at, remote_not_before=remote)
 
 
+def next_lookup_only(*, now: datetime, window_started_at: datetime, lookups: int, draw: float,
+                     remote_not_before: datetime | None = None) -> Plan:
+    """While dispatch is paused (RC1-772, ADR 0030), when to claim again to look an uncertain order up, never to POST.
+
+    Same budgets as any other claim: at most MAX_LOOKUPS lookups in the window, nothing after its deadline. The wait
+    is the backoff for the number of lookups already made, so repeated misses slow down (5 s, 10 s, ... 300 s) and
+    never poll faster than the policy allows; a destination wait still on the job is honored too."""
+    if lookups >= MAX_LOOKUPS:
+        return Plan(exhaust=EXHAUSTED)
+    at = now + timedelta(seconds=backoff(max(lookups, 1), draw))
+    if remote_not_before is not None and remote_not_before > at:
+        at = remote_not_before
+    last = deadline(window_started_at) - timedelta(seconds=FINAL_MARGIN_SECONDS)
+    if at > last:
+        if last <= now:
+            return Plan(exhaust=EXHAUSTED)
+        at = last
+    return Plan(at=at)
+
+
 def window_over(now: datetime, window_started_at: datetime) -> bool:
     return now > deadline(window_started_at)

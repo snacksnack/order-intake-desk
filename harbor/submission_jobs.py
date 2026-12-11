@@ -10,6 +10,8 @@ from datetime import datetime
 
 import psycopg
 
+from harbor.dispatch_control import PARKED
+
 LEASE_SECONDS = 120
 
 
@@ -33,7 +35,12 @@ class StaleClaim(Exception):
 
 def claim(conn: psycopg.Connection, lease_seconds: float = LEASE_SECONDS) -> SubmitClaim | None:
     """Claim the oldest claimable submit job, with a new fencing token, and read its stored command. Claimable: queued,
-    running with an expired lease, or retry_scheduled and due (RC1-749). The first claim of a budget window opens it."""
+    running with an expired lease, or retry_scheduled and due (RC1-749); or parked by a dispatch pause (RC1-772) once
+    its scope is no longer paused, and only under its own restrictions: a due not_before, a passed destination wait,
+    no unresolved wait. No other hold is claimable. The first claim of a budget window opens it; a parked job keeps
+    its window, so paused time counts against it.
+
+    The pause filter here only saves a claim. The guard is the check in the transaction that authorizes a dispatch."""
     with conn.transaction():
         row = conn.execute(
             "UPDATE jobs SET state = 'running', attempts = attempts + 1, window_claims = window_claims + 1, "
@@ -41,10 +48,15 @@ def claim(conn: psycopg.Connection, lease_seconds: float = LEASE_SECONDS) -> Sub
             "lease_until = now() + make_interval(secs => %s), not_before = NULL, updated_at = now() "
             "WHERE id = (SELECT id FROM jobs WHERE kind = 'submit' AND (state = 'queued' "
             "            OR (state = 'running' AND lease_until < now()) "
-            "            OR (state = 'retry_scheduled' AND not_before <= now())) "
+            "            OR (state = 'retry_scheduled' AND not_before <= now()) "
+            "            OR (state = 'held' AND hold_reason = %s "
+            "                AND (not_before IS NULL OR not_before <= now()) "
+            "                AND (remote_not_before IS NULL OR remote_not_before <= now()) "
+            "                AND NOT remote_wait_unresolved "
+            "                AND NOT dispatch_paused((SELECT scope FROM cases WHERE cases.id = jobs.case_id)))) "
             "            ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) "
             "RETURNING id, case_id, intent_id, fencing_token, attempts, window_started_at, window_claims",
-            (lease_seconds,)).fetchone()
+            (lease_seconds, PARKED)).fetchone()
         if row is None:
             return None
         intent = conn.execute("SELECT command, command_sha256, idempotency_key FROM submission_intents WHERE id = %s",

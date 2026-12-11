@@ -11,7 +11,7 @@ never mints a key and never chooses the case's next state (the evidence does).
 - **Only holds a resume can help.** Budget exhaustion, a destination wait that outran the window, crashes before
   dispatch, and the holds 0010 left for reconciliation. Never a hash mismatch, a receipt mismatch or conflict, or a
   destination conflict or invalid request: the same key would get the same answer, and an operator cannot fix them
-  by retrying.
+  by retrying. Never a job parked by a dispatch pause (RC1-772): only resuming dispatch releases it.
 - **Never before the destination's wait.** The job's `remote_not_before` (Retry-After, its actual deadline) survives
   the resume; the job is not claimable before it. A wait the destination asked for that no timestamp can hold, or
   whose length 0010 did not record (`remote_wait_unresolved`), is refused outright (`REMOTE_WAIT_UNRESOLVED`): an
@@ -27,6 +27,7 @@ Lock order: job row, then intent row, then case row.
 import psycopg
 
 from harbor.db import connect
+from harbor.dispatch_control import PARKED
 from harbor.states import transition
 from harbor.submit_worker import remote_outcome
 
@@ -90,6 +91,10 @@ def resume(database_url: str, intent_id: str, *, scope: str, actor: str, reason:
             if first is not None and job["state"] in ("queued", "retry_scheduled"):
                 return 200, _result(conn, first["id"], "already_resumed")
             raise SubmissionResumeRefused(409, "NOT_HELD", "This submission is not held.", {"job_state": job["state"]})
+        if job["hold_reason"] == PARKED:
+            raise SubmissionResumeRefused(409, "DISPATCH_PAUSED",
+                                          "This submission is parked by a dispatch pause; it continues when dispatch "
+                                          "resumes.", {"hold_reason": job["hold_reason"]})
         if job["hold_reason"] not in RESUMABLE:
             raise SubmissionResumeRefused(409, "NOT_RESUMABLE",
                                           "Resuming would repeat an answer that a retry cannot change.",
