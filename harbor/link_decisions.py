@@ -306,7 +306,7 @@ def _decide_locked(conn: psycopg.Connection, case_id: str, link_id: int, *, scop
             out = corrected(conn, l_head, items, actor=actor, sources=sources)
         except RevisionRefused as err:
             raise DecisionRefused(err.status, err.code, err.message, err.detail) from None
-        new_key, _ = identity_of(scope, out.built.payload)
+        new_key, _ = identity_of(scope, out.built.payload, s_ident["dataset_epoch"])
         if new_key != key:
             raise DecisionRefused(422, "AMENDMENT_CHANGES_IDENTITY", "An amendment keeps the customer and the PO. A "
                                                                      "different customer or PO is a different order.")

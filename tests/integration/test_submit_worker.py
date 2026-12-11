@@ -34,6 +34,7 @@ from harbor.submission_jobs import claim
 from harbor.worker import ResumeRefused, resume, work_one
 from sandbox_erp.app import create_app as create_sandbox
 from sandbox_erp.db import connect as sandbox_connect
+from tests.integration.conftest import harbor_reset
 from tests.integration.test_approval import (  # noqa: F401
     approvable,
     approver_settings,  # noqa: F401
@@ -61,10 +62,15 @@ class Recorder(ErpAdapter):
         return super().send_order(body, key)
 
 
+@pytest.fixture(autouse=True)
+def fresh_dataset(settings, sandbox):
+    """A fresh destination dataset per test, through a Harbor reset (RC1-774): stock and orders from earlier tests
+    cannot decide this one. Autouse, so it runs before any case of the test is created in the new epoch."""
+    return harbor_reset(settings, sandbox)
+
+
 @pytest.fixture
 def erp(sandbox, http):
-    """A fresh destination dataset per test: stock and orders from earlier tests cannot decide this one."""
-    admin(http, "/admin/reset")
     return Recorder("http://sandbox", API, client=TestClient(create_sandbox(sandbox)))
 
 

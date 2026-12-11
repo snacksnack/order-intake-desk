@@ -51,6 +51,7 @@ from tests.integration.test_submit_worker import (  # noqa: F401
     erp,
     expire_lease,
     fault,
+    fresh_dataset,
     intent_of,
     lookups,
     receipt_for,

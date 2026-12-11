@@ -33,6 +33,10 @@
       "blockers": [],
       "case_id": "00000000-0000-4000-8000-000000000001",
       "channel": "upload",
+      "dataset": {
+        "epoch": 1,
+        "status": "open"
+      },
       "deliveries": [
         {
           "artifact_sha256": "8c09b37123eb0d9dcec63788149e576b1614ed481ad002512d0a47a09cbf59fc",

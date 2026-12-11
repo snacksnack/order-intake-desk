@@ -27,7 +27,8 @@ from tests.integration.test_reopen import (  # noqa: F401
     sandbox,
 )
 from tests.integration.test_reopen import reject as erp_rejects
-from tests.integration.test_submit_worker import approve as approve_and_intent
+from tests.integration.test_submit_worker import approve as approve_and_intent  # noqa: F401
+from tests.integration.test_submit_worker import fresh_dataset  # noqa: F401
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401
 from tests.test_extraction import response
 

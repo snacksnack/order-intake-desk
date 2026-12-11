@@ -59,6 +59,7 @@ from tests.integration.test_submit_worker import (  # noqa: F401
     erp,
     expire_lease,
     fault,
+    fresh_dataset,
     intent_of,
     lookups,
     state,
@@ -237,7 +238,6 @@ def test_at31_pause_while_an_earlier_request_is_in_flight(client, admin_client, 
     lost, so the outcome is uncertain. While paused: no new send, and the uncertain work stays reconcilable by lookup.
     After resume, the same key and bytes, within the same window and budgets."""
     erp = Scripted(sandbox, sends=[LOSE], lookups=[NOT_FOUND])   # committed, answer lost; first lookup misses
-    admin(http, "/admin/reset")
     intent = approve(client, settings, case, erp)
     in_flight = Paused(settings, erp, "started")                  # authorized, not yet sent
     assert pause(admin_client).status_code == 201                 # the pause does not wait for it
@@ -263,7 +263,6 @@ def test_at31_pause_while_an_earlier_request_is_in_flight(client, admin_client, 
 def test_a_later_lookup_finds_the_verified_order_while_paused_without_resuming_or_another_post(
         client, admin_client, settings, sandbox, http, case):
     erp = Scripted(sandbox, sends=[LOSE], lookups=[NOT_FOUND])
-    admin(http, "/admin/reset")
     intent = approve(client, settings, case, erp)
     assert go(settings, erp, env=EARLY).action == "retry_scheduled"    # committed at the ERP, answer lost
     assert pause(admin_client).status_code == 201
@@ -317,7 +316,6 @@ def test_an_uncertain_lookup_that_would_post_holds_then_proceeds_after_resume_wi
 def test_paused_lookups_spend_the_existing_lookup_budget_and_then_exhaust_without_a_post(
         client, admin_client, settings, sandbox, http, case):
     erp = Scripted(sandbox, sends=[LOSE], lookups=[NOT_FOUND] * (policy.MAX_LOOKUPS + 2))
-    admin(http, "/admin/reset")
     intent = approve(client, settings, case, erp)
     assert go(settings, erp).action == "retry_scheduled"
     assert pause(admin_client).status_code == 201

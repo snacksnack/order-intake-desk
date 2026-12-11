@@ -45,6 +45,7 @@ from tests.integration.test_submit_worker import (  # noqa: F401
     erp,
     expire_lease,
     fault,
+    fresh_dataset,
     intent_of,
     lookups,
     receipt_for,
@@ -195,7 +196,6 @@ def test_at20_commit_then_lost_response_is_confirmed_by_lookup_without_a_second_
 
 def test_at24_lookup_says_absent_after_commit_and_the_same_key_reconciles(client, settings, sandbox, http, case):
     erp = Scripted(sandbox, sends=[LOSE])                          # committed; the answer is lost in transit
-    admin(http, "/admin/reset")
     intent = approve(client, settings, case, erp)
     fault(http, intent, "delay_lookup_visibility", seconds=120)
     assert go(settings, erp).action == "retry_scheduled"
@@ -413,7 +413,8 @@ def test_a_created_answer_arriving_after_a_rejection_records_an_audited_conflict
     assert c["trigger_ref"] == f"outcome:{s['attempts'][0]['id']}"
     assert any("ALERT submission conflict" in r.message for r in caplog.records)
     with connect(settings.database_url) as conn:                    # nothing new is approved for this PO
-        ident = conn.execute("SELECT scope, customer_id, po_normalized FROM submission_intents WHERE id = %s",
+        ident = conn.execute("SELECT scope, dataset_epoch, customer_id, po_normalized FROM submission_intents "
+                             "WHERE id = %s",
                              (intent["id"],)).fetchone()
         assert _submission_conflict(conn, ident)["id"] == c["id"]
     exactly_one_order(sandbox, intent)

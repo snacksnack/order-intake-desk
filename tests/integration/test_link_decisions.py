@@ -43,8 +43,8 @@ from tests.integration.test_corrections import text_for as two_line_text
 from tests.integration.test_identity import Checked, links, make, po, view
 from tests.integration.test_reject import held_reject, q, wait_for_lock_waiter
 from tests.integration.test_sandbox_erp import http, sandbox  # noqa: F401
-from tests.integration.test_submit_worker import approve as approve_for_submission
-from tests.integration.test_submit_worker import erp, run  # noqa: F401
+from tests.integration.test_submit_worker import approve as approve_for_submission  # noqa: F401
+from tests.integration.test_submit_worker import erp, fresh_dataset, run  # noqa: F401
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401
 from tests.test_extraction import F, ev, response
 

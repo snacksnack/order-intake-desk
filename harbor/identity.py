@@ -84,9 +84,12 @@ class Key:
     scope: str
     customer_id: str
     po_normalized: str
+    # The dataset epoch (RC1-774, ADR 0031 section 10): a PO is one logical order within one epoch. The advisory lock
+    # stays (scope, customer, PO): keys of two epochs share it, which is safe (one lock, sorted the same way).
+    epoch: int = 1
 
     def lock_id(self) -> str:
-        return canonical_json(["identity", self.scope, self.customer_id, self.po_normalized])
+        return canonical_json(["identity", self.scope, self.customer_id, self.po_normalized, self.epoch])
 
 
 def _present(f: dict | None) -> str | None:
@@ -95,7 +98,7 @@ def _present(f: dict | None) -> str | None:
     return None
 
 
-def identity_of(scope: str, payload: dict) -> tuple[Key | None, dict]:
+def identity_of(scope: str, payload: dict, epoch: int = 1) -> tuple[Key | None, dict]:
     """The business identity a revision claims, and what it is made of. None without a resolved customer and a PO
     that is plainly present (not missing, ambiguous, contradictory or unverified)."""
     customer = payload["resolution"]["customer"]
@@ -105,7 +108,7 @@ def identity_of(scope: str, payload: dict) -> tuple[Key | None, dict]:
              "po_normalized": normalize_po(po) if po else None, "po_norm_version": PO_NORM_VERSION}
     if not customer_id or not po:
         return None, parts
-    return Key(scope, customer_id, parts["po_normalized"]), parts
+    return Key(scope, customer_id, parts["po_normalized"], epoch), parts
 
 
 # --- material terms --------------------------------------------------------------------------------------------------
@@ -316,7 +319,7 @@ def lock_identity(conn: psycopg.Connection, scope: str, customer_id: str, po_nor
 def _row_key(row: dict | None) -> Key | None:
     if not row or not row["customer_id"] or not row["po_normalized"]:
         return None
-    return Key(row["scope"], row["customer_id"], row["po_normalized"])
+    return Key(row["scope"], row["customer_id"], row["po_normalized"], row["dataset_epoch"])
 
 
 def _identity(conn, case_id: str, lock: bool = False) -> dict | None:
@@ -368,14 +371,14 @@ def same_po_ruling(conn, case_id: str, logical_case_id: str, po_this: str | None
     return None if row is None else row["id"]
 
 
-def collision_precedents(conn, scope: str, customer_id: str, po_normalized: str) -> list[dict]:
+def collision_precedents(conn, scope: str, epoch: int, customer_id: str, po_normalized: str) -> list[dict]:
     """Earlier collision rulings on this customer's normalized PO, shown to the reviewer of a new collision. They are
     precedent only: each binds its own pair (ADR 0024)."""
     rows = conn.execute(
         "SELECT d.id, d.decision, d.case_id, d.logical_case_id, l.detail -> 'po' AS po FROM case_link_decisions d "
         "JOIN case_links l ON l.id = d.link_id JOIN case_identities ci ON ci.case_id = d.case_id "
-        "WHERE l.kind = 'po_collision' AND d.scope = %s AND ci.customer_id = %s AND ci.po_normalized = %s "
-        "ORDER BY d.id", (scope, customer_id, po_normalized)).fetchall()
+        "WHERE l.kind = 'po_collision' AND d.scope = %s AND ci.dataset_epoch = %s AND ci.customer_id = %s "
+        "AND ci.po_normalized = %s ORDER BY d.id", (scope, epoch, customer_id, po_normalized)).fetchall()
     return [{"decision_id": r["id"], "decision": r["decision"], "case_id": str(r["case_id"]),
              "logical_case_id": str(r["logical_case_id"]), "po": {"this": r["po"]["this"],
                                                                   "logical": r["po"]["logical"]}} for r in rows]
@@ -408,7 +411,8 @@ def _classify(conn, *, case_id: str, revision: dict, parts: dict, owner: dict, a
     if respelled and ruling is None:
         ruling = same_po_ruling(conn, case_id, owner["case_id"], parts["po_original"], owner["po_original"])
         if ruling is None:
-            precedents = collision_precedents(conn, owner["scope"], owner["customer_id"], owner["po_normalized"])
+            precedents = collision_precedents(conn, owner["scope"], owner["dataset_epoch"], owner["customer_id"],
+                                              owner["po_normalized"])
     compared = mine
     if respelled and ruling is not None:
         # The reviewer ruled these two spellings the same PO: the spelling is not a change of content. Every other
@@ -449,9 +453,9 @@ def _promote(conn, key: Key, actor: str, reason: str = "the logical case left th
     the new owner, its `released` link and the links of the cases compared again (empty when no case was linked)."""
     rows = conn.execute(
         "SELECT ci.* FROM case_identities ci JOIN cases c ON c.id = ci.case_id WHERE ci.scope = %s "
-        "AND ci.customer_id = %s AND ci.po_normalized = %s AND ci.role = 'linked' AND c.status <> ALL(%s) "
-        "ORDER BY c.received_at, c.id FOR UPDATE OF ci",
-        (key.scope, key.customer_id, key.po_normalized, list(CLOSED))).fetchall()
+        "AND ci.dataset_epoch = %s AND ci.customer_id = %s AND ci.po_normalized = %s AND ci.role = 'linked' "
+        "AND c.status <> ALL(%s) ORDER BY c.received_at, c.id FOR UPDATE OF ci",
+        (key.scope, key.epoch, key.customer_id, key.po_normalized, list(CLOSED))).fetchall()
     if not rows:
         return {"promoted_case_id": None, "promotion_link_id": None, "recompared": []}
     owner, rest = rows[0], rows[1:]
@@ -508,8 +512,8 @@ def reconcile(conn: psycopg.Connection, case_id: str, revision: dict, actor: str
     """Inside the transaction that wrote `revision` (id, payload), with this case's row already locked (FOR NO KEY
     UPDATE, see the protocol above): assign the
     business identity it claims and record how it relates to the logical case for that identity."""
-    case = conn.execute("SELECT scope FROM cases WHERE id = %s", (case_id,)).fetchone()
-    key, parts = identity_of(case["scope"], revision["payload"])
+    case = conn.execute("SELECT scope, dataset_epoch FROM cases WHERE id = %s", (case_id,)).fetchone()
+    key, parts = identity_of(case["scope"], revision["payload"], case["dataset_epoch"])
     before = _identity(conn, case_id)
     old_key = _row_key(before)
     lock_keys(conn, [old_key, key])
@@ -532,9 +536,9 @@ def reconcile(conn: psycopg.Connection, case_id: str, revision: dict, actor: str
         return Outcome("logical", None, None)
 
     owner = conn.execute(
-        "SELECT * FROM case_identities WHERE scope = %s AND customer_id = %s AND po_normalized = %s "
-        "AND role = 'logical' AND case_id <> %s FOR UPDATE",
-        (key.scope, key.customer_id, key.po_normalized, case_id)).fetchone()
+        "SELECT * FROM case_identities WHERE scope = %s AND dataset_epoch = %s AND customer_id = %s "
+        "AND po_normalized = %s AND role = 'logical' AND case_id <> %s FOR UPDATE",
+        (key.scope, key.epoch, key.customer_id, key.po_normalized, case_id)).fetchone()
     if owner is None:
         _write_identity(conn, case_id, case["scope"], parts, revision["id"], "logical", None)
         if before is not None and before["role"] == "linked":
