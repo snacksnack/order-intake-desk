@@ -1,6 +1,6 @@
 # 27. Adding and removing lines
 
-Status: Proposed (RC1-763, 2026-12-10).
+Status: Accepted (RC1-763, 2026-12-10, after implementation review of PR #38).
 
 ## Context
 PRD section 9 (TOTAL_MISMATCH from omitted lines) and AP-01. ADR 0018 made field corrections evidenced revisions, but a
