@@ -85,4 +85,31 @@ describe("Tray", () => {
     expect(screen.getByText("The quote must contain the corrected value.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save as a new revision/ })).toBeDisabled();
   });
+
+  // RC1-769: someone removed the line this correction is for. The diff says so in words, and once revision 2 is on
+  // screen the tray holds the correction back until the reviewer removes it (the server would refuse it as
+  // LINE_REMOVED, trayModel.test.ts).
+  it("shows a removed and an added line as whole lines, and holds back a correction to the removed one", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(json(409, { error: fx.errorStaleLineRemoved() }));
+    vi.stubGlobal("fetch", fetch);
+    const { rerender } = render(<Harness view={fx.caseBlocked()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Save as a new revision (from revision 1)" }));
+    await screen.findByText(/someone saved revision 2 first/);
+    const removed = screen.getByText("Line 2 removed (instruction@r2)").closest("tr")!;
+    expect(removed.querySelector("del")?.textContent).toBe("PEN-2001, no quantity box, amount $28.80");
+    expect(removed.textContent).toContain("Removed: not in order");
+    const added = screen.getByText("Line 3 added (instruction@r2)").closest("tr")!;
+    expect(added.textContent).toContain("PAP-1002, 1 carton");
+    expect(screen.queryByText("null")).toBeNull();                     // not seven fields going to null
+
+    rerender(<Harness view={fx.caseLineEdits()} />);                  // revision 2 is on screen
+    fireEvent.click(screen.getByLabelText("I reviewed these changes and my corrections still apply."));
+    expect(screen.getByText("Line 2 was removed in revision 2 (instruction, by dev:local). Remove this correction."))
+      .toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apply to revision 2" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Save as a new revision/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove correction" }));
+    expect(screen.queryByText(/Remove this correction/)).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);                           // nothing was sent to revision 2
+  });
 });

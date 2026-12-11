@@ -21,7 +21,7 @@
           "media_type": "application/pdf",
           "pages": 1,
           "position": 1,
-          "sha256": "4dc776a81b9ac9c85a9364a5050815faf826211393fae0b7fbce9b93f45a4cdf",
+          "sha256": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
           "size_bytes": 2026
         }
       ],
@@ -30,7 +30,7 @@
       "channel": "upload",
       "deliveries": [
         {
-          "artifact_sha256": "4dc776a81b9ac9c85a9364a5050815faf826211393fae0b7fbce9b93f45a4cdf",
+          "artifact_sha256": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
           "case_id": "00000000-0000-4000-8000-000000000005",
           "channel": "upload",
           "filename": "po.pdf",
@@ -361,7 +361,7 @@
         "versions": {
           "budget": "0.2-spike",
           "effort": "medium",
-          "input_hash": "4e90553f9801bdb5a4ffd95a5bb57ae6da23a144e8849221bbde00d9dba4fad3",
+          "input_hash": "959b91529855d314ebd7551ab08b54e3f5947e0abc7a6161edcd53cf7f074c94",
           "model": "claude-haiku-5-5",
           "parser": "0.1.0",
           "prompt": "5f32fbfab9b662cf",
@@ -784,7 +784,7 @@
           }
         ],
         "number": 2,
-        "payload_sha256": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
+        "payload_sha256": "4dc776a81b9ac9c85a9364a5050815faf826211393fae0b7fbce9b93f45a4cdf",
         "reason": "The buyer added a carton of 24 lb paper.; The buyer cancelled the pens.",
         "resolution": {
           "customer": {

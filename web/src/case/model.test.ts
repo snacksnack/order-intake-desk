@@ -1,7 +1,9 @@
 // Presentation labels never change the server's statuses: "Missing" only when a blocker names the field.
 import { describe, expect, it } from "vitest";
 import { fx } from "../test/fixtures";
-import { blockersFor, knownCode, present, refsFor, remedies, unresolved } from "./model";
+import {
+  blockersFor, findingText, instructionAdd, knownCode, lineRows, present, refsFor, remedies, removalOf, unresolved,
+} from "./model";
 
 describe("present", () => {
   it("says Missing for a blocked missing field and Not stated otherwise", () => {
@@ -36,5 +38,51 @@ describe("blockers and evidence for a field", () => {
     expect(knownCode("SOMETHING_NEW")).toBe(false);
     expect(remedies("SOMETHING_NEW")).toEqual([]);
     expect(remedies("INVALID_QUANTITY")).toEqual(["set_field:quantity"]);
+  });
+});
+
+// RC1-769: lines by stable ID. Removed lines keep their row and leave the order; added lines are appended.
+describe("lines by stable ID", () => {
+  it("lists extracted, removed and added lines from the line-edit fixture", () => {
+    const rev = fx.caseLineEdits().revision!;
+    expect(lineRows(rev).map((r) => [r.id, r.state, r.added?.basis ?? null, r.removed?.revision ?? null]))
+      .toEqual([[1, "extracted", null, null], [2, "removed", null, 2], [3, "added", "instruction", null]]);
+    expect(lineRows(fx.caseBlocked().revision!).map((r) => r.state)).toEqual(["extracted", "extracted"]);
+  });
+
+  it("names a removal and an instruction add, and nothing for an ordinary line", () => {
+    const view = fx.caseLineEdits();
+    expect(removalOf(view, 2)?.reason).toBe("The buyer cancelled the pens.");
+    expect(removalOf(view, 1)).toBeNull();
+    expect(instructionAdd(view, 3)?.revision).toBe(2);
+    expect(instructionAdd(view, 1)).toBeNull();
+    expect(findingText({ kind: "duplicate", duplicate_of: 1 })).toBe("a duplicate of line 1");
+    expect(findingText(undefined)).toBeNull();
+  });
+
+  it("finds a field's evidence by line ID, not by position", () => {
+    const view = fx.caseLineEdits();
+    const rev = view.revision!;
+    // The draft line holding ID 7 sits at position 1; an added line's evidence sits in its add.
+    rev.draft.lines[0]!.line_id = 7;
+    rev.line_edits = [{ ...rev.line_edits[0]!, basis: "transcription" }];
+    const ref = (path: string) => ({ section: "revision", path, artifact: null, segment: "s", quote: "q",
+                                     provenance: "own", status: "resolved", reason: null, location: null });
+    const evidence = { ...fx.evidenceLineEdits(), references: [
+      ref("draft.lines[0].quantity.evidence[0]"), ref("line_edits[0].fields.quantity.evidence[0]"),
+    ] };
+    expect(refsFor(view, evidence, { kind: "field", line: 7, field: "quantity" }).map((r) => r.path))
+      .toEqual(["draft.lines[0].quantity.evidence[0]"]);
+    expect(refsFor(view, evidence, { kind: "field", line: 1, field: "quantity" })).toEqual([]);
+    expect(refsFor(view, evidence, { kind: "field", line: 3, field: "quantity" }).map((r) => r.path))
+      .toEqual(["line_edits[0].fields.quantity.evidence[0]"]);
+  });
+
+  it("reads the line-edit fixture's real evidence for the lines the draft holds", () => {
+    const view = fx.caseLineEdits();
+    const refs = refsFor(view, fx.evidenceLineEdits(), { kind: "field", line: 1, field: "item_code" });
+    expect(refs.map((r) => [r.path, r.quote])).toEqual([["draft.lines[0].item_code.evidence[0]", "PAP-1001"]]);
+    // The instruction add cited only a note: no source highlight is invented for it.
+    expect(refsFor(view, fx.evidenceLineEdits(), { kind: "field", line: 3, field: "quantity" })).toEqual([]);
   });
 });

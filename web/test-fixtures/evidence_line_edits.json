@@ -1,0 +1,690 @@
+{
+  "body": {
+    "artifacts": [
+      {
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "filename": "po.pdf",
+        "media_type": "application/pdf",
+        "pages": 1,
+        "position": 1,
+        "sha256": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "size_bytes": 2026,
+        "via": "own"
+      }
+    ],
+    "case_id": "00000000-0000-4000-8000-000000000005",
+    "current_revision": 2,
+    "references": [
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c4",
+        "origin_revision": null,
+        "path": "draft.lines[0].unit.evidence[0]",
+        "provenance": "extraction",
+        "quote": "carton",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c4",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c6",
+        "origin_revision": null,
+        "path": "draft.lines[0].amount.evidence[0]",
+        "provenance": "extraction",
+        "quote": "$108.00",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c6",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c3",
+        "origin_revision": null,
+        "path": "draft.lines[0].quantity.evidence[0]",
+        "provenance": "extraction",
+        "quote": "2",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c3",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c1",
+        "origin_revision": null,
+        "path": "draft.lines[0].item_code.evidence[0]",
+        "provenance": "extraction",
+        "quote": "PAP-1001",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c5",
+        "origin_revision": null,
+        "path": "draft.lines[0].unit_price.evidence[0]",
+        "provenance": "extraction",
+        "quote": "$54.00",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c5",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c2",
+        "origin_revision": null,
+        "path": "draft.lines[0].description.evidence[0]",
+        "provenance": "extraction",
+        "quote": "Copy paper, letter, 20 lb, white",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c2",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c4",
+        "origin_revision": null,
+        "path": "draft.lines[1].unit.evidence[0]",
+        "provenance": "extraction",
+        "quote": "box",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l7.c4",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c6",
+        "origin_revision": null,
+        "path": "draft.lines[1].amount.evidence[0]",
+        "provenance": "extraction",
+        "quote": "$28.80",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l7.c6",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c1",
+        "origin_revision": null,
+        "path": "draft.lines[1].item_code.evidence[0]",
+        "provenance": "extraction",
+        "quote": "PEN-2001",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l7.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c5",
+        "origin_revision": null,
+        "path": "draft.lines[1].unit_price.evidence[0]",
+        "provenance": "extraction",
+        "quote": "$9.60",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l7.c5",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c2",
+        "origin_revision": null,
+        "path": "draft.lines[1].description.evidence[0]",
+        "provenance": "extraction",
+        "quote": "Ballpoint pen, medium, blue, stick",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l7.c2",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l4.c1",
+        "origin_revision": null,
+        "path": "draft.header.ship_to.evidence[0]",
+        "provenance": "extraction",
+        "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l4.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l2.c1",
+        "origin_revision": null,
+        "path": "draft.header.po_number.evidence[0]",
+        "provenance": "extraction",
+        "quote": "PO Number: WM-PO-FIXTURE2",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l2.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l1.c1",
+        "origin_revision": null,
+        "path": "draft.header.buyer_name.evidence[0]",
+        "provenance": "extraction",
+        "quote": "Whitlock & Marsh LLP",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l1.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l3.c1",
+        "origin_revision": null,
+        "path": "draft.header.buyer_account.evidence[0]",
+        "provenance": "extraction",
+        "quote": "Account: WM-20417",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l3.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l8.c2",
+        "origin_revision": null,
+        "path": "draft.header.stated_subtotal.evidence[0]",
+        "provenance": "extraction",
+        "quote": "$136.80",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l8.c2",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c1",
+        "origin_revision": null,
+        "path": "resolution.lines[0].reasons[0].evidence[0]",
+        "provenance": "extraction",
+        "quote": "PAP-1001",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c4",
+        "origin_revision": null,
+        "path": "resolution.lines[0].reasons[1].evidence[0]",
+        "provenance": "extraction",
+        "quote": "carton",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l6.c4",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l3.c1",
+        "origin_revision": null,
+        "path": "resolution.customer.reasons[0].evidence[0]",
+        "provenance": "extraction",
+        "quote": "Account: WM-20417",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l3.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l1.c1",
+        "origin_revision": null,
+        "path": "resolution.customer.reasons[1].evidence[0]",
+        "provenance": "extraction",
+        "quote": "Whitlock & Marsh LLP",
+        "reason": null,
+        "section": "revision",
+        "segment": "a1.p1.l1.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l3.c1",
+        "path": "checks[0].evidence[0].evidence[0]",
+        "provenance": "extraction",
+        "quote": "Account: WM-20417",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l3.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l1.c1",
+        "path": "checks[0].evidence[1].evidence[0]",
+        "provenance": "extraction",
+        "quote": "Whitlock & Marsh LLP",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l1.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l2.c1",
+        "path": "checks[1].evidence[0]",
+        "provenance": "extraction",
+        "quote": "PO Number: WM-PO-FIXTURE2",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l2.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l4.c1",
+        "path": "checks[2].evidence[0]",
+        "provenance": "extraction",
+        "quote": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l4.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c1",
+        "path": "checks[5].evidence[0].evidence[0]",
+        "provenance": "extraction",
+        "quote": "PAP-1001",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l6.c1",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c4",
+        "path": "checks[5].evidence[1].evidence[0]",
+        "provenance": "extraction",
+        "quote": "carton",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l6.c4",
+        "status": "resolved"
+      },
+      {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "location": "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c5",
+        "path": "checks[7].evidence[0]",
+        "provenance": "extraction",
+        "quote": "$54.00",
+        "reason": null,
+        "report_id": 5,
+        "section": "validation",
+        "segment": "a1.p1.l6.c5",
+        "status": "resolved"
+      }
+    ],
+    "revision": 2,
+    "segments": {
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l1.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            54.0,
+            40.9,
+            201.8,
+            54.9
+          ],
+          "chunk": 1,
+          "line": 1,
+          "page": 1,
+          "x0": 54
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l1.c1",
+        "text": "Whitlock & Marsh LLP"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l2.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            400.0,
+            60.9,
+            531.0,
+            69.9
+          ],
+          "chunk": 1,
+          "line": 2,
+          "page": 1,
+          "x0": 400
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l2.c1",
+        "text": "PO Number: WM-PO-FIXTURE2"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l3.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            400.0,
+            72.9,
+            481.5,
+            81.9
+          ],
+          "chunk": 1,
+          "line": 3,
+          "page": 1,
+          "x0": 400
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l3.c1",
+        "text": "Account: WM-20417"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l4.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            54.0,
+            102.9,
+            299.6,
+            111.9
+          ],
+          "chunk": 1,
+          "line": 4,
+          "page": 1,
+          "x0": 54
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l4.c1",
+        "text": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            54.0,
+            158.9,
+            95.0,
+            167.9
+          ],
+          "chunk": 1,
+          "line": 6,
+          "page": 1,
+          "x0": 54
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c1",
+        "text": "PAP-1001"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c2": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            114.0,
+            158.9,
+            236.1,
+            167.9
+          ],
+          "chunk": 2,
+          "line": 6,
+          "page": 1,
+          "x0": 114
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c2",
+        "text": "Copy paper, letter, 20 lb, white"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c3": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            365.0,
+            158.9,
+            370.0,
+            167.9
+          ],
+          "chunk": 3,
+          "line": 6,
+          "page": 1,
+          "x0": 365
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c3",
+        "text": "2"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c4": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            385.0,
+            158.9,
+            410.0,
+            167.9
+          ],
+          "chunk": 4,
+          "line": 6,
+          "page": 1,
+          "x0": 385
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c4",
+        "text": "carton"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c5": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            472.0,
+            158.9,
+            499.5,
+            167.9
+          ],
+          "chunk": 5,
+          "line": 6,
+          "page": 1,
+          "x0": 472
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c5",
+        "text": "$54.00"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l6.c6": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            526.0,
+            158.9,
+            558.5,
+            167.9
+          ],
+          "chunk": 6,
+          "line": 6,
+          "page": 1,
+          "x0": 526
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l6.c6",
+        "text": "$108.00"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c1": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            54.0,
+            174.9,
+            95.5,
+            183.9
+          ],
+          "chunk": 1,
+          "line": 7,
+          "page": 1,
+          "x0": 54
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l7.c1",
+        "text": "PEN-2001"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c2": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            114.0,
+            174.9,
+            248.1,
+            183.9
+          ],
+          "chunk": 2,
+          "line": 7,
+          "page": 1,
+          "x0": 114
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l7.c2",
+        "text": "Ballpoint pen, medium, blue, stick"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c4": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            385.0,
+            174.9,
+            399.5,
+            183.9
+          ],
+          "chunk": 4,
+          "line": 7,
+          "page": 1,
+          "x0": 385
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l7.c4",
+        "text": "box"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c5": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            472.0,
+            174.9,
+            494.5,
+            183.9
+          ],
+          "chunk": 5,
+          "line": 7,
+          "page": 1,
+          "x0": 472
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l7.c5",
+        "text": "$9.60"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l7.c6": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            526.0,
+            174.9,
+            553.5,
+            183.9
+          ],
+          "chunk": 6,
+          "line": 7,
+          "page": 1,
+          "x0": 526
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l7.c6",
+        "text": "$28.80"
+      },
+      "00000000-0000-4000-8000-000000000005/1/0.1.0/a1.p1.l8.c2": {
+        "artifact": "b6b3be77081f89dc5aee6cb88a482a41ccd0afc3f73c4c3e69ee67dc996753b7",
+        "case_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "pdf",
+        "locator": {
+          "bbox": [
+            526.0,
+            196.9,
+            558.5,
+            205.9
+          ],
+          "chunk": 2,
+          "line": 8,
+          "page": 1,
+          "x0": 526
+        },
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segment": "a1.p1.l8.c2",
+        "text": "$136.80"
+      }
+    },
+    "summary": {
+      "references": 27,
+      "resolved": 27,
+      "unresolved": 0,
+      "unresolved_by_reason": {}
+    }
+  },
+  "status": 200
+}

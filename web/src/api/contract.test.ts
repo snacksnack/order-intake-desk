@@ -7,6 +7,7 @@ import type {
 } from "./types";
 import approvalApproved from "../../test-fixtures/approval_approved.json";
 import approvalBlocked from "../../test-fixtures/approval_blocked.json";
+import approvalLineEdits from "../../test-fixtures/approval_line_edits.json";
 import approvalPending from "../../test-fixtures/approval_pending.json";
 import approvalReady from "../../test-fixtures/approval_ready.json";
 import approve201 from "../../test-fixtures/approve_201.json";
@@ -18,8 +19,10 @@ import casePending from "../../test-fixtures/case_pending.json";
 import caseLineEdits from "../../test-fixtures/case_line_edits.json";
 import caseRevalidating from "../../test-fixtures/case_revalidating.json";
 import errorLineEditsDisabled from "../../test-fixtures/error_line_edits_disabled.json";
+import errorLineRemoved from "../../test-fixtures/error_line_removed.json";
 import errorStaleLineRemoved from "../../test-fixtures/error_stale_line_removed.json";
 import errorStale from "../../test-fixtures/error_stale_revision.json";
+import evidenceLineEdits from "../../test-fixtures/evidence_line_edits.json";
 import evidenceR1 from "../../test-fixtures/evidence_r1.json";
 import evidenceR2 from "../../test-fixtures/evidence_r2.json";
 import link from "../../test-fixtures/link.json";
@@ -44,6 +47,9 @@ const lineEditCase: CaseResponse = caseLineEdits.body;
 const created: RevisionCreated[] = [revision201.body, revisionLineEdits.body];
 const disabled: ApiError = errorLineEditsDisabled.body;
 const staleLine: StaleRevisionError = errorStaleLineRemoved.body.error;
+const lineEditEvidence: EvidenceResponse = evidenceLineEdits.body;
+const lineEditPreview: ApprovalPreview = approvalLineEdits.body;
+const lineRemoved: ApiError = errorLineRemoved.body;
 
 describe("contract fixtures", () => {
   it("carry line edits (RC1-763) without changing anything else", () => {
@@ -53,6 +59,12 @@ describe("contract fixtures", () => {
     expect(caseBlocked.body.case.revision?.line_edits).toEqual([]);
     expect(disabled.error.code).toBe("LINE_EDITS_DISABLED");
     expect(staleLine.diff?.map((d) => [d.path, d.field])).toEqual([["lines.2", "line"], ["lines.3", "line"]]);
+  });
+
+  it("give the line-edit case's other reads and the refusal of a correction to a removed line (RC1-769)", () => {
+    expect(lineEditEvidence.revision).toBe(2);
+    expect(lineEditPreview.payload?.lines.map((l) => [l.line_ref, l.sku])).toEqual([["L1", "PAP-1001"], ["L3", "PAP-1002"]]);
+    expect([errorLineRemoved.status, lineRemoved.error.code, lineRemoved.error.item]).toEqual([422, "LINE_REMOVED", 0]);
   });
 
   it("cover the scripted case end to end", () => {

@@ -1,0 +1,17 @@
+{
+  "body": {
+    "error": {
+      "code": "LINE_REMOVED",
+      "detail": {
+        "removed": {
+          "actor": "dev:local",
+          "basis": "instruction",
+          "revision": 2
+        }
+      },
+      "item": 0,
+      "message": "line 2 was removed in revision 2"
+    }
+  },
+  "status": 422
+}

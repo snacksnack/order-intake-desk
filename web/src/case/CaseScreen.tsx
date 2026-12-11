@@ -9,7 +9,7 @@ import { ApprovalPanel } from "./ApprovalPanel";
 import { BlockersPane } from "./BlockersPane";
 import { CandidatePanel } from "./CandidatePanel";
 import { DraftPane } from "./DraftPane";
-import { FIELD_NAMES, type Target, refsFor } from "./model";
+import { FIELD_NAMES, type Target, instructionAdd, refsFor, removalOf } from "./model";
 import { StatusBar } from "./StatusBar";
 import { Tray } from "./Tray";
 import { type TrayItem, acceptanceFor, newId } from "./trayModel";
@@ -39,6 +39,15 @@ export function CaseScreen({ caseId, me, fetchers = api as Fetchers }: { caseId:
   }, []);
 
   const view = state.view;
+  // A refresh can remove the line a control was open for (another reviewer saved a removal): close what no longer
+  // applies. Prepared tray items stay, held back by the tray until the reviewer removes them.
+  useEffect(() => {
+    if (!view) return;
+    if (comparing !== null && removalOf(view, comparing)) setComparing(null);
+    if (selected?.kind === "field" && removalOf(view, selected.line)) setSelected(null);
+    const pickingLine = items.find((i) => i.id === picking)?.line ?? null;
+    if (picking !== null && removalOf(view, pickingLine)) setPicking(null);
+  }, [view, comparing, selected, items, picking]);
   const refs = view && selected ? refsFor(view, state.evidence, selected) : [];
   const label = !selected ? null : selected.kind === "field"
     ? `${FIELD_NAMES[selected.field] ?? selected.field}${selected.line === null ? "" : ` on line ${selected.line}`}`
@@ -47,7 +56,8 @@ export function CaseScreen({ caseId, me, fetchers = api as Fetchers }: { caseId:
 
   const add = (item: Omit<TrayItem, "id">) => setItems((prev) => [...prev, { ...item, id: newId() }]);
   const fix = (line: number | null, field: string) => {
-    add({ kind: "set_field", line, field, value: "", basis: "transcription", reason: "", evidence: [] });
+    const basis = view && instructionAdd(view, line) ? "instruction" : "transcription";
+    add({ kind: "set_field", line, field, value: "", basis, reason: "", evidence: [] });
     select({ kind: "field", line, field });
   };
   const remedy = (b: Blocker, r: string) => {

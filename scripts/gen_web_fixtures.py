@@ -228,6 +228,11 @@ def line_edit_scenario(run: Run) -> None:
     run.post("error_stale_line_removed", f"{base}/revisions", {"revision": 1, "corrections": [late]}, 409)
     run.pump()
     run.get("case_line_edits", base)
+    # RC1-769: the screen's other two reads for this revision, and what a correction to the removed line gets once
+    # the reviewer is on the current revision (the tray holds it back first; the server refuses it regardless).
+    run.get("evidence_line_edits", f"{base}/evidence?revision=2")
+    run.get("approval_line_edits", f"{base}/approval")
+    run.post("error_line_removed", f"{base}/revisions", {"revision": 2, "corrections": [late]}, 422)
 
 
 def generate() -> dict[str, str]:

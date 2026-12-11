@@ -42,6 +42,11 @@ th, td { border-bottom: 1px solid #e3e7ec; padding: 0.25rem 0.35rem; text-align:
 .lines-table { display: block; overflow-x: auto; }
 .cell-button { border: none; background: none; padding: 0; text-align: left; width: 100%; }
 .cell.selected { background: #eef3fc; }
+/* RC1-769: a removed line stays in place, struck through, labeled in text; an added line is labeled with its basis. */
+.line-removed { background: #f1f2f4; color: #5b6573; }
+.line-removed del, .diff-line-removed del { text-decoration: line-through; }
+.line-removed .removal p { margin: 0.1rem 0; }
+.line-added { background: #f4f8ff; }
 .fix { font-size: 0.8rem; margin-top: 0.2rem; }
 
 .blocker-list, .ref-list, .pick-list { list-style: none; padding: 0; margin: 0; }

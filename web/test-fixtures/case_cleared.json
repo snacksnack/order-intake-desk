@@ -350,7 +350,7 @@
         "versions": {
           "budget": "0.2-spike",
           "effort": "medium",
-          "input_hash": "f3bc822097333cae6697b15854e917ef62e98a4a6a6be0ca0cc616912f3dea9a",
+          "input_hash": "8d26d2f8b050c0dab9a4626ab6353de65d4993860566f846fde81edf0e7250a0",
           "model": "claude-haiku-5-5",
           "parser": "0.1.0",
           "prompt": "5f32fbfab9b662cf",

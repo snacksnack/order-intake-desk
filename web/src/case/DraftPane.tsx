@@ -4,8 +4,8 @@
 import { Fragment } from "react";
 import type { CaseView, DraftField, ReferenceDisplay } from "../api/types";
 import {
-  CORRECTABLE, FIELD_NAMES, HEADER_FIELDS, LINE_FIELDS, PRICE_SOURCES, type Target, blockersFor, corrected,
-  customerName, present, productName, refsFor, unresolved,
+  CORRECTABLE, FIELD_NAMES, HEADER_FIELDS, LINE_FIELDS, type LineRow, PRICE_SOURCES, type Target, blockersFor,
+  corrected, customerName, findingText, lineRows, present, productName, refsFor, removedText, unresolved,
 } from "./model";
 import type { EvidenceResponse } from "../api/types";
 
@@ -46,10 +46,37 @@ function Value({ view, evidence, line, field, raw }: {
   );
 }
 
+/** A removed line: what it said, struck through, and who removed it and why. Not part of the order, so it has no
+ * controls and no focus stop; its evidence is listed as text. */
+function RemovedRow({ row }: { row: LineRow }) {
+  const e = row.removed!;
+  const finding = findingText(e.finding);
+  return (
+    <tr data-line={row.id} data-state="removed" className="line-removed">
+      <th scope="row">{row.id}<span className="badge warn">Removed: not in order</span></th>
+      {LINE_FIELDS.map((f) => {
+        const v = row.fields[f]?.value;
+        return <td key={f} className="cell">{v ? <del>{v}</del> : null}</td>;
+      })}
+      <td colSpan={4} className="removal">
+        <p>{removedText(row.id, e)}{row.added ? `; it was added in revision ${row.added.revision} (${row.added.basis})` : ""}.</p>
+        <p>Reason: {e.reason}</p>
+        {finding && <p>Finding: {finding}</p>}
+        {e.evidence.length > 0 && (
+          <ul aria-label={`Evidence for removing line ${row.id}`}>
+            {e.evidence.map((ev, i) => <li key={i}>{"quote" in ev ? `Quote from ${ev.segment}: "${ev.quote}"` : `Note: ${ev.note}`}</li>)}
+          </ul>
+        )}
+      </td>
+    </tr>
+  );
+}
+
 export function DraftPane({ view, evidence, reference, selected, canCorrect, onSelect, onFix, onCompare }: Props) {
   const rev = view.revision;
   if (!rev) return <section className="pane draft-pane"><h2>Order</h2><p>No draft yet.</p></section>;
   const draft = rev.draft;
+  const rows = lineRows(rev);
   const report = view.validation;
   const res = rev.resolution;
   const customer = customerName(reference, res.customer.customer_id);
@@ -115,15 +142,18 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
           </tr>
         </thead>
         <tbody>
-          {draft.lines.map((ln, i) => {
-            const id = ln.line_id ?? i + 1;
+          {rows.map((row) => {
+            const id = row.id;
+            if (row.state === "removed") return <RemovedRow key={id} row={row} />;
             const r = res.lines.find((x) => x.line === id);
             const ol = report?.order.lines.find((x) => x.line === id);
             const sku = ol?.sku ?? r?.sku ?? null;
             return (
-              <tr key={id}>
-                <th scope="row">{id}</th>
-                {LINE_FIELDS.map((f) => <Fragment key={f}>{cell(id, f, ln[f])}</Fragment>)}
+              <tr key={id} data-line={id} data-state={row.state} className={row.state === "added" ? "line-added" : undefined}>
+                <th scope="row">{id}{row.added && (
+                  <span className="badge info">Added: {row.added.basis}@r{row.added.revision}</span>
+                )}</th>
+                {LINE_FIELDS.map((f) => <Fragment key={f}>{cell(id, f, row.fields[f] as DraftField | undefined)}</Fragment>)}
                 <td>
                   {sku ? <span>{sku} <span className="muted">{productName(reference, sku) ?? ""}</span></span>
                     : <span className="badge block">{r?.status === "ambiguous" ? "Ambiguous" : "Unresolved"}</span>}
@@ -142,6 +172,9 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
                   {ol?.quoted_price && <span>Quoted {ol.quoted_price} </span>}
                   {ol?.unit_price && <span>{ol.unit_price} / {ol.price_unit} </span>}
                   {ol?.price_source && <span className="badge info">{PRICE_SOURCES[ol.price_source] ?? ol.price_source}</span>}
+                  {row.added?.basis === "instruction" && ol?.unit_price && (
+                    <span className="muted"> No document quote, so there is no quoted price to accept.</span>
+                  )}
                   {!ol?.unit_price && <span className="muted">Not priced</span>}
                 </td>
                 <td>{ol?.line_amount ? <span>{ol.line_amount} <span className="badge info">Derived</span></span>
