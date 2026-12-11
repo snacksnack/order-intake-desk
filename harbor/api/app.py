@@ -12,6 +12,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from harbor.api.auth import Principal, check_config, cross_site_refusal, require
 from harbor.api.oidc import TXN_COOKIE, TXN_SECONDS, oidc_router
 from harbor.api.policy import Capability
+from harbor.api.web import install as install_web
+from harbor.api.web import web_dir
 from harbor.approval import ApprovalRefused, Confirmation, approve, preview
 from harbor.evidence import EvidenceRefused, case_evidence
 from harbor.intake.service import (
@@ -29,6 +31,7 @@ from harbor.originals import OriginalRefused, mint_link
 from harbor.reference import load_reference
 from harbor.rejection import RejectionRefused, reject
 from harbor.revisions import RevisionRefused, carry_forward, revalidate, revise
+from harbor.screen_data import ScreenDataRefused, case_sources, reference_display
 from harbor.settings import Settings
 from harbor.storage import ObjectStore
 from harbor.submission_resume import SubmissionResumeRefused
@@ -127,6 +130,11 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
             return JSONResponse(status_code=403, content={"error": {"code": "CROSS_SITE", "message": reason}})
         return await call_next(request)
 
+    # RC1-760: the built review screen on this origin, and security headers on every response. Installed after the
+    # other middleware, so it wraps them and its headers reach their refusals too.
+    screen = web_dir(settings.web_dir)
+    install_web(app, screen, app.state.store.link_origin() if screen is not None else None)
+
     if settings.auth_mode == "okta":
         app.include_router(oidc_router(settings, idp_transport))
         # Holds only the in-flight sign-in (state, nonce, PKCE verifier); the session itself is server-side.
@@ -173,6 +181,10 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.exception_handler(EvidenceRefused)
     async def evidence_refused(request: Request, exc: EvidenceRefused):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+    @app.exception_handler(ScreenDataRefused)
+    async def screen_data_refused(request: Request, exc: ScreenDataRefused):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
 
     @app.exception_handler(HTTPException)
@@ -229,6 +241,20 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         """Every evidence reference of one revision (default: the current one), resolved to its locator (RC1-762).
         No URLs: an original is opened through the link endpoint, one click at a time."""
         return case_evidence(settings.database_url, str(case_id), scope=who.scope, revision=revision)
+
+    @app.get("/api/cases/{case_id}/sources")
+    def read_sources(case_id: uuid.UUID, who: Reader):
+        """Every original a correction on this case may quote, with its parsed segments (RC1-760): own originals
+        back transcriptions; originals granted by an applied amendment back instructions only."""
+        return case_sources(settings.database_url, str(case_id), who.scope)
+
+    @app.get("/api/reference/{version}")
+    def read_reference(version: str, who: Reader):
+        """Display and selection fields of one reference version (RC1-760): products, customers, addresses. An
+        allow-list, never prices. The screen asks for the version the case's revision pinned."""
+        if who.scope != settings.scope:   # the reference set is this deployment's; another scope sees nothing
+            raise ScreenDataRefused(404, "NOT_FOUND", "No such reference version.")
+        return reference_display(version)
 
     @app.post("/api/cases/{case_id}/originals/{sha256}/link")
     def original_link(request: Request, case_id: uuid.UUID, sha256: str, who: Reader):

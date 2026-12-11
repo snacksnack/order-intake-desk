@@ -1,0 +1,34 @@
+{
+  "body": {
+    "approval": {
+      "approved_at": "2026-01-01T00:00:00+00:00",
+      "approved_by": "dev:local",
+      "case_id": "00000000-0000-4000-8000-000000000001",
+      "command_sha256": "c1db13ab836db24060490c83b83c089adb1ce9e6e1899d81e02d398cec22e6b1",
+      "facts_age_seconds": 0.0,
+      "facts_observed_at": "2026-01-01T00:00:00+00:00",
+      "id": "00000000-0000-4000-8000-000000000002",
+      "payload_sha256": "042896dc1966b8a6214e5383aba5b8b931cfa049d17aafa37eb8a77c859b95da",
+      "report_id": 3,
+      "revision": 2
+    },
+    "case_status": "approved",
+    "intent": {
+      "business_sha256": "042896dc1966b8a6214e5383aba5b8b931cfa049d17aafa37eb8a77c859b95da",
+      "command_sha256": "c1db13ab836db24060490c83b83c089adb1ce9e6e1899d81e02d398cec22e6b1",
+      "dataset": "harbor-test-ds",
+      "external_ref": "HOS-6C3DA590B571CBEB16526BFA16ED52AC",
+      "external_ref_version": "xref-1",
+      "id": "00000000-0000-4000-8000-000000000003",
+      "idempotency_key": "harbor-intent-00000000-0000-4000-8000-000000000003",
+      "status": "pending"
+    },
+    "job": {
+      "id": 5,
+      "state": "queued"
+    },
+    "outcome": "approved",
+    "replayed": true
+  },
+  "status": 200
+}

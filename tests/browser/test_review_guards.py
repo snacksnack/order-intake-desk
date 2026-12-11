@@ -1,0 +1,97 @@
+"""What the review screen refuses or labels (RC1-760): a viewer reads but cannot act; a stale correction shows the
+diff and resubmits only after review; an unresolved reference is never shown as source-confirmed (IN-06); bytes
+that do not match their SHA-256 are never displayed."""
+
+import httpx
+from playwright.sync_api import expect
+
+from tests.browser.conftest import VIEWER_ORIGIN, corrupt_segment, goto_case, settled
+from tests.browser.docs import make_pdf
+
+
+def test_a_viewer_reads_the_case_and_its_original_but_has_no_controls(viewer_screen, desk):
+    case = desk.upload_case()
+    page = viewer_screen.page
+    goto_case(viewer_screen, case["case_id"])
+    expect(page.locator(".blockers-pane").get_by_text("INVALID_QUANTITY")).to_be_visible()
+    for name in ("Approve", "Revalidate", "Save as a new revision"):
+        expect(page.get_by_role("button", name=name)).to_have_count(0)
+    expect(page.get_by_role("button", name="Correct", exact=False)).to_have_count(0)
+    expect(page.locator(".tray")).to_have_count(0)
+    page.get_by_role("button", name="Item code on line 1: show source").click()
+    page.wait_for_selector(".pdf-page[data-painted='true']", timeout=15000)
+    expect(page.locator(".pdf-box.evidence[data-segment='ev-a1.p1.l6.c1']")).to_be_visible()
+    # The server refuses the writes too, whatever the page shows (AT-18).
+    with httpx.Client(base_url=VIEWER_ORIGIN, headers={"Origin": VIEWER_ORIGIN}) as c:
+        r = c.post(f"/api/cases/{case['case_id']}/revisions", json={"revision": 1, "corrections": []})
+        assert r.status_code == 403
+        assert c.post(f"/api/cases/{case['case_id']}/revalidate", json={"revision": 1}).status_code == 403
+    viewer_screen.clean()
+
+
+def test_a_stale_correction_shows_the_diff_and_applies_only_after_review(screen, desk):
+    case = desk.upload_case()
+    page = screen.page
+    goto_case(screen, case["case_id"])
+    page.get_by_role("button", name="Correct Quantity on line 2").click()
+    page.get_by_role("button", name="Choose a source segment").click()
+    page.locator(".pdf-box.pickable[data-segment='a1.p1.l7.c3']").click()
+    page.get_by_label("New value").fill("3")
+    page.get_by_label("Reason").fill("The document shows 3 boxes.")
+
+    # Meanwhile another reviewer saves revision 2 (the customer confirmed 4 by phone).
+    other = {"kind": "set_field", "basis": "instruction", "field": "quantity", "line": 2, "value": "4",
+             "reason": "Customer confirmed 4 by phone.", "evidence": [{"note": "Phone call 12-10 09:40"}]}
+    r = desk.api.post(f"/api/cases/{case['case_id']}/revisions", json={"revision": 1, "corrections": [other]})
+    assert r.status_code == 201
+
+    page.get_by_role("button", name="Save as a new revision (from revision 1)").click()
+    conflict = page.locator(".conflict")
+    expect(conflict.get_by_text("someone saved revision 2 first")).to_be_visible()
+    expect(conflict.get_by_text("Customer confirmed 4 by phone.")).to_be_visible()
+    expect(page.locator(".tray-item")).to_have_count(1)                  # the tray survived
+    apply = page.get_by_role("button", name="Apply to revision 2")
+    expect(apply).to_be_disabled()                                       # not before review
+    assert desk.sql("SELECT count(*) FROM revisions WHERE case_id = %s", case["case_id"])[0][0] == 2
+    page.get_by_label("I reviewed these changes and my corrections still apply.").check()
+    apply.click()
+    settled(screen, 3)
+    expect(page.locator(".tray-item")).to_have_count(0)
+    rev = desk.case(case["case_id"])["revision"]
+    assert rev["number"] == 3 and {c["basis"] for c in rev["corrections"]} == {"transcription", "instruction"}
+    screen.clean(allow=("409 (Conflict)",))
+
+
+def test_an_unresolved_reference_is_labeled_and_never_highlighted(screen, desk, app_settings):
+    case = desk.upload_case()
+    corrupt_segment(app_settings, case["case_id"], "a1.p1.l1.c1", "Whitlock and Marsh")   # parse drifted
+    page = screen.page
+    goto_case(screen, case["case_id"])
+    page.get_by_role("button", name="Buyer: show source").click()
+    page.wait_for_selector(".pdf-page[data-painted='true']", timeout=15000)
+    source = page.locator(".source-pane")
+    expect(source.get_by_text("Not source-confirmed: QUOTE_NOT_IN_SEGMENT")).to_be_visible()
+    expect(source.get_by_text("Source-confirmed", exact=True)).to_have_count(0)
+    expect(page.locator(".pdf-box.evidence")).to_have_count(0)
+    expect(page.locator(".draft-pane .badge.block", has_text="Not source-confirmed")).to_have_count(1)
+    # A resolved field next to it still highlights.
+    page.get_by_role("button", name="PO number: show source").click()
+    expect(page.locator(".pdf-box.evidence[data-segment='ev-a1.p1.l2.c1']")).to_be_visible()
+    screen.clean()
+
+
+def test_bytes_that_do_not_match_the_original_are_not_displayed(screen, desk):
+    case = desk.upload_case()
+    page = screen.page
+    impostor = make_pdf("WM-PO-IMPOSTOR")
+
+    def swap(route):
+        route.fulfill(status=200, body=impostor, headers={
+            "Content-Type": "application/pdf", "Access-Control-Allow-Origin": route.request.headers.get("origin", "*")})
+
+    page.route("http://127.0.0.1:57070/**", swap)
+    goto_case(screen, case["case_id"])
+    page.get_by_role("button", name="PO number: show source").click()
+    expect(page.get_by_text("The downloaded bytes do not match this original. Not shown.")).to_be_visible()
+    expect(page.locator(".pdf-page")).to_have_count(0)
+    screen.clean()

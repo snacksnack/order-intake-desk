@@ -1,0 +1,71 @@
+{
+  "body": {
+    "error": {
+      "code": "STALE_REVISION",
+      "current_revision": {
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "created_by": "dev:local",
+        "kind": "correction",
+        "number": 2,
+        "payload_sha256": "dba0082ec68e72d47fa926dcc91fb9b00961ceb4342554a0c2aa567144a5a6d3",
+        "reason": "The document shows 3 boxes."
+      },
+      "diff": [
+        {
+          "after": {
+            "base_qty": 36,
+            "base_unit": "pen",
+            "order_qty": "3",
+            "order_unit": "box"
+          },
+          "before": {
+            "base_qty": null,
+            "base_unit": null,
+            "order_qty": null,
+            "order_unit": "box"
+          },
+          "changed_by": {
+            "actor": "dev:local",
+            "reason": "The document shows 3 boxes.",
+            "revision": 2
+          },
+          "field": "normalized",
+          "line": 2,
+          "path": "lines.2.normalized"
+        },
+        {
+          "after": {
+            "source": "transcription@r2",
+            "status": "present",
+            "value": "3"
+          },
+          "before": {
+            "source": "extraction",
+            "status": "missing",
+            "value": null
+          },
+          "changed_by": {
+            "actor": "dev:local",
+            "reason": "The document shows 3 boxes.",
+            "revision": 2
+          },
+          "field": "quantity",
+          "line": 2,
+          "path": "lines.2.quantity"
+        }
+      ],
+      "message": "Revision 1 is not current.",
+      "since": [
+        {
+          "created_at": "2026-01-01T00:00:00+00:00",
+          "created_by": "dev:local",
+          "kind": "correction",
+          "number": 2,
+          "payload_sha256": "dba0082ec68e72d47fa926dcc91fb9b00961ceb4342554a0c2aa567144a5a6d3",
+          "reason": "The document shows 3 boxes."
+        }
+      ]
+    }
+  },
+  "status": 409
+}

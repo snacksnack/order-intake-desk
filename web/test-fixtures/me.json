@@ -1,0 +1,24 @@
+{
+  "body": {
+    "actor": "dev:local",
+    "capabilities": [
+      "case.approve",
+      "case.correct",
+      "case.decide",
+      "case.read",
+      "case.reject",
+      "case.resume",
+      "case.revalidate",
+      "intake.create"
+    ],
+    "email": null,
+    "name": null,
+    "roles": [
+      "approver",
+      "reviewer"
+    ],
+    "scope": "harbor",
+    "via": "dev-local"
+  },
+  "status": 200
+}

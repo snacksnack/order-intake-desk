@@ -1,0 +1,403 @@
+{
+  "body": {
+    "case_id": "00000000-0000-4000-8000-000000000001",
+    "sources": [
+      {
+        "case_id": "00000000-0000-4000-8000-000000000001",
+        "kind": "pdf",
+        "own": true,
+        "parser_version": "0.1.0",
+        "position": 1,
+        "segments": [
+          {
+            "id": "a1.p1.l1.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                40.9,
+                201.8,
+                54.9
+              ],
+              "chunk": 1,
+              "line": 1,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "Whitlock & Marsh LLP"
+          },
+          {
+            "id": "a1.p1.l2.c1",
+            "locator": {
+              "bbox": [
+                400.0,
+                60.9,
+                531.0,
+                69.9
+              ],
+              "chunk": 1,
+              "line": 2,
+              "page": 1,
+              "x0": 400
+            },
+            "text": "PO Number: WM-PO-FIXTURE1"
+          },
+          {
+            "id": "a1.p1.l3.c1",
+            "locator": {
+              "bbox": [
+                400.0,
+                72.9,
+                481.5,
+                81.9
+              ],
+              "chunk": 1,
+              "line": 3,
+              "page": 1,
+              "x0": 400
+            },
+            "text": "Account: WM-20417"
+          },
+          {
+            "id": "a1.p1.l4.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                102.9,
+                299.6,
+                111.9
+              ],
+              "chunk": 1,
+              "line": 4,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "Ship to: 200 Wharf Street, Suite 1400, Port Calder, MA 01999"
+          },
+          {
+            "id": "a1.p1.l5.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                142.9,
+                80.0,
+                151.9
+              ],
+              "chunk": 1,
+              "line": 5,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "Item #"
+          },
+          {
+            "id": "a1.p1.l5.c2",
+            "locator": {
+              "bbox": [
+                114.0,
+                142.9,
+                163.5,
+                151.9
+              ],
+              "chunk": 2,
+              "line": 5,
+              "page": 1,
+              "x0": 114
+            },
+            "text": "Description"
+          },
+          {
+            "id": "a1.p1.l5.c3",
+            "locator": {
+              "bbox": [
+                365.0,
+                142.9,
+                402.5,
+                151.9
+              ],
+              "chunk": 3,
+              "line": 5,
+              "page": 1,
+              "x0": 365
+            },
+            "text": "Qty Unit"
+          },
+          {
+            "id": "a1.p1.l5.c4",
+            "locator": {
+              "bbox": [
+                472.0,
+                142.9,
+                514.0,
+                151.9
+              ],
+              "chunk": 4,
+              "line": 5,
+              "page": 1,
+              "x0": 472
+            },
+            "text": "Unit Price"
+          },
+          {
+            "id": "a1.p1.l5.c5",
+            "locator": {
+              "bbox": [
+                526.0,
+                142.9,
+                560.0,
+                151.9
+              ],
+              "chunk": 5,
+              "line": 5,
+              "page": 1,
+              "x0": 526
+            },
+            "text": "Amount"
+          },
+          {
+            "id": "a1.p1.l6.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                158.9,
+                95.0,
+                167.9
+              ],
+              "chunk": 1,
+              "line": 6,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "PAP-1001"
+          },
+          {
+            "id": "a1.p1.l6.c2",
+            "locator": {
+              "bbox": [
+                114.0,
+                158.9,
+                236.1,
+                167.9
+              ],
+              "chunk": 2,
+              "line": 6,
+              "page": 1,
+              "x0": 114
+            },
+            "text": "Copy paper, letter, 20 lb, white"
+          },
+          {
+            "id": "a1.p1.l6.c3",
+            "locator": {
+              "bbox": [
+                365.0,
+                158.9,
+                370.0,
+                167.9
+              ],
+              "chunk": 3,
+              "line": 6,
+              "page": 1,
+              "x0": 365
+            },
+            "text": "2"
+          },
+          {
+            "id": "a1.p1.l6.c4",
+            "locator": {
+              "bbox": [
+                385.0,
+                158.9,
+                410.0,
+                167.9
+              ],
+              "chunk": 4,
+              "line": 6,
+              "page": 1,
+              "x0": 385
+            },
+            "text": "carton"
+          },
+          {
+            "id": "a1.p1.l6.c5",
+            "locator": {
+              "bbox": [
+                472.0,
+                158.9,
+                499.5,
+                167.9
+              ],
+              "chunk": 5,
+              "line": 6,
+              "page": 1,
+              "x0": 472
+            },
+            "text": "$54.00"
+          },
+          {
+            "id": "a1.p1.l6.c6",
+            "locator": {
+              "bbox": [
+                526.0,
+                158.9,
+                558.5,
+                167.9
+              ],
+              "chunk": 6,
+              "line": 6,
+              "page": 1,
+              "x0": 526
+            },
+            "text": "$108.00"
+          },
+          {
+            "id": "a1.p1.l7.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                174.9,
+                95.5,
+                183.9
+              ],
+              "chunk": 1,
+              "line": 7,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "PEN-2001"
+          },
+          {
+            "id": "a1.p1.l7.c2",
+            "locator": {
+              "bbox": [
+                114.0,
+                174.9,
+                248.1,
+                183.9
+              ],
+              "chunk": 2,
+              "line": 7,
+              "page": 1,
+              "x0": 114
+            },
+            "text": "Ballpoint pen, medium, blue, stick"
+          },
+          {
+            "id": "a1.p1.l7.c3",
+            "locator": {
+              "bbox": [
+                365.0,
+                174.9,
+                370.0,
+                183.9
+              ],
+              "chunk": 3,
+              "line": 7,
+              "page": 1,
+              "x0": 365
+            },
+            "text": "3"
+          },
+          {
+            "id": "a1.p1.l7.c4",
+            "locator": {
+              "bbox": [
+                385.0,
+                174.9,
+                399.5,
+                183.9
+              ],
+              "chunk": 4,
+              "line": 7,
+              "page": 1,
+              "x0": 385
+            },
+            "text": "box"
+          },
+          {
+            "id": "a1.p1.l7.c5",
+            "locator": {
+              "bbox": [
+                472.0,
+                174.9,
+                494.5,
+                183.9
+              ],
+              "chunk": 5,
+              "line": 7,
+              "page": 1,
+              "x0": 472
+            },
+            "text": "$9.60"
+          },
+          {
+            "id": "a1.p1.l7.c6",
+            "locator": {
+              "bbox": [
+                526.0,
+                174.9,
+                553.5,
+                183.9
+              ],
+              "chunk": 6,
+              "line": 7,
+              "page": 1,
+              "x0": 526
+            },
+            "text": "$28.80"
+          },
+          {
+            "id": "a1.p1.l8.c1",
+            "locator": {
+              "bbox": [
+                467.0,
+                196.9,
+                500.0,
+                205.9
+              ],
+              "chunk": 1,
+              "line": 8,
+              "page": 1,
+              "x0": 467
+            },
+            "text": "Subtotal"
+          },
+          {
+            "id": "a1.p1.l8.c2",
+            "locator": {
+              "bbox": [
+                526.0,
+                196.9,
+                558.5,
+                205.9
+              ],
+              "chunk": 2,
+              "line": 8,
+              "page": 1,
+              "x0": 526
+            },
+            "text": "$136.80"
+          },
+          {
+            "id": "a1.p1.l9.c1",
+            "locator": {
+              "bbox": [
+                54.0,
+                724.4,
+                252.0,
+                731.4
+              ],
+              "chunk": 1,
+              "line": 9,
+              "page": 1,
+              "x0": 54
+            },
+            "text": "SYNTHETIC DEMO DOCUMENT - fictional. Ref contract-fixture"
+          }
+        ],
+        "sha256": "8c09b37123eb0d9dcec63788149e576b1614ed481ad002512d0a47a09cbf59fc",
+        "transcription_allowed": true
+      }
+    ]
+  },
+  "status": 200
+}

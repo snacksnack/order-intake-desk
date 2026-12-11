@@ -6,3 +6,6 @@ __pycache__/
 *.swp
 *.swo
 .DS_Store
+web/node_modules/
+web/dist/
+web/test-results/

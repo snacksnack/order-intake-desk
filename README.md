@@ -82,7 +82,8 @@ scripts/             reference generator, fixture renderer, extraction gold, spi
 
 Two modes (ADR 0013). `dev-local` lets loopback requests act as one local user holding `HARBOR_DEV_ROLES`
 (default `reviewer`). `okta` uses Okta OIDC: open `/auth/login`, sign in, and `/api/me` shows your roles and
-capabilities. `POST /auth/logout` ends the session on the server. Writes need an `Origin` header that matches the
+capabilities; sign-in returns to `/` (or to a case named by a validated `next`, e.g.
+`/auth/login?next=/cases/<id>`). `POST /auth/logout` ends the session on the server. Writes need an `Origin` header that matches the
 site (browsers send it).
 
 Okta app (created by the tenant owner in the Okta admin console):
@@ -99,6 +100,25 @@ Okta app (created by the tenant owner in the Okta admin console):
 - Put the issuer (`https://<tenant>.okta.com`: the org URL, not the `-admin` console URL, which fails the issuer
   check), client ID and client secret in `.env`, set `HARBOR_AUTH_MODE=okta`,
   `HARBOR_PUBLIC_ORIGIN=http://localhost:8000` and `HARBOR_SESSION_SECRET`, then start the API on port 8000.
+
+## Review screen
+
+The reviewer's desk (RC1-760, ADR 0026): source, normalized order and blockers side by side, the correction tray and
+the approval panel. Its source is in `web/` (Vite, React, TypeScript, pdf.js). The API serves the build from its own
+origin under a strict CSP whenever `web/dist/index.html` exists (or `HARBOR_WEB_DIR` points at a build); open
+`http://localhost:8000/cases/<case id>`. The bucket needs CORS for the screen's origin (`scripts/bucket_cors.py`).
+
+```sh
+cd web && npm ci                             # Node 24 (.nvmrc)
+npm run build                                # typecheck and build to web/dist; the API then serves it
+npm test                                     # Vitest component tests against web/test-fixtures
+uv run python scripts/gen_web_fixtures.py    # regenerate the contract fixtures from the real API (--check in CI)
+HARBOR_BROWSER=1 uv run pytest tests/browser # Playwright end to end on the built screen (needs compose and a build;
+                                             # once: uv run playwright install chromium)
+```
+
+`npm run dev` proxies `/api` and `/auth` to port 8001 for quick UI work, but it has no CSP and no pdf.js standard
+fonts: the production build is the one tested.
 
 ## Commands
 

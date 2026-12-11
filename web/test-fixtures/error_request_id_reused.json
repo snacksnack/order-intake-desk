@@ -1,0 +1,9 @@
+{
+  "body": {
+    "error": {
+      "code": "REQUEST_ID_REUSED",
+      "message": "This client request id was already used for a different approval request. Send a new id for a new request."
+    }
+  },
+  "status": 409
+}
