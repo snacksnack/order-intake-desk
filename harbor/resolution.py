@@ -402,7 +402,7 @@ def resolve(ref: ReferenceSet, draft: dict, sender_addresses: list[str] = (),
         choice = by_kind["customer"][-1]
         cust = next((c for c in ref.customers if c.id == choice["customer_id"]), None)
         if cust is None:
-            raise SelectionRefused("UNKNOWN_CUSTOMER", f"{choice['customer_id']!r} is not in the customer directory")
+            raise SelectionRefused("UNKNOWN_CUSTOMER", "customer_id is not in the customer directory")
         ship_to = _value(draft.get("header", {}).get("ship_to"))
         hits = _address_match(cust, ship_to) if ship_to else []
         customer = CustomerResolution("selected", cust.id, customer.candidates, hits[0] if len(hits) == 1 else None,
@@ -463,7 +463,7 @@ def check_selection(ref: ReferenceSet, line: LineResolution | dict, sku: str) ->
     offered = {(c.id if isinstance(c, CandidateOut) else c["id"]) for c in candidates}
     product = next((p for p in ref.products if p.sku == sku), None)
     if product is None:
-        raise SelectionRefused("UNKNOWN_SKU", f"{sku!r} is not in catalog {ref.versions['catalog']}")
+        raise SelectionRefused("UNKNOWN_SKU", f"sku is not in catalog {ref.versions['catalog']}")
     if sku not in offered:
         raise SelectionRefused("NOT_A_CANDIDATE", f"{sku} was not among the candidates supplied for this line")
     if product.status != "active":
@@ -475,7 +475,7 @@ def check_override(ref: ReferenceSet, sku: str) -> Product:
     """A reviewer's override (RC1-746): any active catalog SKU, never a discontinued one."""
     product = next((p for p in ref.products if p.sku == sku), None)
     if product is None:
-        raise SelectionRefused("UNKNOWN_SKU", f"{sku!r} is not in catalog {ref.versions['catalog']}")
+        raise SelectionRefused("UNKNOWN_SKU", f"sku is not in catalog {ref.versions['catalog']}")
     if product.status != "active":
         raise SelectionRefused("DISCONTINUED", f"{sku} is discontinued; replacing it needs a revised customer request")
     return product

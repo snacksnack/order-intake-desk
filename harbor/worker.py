@@ -31,7 +31,7 @@ import anthropic
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor import conflict_verify, submit_worker, validation_jobs
+from harbor import conflict_verify, diagnostics, submit_worker, validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.db import connect
 from harbor.erp import CapabilityError, ErpAdapter
@@ -254,7 +254,7 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
     try:
         doc = _parsed_document(conn, store, c.case_id)
     except RejectedInput as exc:   # validated at intake, so this means the parser changed under a stored original
-        log.error("case %s no longer parses: %s", c.case_id, exc)
+        log.error("case %s no longer parses: %s", c.case_id, exc.code)
         _hold_without_result(conn, c, f"PARSE_FAILED:{exc.code}", "needs_manual", "done")
         return "needs_manual"
 
@@ -354,6 +354,7 @@ def main() -> None:
     parser.add_argument("--once", action="store_true", help="process at most one job, then exit")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    diagnostics.install_excepthooks(log)
     settings = Settings.from_env()
     missing = [name for name, value in (("HARBOR_ERP_URL", settings.erp_url), ("HARBOR_ERP_TOKEN", settings.erp_token))
                if not value]

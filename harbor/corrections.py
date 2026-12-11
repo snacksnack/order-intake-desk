@@ -107,19 +107,19 @@ def _check_value(field: str, value: str, i: int) -> None:
     if field == "quantity":
         qty = parse_quantity(value)
         if qty is None or qty <= 0:
-            raise _refuse("BAD_VALUE", f"quantity {value!r} is not a positive number", i)
+            raise _refuse("BAD_VALUE", "quantity is not a positive number", i)
     elif field == "requested_date":
         try:
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
                 raise ValueError
             date.fromisoformat(value)
         except ValueError:
-            raise _refuse("BAD_VALUE", f"requested_date {value!r} is not an ISO date (YYYY-MM-DD)", i) from None
+            raise _refuse("BAD_VALUE", "requested_date is not an ISO date (YYYY-MM-DD)", i) from None
     elif field in ("amount", "stated_subtotal"):
         try:
             parse_amount(money_text(value))
         except MoneyError:
-            raise _refuse("BAD_VALUE", f"{field} {value!r} is not an amount", i) from None
+            raise _refuse("BAD_VALUE", f"{field} is not an amount", i) from None
     elif field == "po_number" and len(value) > 64:
         raise _refuse("BAD_VALUE", "po_number is at most 64 characters", i)
 
@@ -158,7 +158,7 @@ def _add_line(c: dict, item: dict, i: int) -> None:
             try:
                 parse_unit_price(money_text(value))
             except MoneyError:
-                raise _refuse("BAD_VALUE", f"unit_price {value!r} is not a unit price", i) from None
+                raise _refuse("BAD_VALUE", "unit_price is not a unit price", i) from None
         elif name in ("quantity", "amount"):
             _check_value(name, value, i)
     if basis == TRANSCRIPTION:

@@ -264,8 +264,10 @@ def _approve_locked(conn: psycopg.Connection, case_id: str, *, scope: str, actor
     try:
         business = build_business(inputs, reuse_external_ref=_prior_external_ref(conn, inputs.identity))
     except NotBuildable as err:
-        raise ApprovalRefused(422, err.code, "The approved revision does not make a complete order.",
-                              {"problems": err.problems}) from None
+        # The problems quote values; they are shown with auth in the preview (`unbuildable`), not in this refusal.
+        raise ApprovalRefused(422, err.code, "The approved revision does not make a complete order. The approval "
+                                             "preview lists what is missing.",
+                              {"problem_count": len(err.problems)}) from None
     if business.sha256 != c.payload_sha256:
         raise ApprovalRefused(409, "PAYLOAD_CHANGED", "The payload you confirmed is not the one this revision makes "
                                                       "now. Review the current payload.",
