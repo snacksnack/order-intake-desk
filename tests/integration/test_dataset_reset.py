@@ -800,3 +800,32 @@ def test_only_a_completion_names_a_target_reset_and_it_must_exist(bound):
         assert err.value.diag.constraint_name == "dataset_requests_target"
     with psycopg.connect(bound) as conn, pytest.raises(psycopg.errors.ForeignKeyViolation):
         conn.execute(insert, (rid(), "complete", OWNER, 10**9))
+
+
+@pytest.mark.parametrize("other", ["completion", "reset_retry"])
+def test_two_publishers_racing_for_one_gate_both_succeed_and_one_gate_exists(bound, sb, other):
+    """A recorded SEEDED answer, and two publishers that both pass every gate check before either inserts: a
+    completion and another completion, or a completion and an exact retry of the reset request. One insert wins, the
+    other finds its row; both report the epoch open, and neither calls the sandbox again."""
+    class Stop(Exception):
+        pass
+
+    def stop(point):
+        if point == "recorded_answer":
+            raise Stop
+
+    with pytest.raises(Stop):
+        reset(bound, sb, request="reset-under-race", hook=stop)
+    event = head(bound)["id"]
+    calls = len(sb.calls)
+    first = Held(lambda hook: complete(bound, sb, event, request="publisher-1", hook=hook), "gate_checked").wait()
+    if other == "completion":
+        second = Held(lambda hook: complete(bound, sb, event, request="publisher-2", hook=hook), "gate_checked")
+    else:
+        second = Held(lambda hook: reset(bound, sb, request="reset-under-race", hook=hook), "gate_checked")
+    second.wait()                                   # both read "no gate" and hold before inserting
+    out = [first.release(), second.release()]
+    assert [o[1]["event"]["status"] for o in out] == ["open", "open"]
+    assert out[0][0] == 201 and out[1][0] == (201 if other == "completion" else 200)
+    assert len(rows(bound, "SELECT * FROM dataset_seedings WHERE event_id = %s", event)) == 1
+    assert len(sb.calls) == calls

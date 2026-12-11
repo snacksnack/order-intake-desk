@@ -547,9 +547,19 @@ def _publish(database_url: str, event_id: int, published_by: int, hook: Hook = _
             return False
         if conn.execute("SELECT 1 FROM dataset_seedings WHERE published_by = %s", (published_by,)).fetchone():
             return False
-        conn.execute("INSERT INTO dataset_seedings (event_id, epoch, dataset, sandbox_id, answer_call, published_by) "
-                     "VALUES (%s, %s, %s, %s, %s, %s)", (event_id, ev["epoch"], ev["dataset"], ev["sandbox_id"],
-                                                         answer["call_id"], published_by))
+        hook("gate_checked")
+        # Publishers share the lock, so two can pass every check above (a reset's answer, a completion, an exact
+        # retry). The gate's keys let one insert win; the other finds that row and reports the epoch open.
+        try:
+            with conn.transaction():
+                conn.execute("INSERT INTO dataset_seedings (event_id, epoch, dataset, sandbox_id, answer_call, "
+                             "published_by) VALUES (%s, %s, %s, %s, %s, %s)",
+                             (event_id, ev["epoch"], ev["dataset"], ev["sandbox_id"], answer["call_id"],
+                              published_by))
+        except psycopg.errors.UniqueViolation:
+            if _seeding(conn, event_id) is None:
+                raise
+            return True
     log.warning("dataset epoch %s open: %s", ev["epoch"], ev["dataset"])
     return True
 

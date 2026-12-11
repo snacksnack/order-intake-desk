@@ -16,7 +16,8 @@ Revision 4 records what implementation settled. None of it changes approved beha
 - review of PR #51 found three concurrency defects, now fixed:
   - the sandbox serializes resets on one lock and refutes only a retired dataset (4.2);
   - completion requests for one reset are serialized (4.3);
-  - a completion stores the reset it targets (4.3).
+  - a completion stores the reset it targets (4.3);
+  - concurrent gate publishers both succeed with one gate (4.3).
 
 Revision 3 adds the review corrections to revision 2: completion and supersession are serialized (4.3, 4.4), the
 epoch rule is defined independently of sequence numbers (section 2), completion requests are idempotent and audited
@@ -154,6 +155,10 @@ call rows stay as they are. All of these tables are append-only. A call always s
   This lock is not the dataset lock, and no reset or bind takes it.
 - A completion request stores its target event (`target_event`, required exactly for `complete`, a foreign key).
   Its replay reads the event from there, even if another request made the call or published the gate.
+- Publishers hold the dataset lock shared, so two of them (a reset's answer, a completion, an exact retry) can pass
+  every gate check at once. The gate's unique keys let one insert win. The other's insert runs in a savepoint: on
+  the unique violation it re-reads, finds this event's gate, and reports the epoch open. Any other violation is
+  raised. Neither publisher calls the sandbox.
 
 An exact retry of either request (same actor, client id and fingerprint) never authorizes another call, even if the
 earlier answer was lost. It returns the recorded answer, or `pending` with the unanswered call number. The same
