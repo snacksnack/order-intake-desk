@@ -1,7 +1,7 @@
 # RC1-783 Phase 1: inventory and plan for `heldout-2`
 
-Status: plan approved by Reid 2026-12-12; ADR 0034 revision 4 accepted. Phase 2 built it (see the revision's
-"Built" notes and `docs/rc1-783-annotation-pack.md`). Nothing calls a model.
+Status: done. The plan was approved by Reid 2026-12-12 and ADR 0034 revision 4 accepted. Phase 2 built it, and
+Phase 3 froze it at `670dab3` (see the Gate 0 change log). Nothing called a model.
 
 Held-out canonical answers (LF-05, SD-05, DG-05) were not opened. The formats below come from development cases
 and from the code that reads the answers.

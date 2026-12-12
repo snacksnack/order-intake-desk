@@ -196,3 +196,14 @@ uncertain prior outcome.
   Reid approved the design on 2026-12-11, before any held-out run. `eval/manifests/heldout.json` is unchanged. Its 3
   cases ran once as R1 (`docs/heldout-report.md`), with DG-05 reported apart as exposed. The `heldout-2` documents
   are RC1-783.
+- 2026-12-12: `heldout-2` frozen (RC1-783, ADR 0034 revision 4). `eval/manifests/heldout-2.json` is pinned in
+  `tests/test_freeze.py` (`f87dfb7f…`), at the annotation-review commit 670dab3b8aa925354df967588cb14da3c7b3fbc0.
+  - 80 cases: 40 `po-compact` PDF and 40 `reply-thread` email delivered as pasted text, from seed 783 plus 16
+    hand-authored. 74 expected blockers across 11 types, 22 clean, 4 adversarial, 327 lines, and 10
+    reference-size cases.
+  - **The annotation review was not independent.** Reid delegated the decisions to the authoring agent, which
+    kept every annotation and fixed one wording (DG-132). The decisions and their reasons are in
+    `docs/rc1-783-annotation-pack.md`.
+  - `eval/manifests/heldout.json` is unchanged. No model has run on `heldout-2`. R2 (RC1-751, cap $1.25) runs on
+    it once, after RC1-790 fixes the `po-compact` bill-to field gold.
+
