@@ -47,7 +47,7 @@ jobs:
       # Each pytest session (each xdist worker) gets its own database and bucket. Tests marked serial restart the
       # stores, so they run alone afterwards; pytest exits non-zero if that pass collects nothing.
       - run: >-
-          uv run pytest -q -n 2 -m "not serial"
+          uv run pytest -q -n 4 -m "not serial"
           --splits 3 --group ${{ matrix.shard }} --durations-path .test_durations
         env:
           HARBOR_REQUIRE_INTEGRATION: "1"
