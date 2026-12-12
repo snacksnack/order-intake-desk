@@ -1,0 +1,46 @@
+{
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "price_table_version": "2026-12-08",
+  "input_rate_per_mtok": "0.10",
+  "long_edge_px": 1568,
+  "cases": [
+    {
+      "case": "LF-01",
+      "pages": 1,
+      "text": 4318,
+      "images_only": 5562,
+      "text_and_images": 6785
+    },
+    {
+      "case": "LF-02",
+      "pages": 1,
+      "text": 4746,
+      "images_only": 5562,
+      "text_and_images": 7213
+    },
+    {
+      "case": "LF-03",
+      "pages": 1,
+      "text": 4355,
+      "images_only": 5562,
+      "text_and_images": 6822
+    },
+    {
+      "case": "LF-04",
+      "pages": 1,
+      "text": 4487,
+      "images_only": 5562,
+      "text_and_images": 6954
+    }
+  ],
+  "total": {
+    "text": 17906,
+    "images_only": 22248,
+    "text_and_images": 27774
+  },
+  "delta_usd_per_intake": {
+    "images_only": "0.000109",
+    "text_and_images": "0.000247"
+  }
+}

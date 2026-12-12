@@ -1,6 +1,12 @@
 # 33. Cost per intake in Datadog
 
-Status: Proposed (RC1-754, 2026-12-11). Inventory: `docs/rc1-754-inventory.md`.
+Status: Proposed (RC1-754, revision 2, 2026-12-11). Inventory: `docs/rc1-754-inventory.md`.
+
+Revision 2 records Reid's review decisions (2026-12-11), listed in full under "Decided in review" at the end:
+Q1-Q3 as recommended, and paid run P1 approved at a $0.50 cap. It also records three things the build settled:
+- Spans carry tokens only, never our cost (section 2), so Datadog's cost estimate is its own;
+- a second outbox row for a case is ignored and logged, rather than failing the outcome transaction (section 4);
+- `format` has a fifth value, `other` (section 3).
 
 ## Context
 
@@ -22,7 +28,7 @@ Facts from the inventory that the design rests on:
 
 ## Decision
 
-### 1. Datadog mirrors the record; it is never a dependency
+### 1. Datadog mirrors the record; the app does not depend on Datadog
 - **The app's record is the source of truth.**
   - Every number sent to Datadog is read from `model_calls` / `case_spend` after the transaction that wrote it
     commits.
@@ -88,6 +94,13 @@ Facts from the inventory that the design rests on:
 - **A reserved-but-unsettled row** is never sent as a span: there is nothing measured to send. The app counts it at
   worst case, and the reconciliation lists it.
 
+**No cost is sent on a span.**
+- A span may carry `estimated_cost_usd`, and when it does, Datadog reports that value as
+  `ml_obs.span.llm.total.cost`. The Program Copilot verification showed this (tpm-automation-platform
+  `docs/delivery/program-copilot-datadog.md`).
+- If we sent our cost, the reconciliation would compare the app with itself. So spans carry tokens and the model
+  name only, and Datadog prices them from its own list.
+
 **Every value is allow-listed:**
 - ids, codes, versions, enums and integers;
 - `stop_reason` and `result` from closed sets;
@@ -103,7 +116,7 @@ The Phase 2 canary scenarios prove this (section 8).
 
 | Tag | Allowed values | Cardinality |
 |---|---|---|
-| `format` | `pdf`, `paste`, `xlsx`, `eml`. Intake accepts `pdf` and `paste` today; the other two are the parsers' remaining types | 4 |
+| `format` | `pdf`, `paste`, `xlsx`, `eml`, `other`. Intake accepts `pdf` and `paste` today; `xlsx` and `eml` are the parsers' remaining types; `other` is any upload type the map does not know | 5 |
 | `customer` | A `CUS-####` id **present in the reference directory**; `unresolved` (draft with no resolved customer); `none` (no draft). Never a name, account number or document text. Anything else maps to `unresolved` | directory size + 2 (6 today) |
 | `model` | The model ids in `config/model_budget.yaml`; `mixed` if a case used two; `none` if no call was sent | 4 |
 | `attempt_count` | Calls sent for the case: `0`, `1`, `2`, `3_plus` | 4 |
@@ -115,7 +128,7 @@ The Phase 2 canary scenarios prove this (section 8).
   - `version`, because it would multiply series every release. It stays on spans.
   - `case_id`, because it is unbounded. It is on spans.
   - `dataset_epoch`, because cost per intake does not depend on the epoch.
-- **Theoretical ceiling:** 4 × 6 × 4 × 4 × 4 × 2 × 2 = 6,144 combinations. In practice there are about 10-30 active
+- **Theoretical ceiling:** 5 × 6 × 4 × 4 × 4 × 2 × 2 = 7,680 combinations. In practice there are about 10-30 active
   ones: two formats, four customers, one model, and almost always one attempt and `draft`.
 - **Billing.** Custom metrics bill on the monthly average of active series (inventory: $0.0181 per series-month on
   this account). A distribution is 5 series per combination, plus 5 more with percentiles.
@@ -137,16 +150,20 @@ The Phase 2 canary scenarios prove this (section 8).
   `process` for the first three, `_hold_without_result` for `needs_manual`.
 - **A `technical_hold` does not emit**, because it is resumable and more spend may follow. When a resume ends in
   one of the four outcomes, the emission sums every call of the case, earlier holds included.
-- **`cost_emissions.case_id` is the primary key.** A second insert for the same case is refused by the database. So
-  a case is counted once, at the value it had when its spend became final.
+- **`cost_emissions.case_id` is the primary key.** A case is counted once, at the value it had when its spend
+  became final.
+  - A second insert for the same case is ignored (`ON CONFLICT DO NOTHING`) and logged as
+    `COST_EMISSION_EXISTS` with the case id.
+  - Telemetry bookkeeping never fails the outcome transaction. No path reaches this today: final outcomes are
+    final, and a resume starts only from a hold.
 - **Not "when the case closes".** Approval, submission, rejection and reopen spend no model money. Waiting for them
   would delay the point by days and leave never-approved cases out of the distribution.
 - **Known blind spot.** A hold that is never resumed, or one past `MAX_RESUMES`, is not in the distribution.
   - Its calls still appear as spans with their tokens.
   - The cost report lists open holds and their spend from the database.
   - If new-evidence runs are built (`model_budget.yaml` `runs:`), spend could follow a final outcome, and this
-    section is amended before that lands. The primary key would refuse a second point, so it fails loudly instead
-    of double counting.
+    section is amended before that lands. Until then, the primary key keeps the first point, and the warning
+    makes the second visible instead of double counting.
 
 ### 5. Cost per confirmed order: computed in the app
 **Decision: the app computes it, and Datadog receives the result as gauges.** We do not divide two Datadog metrics.
@@ -312,12 +329,10 @@ case would cross it is refused before it is sent.**
   drift job goes red until then; it does not page.
 - The audit log is not described as complete. RC1-778 and RC1-779 are outstanding, and nothing here depends on it.
 
-## Open questions for review
-- **Q1. Mechanism.** Hand-built `httpx` spans (recommended, section 2) vs ddtrace with anthropic patching off and
-  manual `LLMObs.llm` spans. The second matches the estate, but its writer cannot be captured whole by the canary
-  suite.
-- **Q2. Efficiency alert.** Add a second monitor on p95 reference-size cost over 7 days (≥ 20 intakes) above $0.01,
-  or leave efficiency to the dashboard? It is not in the ticket. Recommended as a follow-up story, not here.
-- **Q3. Metric-metadata kind in `datadog_sync`.** Add a `metrics` kind so the percentile and tag configuration is
-  drift-checked (recommended), or record it in prose like `pr_agent.review.cost_usd`?
-- **Q4. Paid runs.** Approve P1 at $0.50? P2 at $0.25?
+## Decided in review (Reid, 2026-12-11)
+- **Q1. Mechanism: hand-built `httpx` spans** (section 2), not ddtrace with anthropic patching off.
+- **Q2. Efficiency alert: a follow-up story**, not part of RC1-754. Efficiency stays on the dashboard here.
+- **Q3. `datadog_sync` gains a `metrics` kind**, so the percentile and tag configuration of
+  `harbor.intake.cost_usd` is drift-checked like every other object.
+- **Q4. Paid run P1 is approved at a $0.50 cap. P2 was not approved and is not run.** The image lever is reported
+  from the free input-side count only, with its output side marked unmeasured.
