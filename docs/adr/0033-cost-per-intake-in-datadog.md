@@ -1,9 +1,11 @@
 # 33. Cost per intake in Datadog
 
-Status: Proposed (RC1-754, revision 2, 2026-12-11). Inventory: `docs/rc1-754-inventory.md`.
+Status: Accepted (RC1-754, revision 2; accepted by Reid 2026-12-11). Implemented in PR #55 (9c92d56); Datadog
+objects in tpm-automation-platform PR #133 (ecb63e2). Inventory: `docs/rc1-754-inventory.md`. Open: the metric
+tag configuration is not yet exported (Datadog's GET answers 404). Follow-up: RC1-782 (ddtrace evaluation).
 
 Revision 2 records Reid's review decisions (2026-12-11), listed in full under "Decided in review" at the end:
-Q1-Q3 as recommended, and paid run P1 approved at a $0.50 cap. It also records three things the build settled:
+Q1-Q3 as recommended, and paid run P1 approved at a $0.50 cap. It also records four things the build settled:
 - Spans carry tokens only, never our cost (section 2), so Datadog's cost estimate is its own;
 - a second outbox row for a case is ignored and logged, rather than failing the outcome transaction (section 4);
 - `format` has a fifth value, `other` (section 3);
