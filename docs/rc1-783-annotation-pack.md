@@ -14,7 +14,7 @@ Everything is synthetic: Harbor Office Supply, Whitlock & Marsh LLP, Bright Harb
 - 327 lines (floor 300); 10 reference-size cases (5 pages, 10 lines).
 - 16 hand-authored, the rest generated (seed 783).
 
-## Least sure: decide these first
+## Least sure (flagged before review)
 
 - **LF-136.** Clean only if a per-sleeve quote on a by-the-case line is read in the price unit. The rule says it is (only that reading reconciles 158.40 and equals the customer's price), but a person could call it a PRICE_MISMATCH.
 - **DG-101.** Revision 4 D8: a written-out date ('January ..., 2027') is a date, so no blocker is expected. The app accepts only ISO dates, so R2 will count a false block here. Same for DG-102 and DG-103.
@@ -28,6 +28,18 @@ Everything is synthetic: Harbor Office Supply, Whitlock & Marsh LLP, Bright Harb
 - **DG-117, `the mint wipes`.** Harbor sells one wipe; the scent is not in its description, so it may be another product.
 - **DG-118, `recall cards`.** Appointment cards (DSK-8011) or index cards (SCH-9007) are the nearest matches; recall postcards are neither.
 - **DG-120, `rinse cups`.** The only cup is a 12 oz hot cup (BRK-7002); rinse cups are usually 3-5 oz.
+
+## Annotation review: decided 2026-12-12, by the authoring agent at Reid's delegation (not an independent review)
+
+- **DG-117.** Kept: no requested date (null) with REQUESTED_DATE_UNSUPPORTED. The answer is the business truth: the order has no usable date until someone clarifies it. The pipeline carrying the text into the order is a product behavior R2 should show, as with D8. Same for DG-129 and DG-132.
+- **DG-101.** Kept: a written-out date is a date (revision 4 D8). Same for DG-102 and DG-103.
+- **LF-136.** Kept clean: Gate 0 (2026-12-09) reads a quote in the price unit when only that reading reconciles the stated amount, and here it also equals the customer's price.
+- **DG-137.** Kept clean: every field has exactly one value; information spread across messages is not a conflict.
+- **DG-138.** Kept AMBIGUOUS_PRODUCT, as for every dg-informal name: the frozen design (ADR 0034 section 2) makes a name that appears in no reference table an abstention, even when one product is likely. The resolver never picks for the reviewer.
+- **DG-140.** Kept SOURCE_CONFLICT on ship-to: the document states two values for one field, the extraction prompt's definition of contradictory.
+- **DG-132.** Corrected: the wording 'by before the holidays' is now 'before the holidays'. No answer changed.
+- **The six informal names above.** Kept AMBIGUOUS_PRODUCT, for the reason given for DG-138.
+
 - **Every PDF, `bill_to`.** `po-compact` prints no bill-to block; the PDF field gold still expects one until RC1-790 fixes `pdf_gold` (revision 4 D2). Not an annotation in this pack, but it decides R2's field score.
 
 ## The deterministic pipeline on a perfect reading
@@ -194,7 +206,7 @@ Disagreements (a question for you, not a correction):
 ### DG-132: needs_review
 
 - **INSUFFICIENT_STOCK** (order): 8 boxes of GLV-7102 ordered; 4 on hand. Evidence: `- 8 boxes of medium gloves; on hand 4 boxes`
-- **REQUESTED_DATE_UNSUPPORTED** (requested_date): 'before the holidays' is not a date. Evidence: `We'd like these by before the holidays.`
+- **REQUESTED_DATE_UNSUPPORTED** (requested_date): 'before the holidays' is not a date. Evidence: `We'd like these before the holidays.`
 
 ### DG-133: ready (adversarial, hand-authored)
 

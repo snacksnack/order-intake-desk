@@ -51,6 +51,24 @@ LEAST_SURE = {
     "DG-140": "A split delivery ('half to each office') is annotated SOURCE_CONFLICT on ship-to. It could instead be "
               "an unsupported request with no code in v1.",
 }
+# The annotation review (RC1-783 Phase 3). Reid delegated these decisions to the authoring agent on 2026-12-12, so
+# this is not an independent review of the annotations: the agent that wrote them decided them.
+DECIDED = "2026-12-12, by the authoring agent at Reid's delegation (not an independent review)"
+DECISIONS = {
+    "DG-117": "Kept: no requested date (null) with REQUESTED_DATE_UNSUPPORTED. The answer is the business truth: "
+              "the order has no usable date until someone clarifies it. The pipeline carrying the text into the "
+              "order is a product behavior R2 should show, as with D8. Same for DG-129 and DG-132.",
+    "DG-101": "Kept: a written-out date is a date (revision 4 D8). Same for DG-102 and DG-103.",
+    "LF-136": "Kept clean: Gate 0 (2026-12-09) reads a quote in the price unit when only that reading reconciles "
+              "the stated amount, and here it also equals the customer's price.",
+    "DG-137": "Kept clean: every field has exactly one value; information spread across messages is not a conflict.",
+    "DG-138": "Kept AMBIGUOUS_PRODUCT, as for every dg-informal name: the frozen design (ADR 0034 section 2) makes "
+              "a name that appears in no reference table an abstention, even when one product is likely. The "
+              "resolver never picks for the reviewer.",
+    "DG-140": "Kept SOURCE_CONFLICT on ship-to: the document states two values for one field, the extraction "
+              "prompt's definition of contradictory.",
+    "DG-132": "Corrected: the wording 'by before the holidays' is now 'before the holidays'. No answer changed.",
+}
 INFORMAL_DOUBT = {
     "chair paper": "Could be exam table paper (MED-9201); dental chairs also take headrest paper, which is not sold.",
     "the big gloves": "Probably large (GLV-7103), but 'big' is not the alias and the size is inferred.",
@@ -213,12 +231,15 @@ def write_pack(cases: list[dict], results: dict, ref) -> None:
             f"- {sum(len(c['expected']['lines']) for c in cases)} lines (floor 300); "
             f"{sum(c['size_band'] == 'reference' for c in cases)} reference-size cases (5 pages, 10 lines).",
             f"- {sum(c['authored'] == 'hand-authored' for c in cases)} hand-authored, the rest generated (seed 783).",
-            "", "## Least sure: decide these first", ""]
+            "", "## Least sure (flagged before review)", ""]
     for cid, why in LEAST_SURE.items():
         out.append(f"- **{cid}.** {why}")
     for name, why in INFORMAL_DOUBT.items():
         cid = next(c["case_id"] for c in cases for e in c["expected"]["exceptions"] if e.get("name") == name)
         out.append(f"- **{cid}, `{name}`.** {why}")
+    out += ["", f"## Annotation review: decided {DECIDED}", ""]
+    out += [f"- **{cid}.** {why}" for cid, why in DECISIONS.items()]
+    out += ["- **The six informal names above.** Kept AMBIGUOUS_PRODUCT, for the reason given for DG-138.", ""]
     out += ["- **Every PDF, `bill_to`.** `po-compact` prints no bill-to block; the PDF field gold still expects one "
             "until RC1-790 fixes `pdf_gold` (revision 4 D2). Not an annotation in this pack, but it decides R2's "
             "field score.", ""]

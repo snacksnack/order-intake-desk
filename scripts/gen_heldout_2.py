@@ -509,7 +509,7 @@ def email_case(num: int, recipes: list[str], rng: random.Random, used_po: set[st
         categories.add("written-date")
     if "date_vague" in recipes:
         vague = rng.choice(VAGUE_DATES)
-        top_note.append(f"We'd like these {'by ' if vague != 'ASAP' else ''}{vague}.")
+        top_note.append(f"We'd like these {'by ' if vague == 'end of next week' else ''}{vague}.")
         requested_gold = UNSCORED
         exceptions.append(exc("REQUESTED_DATE_UNSUPPORTED", None, "requested_date", f"{vague!r} is not a date",
                               raw=vague))
