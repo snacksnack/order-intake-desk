@@ -1,0 +1,16 @@
+{"at": "2026-12-12T01:15:48+00:00", "cost_usd": "0.00199355", "invocation": "20261212T011528Z-1d0216", "kind": "call", "label": "rc1-754-p1-20261212T011527", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:16:05+00:00", "cost_usd": "0.0026055", "invocation": "20261212T011528Z-1d0216", "kind": "call", "label": "rc1-754-p1-20261212T011527", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:16:17+00:00", "cost_usd": "0.0018144", "invocation": "20261212T011528Z-1d0216", "kind": "call", "label": "rc1-754-p1-20261212T011527", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:17:16+00:00", "cost_usd": "0.0018612", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:17:32+00:00", "cost_usd": "0.0026085", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:17:44+00:00", "cost_usd": "0.0017734", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:17:57+00:00", "cost_usd": "0.0020616", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:18:06+00:00", "cost_usd": "0.0011776", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:18:16+00:00", "cost_usd": "0.0011894", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:23:59+00:00", "cost_usd": "0.00213605", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:29:46+00:00", "cost_usd": "0.00295385", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:35:30+00:00", "cost_usd": "0.00228675", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:41:12+00:00", "cost_usd": "0.00230045", "invocation": "20261212T011703Z-9589a0", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:41:50+00:00", "cost_usd": "0.0011184", "invocation": "20261212T014142Z-f65841", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:42:03+00:00", "cost_usd": "0.0015594", "invocation": "20261212T014142Z-f65841", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T01:42:18+00:00", "cost_usd": "0.0014581", "invocation": "20261212T014142Z-f65841", "kind": "call", "label": "rc1-754-p1-20261212T011702", "model": "claude-haiku-5-5"}

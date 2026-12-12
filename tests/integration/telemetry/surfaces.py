@@ -1,9 +1,10 @@
 """The surfaces AT-35 checks (RC1-775, ADR 0032 section 6). Each is named, and is operational or authorized.
 
 A surface collects `(where, text)` pairs; a probe asks every surface whether the canary appears. RC1-754 adds its
-Datadog surfaces (spans, tags, metrics, logs) to `operational(...)` without changing a scenario or an assertion.
+Datadog surfaces (spans, span tags, metric tags, logs) to the probe without changing a scenario or an assertion.
 """
 
+import json
 import logging
 import threading
 import traceback
@@ -12,6 +13,7 @@ from dataclasses import dataclass, field
 
 import psycopg
 
+from harbor.cost_telemetry import Config, flush
 from tests.integration.telemetry.columns import AUTHORIZED
 
 OPERATIONAL, AUTHORIZED_KIND = "operational", "authorized"
@@ -207,6 +209,72 @@ def database_surfaces(database_url: str) -> list[Surface]:
         Columns(database_url, "stored evidence", AUTHORIZED_KIND,
                 lambda url: [c for c in text_columns(url) if c in AUTHORIZED]),
     ]
+
+
+# --- Datadog (RC1-754, ADR 0033 section 8) --------------------------------------------------------------------------
+
+class DatadogCapture:
+    """A Writer: everything the cost sender would hand to Datadog. Collecting flushes every emission not yet sent
+    through it, so whatever the scenario's cases recorded is captured exactly as it would leave."""
+
+    def __init__(self, database_url: str):
+        self.database_url = database_url
+        self.sent: list[tuple[str, dict]] = []
+
+    def send(self, kind: str, body: dict) -> None:
+        self.sent.append((kind, body))
+
+    def payloads(self, *kinds: str) -> list[dict]:
+        flush(self.database_url, self, Config(env="test", version="telemetry-canary"))
+        return [b for k, b in self.sent if k in kinds]
+
+
+class DatadogSurface(Surface):
+    def __init__(self, capture: DatadogCapture):
+        self.capture = capture
+
+
+class DatadogSpans(DatadogSurface):
+    """Each span as sent, minus its tags: name, ids, meta (no input or output is allowed there) and metrics."""
+    name = "Datadog spans"
+
+    def collect(self):
+        return [(f"span {s['name']} {s['span_id']}", json.dumps({k: v for k, v in s.items() if k != "tags"}))
+                for b in self.capture.payloads("spans") for s in b["data"]["attributes"]["spans"]]
+
+
+class DatadogSpanTags(DatadogSurface):
+    name = "Datadog span tags"
+
+    def collect(self):
+        out = []
+        for b in self.capture.payloads("spans"):
+            attrs = b["data"]["attributes"]
+            out.append(("trace tags", json.dumps(attrs["tags"])))
+            out += [(f"span tags {s['span_id']}", json.dumps(s["tags"])) for s in attrs["spans"]]
+        return out
+
+
+class DatadogMetricTags(DatadogSurface):
+    """Metric names, tag keys and values, and the points, as serialized for the metrics intakes."""
+    name = "Datadog metric tags"
+
+    def collect(self):
+        return [(f"metric {series['metric']}", json.dumps(series))
+                for b in self.capture.payloads("distribution", "series") for series in b["series"]]
+
+
+class DatadogLogs(DatadogSurface):
+    """Nothing ships logs to Datadog today (ADR 0033 section 8): this is checked the day a log path appears."""
+    name = "Datadog logs"
+
+    def collect(self):
+        return [("log", json.dumps(b)) for b in self.capture.payloads("logs")]
+
+
+def datadog_surfaces(database_url: str) -> list[Surface]:
+    capture = DatadogCapture(database_url)
+    return [DatadogSpans(capture), DatadogSpanTags(capture), DatadogMetricTags(capture), DatadogLogs(capture)]
 
 
 # --- the probe ------------------------------------------------------------------------------------------------------

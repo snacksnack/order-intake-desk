@@ -39,12 +39,14 @@ from tests.integration.conftest import SAME_ORIGIN
 from tests.integration.telemetry.columns import AUTHORIZED
 from tests.integration.telemetry.surfaces import (
     CaseResponses,
+    DatadogSurface,
     ErrorBodies,
     LogLevels,
     Probe,
     Responses,
     StaleRevisionDiffs,
     database_surfaces,
+    datadog_surfaces,
     log_surfaces,
 )
 from tests.integration.test_approval import body_from, preview
@@ -166,7 +168,7 @@ def probe(settings, responses):
     TRAP.clear()
     with LogLevels() as capture:
         surfaces = [*log_surfaces(capture), ErrorBodies(responses), *database_surfaces(settings.database_url),
-                    CaseResponses(responses), StaleRevisionDiffs(responses)]
+                    CaseResponses(responses), StaleRevisionDiffs(responses), *datadog_surfaces(settings.database_url)]
         yield Probe(surfaces)
     TRAP.clear()
 
@@ -377,6 +379,43 @@ def test_extraction_failures_record_no_values(api, settings, probe, canary, anon
     if answer == "provider_error":
         assert details == ["BadRequestError status=400 request_id=req_test"]
     assert_authorized_needs_auth(anonymous, authorized_reads(case_id), canary)
+
+
+def timing_out() -> anthropic.Anthropic:
+    """Counts fit; the send times out after it may have been processed (billing unknown)."""
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        if request.url.path.endswith("/count_tokens"):
+            return httpx2.Response(200, json={"input_tokens": 3500})
+        raise httpx2.ReadTimeout("timed out", request=request)
+
+    return anthropic.Anthropic(api_key="test-key", base_url="http://model.test", max_retries=0,
+                               http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))
+
+
+def test_cost_telemetry_sends_no_source_content(api, settings, probe, canary):
+    """RC1-754 (ADR 0033 section 8): a billing-unknown timeout, a resume, a reservation left unsettled and a retry
+    after malformed output, with the canary in every field. Every Datadog surface stays clean, and is not empty."""
+    case_id = paste(api, canary)
+    extract(settings, timing_out())
+    assert api.post(f"/api/cases/{case_id}/resume").status_code == 202
+    with psycopg.connect(settings.database_url) as conn:   # a worker that died after reserving
+        conn.execute(
+            "INSERT INTO model_calls (case_id, job_id, fencing_token, call, state, attempt, model, effort, max_tokens, "
+            "prompt_version, schema_version, parser_version, input_hash, budget_version, price_table_version, "
+            "counted_prompt_tokens, worst_case_usd) SELECT %s, id, 0, 'extraction', 'reserved', 1, "
+            "'claude-haiku-5-5', 'medium', 9600, 'p', 's', 'r', %s, 'b', 't', 3500, 0.0055 FROM jobs "
+            "WHERE case_id = %s", (case_id, "0" * 64, case_id))
+    extract(settings, model(message(malformed(canary)), message(json.dumps(extraction(canary)))))
+    probe.assert_clean(canary)
+
+    [capture] = {s.capture for s in probe.surfaces if isinstance(s, DatadogSurface)}
+    mine = [s for b in capture.payloads("spans") for s in b["data"]["attributes"]["spans"]
+            if f"case_id:{case_id}" in s["tags"]]
+    assert [s["meta"]["kind"] for s in mine] == ["workflow", "llm", "llm", "llm"]   # timeout, malformed, ok
+    assert all(set(s["meta"]) <= {"kind", "model_name", "model_provider"} for s in mine)
+    assert ["billing_unknown:true" in s["tags"] for s in mine[1:]] == [True, False, False]
+    points = [series for b in capture.payloads("distribution") for series in b["series"]]
+    assert any("attempt_count:3_plus" in series["tags"] for series in points)   # not vacuous; no case_id by design
 
 
 # --- review failures ------------------------------------------------------------------------------------------------

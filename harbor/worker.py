@@ -33,6 +33,8 @@ from psycopg.types.json import Jsonb
 
 from harbor import conflict_verify, diagnostics, submit_worker, validation_jobs
 from harbor.cost import Budget, load_budget
+from harbor.cost_kpi import FINAL_OUTCOMES
+from harbor.cost_telemetry import Config, Notify, Sender, record_emission, writer_from_env
 from harbor.db import connect
 from harbor.erp import CapabilityError, ErpAdapter
 from harbor.erp_facts import READ_TIMEOUT_SECONDS, ErpFacts
@@ -112,12 +114,15 @@ def _fence(conn: psycopg.Connection, c: Claim) -> None:
         raise StaleLease(f"job {c.job_id} token {c.token}")
 
 
-def _hold_without_result(conn: psycopg.Connection, c: Claim, reason: str, case_status: str, job_state: str) -> None:
+def _hold_without_result(conn: psycopg.Connection, c: Claim, reason: str, case_status: str, job_state: str,
+                         budget: Budget | None = None) -> None:
     with conn.transaction():
         _fence(conn, c)
         conn.execute("UPDATE jobs SET state = %s, hold_reason = %s, lease_until = NULL, updated_at = now() "
                      "WHERE id = %s", (job_state, reason, c.job_id))
         transition(conn, c.case_id, case_status, actor=SERVICE_ACTOR, reason=reason, ref={"job_id": c.job_id})
+        if budget is not None and case_status == "needs_manual":   # model-final: the cost per intake (ADR 0033)
+            record_emission(conn, budget, c.case_id, "needs_manual", pages=0, lines=0)
 
 
 def resume(database_url: str, case_id: str, actor: str = SERVICE_ACTOR) -> None:
@@ -192,13 +197,14 @@ class SpendGate:
     _COLUMNS = ("case_id, job_id, fencing_token, call, state, attempt, model, effort, max_tokens, prompt_version, "
                 "schema_version, parser_version, input_hash, budget_version, price_table_version, "
                 "counted_prompt_tokens, worst_case_usd, cost_usd, usage, latency_s, stop_reason, result, detail, "
-                "settled_at")
+                "thinking_tokens, billing_unknown, settled_at")
 
     def _insert(self, rec: AttemptRecord, state: str, cost: Decimal | None, outcome: tuple) -> int:
         values = (self.c.case_id, self.c.job_id, self.c.token, "extraction", state, rec.attempt, rec.model,
                   rec.effort, rec.max_tokens, rec.prompt_version, rec.schema_version, rec.parser_version,
                   rec.input_hash, self.budget.doc["budget_version"], rec.price_table_version,
-                  rec.counted_prompt_tokens, rec.worst_case_usd, cost, *outcome)
+                  rec.counted_prompt_tokens, rec.worst_case_usd, cost, *outcome,
+                  rec.thinking_tokens if state == "settled" else None, rec.billing_unknown and state == "settled")
         marks = ", ".join(["%s"] * len(values))
         settled = "now()" if state == "settled" else "NULL"
         return self.conn.execute(f"INSERT INTO model_calls ({self._COLUMNS}) VALUES ({marks}, {settled}) "
@@ -226,8 +232,9 @@ class SpendGate:
         with self.conn.transaction():
             if self.pending is not None:
                 self.conn.execute("UPDATE model_calls SET state = 'settled', cost_usd = %s, usage = %s, "
-                                  "latency_s = %s, stop_reason = %s, result = %s, detail = %s, settled_at = now() "
-                                  "WHERE id = %s", (cost, *fields, self.pending))
+                                  "latency_s = %s, stop_reason = %s, result = %s, detail = %s, "
+                                  "thinking_tokens = %s, billing_unknown = %s, settled_at = now() WHERE id = %s",
+                                  (cost, *fields, rec.thinking_tokens, rec.billing_unknown, self.pending))
                 self.pending = None
             else:   # never sent: refused by the guard, or token counting failed
                 self._insert(rec, "settled", Decimal(0), fields)
@@ -255,10 +262,11 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
         doc = _parsed_document(conn, store, c.case_id)
     except RejectedInput as exc:   # validated at intake, so this means the parser changed under a stored original
         log.error("case %s no longer parses: %s", c.case_id, exc.code)
-        _hold_without_result(conn, c, f"PARSE_FAILED:{exc.code}", "needs_manual", "done")
+        _hold_without_result(conn, c, f"PARSE_FAILED:{exc.code}", "needs_manual", "done", budget)
         return "needs_manual"
 
-    cap = budget.case_cap(doc.metadata.get("pages", 1), 1)
+    pages = doc.metadata.get("pages", 1)
+    cap = budget.case_cap(pages, 1)
     gate = SpendGate(conn, c, budget, cap, hook)
     outcome = extract(doc, client, budget, remaining_usd=cap - case_spent(conn, c.case_id),
                       authorize=gate.authorize, on_attempt=gate.record)
@@ -295,18 +303,23 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
                                               "parser": PARSER_VERSION},
                          source_set={"input_hash": doc.input_hash,
                                      "artifacts": [a["artifact_sha256"].strip() for a in artifacts]})
+        if outcome.status in FINAL_OUTCOMES:   # the case's model spend is final: its cost per intake (ADR 0033)
+            record_emission(conn, budget, c.case_id, outcome.status, pages,
+                            len(outcome.extraction.lines) if outcome.extraction else 0)
         hook("before_finish_commit")
     log.info("case %s: %s (%s), $%s", c.case_id, outcome.status, outcome.hold_reason, outcome.cost_usd)
     return outcome.status
 
 
 def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, facts: FactsSource,
-             hook: Hook | None = None, *, orders: ErpAdapter | None = None) -> bool:
+             hook: Hook | None = None, *, orders: ErpAdapter | None = None, notify: Notify | None = None) -> bool:
     """Claim and process one job: a submission first, then a conflict verification lookup, then an extraction, else
     a validation. Returns False when every queue is empty.
 
     `facts` is where validation reads prices and stock: the live ERP when deployed (RC1-759). There is no default,
     so nothing falls back to the never-fresh reference snapshot by accident.
+
+    `notify` hands a case whose model spend became final to the cost sender (ADR 0033), after its outcome commits.
 
     `orders` is the destination adapter for submit jobs (RC1-748) and conflict verification lookups (RC1-777).
     Approved orders go first: each is one bounded call, and an approved intent should not wait behind model calls
@@ -332,9 +345,12 @@ def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, fac
         if c is None:
             return validation_jobs.work_one(conn, facts)
         try:
-            process(conn, store, client, budget, c, hook)
+            status = process(conn, store, client, budget, c, hook)
         except StaleLease:
             log.warning("job %s: lease lost to another worker; result discarded", c.job_id)
+            return True
+    if notify is not None and status in FINAL_OUTCOMES:
+        notify(c.case_id)
     return True
 
 
@@ -368,15 +384,18 @@ def main() -> None:
     # No SDK retries: every request sent is one the guard priced and the ledger records. A transient provider
     # failure becomes a technical hold that an operator resumes.
     client = anthropic.Anthropic(max_retries=0, timeout=CLIENT_TIMEOUT_S)
+    # Cost per intake to Datadog, off the job path; without DD_API_KEY it records `disabled` and sends nothing.
+    sender = Sender(settings.database_url, writer_from_env(), Config.from_env()).start()
     stop = threading.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
     while not stop.is_set():
-        did = work_one(settings, store, client, budget, facts, orders=orders)
+        did = work_one(settings, store, client, budget, facts, orders=orders, notify=sender.notify)
         if args.once:
             break
         if not did:
             stop.wait(POLL_SECONDS)
+    sender.stop()
 
 
 if __name__ == "__main__":

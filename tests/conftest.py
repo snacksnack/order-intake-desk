@@ -23,6 +23,9 @@ def pytest_ignore_collect(collection_path, config):
     fails if none run (tests/browser/conftest.py)."""
     if collection_path.name == "browser" and collection_path.parent == ROOT / "tests":
         return os.environ.get("HARBOR_BROWSER") != "1"
+    if collection_path.name == "paid" and collection_path.parent == ROOT / "tests" / "integration":
+        # Billed model calls (RC1-754 P1): never in CI or a routine run, only when asked by name.
+        return os.environ.get("HARBOR_PAID_RUN") != "1"
     return None
 
 
