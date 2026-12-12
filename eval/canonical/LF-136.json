@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-136",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean",
+    "price-unit-quote"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-0136",
+    "po_date": "2026-12-08",
+    "requested_date": "2027-01-08",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "3.96",
+        "amount": "158.40"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "18.63"
+      }
+    ],
+    "stated_subtotal": "177.03",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-0136",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-08"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7002",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "cup",
+        "base_qty": 2000,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "158.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bottle",
+        "base_qty": 72,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "18.63",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "177.03",
+    "exceptions": []
+  }
+}

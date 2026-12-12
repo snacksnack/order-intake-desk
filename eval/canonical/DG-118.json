@@ -1,0 +1,90 @@
+{
+  "case_id": "DG-118",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-3595@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 16:47:00 -0500",
+        "from": "Jules Bennett <jules.bennett@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 2 cases of bottled water\n- recall cards x2\n- 1 box of medium gloves\n\nOur PO number is BHD-PO-2894.\n\nThank you,\nJules Bennett\nBright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 10:20, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Jules, go ahead and send this month's restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2894",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bottle",
+        "base_qty": 48,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "13.12",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "DSK-8011",
+          "SCH-9007"
+        ],
+        "raw_qty": "2"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "why": "'recall cards' is not in any reference table; a person must choose",
+        "name": "recall cards"
+      },
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Neither office is named, and the group has two"
+      }
+    ]
+  }
+}

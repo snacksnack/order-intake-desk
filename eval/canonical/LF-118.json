@@ -1,0 +1,186 @@
+{
+  "case_id": "LF-118",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-7404",
+    "po_date": "2026-12-05",
+    "requested_date": "2027-02-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "4",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "302.40"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9001",
+        "description": "Construction paper, 9x12 in, assorted colors, 50 sheets",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "2.74",
+        "amount": "16.44"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "4",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "23.04"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "3",
+        "unit": "bag",
+        "unit_price": "5.86",
+        "amount": "17.58"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "28.80"
+      }
+    ],
+    "stated_subtotal": "388.26",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-7404",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "4",
+        "base_unit": "cartridge",
+        "base_qty": 4,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "302.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9001",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "2.88",
+        "price_unit": "pack",
+        "line_amount": "17.28",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "4",
+        "base_unit": "binder",
+        "base_qty": 4,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "23.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "3",
+        "base_unit": "bag",
+        "base_qty": 3,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "16.74",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "388.26",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 2.74 per pack; the customer's price is 2.88",
+        "quoted": "2.74",
+        "authoritative": "2.88"
+      },
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 4,
+        "field": "unit_price",
+        "why": "Quoted 5.86 per bag; the customer's price is 5.58",
+        "quoted": "5.86",
+        "authoritative": "5.58"
+      }
+    ]
+  }
+}

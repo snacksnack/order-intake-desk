@@ -1,0 +1,134 @@
+{
+  "case_id": "LF-135",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued",
+    "replacement-named"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-0135",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-01-12",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1090",
+        "description": "Copy paper, 20 lb, 88 bright (or PAP-1001 if replaced)",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "56.00",
+        "amount": "168.00"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "19.20"
+      },
+      {
+        "ref": "3",
+        "item": "ENV-5002",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "17.82",
+        "amount": "17.82"
+      }
+    ],
+    "stated_subtotal": "205.02",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-0135",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-12"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": null,
+        "candidates": [
+          "PAP-1090",
+          "PAP-1001"
+        ]
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "19.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ENV-5002",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "17.82",
+        "price_unit": "box",
+        "line_amount": "17.82",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 1,
+        "field": "sku",
+        "why": "PAP-1090 is discontinued; the document suggesting PAP-1001 is not a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "PAP-1090",
+        "replaced_by": "PAP-1001"
+      }
+    ]
+  }
+}

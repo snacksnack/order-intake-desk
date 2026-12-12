@@ -1,0 +1,84 @@
+{
+  "case_id": "DG-127",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "missing-po"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261221-3864@brightharbordental.example>",
+        "date": "Mon, 21 Dec 2026 16:18:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Carlos's list below.\nPlease deliver to our Harbor Street office.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Sun, 20 Dec 2026 at 11:42, Carlos Ibarra <carlos.ibarra@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 3 canisters of disinfecting wipes\n> - 5 cases of patient bibs\n> - 2 cases of small gloves\n>\n> Thanks!\n> Carlos Ibarra\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": null,
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "canister",
+        "order_qty": "3",
+        "base_unit": "canister",
+        "base_qty": 3,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "15.68",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bib",
+        "base_qty": 2500,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "171.00",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "186.20",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "372.88",
+    "exceptions": [
+      {
+        "code": "PO_MISSING_OR_COLLISION",
+        "line": null,
+        "field": "po_number",
+        "why": "No PO number anywhere in the thread"
+      }
+    ]
+  }
+}

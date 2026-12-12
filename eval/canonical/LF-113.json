@@ -1,0 +1,133 @@
+{
+  "case_id": "LF-113",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-2108",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-02-22",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "52.92"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "22.05"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "1",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "5.58"
+      }
+    ],
+    "stated_subtotal": "80.55",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-2108",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-22"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "52.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "22.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "1",
+        "base_unit": "bag",
+        "base_qty": 1,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "5.58",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "80.55",
+    "exceptions": []
+  }
+}

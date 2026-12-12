@@ -45,7 +45,8 @@ one expected blocker (SOURCE_CONFLICT).
 ## Acceptance scenarios and limits
 
 - AT-01..36 owners and results: `docs/acceptance.md`.
-- Must-pass AT-34 has no owner until RC1-784, so G3 is open.
+- G3 is no longer open on AT-34: RC1-784 owns it (`tests/integration/test_restore_drill.py`), and every
+  must-pass scenario with an owner passes. AT-19 is still partial (RC1-785).
 - G4 is open until R2 runs on `heldout-2` (RC1-783).
 - The audit log is not described as complete; RC1-778 and RC1-779 are outstanding.
 - No source content went to any span, tag, metric or log. The run records are evaluation artifacts in

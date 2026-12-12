@@ -1,0 +1,113 @@
+{
+  "case_id": "LF-139",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-0139",
+    "po_date": "2026-12-15",
+    "requested_date": "2027-01-22",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Litigation Support",
+      "200 Wharf Street, Suite 1500",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "108.00"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "20.16"
+      }
+    ],
+    "stated_subtotal": "128.16",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-0139",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-22"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "108.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "20.16",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "128.16",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Suite 1500 is not an approved address; only Suite 1400 is on file"
+      }
+    ]
+  }
+}

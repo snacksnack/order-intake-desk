@@ -1,0 +1,156 @@
+{
+  "case_id": "LF-137",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-0137",
+    "po_date": "2026-12-07",
+    "requested_date": "2027-01-15",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "118.80"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "12.60"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "11.70"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "19.98"
+      }
+    ],
+    "stated_subtotal": "163.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-0137",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-15"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "clip",
+        "base_qty": 60,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "11.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "19.98",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "172.08",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 2,
+        "field": "amount",
+        "why": "2 x 10.80 is 21.60, not 12.60 (digits swapped)",
+        "stated": "12.60"
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "case_id": "DG-131",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "ship-to",
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261222-3294@brightharbordental.example>",
+        "date": "Tue, 22 Dec 2026 13:31:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 3 sleeves of large gloves\n- 4 cases of paper towels\n- 1 box of medium gloves\n\nOur PO number is BHD-PO-2945.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Mon, 21 Dec 2026 at 8:42, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Dana, go ahead and send this month's restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2945",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 64,
+        "unit_price": "36.10",
+        "price_unit": "case",
+        "line_amount": "144.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "GLV-7103 does not come in sleeves",
+        "raw": "sleeves"
+      },
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Neither office is named, and the group has two"
+      }
+    ]
+  }
+}

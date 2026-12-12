@@ -1,0 +1,73 @@
+{
+  "case_id": "DG-139",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-139@brightharbordental.example>",
+        "date": "Wed, 23 Dec 2026 10:20:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 2 sleeves of medium gloves\n- 1 box of appointment cards\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-2739.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Tue, 22 Dec 2026 at 16:40, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Carlos, go ahead and send this month's restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2739",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "19.95",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "GLV-7102 comes by the box or case",
+        "raw": "sleeves"
+      }
+    ]
+  }
+}

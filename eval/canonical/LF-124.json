@@ -1,0 +1,228 @@
+{
+  "case_id": "LF-124",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic",
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-7669",
+    "po_date": "2026-12-11",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "4",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "3.44"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "54.00"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "3",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "12.78"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "60.48"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "1",
+        "unit": "pallet",
+        "unit_price": "88.20",
+        "amount": "88.20"
+      },
+      {
+        "ref": "7",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "6.48",
+        "amount": "6.48"
+      }
+    ],
+    "stated_subtotal": "272.66",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-7669",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "4",
+        "base_unit": "ruler",
+        "base_qty": 4,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "3.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "54.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "3",
+        "base_unit": "cup",
+        "base_qty": 150,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "11.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4002",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 7,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "6.48",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 4,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "12.78"
+      },
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 6,
+        "field": "unit",
+        "why": "BND-4002 does not come by the pallet",
+        "raw": "pallet"
+      }
+    ]
+  }
+}

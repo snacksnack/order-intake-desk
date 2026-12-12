@@ -1,0 +1,78 @@
+{
+  "case_id": "DG-117",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261221-9619@brightharbordental.example>",
+        "date": "Mon, 21 Dec 2026 13:18:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-2753.\nWe'd like these ASAP.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Sun, 20 Dec 2026 at 10:42, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 3 canisters of the mint wipes\n> - 1 box of appointment cards\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2753",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": null,
+        "candidates": [
+          "BRK-7007"
+        ],
+        "raw_qty": "3"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "19.95",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 1,
+        "field": "sku",
+        "why": "'the mint wipes' is not in any reference table; a person must choose",
+        "name": "the mint wipes"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'ASAP' is not a date",
+        "raw": "ASAP"
+      }
+    ]
+  }
+}

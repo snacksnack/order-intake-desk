@@ -1,0 +1,85 @@
+{
+  "case_id": "LF-114",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-7420",
+    "po_date": "2026-12-11",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2101",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "3.24",
+        "amount": "19.44"
+      }
+    ],
+    "stated_subtotal": "19.44",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-7420",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pencil",
+        "base_qty": 72,
+        "unit_price": "3.24",
+        "price_unit": "dozen",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "19.44",
+    "exceptions": []
+  }
+}

@@ -12,7 +12,8 @@ from harbor.money import DocLine, check_document_arithmetic, line_amount, subtot
 from harbor.units import normalize
 from tests.conftest import canonical_cases
 
-CASES = canonical_cases()
+# The seed corpus. heldout-2 has its own checks in test_heldout_2.py.
+CASES = [c for c in canonical_cases() if c["split"] in ("dev", "heldout")]
 EXCEPTION_CODES = {
     "CUSTOMER_UNRESOLVED", "PO_MISSING_OR_COLLISION", "MULTIPLE_ORDERS", "AMBIGUOUS_PRODUCT", "UNKNOWN_UNIT",
     "INVALID_QUANTITY", "PRICE_MISMATCH", "TOTAL_MISMATCH", "UNSUPPORTED_TERMS", "ADDRESS_UNRESOLVED",

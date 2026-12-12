@@ -1,0 +1,203 @@
+{
+  "case_id": "LF-127",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-4184",
+    "po_date": "2026-12-11",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "12.42"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "313.20"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "216.00"
+      },
+      {
+        "ref": "4",
+        "item": "ART-9102",
+        "description": "Watercolor set, 8 colors with brush",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "2.16",
+        "amount": "10.80"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3090",
+        "description": "File folder, letter, manila, straight-cut tab",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "13.90",
+        "amount": "27.80"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "35.28"
+      }
+    ],
+    "stated_subtotal": "615.50",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-4184",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bottle",
+        "base_qty": 48,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "12.42",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "roll",
+        "base_qty": 72,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "313.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "216.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9102",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "2.16",
+        "price_unit": "set",
+        "line_amount": "10.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": null,
+        "candidates": [
+          "FIL-3090",
+          "FIL-3001"
+        ]
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "35.28",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 5,
+        "field": "sku",
+        "why": "FIL-3090 is discontinued; v1 never substitutes FIL-3001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "FIL-3090",
+        "replaced_by": "FIL-3001"
+      }
+    ]
+  }
+}

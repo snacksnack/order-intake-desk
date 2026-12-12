@@ -29,6 +29,7 @@ from scripts.gen_extraction_gold import pdf_gold, xlsx_gold  # noqa: E402
 from scripts.spike import score as score_fields  # noqa: E402
 
 CANONICAL = ROOT / "eval" / "canonical"
+HELDOUT_2_GOLD = ROOT / "eval" / "extraction" / "heldout-2"
 REPORT = ROOT / "docs" / "heldout-report.md"
 TARGETS = ROOT / "config" / "targets.yaml"
 MIN_RATE_N = 30
@@ -86,7 +87,9 @@ def _gold(canon: dict) -> dict | None:
         return {**pdf_gold(canon), "must_pass": []}
     if canon["format"] == "xlsx":
         return {**xlsx_gold(canon), "must_pass": []}
-    return None   # email gold is hand-written for development cases only; held-out email has none
+    if canon.get("split") == "heldout-2":   # written with the case by scripts/gen_heldout_2.py (ADR 0034 rev 4 D5)
+        return json.loads((HELDOUT_2_GOLD / f"{canon['case_id']}.json").read_text())
+    return None   # email gold is hand-written for development cases only; the seed held-out email has none
 
 
 def _seconds(a: str, b: str) -> float:

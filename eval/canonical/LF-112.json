@@ -1,0 +1,133 @@
+{
+  "case_id": "LF-112",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-8854",
+    "po_date": "2026-12-11",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "531.00"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "2",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "2.98"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "7.38"
+      }
+    ],
+    "stated_subtotal": "541.36",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-8854",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "531.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "2",
+        "base_unit": "notebook",
+        "base_qty": 2,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "2.98",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "7.38",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "541.36",
+    "exceptions": []
+  }
+}
