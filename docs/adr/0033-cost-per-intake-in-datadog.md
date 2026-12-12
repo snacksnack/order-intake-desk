@@ -6,7 +6,10 @@ Revision 2 records Reid's review decisions (2026-12-11), listed in full under "D
 Q1-Q3 as recommended, and paid run P1 approved at a $0.50 cap. It also records three things the build settled:
 - Spans carry tokens only, never our cost (section 2), so Datadog's cost estimate is its own;
 - a second outbox row for a case is ignored and logged, rather than failing the outcome transaction (section 4);
-- `format` has a fifth value, `other` (section 3).
+- `format` has a fifth value, `other` (section 3);
+- the metrics live under `order_intake.*`, not `harbor.*`. Datadog treats `harbor.*` as an integration namespace
+  (the Harbor registry integration) and refused a tag configuration on it ("metric is an integration metric").
+  The first spike replay's points went out under the old name, tagged `service:dry-run`, and are ignored.
 
 ## Context
 
@@ -108,7 +111,7 @@ Facts from the inventory that the design rests on:
 
 The Phase 2 canary scenarios prove this (section 8).
 
-### 3. The distribution metric `harbor.intake.cost_usd`
+### 3. The distribution metric `order_intake.intake.cost_usd`
 - **One point per intake**, valued in **USD** (a float from the exact `Decimal`). Posted to
   `/api/v1/distribution_points`, the `pr_agent` precedent.
 - **No unit metadata is set.** Widgets pin `custom_unit_label` "$" anyway, so a later vendor change cannot rescale
@@ -135,7 +138,7 @@ The Phase 2 canary scenarios prove this (section 8).
 - **Percentiles** are enabled through the tag configuration API. They are needed for p50 and p95.
   - At 30 active combinations, the steady-state worst case is 30 × 10 × $0.0181 = $5.43 a month. At demo traffic
     it is near zero.
-  - The percentile switch and the tag set are recorded in `datadog/metrics/harbor.intake.cost_usd.json`, a new
+  - The percentile switch and the tag set are recorded in `datadog/metrics/order_intake.intake.cost_usd.json`, a new
     file in `datadog/`, with a `diff` check added (section 6).
 
 **`size_band` vs the guard's cap (G2).**
@@ -176,7 +179,7 @@ The Phase 2 canary scenarios prove this (section 8).
 - **The definition is inventory section 2, per dataset epoch:**
   - spend = all model spend of the epoch's cases, confirmed or not;
   - orders = the epoch's `submission_intents` in `status = 'confirmed'`.
-- **Gauges:** `harbor.orders.cost_per_confirmed_usd`, `harbor.orders.confirmed`, `harbor.orders.model_spend_usd`.
+- **Gauges:** `order_intake.orders.cost_per_confirmed_usd`, `order_intake.orders.confirmed`, `order_intake.orders.model_spend_usd`.
   - Tagged `dataset_epoch` and `env`. A reset adds one series; there have been a handful.
   - The sender recomputes and posts them after each cost emission and on `flush`.
   - With zero confirmed orders the cost gauge is not sent; the other two are.
@@ -189,7 +192,7 @@ default, apply creates only what is missing by name. They are then added to `man
 with `diff` until clean.
 
 **Dashboard "Order intake: cost per intake":**
-- **Reference-size headline.** p50, p95 and max of `harbor.intake.cost_usd{size_band:reference,env:prod}` over 7 days.
+- **Reference-size headline.** p50, p95 and max of `order_intake.intake.cost_usd{size_band:reference,env:prod}` over 7 days.
   - Each is shown next to the 7-day count.
   - When the count is below 20, each shows "insufficient sample (<20)". This is `monitoring.min_sample` in
     `model_budget.yaml`.
@@ -199,13 +202,13 @@ with `diff` until clean.
 - **Cost per confirmed order** for the current epoch, with the confirmed-order count and the spend it divides.
 - **Reconciliation pair.**
   - Datadog's estimated cost: `sum:ml_obs.span.llm.total.cost{ml_app:order-intake}` / 1e9, unit pinned.
-  - Beside it, the app's sum of `harbor.intake.cost_usd`.
+  - Beside it, the app's sum of `order_intake.intake.cost_usd`.
   - A note explains that the two differ by billing-unknown and unsettled rows (section 7).
 - **Guard health.** A count of `billing_unknown:true` spans, and the monitor's status.
 - **Every cost widget** pins `custom_unit_label` "$". No widget lets Datadog autoscale a cost.
 
 **Monitor "Order intake: reference-size intake over $0.25 (guard defect)":**
-- Query: `max(last_5m):max:harbor.intake.cost_usd{size_band:reference,env:prod} > 0.25`.
+- Query: `max(last_5m):max:order_intake.intake.cost_usd{size_band:reference,env:prod} > 0.25`.
 - No warning threshold. `notify_no_data: false`, because traffic is sparse and silence is normal.
 - **"Reference size" is the PRD 2.1 definition:** ≤ 5 pages and ≤ 10 extracted lines.
 - **The message says what a firing means:** the pre-call guard let a case spend past its ceiling. That is a
@@ -221,7 +224,7 @@ the defect alarm would.
 - Confirm on the account that dashboards, monitors, custom distribution metrics, percentile tag configuration and
   LLM Obs spans are all already in use. They are (inventory section 4); no new product or trial is involved.
 - Probe the tag-configuration update path before the create (the seat-wall lesson).
-- Read `GET /api/v1/metrics/harbor.intake.cost_usd` and `GET /api/v1/metrics/ml_obs.span.llm.total.cost` for unit
+- Read `GET /api/v1/metrics/order_intake.intake.cost_usd` and `GET /api/v1/metrics/ml_obs.span.llm.total.cost` for unit
   metadata before trusting any widget.
 
 ### 7. Reconciliation: Datadog's estimate vs the app's record
@@ -230,7 +233,7 @@ the defect alarm would.
   sent them.
 - **(b) Per call, cost:** Datadog's own estimate (`ml_obs.span.llm.total.cost`, nanodollars, divided by 1e9 after
   checking the unit metadata) vs `model_calls.cost_usd`.
-- **(c) Per case:** the `harbor.intake.cost_usd` point vs the KPI query, to the dollar-micro (6 decimal places).
+- **(c) Per case:** the `order_intake.intake.cost_usd` point vs the KPI query, to the dollar-micro (6 decimal places).
   This number is our own, so any difference is a bug.
 
 **Tolerance for (b):**
@@ -253,7 +256,7 @@ the defect alarm would.
 
 **Unit check first:**
 - Before any Datadog figure is used, the script reads the metric metadata.
-- It fails if `ml_obs.span.llm.total.cost` is not `nanodollar`, or if `harbor.intake.cost_usd` has any unit
+- It fails if `ml_obs.span.llm.total.cost` is not `nanodollar`, or if `order_intake.intake.cost_usd` has any unit
   metadata.
 - Unit metadata is display-only and does not affect the raw numbers returned by `/api/v2/query/scalar`. Even so,
   the check makes a vendor change visible instead of silent.
@@ -333,6 +336,6 @@ case would cross it is refused before it is sent.**
 - **Q1. Mechanism: hand-built `httpx` spans** (section 2), not ddtrace with anthropic patching off.
 - **Q2. Efficiency alert: a follow-up story**, not part of RC1-754. Efficiency stays on the dashboard here.
 - **Q3. `datadog_sync` gains a `metrics` kind**, so the percentile and tag configuration of
-  `harbor.intake.cost_usd` is drift-checked like every other object.
+  `order_intake.intake.cost_usd` is drift-checked like every other object.
 - **Q4. Paid run P1 is approved at a $0.50 cap. P2 was not approved and is not run.** The image lever is reported
   from the free input-side count only, with its output side marked unmeasured.

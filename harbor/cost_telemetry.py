@@ -41,8 +41,9 @@ log = logging.getLogger("harbor.cost_telemetry")
 ROOT = Path(__file__).resolve().parent.parent
 ML_APP = "order-intake"
 SERVICE = "order-intake-desk"
-INTAKE_METRIC = "harbor.intake.cost_usd"
-ORDER_GAUGES = ("harbor.orders.model_spend_usd", "harbor.orders.confirmed", "harbor.orders.cost_per_confirmed_usd")
+INTAKE_METRIC = "order_intake.intake.cost_usd"
+ORDER_GAUGES = ("order_intake.orders.model_spend_usd", "order_intake.orders.confirmed",
+                "order_intake.orders.cost_per_confirmed_usd")
 SEND_TIMEOUT_S = 2.0
 QUEUE_SIZE = 256
 URLS = {
@@ -136,6 +137,11 @@ def _ns(t: datetime) -> int:
     return int(t.timestamp() * 1_000_000_000)
 
 
+def _latency_ns(call: dict) -> int:
+    latency = call["latency_s"]
+    return max(1, int(Decimal(latency) * 1_000_000_000)) if latency is not None else 1
+
+
 def call_metrics(usage: dict | None) -> dict[str, float]:
     """Token counts as LLM Obs names them. `input_tokens` is the whole prompt, cache reads and writes included."""
     if not usage:
@@ -158,18 +164,19 @@ def spans_payload(emission: dict, calls: list[dict], cfg: Config) -> dict:
     call measured nothing and is not sent; the app counts it at its worst case (ADR 0033 section 2)."""
     case_id = str(emission["case_id"])
     trace_id, root_id = _new_id(), _new_id()
+    # The intake rejects a span whose duration is not positive: every duration is at least 1 ns.
     start = min((c["created_at"] for c in calls), default=emission["created_at"])
-    end = max((c["settled_at"] or c["created_at"] for c in calls), default=emission["created_at"])
+    root_end = max([_ns(start) + 1] + [_ns(c["created_at"]) + _latency_ns(c) for c in calls]
+                   + [_ns(c["settled_at"]) for c in calls if c["settled_at"]])
     common = [f"case_id:{case_id}", f"customer:{emission['customer']}"]
     spans = [{"name": "intake.extraction", "span_id": root_id, "trace_id": trace_id, "parent_id": "undefined",
-              "start_ns": _ns(start), "duration": max(0, _ns(end) - _ns(start)), "status": "ok",
+              "start_ns": _ns(start), "duration": root_end - _ns(start), "status": "ok",
               "tags": common, "meta": {"kind": "workflow"}, "metrics": {}}]
     for c in calls:
         unknown = bool(c["billing_unknown"]) or cost_kpi.BILLING_UNKNOWN_MARKER in (c["detail"] or "")
-        duration = int(Decimal(c["latency_s"]) * 1_000_000_000) if c["latency_s"] is not None else 0
         spans.append({
             "name": "extraction.attempt", "span_id": _new_id(), "trace_id": trace_id, "parent_id": root_id,
-            "start_ns": _ns(c["created_at"]), "duration": duration,
+            "start_ns": _ns(c["created_at"]), "duration": _latency_ns(c),
             "status": "ok" if c["result"] == "ok" else "error",
             "tags": common + [f"model_call_id:{c['id']}", f"attempt:{c['attempt']}", f"result:{c['result']}",
                               f"stop_reason:{c['stop_reason'] or 'none'}", f"effort:{c['effort']}",

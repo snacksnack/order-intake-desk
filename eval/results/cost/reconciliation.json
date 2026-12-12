@@ -1,0 +1,97 @@
+{
+  "units": {
+    "ml_obs.span.llm.total.cost": "nanodollar",
+    "order_intake.intake.cost_usd": null
+  },
+  "tolerance": "max(1%, $0.0001)",
+  "runs": [
+    {
+      "label": "rc1-754-replay-20261212T011649",
+      "per_model": [
+        {
+          "model": "claude-haiku-5-5",
+          "calls": "72",
+          "app_usd": "0.09861360",
+          "datadog_usd": "0.098614",
+          "gap_usd": "0.000000",
+          "gap_pct": "0.00",
+          "cost_within_tolerance": true,
+          "tokens_exact": {
+            "input_tokens": true,
+            "output_tokens": true,
+            "total_tokens": true
+          },
+          "datadog_tokens": {
+            "input_tokens": "275754.0",
+            "output_tokens": "179280.0",
+            "total_tokens": "455034.0"
+          }
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "calls": "73",
+          "app_usd": "1.463899",
+          "datadog_usd": "1.463899",
+          "gap_usd": "0.000000",
+          "gap_pct": "0.00",
+          "cost_within_tolerance": true,
+          "tokens_exact": {
+            "input_tokens": true,
+            "output_tokens": true,
+            "total_tokens": true
+          },
+          "datadog_tokens": {
+            "input_tokens": "280375.0",
+            "output_tokens": "131690.0",
+            "total_tokens": "412065.0"
+          }
+        }
+      ],
+      "agrees": true
+    },
+    {
+      "label": "rc1-754-p1-20261212T011702",
+      "per_model": [
+        {
+          "model": "claude-haiku-5-5",
+          "calls": "12",
+          "app_usd": "0.023295",
+          "datadog_usd": "0.024485",
+          "gap_usd": "0.001190",
+          "gap_pct": "5.11",
+          "cost_within_tolerance": false,
+          "tokens_exact": {
+            "input_tokens": false,
+            "output_tokens": false,
+            "total_tokens": false
+          },
+          "datadog_tokens": {
+            "input_tokens": "52401.0",
+            "output_tokens": "42877.0",
+            "total_tokens": "95278.0"
+          }
+        }
+      ],
+      "agrees": false
+    }
+  ],
+  "points": {
+    "count_sent": 156,
+    "count_datadog": "157.0",
+    "per_model": [
+      {
+        "model": "claude-haiku-5-5",
+        "sent_usd": "0.12190860",
+        "datadog_usd": "0.12309759999999997",
+        "gap_usd": "0.001189"
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "sent_usd": "1.463899",
+        "datadog_usd": "1.4638989999999998",
+        "gap_usd": "-0.000000"
+      }
+    ]
+  },
+  "agrees": false
+}

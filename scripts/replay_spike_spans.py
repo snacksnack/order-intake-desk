@@ -5,7 +5,7 @@ Each of the spike's settled attempts (`eval/results/spike/runs.jsonl`: real usag
 sent through the app's own payload builders (harbor.cost_telemetry) as one trace per intake, tagged
 `service:dry-run`, `env:dev` and a `version` label unique to this replay. Datadog prices the tokens itself, so the
 reconciliation (scripts/reconcile_costs.py) compares its estimate with the spike's record on 144 real token profiles.
-Every intake also sends its `harbor.intake.cost_usd` point, which gives Datadog the metric before its tag
+Every intake also sends its `order_intake.intake.cost_usd` point, which gives Datadog the metric before its tag
 configuration is created. `service:dry-run` is excluded from every estate cost monitor and SLO, and from the
 order-intake monitor (env:prod only).
 

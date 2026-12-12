@@ -18,6 +18,7 @@ call whose worst case would cross it is refused before it is sent, and the run s
 
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
 
+import dataclasses
 import email
 import json
 import os
@@ -53,12 +54,31 @@ CAP = Decimal("0.50")
 COLD_GAP_S = 330
 PDFS = ("LF-01", "LF-02", "LF-03", "LF-04")
 EMAILS = ("DG-01", "DG-02", "DG-03", "DG-05")   # DG-04 is two deliveries: its resend would be a repeat
-LABEL = f"rc1-754-p1-{datetime.now(UTC):%Y%m%dT%H%M%S}"
+# HARBOR_P1_RESUME=<label> reruns only the cases that label's results lack, into the same file.
+RESUME = os.environ.get("HARBOR_P1_RESUME")
+LABEL = RESUME or f"rc1-754-p1-{datetime.now(UTC):%Y%m%dT%H%M%S}"
+SEGMENT = f"resume-{datetime.now(UTC):%H%M%S}" if RESUME else "first"
 CFG = Config(env="dev", version=LABEL, service="dry-run")
-RUN: dict = {"label": LABEL, "service": CFG.service, "env": CFG.env, "cases": [], "epochs": {}}
+RUN: dict = (json.loads((OUT / f"p1-{LABEL}.json").read_text()) if RESUME else
+             {"label": LABEL, "service": CFG.service, "env": CFG.env, "cases": [], "epochs": {}})
 
 pytestmark = pytest.mark.skipif(os.environ.get("HARBOR_PAID_RUN") != "1" or not os.environ.get("ANTHROPIC_API_KEY"),
                                 reason="billed: runs only with HARBOR_PAID_RUN=1 and ANTHROPIC_API_KEY")
+
+
+def todo(cases: tuple[str, ...], batch: str) -> list[str]:
+    done = {c["case"] for c in RUN["cases"] if c["batch"] == batch}
+    return [c for c in cases if c not in done]
+
+
+class Facts(SandboxLive):
+    """SandboxLive for any case: a customer the snapshot does not know has no prices (None), as in the app."""
+
+    def fetch(self, customer_id, skus):
+        f = SNAPSHOT.fetch(customer_id, skus)
+        if f.prices is None:
+            return dataclasses.replace(f, source="erp", detail={"dataset": self.dataset, "reference_version": "v1"})
+        return super().fetch(customer_id, skus)
 
 
 class SpendCapReached(Exception):
@@ -124,7 +144,7 @@ def run_case(api, settings, erp, model, writer, case: str, batch: str) -> None:
         status = conn.execute("SELECT status FROM cases WHERE id = %s", (case_id,)).fetchone()["status"]
     confirmed = False
     if status == "draft_ready":
-        validate_next(settings, SandboxLive(erp))
+        validate_next(settings, Facts(erp))
         if ready(settings, case_id, 1).ready:
             r = api.post(f"/api/cases/{case_id}/approve", json=body_from(preview(api, case_id)))
             confirmed = r.status_code == 201 and go(settings, erp).action == "submitted"
@@ -136,11 +156,14 @@ def run_case(api, settings, erp, model, writer, case: str, batch: str) -> None:
                              (case_id,)).fetchall()
         epoch = conn.execute("SELECT dataset_epoch FROM cases WHERE id = %s", (case_id,)).fetchone()["dataset_epoch"]
         e = epoch_cost(conn, epoch)
-    RUN["epochs"][str(epoch)] = {"batch": batch, "spend_usd": str(e.spend_usd), "confirmed": e.confirmed_orders,
-                                 "per_order_usd": str(e.cost_per_confirmed_order_usd)
-                                 if e.cost_per_confirmed_order_usd is not None else None}
+    # Each test has its own database, so epoch numbers repeat across tests and resumes: key by batch and segment.
+    per_order = e.cost_per_confirmed_order_usd
+    RUN["epochs"][f"{batch}:{SEGMENT}:{epoch}"] = {
+        "batch": batch, "spend_usd": str(e.spend_usd), "confirmed": e.confirmed_orders,
+        "per_order_usd": str(per_order) if per_order is not None else None}
     RUN["cases"].append({
-        "case": case, "batch": batch, "case_id": case_id, "epoch": epoch, "status": status, "confirmed": confirmed,
+        "case": case, "batch": batch, "segment": SEGMENT, "case_id": case_id, "epoch": epoch, "status": status,
+        "confirmed": confirmed,
         "cost_usd": str(cost.cost_usd), "calls_sent": cost.calls_sent, "send": sent,
         "emission": {k: str(v) for k, v in row.items()} if row else None,
         "calls": [{k: (str(v) if isinstance(v, Decimal) else v) for k, v in c.items()} for c in calls]})
@@ -166,13 +189,15 @@ def save() -> None:
 
 
 def test_p1_warm_batch(api, settings, sandbox, erp, model, writer):
-    for case in PDFS + EMAILS:
+    for case in todo(PDFS + EMAILS, "warm"):
         run_case(api, settings, erp, model, writer, case, "warm")
 
 
 def test_p1_cold_batch(api, settings, sandbox, erp, model, writer):
-    time.sleep(COLD_GAP_S)   # past the warm batch's cache
-    for n, case in enumerate(PDFS):
+    cases = todo(PDFS, "cold")
+    if cases:
+        time.sleep(COLD_GAP_S)   # past the warm batch's cache
+    for n, case in enumerate(cases):
         if n:
             time.sleep(COLD_GAP_S)
         run_case(api, settings, erp, model, writer, case, "cold")

@@ -1,0 +1,614 @@
+{
+  "label": "rc1-754-p1-20261212T011702",
+  "service": "dry-run",
+  "env": "dev",
+  "cases": [
+    {
+      "case": "LF-01",
+      "batch": "warm",
+      "case_id": "65474579-35e5-4743-a2c0-037942624b05",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": true,
+      "cost_usd": "0.001861",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "65474579-35e5-4743-a2c0-037942624b05",
+        "cost_usd": "0.001861",
+        "settled_usd": "0.001861",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:17:16.272571+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1228,
+            "output_tokens": 3415,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001861",
+          "worst_case_usd": "0.005340",
+          "thinking_tokens": 1377,
+          "latency_s": "11.935",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-02",
+      "batch": "warm",
+      "case_id": "3bb9a82c-40ae-404b-947f-937c28e57b04",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": true,
+      "cost_usd": "0.002609",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "3bb9a82c-40ae-404b-947f-937c28e57b04",
+        "cost_usd": "0.002609",
+        "settled_usd": "0.002609",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "5",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:17:32.523694+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1656,
+            "output_tokens": 4824,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.002609",
+          "worst_case_usd": "0.005393",
+          "thinking_tokens": 1355,
+          "latency_s": "15.648",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-03",
+      "batch": "warm",
+      "case_id": "c130ed31-9f7d-4a6e-b957-e359d9875dd9",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.001773",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "c130ed31-9f7d-4a6e-b957-e359d9875dd9",
+        "cost_usd": "0.001773",
+        "settled_usd": "0.001773",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:17:44.333079+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1265,
+            "output_tokens": 3232,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001773",
+          "worst_case_usd": "0.005344",
+          "thinking_tokens": 1181,
+          "latency_s": "11.152",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-04",
+      "batch": "warm",
+      "case_id": "d34f63da-5af7-4c32-b44e-b7e5fa7e59f4",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.002062",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "d34f63da-5af7-4c32-b44e-b7e5fa7e59f4",
+        "cost_usd": "0.002062",
+        "settled_usd": "0.002062",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "3",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:17:57.379627+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1397,
+            "output_tokens": 3782,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.002062",
+          "worst_case_usd": "0.005361",
+          "thinking_tokens": 1219,
+          "latency_s": "12.474",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "DG-01",
+      "batch": "warm",
+      "case_id": "eb21bb40-c5f7-4446-87cc-bec634296c70",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.001178",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "eb21bb40-c5f7-4446-87cc-bec634296c70",
+        "cost_usd": "0.001178",
+        "settled_usd": "0.001178",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "3",
+        "outcome": "draft",
+        "format": "paste",
+        "customer": "CUS-1003",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:18:06.225112+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 182,
+            "output_tokens": 2257,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001178",
+          "worst_case_usd": "0.005209",
+          "thinking_tokens": 813,
+          "latency_s": "8.284",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-01",
+      "batch": "cold",
+      "case_id": "76ab9289-4efe-4680-b9c2-e589028913ce",
+      "epoch": 3,
+      "status": "draft_ready",
+      "confirmed": true,
+      "cost_usd": "0.002136",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "76ab9289-4efe-4680-b9c2-e589028913ce",
+        "cost_usd": "0.002136",
+        "settled_usd": "0.002136",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:23:59.136928+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1228,
+            "output_tokens": 3254,
+            "cache_read_tokens": 0,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 3090
+          },
+          "cost_usd": "0.002136",
+          "worst_case_usd": "0.005340",
+          "thinking_tokens": 1186,
+          "latency_s": "11.672",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-02",
+      "batch": "cold",
+      "case_id": "a907a0e8-3549-440a-83c7-21d57734d775",
+      "epoch": 3,
+      "status": "draft_ready",
+      "confirmed": true,
+      "cost_usd": "0.002954",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "a907a0e8-3549-440a-83c7-21d57734d775",
+        "cost_usd": "0.002954",
+        "settled_usd": "0.002954",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "5",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:29:46.085362+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1656,
+            "output_tokens": 4804,
+            "cache_read_tokens": 0,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 3090
+          },
+          "cost_usd": "0.002954",
+          "worst_case_usd": "0.005393",
+          "thinking_tokens": 1335,
+          "latency_s": "16.159",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-03",
+      "batch": "cold",
+      "case_id": "c94a300c-d547-486f-be3b-0693e6502203",
+      "epoch": 3,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.002287",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "c94a300c-d547-486f-be3b-0693e6502203",
+        "cost_usd": "0.002287",
+        "settled_usd": "0.002287",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:35:30.076097+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1265,
+            "output_tokens": 3548,
+            "cache_read_tokens": 0,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 3090
+          },
+          "cost_usd": "0.002287",
+          "worst_case_usd": "0.005344",
+          "thinking_tokens": 1427,
+          "latency_s": "13.162",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "LF-04",
+      "batch": "cold",
+      "case_id": "775f1274-d2ed-4144-a578-33d478493023",
+      "epoch": 3,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.002300",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "775f1274-d2ed-4144-a578-33d478493023",
+        "cost_usd": "0.002300",
+        "settled_usd": "0.002300",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "3",
+        "outcome": "draft",
+        "format": "pdf",
+        "customer": "CUS-1001",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:41:12.279908+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 1397,
+            "output_tokens": 3549,
+            "cache_read_tokens": 0,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 3090
+          },
+          "cost_usd": "0.002300",
+          "worst_case_usd": "0.005361",
+          "thinking_tokens": 1101,
+          "latency_s": "11.603",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "first"
+    },
+    {
+      "case": "DG-02",
+      "batch": "warm",
+      "case_id": "cb05b076-0c70-4053-94f0-fa613bb68d3c",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.001118",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "cb05b076-0c70-4053-94f0-fa613bb68d3c",
+        "cost_usd": "0.001118",
+        "settled_usd": "0.001118",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "paste",
+        "customer": "unresolved",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:41:50.656536+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 170,
+            "output_tokens": 2141,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001118",
+          "worst_case_usd": "0.005208",
+          "thinking_tokens": 1030,
+          "latency_s": "7.971",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "resume"
+    },
+    {
+      "case": "DG-03",
+      "batch": "warm",
+      "case_id": "addd9e77-4684-49d1-8661-7b2d43652335",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.001559",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "addd9e77-4684-49d1-8661-7b2d43652335",
+        "cost_usd": "0.001559",
+        "settled_usd": "0.001559",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "3",
+        "outcome": "draft",
+        "format": "paste",
+        "customer": "unresolved",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:42:03.986429+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 330,
+            "output_tokens": 2991,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001559",
+          "worst_case_usd": "0.005228",
+          "thinking_tokens": 1371,
+          "latency_s": "12.902",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "resume"
+    },
+    {
+      "case": "DG-05",
+      "batch": "warm",
+      "case_id": "45060cb4-52e8-4034-aa47-1b162a5f963d",
+      "epoch": 2,
+      "status": "draft_ready",
+      "confirmed": false,
+      "cost_usd": "0.001458",
+      "calls_sent": 1,
+      "send": "sent",
+      "emission": {
+        "case_id": "45060cb4-52e8-4034-aa47-1b162a5f963d",
+        "cost_usd": "0.001458",
+        "settled_usd": "0.001458",
+        "unsettled_reserved_usd": "0.000000",
+        "billing_unknown_usd": "0.000000",
+        "calls_sent": "1",
+        "pages": "1",
+        "lines": "2",
+        "outcome": "draft",
+        "format": "paste",
+        "customer": "unresolved",
+        "model": "claude-haiku-5-5",
+        "attempt_count": "1",
+        "size_band": "reference",
+        "created_at": "2026-12-12 01:42:18.645089+00:00"
+      },
+      "calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "result": "ok",
+          "usage": {
+            "input_tokens": 287,
+            "output_tokens": 2797,
+            "cache_read_tokens": 3090,
+            "cache_write_1h_tokens": 0,
+            "cache_write_5m_tokens": 0
+          },
+          "cost_usd": "0.001458",
+          "worst_case_usd": "0.005222",
+          "thinking_tokens": 1475,
+          "latency_s": "14.189",
+          "billing_unknown": false
+        }
+      ],
+      "segment": "resume"
+    }
+  ],
+  "epochs": {
+    "warm:resume:2": {
+      "batch": "warm",
+      "spend_usd": "0.004135",
+      "confirmed": 0,
+      "per_order_usd": null
+    },
+    "cold:first:3": {
+      "batch": "cold",
+      "spend_usd": "0.009677",
+      "confirmed": 2,
+      "per_order_usd": "0.0048385"
+    }
+  },
+  "per_model": {
+    "claude-haiku-5-5": {
+      "input_tokens": "49141",
+      "output_tokens": "40594",
+      "total_tokens": "89735",
+      "cache_read_input_tokens": "24720",
+      "cache_write_input_tokens": "12360",
+      "app_cost_usd": "0.023295",
+      "calls": "12"
+    }
+  },
+  "intakes": 12,
+  "sent_at": "2026-12-12T01:17:16+00:00",
+  "notes": [
+    "The first warm segment's epoch summary was overwritten by the resume (both were epoch 2 in their own test databases, which are dropped after each test). Its cost per confirmed order is computed from the case records, which were copied from the app's record at the time.",
+    "DG-02's first extraction completed and was billed, then the harness crashed before recording the case (SandboxLive assumed a resolved customer). That spend is in the ledger only; the case was rerun."
+  ]
+}

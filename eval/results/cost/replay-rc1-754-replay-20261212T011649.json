@@ -1,0 +1,28 @@
+{
+  "label": "rc1-754-replay-20261212T011649",
+  "sent_at": "2026-12-12T01:16:49+00:00",
+  "dry_run": false,
+  "intakes": 144,
+  "service": "dry-run",
+  "env": "dev",
+  "per_model": {
+    "claude-haiku-5-5": {
+      "input_tokens": "275754",
+      "output_tokens": "179280",
+      "total_tokens": "455034",
+      "cache_read_input_tokens": "210120",
+      "cache_write_input_tokens": "12360",
+      "app_cost_usd": "0.09861360",
+      "calls": "72"
+    },
+    "claude-sonnet-5-5": {
+      "input_tokens": "280375",
+      "output_tokens": "131690",
+      "total_tokens": "412065",
+      "cache_read_input_tokens": "219390",
+      "cache_write_input_tokens": "6180",
+      "app_cost_usd": "1.463899",
+      "calls": "73"
+    }
+  }
+}

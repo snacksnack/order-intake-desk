@@ -68,7 +68,7 @@ def test_a_billing_unknown_call_is_sent_without_tokens():
 
 def test_the_distribution_point_is_the_recorded_cost_with_closed_tags():
     [series] = distribution_payload(EMISSION, CFG)["series"]
-    assert series["metric"] == "harbor.intake.cost_usd"
+    assert series["metric"] == "order_intake.intake.cost_usd"
     assert series["points"] == [[int(T0.timestamp()), [0.001234]]]
     assert set(series["tags"]) == {"service:order-intake-desk", "env:test", "outcome:draft", "format:pdf",
                                    "customer:CUS-1001", "model:claude-haiku-5-5", "attempt_count:1",
@@ -129,3 +129,11 @@ def test_notify_never_blocks_when_the_queue_is_full(monkeypatch):
     sender.notify("a")
     sender.notify("b")   # full: dropped and logged, left for flush
     assert sender.queue.qsize() == 1
+
+
+def test_every_span_has_a_positive_duration():
+    """Datadog's intake answers 400 to a zero-duration span (found on the first replay)."""
+    for rows in ([], [call(latency_s=None)], [call(latency_s=Decimal("0"))], [call()]):
+        spans = spans_payload(EMISSION, rows, CFG)["data"]["attributes"]["spans"]
+        assert all(s["duration"] > 0 for s in spans)
+        assert spans[0]["duration"] >= max((s["duration"] for s in spans[1:]), default=1)
