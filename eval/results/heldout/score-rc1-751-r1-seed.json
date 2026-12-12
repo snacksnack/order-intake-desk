@@ -1,0 +1,294 @@
+{
+  "run": "rc1-751-r1-seed",
+  "cases": {
+    "DG-05": {
+      "case": "DG-05",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict",
+        "quantity"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": false,
+        "reason": "no extraction gold for email cases outside development"
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": null
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 6
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": false,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "CUSTOMER_UNRESOLVED",
+            null,
+            "customer"
+          ],
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "missed": [],
+        "extra": [
+          [
+            "CUSTOMER_UNRESOLVED",
+            null,
+            "customer"
+          ]
+        ],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002294",
+      "calls_sent": 1,
+      "model_latency_s": [
+        15.052
+      ],
+      "intake_to_review_s": 15.56,
+      "pages": null,
+      "misses": [
+        "line 2 unit_price: None != '55.10'",
+        "line 2 price_unit: None != 'case'",
+        "line 2 line_amount: None != '55.10'",
+        "line 2 price_source: None != 'derived'",
+        "ship_to_address_id: None != 'ADR-1003-02'"
+      ]
+    },
+    "LF-05": {
+      "case": "LF-05",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 31,
+        "fields": 32,
+        "abstain_ok": 0,
+        "abstain": 0,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": [
+          "header.bill_to: got missing None, expected {'contains_all': ['200 Wharf Street, Suite 1400', 'Port Calder, MA 01999']}"
+        ]
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002133",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.061
+      ],
+      "intake_to_review_s": 12.35,
+      "pages": null,
+      "misses": []
+    },
+    "SD-05": {
+      "case": "SD-05",
+      "format": "xlsx",
+      "layout": "xlsx-template",
+      "state": "refused_at_intake",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean",
+        "customer-item-codes",
+        "leading-zero-po"
+      ],
+      "alias_families": [
+        "cv-art"
+      ],
+      "failure": "refused_at_intake",
+      "detail": {
+        "code": "UNSUPPORTED_FORMAT",
+        "message": "Spreadsheet orders are not accepted yet. Upload a PDF purchase order or paste the order text."
+      },
+      "spent_usd": "0",
+      "expected_blockers": 0
+    }
+  },
+  "totals": {
+    "Seed held-out set (eval/manifests/heldout.json, 3 cases) (excluding exposed cases)": {
+      "counts": {
+        "cases": 2,
+        "recorded": 1,
+        "fields.correct": 31,
+        "fields.fields": 32,
+        "fields.abstain_ok": 0,
+        "fields.abstain": 0,
+        "fields.false_fills": 0,
+        "fields.evidence_failures": 0,
+        "fields.missing_lines": 0,
+        "fields.extra_lines": 0,
+        "fields.lines_expected": 4,
+        "customer.cases": 1,
+        "customer.correct": 1,
+        "sku.resolvable": 4,
+        "sku.presented": 4,
+        "sku.presented_correct": 4,
+        "sku.correct": 4,
+        "sku.extra_lines": 0,
+        "values.checked": 20,
+        "values.correct": 20,
+        "header.po_number.n": 1,
+        "header.po_number.ok": 1,
+        "header.ship_to_address_id.n": 1,
+        "header.ship_to_address_id.ok": 1,
+        "header.requested_date.n": 1,
+        "header.requested_date.ok": 1,
+        "header.subtotal.n": 1,
+        "header.subtotal.ok": 1,
+        "exc.expected": 0,
+        "exc.found": 0,
+        "exc.raised": 0,
+        "exc.extra": 0,
+        "exc.severity_errors": 0,
+        "outcome.correct": 1,
+        "clean.cases": 1,
+        "clean.false_blocks": 0,
+        "calls_sent": 1,
+        "technical_hold": 0,
+        "failure:refused_at_intake": 1,
+        "expected_blockers_unscored": 0
+      },
+      "per_type": {},
+      "intake_to_review_s": [
+        12.35
+      ],
+      "cost_usd": [
+        "0.002133"
+      ]
+    },
+    "Exposed cases (scored on their own, outside every total)": {
+      "counts": {
+        "cases": 1,
+        "recorded": 1,
+        "fields.unscorable_cases": 1,
+        "customer.cases": 1,
+        "customer.correct": 0,
+        "sku.resolvable": 2,
+        "sku.presented": 2,
+        "sku.presented_correct": 2,
+        "sku.correct": 2,
+        "sku.extra_lines": 0,
+        "values.checked": 10,
+        "values.correct": 6,
+        "header.po_number.n": 1,
+        "header.po_number.ok": 1,
+        "header.ship_to_address_id.n": 1,
+        "header.ship_to_address_id.ok": 0,
+        "header.requested_date.n": 1,
+        "header.requested_date.ok": 1,
+        "header.subtotal.n": 1,
+        "header.subtotal.ok": 1,
+        "exc.expected": 1,
+        "exc.found": 1,
+        "exc.raised": 2,
+        "exc.extra": 1,
+        "exc.severity_errors": 0,
+        "outcome.correct": 1,
+        "clean.cases": 0,
+        "clean.false_blocks": 0,
+        "calls_sent": 1,
+        "technical_hold": 0
+      },
+      "per_type": {
+        "CUSTOMER_UNRESOLVED": {
+          "raised": 1
+        },
+        "SOURCE_CONFLICT": {
+          "expected": 1,
+          "found": 1,
+          "raised": 1
+        }
+      },
+      "intake_to_review_s": [
+        15.56
+      ],
+      "cost_usd": [
+        "0.002294"
+      ]
+    }
+  }
+}

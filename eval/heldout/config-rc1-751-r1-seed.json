@@ -1,0 +1,35 @@
+{
+  "run": "rc1-751-r1-seed",
+  "set_title": "Seed held-out set (eval/manifests/heldout.json, 3 cases)",
+  "story": "RC1-751",
+  "adr": "docs/adr/0034-held-out-evaluation.md",
+  "code_commit": "faa91315c829b7d494764a262ff68be297113340",
+  "manifest": {
+    "path": "eval/manifests/heldout.json",
+    "sha256": "f02e619036c4cbc186f3cf67f2078fe4229093a878df35b4f4678e1afda64e83",
+    "frozen": "2026-12-08"
+  },
+  "versions": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "prompt_version": "5f32fbfab9b662cf",
+    "schema_version": "extraction-0.1",
+    "parser_version": "0.1.0",
+    "resolver_version": "resolve-0.2",
+    "ruleset_version": "validate-1.2",
+    "budget_version": "0.2-spike",
+    "price_table_version": "2026-12-08",
+    "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457"
+  },
+  "spend_cap_usd": "0.05",
+  "cap_approved": "by Reid, 2026-12-11 (ADR 0034 Q4)",
+  "worst_case_usd": "0.0251 (2 cases sent x 2 attempts x $0.006275; SD-05 cannot enter the app)",
+  "facts": "the sandbox ERP's live prices and stock through ErpFacts, on a freshly seeded dataset",
+  "delivery": "PDF uploaded; .eml pasted as text (From, Subject, text body), the only email path before RC1-755; .xlsx offered to intake as is",
+  "stops_at": "review readiness (revision 1 validated); no approval, no submission",
+  "exposed": [
+    "DG-05"
+  ],
+  "exposure_note": "DG-05: .eml fixture of tests/test_parsing.py since 7dd4481 (2026-12-08); one P1 model call on 2026-12-12 (RC1-754). Scored on its own row, outside every total (ADR 0034 Q2).",
+  "notes": "eval/heldout/notes-rc1-751-r1-seed.md"
+}

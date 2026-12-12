@@ -1,0 +1,76 @@
+{
+  "label": "rc1-751-perf-1",
+  "measured_at": "2026-12-12T03:42:37+00:00",
+  "commit": "b26a842f8044c9024fa05b353de2a741a574135a",
+  "machine": {
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpus": 10,
+    "python": "3.12.13",
+    "postgres": "postgres (PostgreSQL) 17.11",
+    "services": "compose.yaml on the same machine"
+  },
+  "note": "Local profile, not production capacity. No model calls.",
+  "profiles": {
+    "validation_pure": {
+      "n": 500,
+      "p50_ms": 6.75,
+      "p95_ms": 29.31,
+      "p99_ms": 30.18,
+      "max_ms": 30.9,
+      "lines": 100,
+      "target_p95_ms": 2000,
+      "target": "proposed",
+      "scope": "resolve + validate, facts fetched before timing"
+    },
+    "validation_job": {
+      "n": 200,
+      "p50_ms": 36.47,
+      "p95_ms": 82.62,
+      "p99_ms": 87.55,
+      "max_ms": 87.88,
+      "lines": 100,
+      "target_p95_ms": 2000,
+      "target": "proposed",
+      "scope": "claim, snapshot facts, resolve, validate, store report, commit"
+    },
+    "detail_api": {
+      "n": 3000,
+      "p50_ms": 54.45,
+      "p95_ms": 89.45,
+      "p99_ms": 110.8,
+      "max_ms": 130.6,
+      "clients": 10,
+      "retained_cases": 1000,
+      "reads": [
+        "case",
+        "evidence",
+        "sources",
+        "timeline"
+      ],
+      "wall_s": 14.91,
+      "target_p95_ms": 500,
+      "target": "proposed",
+      "scope": "client-side latency, uvicorn one worker, local Postgres and S3"
+    },
+    "inbox_api": {
+      "n": 0,
+      "measurable": false,
+      "reason": "no inbox endpoint (RC1-756)",
+      "target_p95_ms": 500,
+      "target": "proposed"
+    },
+    "burst_intake": {
+      "n": 50,
+      "p50_ms": 815.34,
+      "p95_ms": 887.55,
+      "p99_ms": 889.16,
+      "max_ms": 889.73,
+      "requests": 50,
+      "durable_and_queued": 50,
+      "wall_s": 0.89,
+      "target": "none stated in the PRD",
+      "scope": "concurrent PDF uploads to 201, no worker running"
+    }
+  }
+}

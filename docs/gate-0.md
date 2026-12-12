@@ -22,7 +22,7 @@ by SHA-256, and the approving commit is recorded in the change log so the baseli
 | Extraction contract schema examples (EX-01) | RC1-742: done, `docs/schemas/` |
 | Sandbox ERP adapter contract (section 12: capabilities, create, lookup, structured rejection) | RC1-748: done, `docs/sandbox-erp-contract.md` (ADR 0012) |
 | `config/targets.yaml` and `config/model_budget.yaml` moved from proposed to frozen | Reid |
-| Full corpus design (160 dev + 80 held out, categories, layouts) frozen before any held-out run | RC1-751 |
+| Full corpus design (160 dev + 80 held out, categories, layouts) frozen before any held-out run | RC1-751: `heldout-2` design frozen in ADR 0034 section 2 (Reid's review, 2026-12-11), before run R1; documents are RC1-783 |
 
 The 15 seed cases exercise the rules and the pipeline. They are too few to establish any release-quality target;
 release quality is judged on the full held-out corpus at G4.
@@ -186,3 +186,13 @@ uncertain prior outcome.
 - 2026-12-10: validation `validate-1.2` (RC1-763, ADR 0027). No rule in this document changed. Document arithmetic
   still uses only what the document states: a line a reviewer added or removed by instruction changes the order,
   never the document's arithmetic; a transcription line edit corrects what extraction read the document as stating.
+- 2026-12-12: held-out corpus design (RC1-751, ADR 0034 section 2). This is a recorded deviation from PRD 17.1's
+  160 + 80:
+  - `heldout-2` has 80 cases, all in the frozen held-out layouts;
+  - a new held-out alias family, `dg-informal`;
+  - 10 reference-size cases;
+  - no development growth, because nothing is tuned.
+
+  Reid approved the design on 2026-12-11, before any held-out run. `eval/manifests/heldout.json` is unchanged. Its 3
+  cases ran once as R1 (`docs/heldout-report.md`), with DG-05 reported apart as exposed. The `heldout-2` documents
+  are RC1-783.
