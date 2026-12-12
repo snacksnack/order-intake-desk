@@ -12,7 +12,7 @@ R1 is the 3-case seed set, run once under the frozen config above. Through the a
 - The spreadsheet path cannot be evaluated today. SD-05 was refused at intake with `UNSUPPORTED_FORMAT`, which is
   counted as a failure, not dropped.
 
-**It does not establish** any PRD 2.1 quality target. Every verdict above is "not established": 32 fields, 4
+**It does not establish** any PRD 2.1 quality target. Every verdict above is "not established": 31 fields, 4
 resolvable lines and 0 expected blockers fall far short of the floors (149, 59, 59 and 299 observations with none
 missed). Read every figure as a count.
 
@@ -25,9 +25,24 @@ missed). Read every figure as a count.
 
 | Finding | Evidence | Ticket |
 |---|---|---|
-| `bill_to` missed on the `po-compact` layout | LF-05: 31 of 32 fields; `header.bill_to` came back missing | RC1-790. If it leads to a prompt or parser change, LF-05 moves to development and is replaced (PRD 17.1) |
+| **Closed (RC1-790): a gold defect, not a miss.** `bill_to` "missed" on the `po-compact` layout | LF-05 first published as 31 of 32 fields, with `header.bill_to` missing. The layout prints no bill-to block, so "missing" was correct | RC1-790 fixed the gold, not the model: no prompt or parser change, so LF-05 stays held out. See "Rescored" below |
 | Pasted email loses the sender, so the dental group's customer stays unresolved | DG-05: customer unresolved (expected CUS-1003). Ship-to and the prices of the resolved SKUs follow from the customer, so they could not be derived. One extra CUSTOMER_UNRESOLVED blocker | RC1-755 (comment): .eml intake with the sender |
 | Spreadsheet orders cannot enter the app | SD-05 refused, 415 | RC1-755 |
+
+### Rescored (RC1-790, 2026-12-12)
+
+- **As first published:** 31 of 32 fields; 0 of 0 abstentions. The one "miss" was LF-05 `header.bill_to`, which
+  came back missing.
+- **Corrected:** 31 of 31 fields; 1 of 1 expected abstention honored (`header.bill_to`). Every other figure is
+  unchanged.
+- **Why:** `po-compact` never prints a bill-to block. LF-05's PDF contains no "Bill" and no "Accounts Payable".
+  `pdf_gold` still expected the bill-to address from the source, so the model's "missing" was right and the gold
+  was wrong.
+- **How:** `pdf_gold` now decides by layout (ADR 0034 revision 5). `tests/test_bill_to_gold.py` checks the rule
+  against every rendered PDF. The report was regenerated from the stored run record
+  (`eval/results/heldout/run-rc1-751-r1-seed.json`) by `scripts/heldout_score.py`. R1 was not rerun and no model
+  was called.
+- The verdict is still "not established": 31 fields are far below the floor of 149.
 
 DG-05's "6 of 10" quantity, unit and price values is the customer finding seen downstream. Prices need a resolved
 customer (`header.customer` blocks `line.price`). It is not a pricing defect. The two SKUs were right, and so was the
