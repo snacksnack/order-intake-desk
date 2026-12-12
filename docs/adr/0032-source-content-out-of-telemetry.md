@@ -1,6 +1,6 @@
 # 32. Keeping source content out of operational telemetry
 
-Status: Proposed (RC1-775, revision 2, 2026-12-11).
+Status: Accepted (RC1-775, revision 2; accepted by Reid 2026-12-11). Implemented in PR #53 (c5dd138).
 
 Revision 2 records the review decisions and what the build settled:
 - Q1-Q3 decided by Reid's delegation (2026-12-11): the recommended options, chosen as the most production-like that
