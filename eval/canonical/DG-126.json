@@ -1,0 +1,58 @@
+{
+  "case_id": "DG-126",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [],
+  "categories": [
+    "missing-po"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261220-7530@brightharbordental.example>",
+        "date": "Sun, 20 Dec 2026 17:47:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nRob approved our restock. Could you send:\n\n- 2 cases of paper towels\n\nPlease deliver to our Harbor Street office.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Sat, 19 Dec 2026 at 8:05, Rob Tanaka <rob.tanaka@brightharbordental.example> wrote:\n> Dana, go ahead and send this month's restock order.\n> Rob Tanaka\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": null,
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 32,
+        "unit_price": "36.10",
+        "price_unit": "case",
+        "line_amount": "72.20",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "72.20",
+    "exceptions": [
+      {
+        "code": "PO_MISSING_OR_COLLISION",
+        "line": null,
+        "field": "po_number",
+        "why": "No PO number anywhere in the thread"
+      }
+    ]
+  }
+}

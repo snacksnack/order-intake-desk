@@ -1,0 +1,77 @@
+{
+  "case_id": "DG-140",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict",
+    "split-delivery"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-140@brightharbordental.example>",
+        "date": "Wed, 23 Dec 2026 15:05:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Jules's list below. Please send half to Westside and half to Harbor Street.\nOur PO number is BHD-PO-2740.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Wed, 23 Dec 2026 at 11:10, Jules Bennett <jules.bennett@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 4 boxes of large gloves\n> - 2 cases of table paper\n>\n> Thanks!\n> Jules Bennett\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2740",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "37.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "roll",
+        "base_qty": 24,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "110.20",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "147.44",
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": null,
+        "field": "ship_to",
+        "why": "Two delivery addresses for one order",
+        "values": [
+          "Westside",
+          "Harbor Street"
+        ]
+      }
+    ]
+  }
+}

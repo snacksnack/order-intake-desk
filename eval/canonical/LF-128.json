@@ -1,0 +1,175 @@
+{
+  "case_id": "LF-128",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-9054",
+    "po_date": "2026-12-09",
+    "requested_date": "2027-01-13",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "3.96"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "318.60"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "13.38"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "60.48"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1090",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 88 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "56.00",
+        "amount": "56.00"
+      }
+    ],
+    "stated_subtotal": "452.42",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-9054",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-13"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "3.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 24,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "318.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "13.38",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": null,
+        "candidates": [
+          "PAP-1090",
+          "PAP-1001"
+        ]
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 5,
+        "field": "sku",
+        "why": "PAP-1090 is discontinued; v1 never substitutes PAP-1001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "PAP-1090",
+        "replaced_by": "PAP-1001"
+      }
+    ]
+  }
+}

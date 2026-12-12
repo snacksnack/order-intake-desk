@@ -39,6 +39,8 @@ jobs:
         run: uv run python scripts/render_fixtures.py --check
       - if: matrix.shard == 1
         run: uv run python scripts/gen_extraction_gold.py --check
+      - if: matrix.shard == 1
+        run: uv run python scripts/gen_heldout_2.py --check
       # Real Postgres and S3-compatible storage; integration tests fail rather than skip if they are missing.
       - run: docker compose up -d --wait
       # The review screen's contract fixtures, regenerated from the real API against these services.

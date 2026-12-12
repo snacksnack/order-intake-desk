@@ -1,0 +1,78 @@
+{
+  "case_id": "DG-137",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "clean",
+    "split-across-messages"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-137@brightharbordental.example>",
+        "date": "Mon, 21 Dec 2026 11:48:00 -0500",
+        "from": "Anika Shah <anika.shah@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nApproved, please go ahead with Lena's order below. PO BHD-PO-2737.\n\nThanks,\nAnika Shah\nOffice Manager, Bright Harbor Dental Group\n\nOn Mon, 21 Dec 2026 at 08:30, Lena Morrow <lena.morrow@brightharbordental.example> wrote:\n> Hi Anika, can we put in an order for these?\n>\n> - 2 boxes of small gloves\n> - 1 case of bottled water\n> - 2 boxes of trash bags\n>\n> Please deliver to our Westside office.\n> Thanks!\n> Lena Morrow\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2737",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "18.62",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "bottle",
+        "base_qty": 24,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "6.56",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "47.12",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "72.30",
+    "exceptions": []
+  }
+}

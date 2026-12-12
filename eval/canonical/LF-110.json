@@ -1,0 +1,211 @@
+{
+  "case_id": "LF-110",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-4690",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-02-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "10.44"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "20.16"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "38.88"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "6",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "496.80"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "3.51"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "28.62"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      }
+    ],
+    "stated_subtotal": "882.81",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      7
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-4690",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "10.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "20.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "marker",
+        "base_qty": 36,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "38.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "6",
+        "base_unit": "cartridge",
+        "base_qty": 6,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "496.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "3.51",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "28.62",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "882.81",
+    "exceptions": []
+  }
+}

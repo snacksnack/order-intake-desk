@@ -1,0 +1,114 @@
+{
+  "case_id": "LF-125",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-1209",
+    "po_date": "2026-12-19",
+    "requested_date": "2027-01-24",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "97.20"
+      },
+      {
+        "ref": "2",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "43.20"
+      }
+    ],
+    "stated_subtotal": "97.20",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-1209",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-24"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bib",
+        "base_qty": 1500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "97.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pencil",
+        "base_qty": 60,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "140.40",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "97.20"
+      }
+    ]
+  }
+}

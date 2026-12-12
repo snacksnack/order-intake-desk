@@ -1,0 +1,186 @@
+{
+  "case_id": "LF-121",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch",
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-1315",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-01-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "78.66",
+        "amount": "235.98"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "8.10"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "44.55"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "4",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "3.44"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "60.48"
+      }
+    ],
+    "stated_subtotal": "292.07",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-1315",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "248.40",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "highlighter",
+        "base_qty": 12,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "8.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "44.55",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "4",
+        "base_unit": "ruler",
+        "base_qty": 4,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "3.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "364.97",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 78.66 per cartridge; the customer's price is 82.80",
+        "quoted": "78.66",
+        "authoritative": "82.80"
+      },
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "292.07"
+      }
+    ]
+  }
+}

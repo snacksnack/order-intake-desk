@@ -1,0 +1,187 @@
+{
+  "case_id": "LF-119",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity",
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-9240",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-02-08",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9102",
+        "description": "Watercolor set, 8 colors with brush",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "2.16",
+        "amount": "2.16"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3009",
+        "description": "Binder clip, large 2 in",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "3.78",
+        "amount": "15.12"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "5",
+        "unit": "dispenser",
+        "unit_price": "7.21",
+        "amount": "36.05"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "51.75"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "2.5",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "25.20"
+      }
+    ],
+    "stated_subtotal": "130.28",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-9240",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-08"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9102",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "2.16",
+        "price_unit": "set",
+        "line_amount": "2.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "3.78",
+        "price_unit": "box",
+        "line_amount": "15.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "5",
+        "base_unit": "dispenser",
+        "base_qty": 5,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "40.05",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "51.75",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2004",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 3,
+        "field": "unit_price",
+        "why": "Quoted 7.21 per dispenser; the customer's price is 8.01",
+        "quoted": "7.21",
+        "authoritative": "8.01"
+      },
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 5,
+        "field": "quantity",
+        "why": "Quantity 2.5 box is not a positive whole number of boxs",
+        "raw": "2.5"
+      }
+    ]
+  }
+}

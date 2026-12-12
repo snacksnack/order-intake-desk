@@ -1,0 +1,292 @@
+{
+  "case_id": "LF-107",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "reference",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-2551",
+    "po_date": "2026-12-18",
+    "requested_date": "2027-01-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "4.30"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "1",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "1.49"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9002",
+        "description": "Construction paper, 12x18 in, assorted colors, 50 sheets",
+        "qty": "24",
+        "unit": "pack",
+        "unit_price": "5.31",
+        "amount": "127.44"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "89.10"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "3.51"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "259.20"
+      },
+      {
+        "ref": "7",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "86.40"
+      },
+      {
+        "ref": "8",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "31.68"
+      },
+      {
+        "ref": "9",
+        "item": "TON-6003",
+        "description": "Harbor laser toner HT-76, black, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "61.20",
+        "amount": "122.40"
+      },
+      {
+        "ref": "10",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "0.99"
+      }
+    ],
+    "stated_subtotal": "726.51",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-2551",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "5",
+        "base_unit": "ruler",
+        "base_qty": 5,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "4.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "1",
+        "base_unit": "notebook",
+        "base_qty": 1,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "1.49",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9002",
+        "order_unit": "pack",
+        "order_qty": "24",
+        "base_unit": "pack",
+        "base_qty": 24,
+        "unit_price": "5.31",
+        "price_unit": "pack",
+        "line_amount": "127.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "89.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "3.51",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 72,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "259.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pocket",
+        "base_qty": 30,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "31.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "TON-6003",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "61.20",
+        "price_unit": "cartridge",
+        "line_amount": "122.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "0.99",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "726.51",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "24 pack of SCH-9002 ordered; 23 on hand",
+        "sku": "SCH-9002"
+      }
+    ]
+  }
+}

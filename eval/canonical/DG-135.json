@@ -1,0 +1,76 @@
+{
+  "case_id": "DG-135",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-135@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 13:02:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below, but make it 6 boxes of small gloves.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-2735.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 10:42, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 4 boxes of small gloves\n> - 2 boxes of appointment cards\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2735",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "39.90",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": 1,
+        "field": "quantity",
+        "why": "Dana wrote 4, Maya's reply says 6; a person decides",
+        "values": [
+          "4",
+          "6"
+        ]
+      }
+    ]
+  }
+}

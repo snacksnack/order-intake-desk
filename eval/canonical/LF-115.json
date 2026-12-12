@@ -1,0 +1,121 @@
+{
+  "case_id": "LF-115",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-3016",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-02-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8010",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "96.66"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "13.36",
+        "amount": "66.80"
+      }
+    ],
+    "stated_subtotal": "163.46",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-3016",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8010",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "96.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "74.25",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "170.91",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 13.36 per box; the customer's price is 14.85",
+        "quoted": "13.36",
+        "authoritative": "14.85"
+      }
+    ]
+  }
+}

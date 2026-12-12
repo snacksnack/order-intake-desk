@@ -1,0 +1,199 @@
+{
+  "case_id": "LF-129",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-5986",
+    "po_date": "2026-12-03",
+    "requested_date": "2027-01-13",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5001",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "19.35"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8008",
+        "description": "Calculator, desktop, 12-digit",
+        "qty": "35",
+        "unit": "calculator",
+        "unit_price": "12.15",
+        "amount": "425.25"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "99.90"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "102.06"
+      },
+      {
+        "ref": "6",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "7.02"
+      }
+    ],
+    "stated_subtotal": "704.61",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-5986",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-13"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "19.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8008",
+        "order_unit": "calculator",
+        "order_qty": "35",
+        "base_unit": "calculator",
+        "base_qty": 35,
+        "unit_price": "12.15",
+        "price_unit": "calculator",
+        "line_amount": "425.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "roll",
+        "base_qty": 60,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "99.90",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "102.06",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "7.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "704.61",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "35 calculator of DSK-8008 ordered; 32 on hand",
+        "sku": "DSK-8008"
+      }
+    ]
+  }
+}

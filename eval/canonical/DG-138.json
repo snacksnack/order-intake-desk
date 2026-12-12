@@ -1,0 +1,71 @@
+{
+  "case_id": "DG-138",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-138@brightharbordental.example>",
+        "date": "Tue, 22 Dec 2026 14:55:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 2 cases of patient napkins\n- 1 case of table paper\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-2738.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Tue, 22 Dec 2026 at 09:02, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Dana, go ahead and send this month's restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2738",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": null,
+        "candidates": [
+          "MED-9202",
+          "BRK-7004"
+        ],
+        "raw_qty": "2"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "55.10",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 1,
+        "field": "sku",
+        "why": "Patient bibs or napkins: the words fit both",
+        "name": "patient napkins"
+      }
+    ]
+  }
+}

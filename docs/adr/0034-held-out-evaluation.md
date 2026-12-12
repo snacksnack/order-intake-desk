@@ -5,7 +5,8 @@ Inventory: `docs/rc1-751-inventory.md`. Open: run R2 waits on RC1-783 (heldout-2
 owner until RC1-784.
 - Revision 2 records Reid's review: every recommendation taken (Q1-Q6, "Decided in review" at the end).
 - Revision 3 records the build and run R1 ("Built and run" at the end).
-- Revision 4 (RC1-783, **Proposed**) records where `heldout-2` cannot be built exactly as section 2 says.
+- Revision 4 (RC1-783; accepted by Reid 2026-12-12) records where `heldout-2` cannot be built exactly as section 2 says,
+  and what was built.
 
 ## Context
 
@@ -253,9 +254,9 @@ Reid took every recommendation.
 
 These are local profiles, not capacity.
 
-## Revision 4 (RC1-783): building `heldout-2` as designed (Proposed)
+## Revision 4 (RC1-783): building `heldout-2` as designed
 
-Status: **Proposed**, awaiting Reid's review. Section 2's design stands. These points say where it cannot be met
+Status: **Accepted** by Reid, 2026-12-12 (Phase 1 review of PR #65), before any case was authored. Section 2's design stands. These points say where it cannot be met
 as written, and what is proposed instead. Evidence: `docs/rc1-783-inventory.md`.
 
 - **D1. Reference size needs pages that `po-compact` cannot render.** The renderer draws one page.
@@ -290,3 +291,24 @@ as written, and what is proposed instead. Evidence: `docs/rc1-783-inventory.md`.
 - **D9. An annotation diagnostic.** The deterministic resolver and validator run on each case's gold extraction
   (no model), and every disagreement with the canonical answer goes into the annotation pack for Reid to decide.
   It never edits an answer.
+
+**Built (RC1-783 Phase 2, before the annotation review):**
+- `scripts/gen_heldout_2.py`, seed 783, writes the 80 answers and the 40 emails' field gold:
+  - 64 generated cases;
+  - 16 hand-authored cases, written out in the same file and drawing no randomness.
+
+  `--check` and `tests/test_heldout_2.py` prove a fresh run is byte-identical.
+- `scripts/render_fixtures.py` renders the paged `po-compact` form (D1, D3) and writes
+  `eval/manifests/heldout-2.json`. `dev.json`, `heldout.json` and LF-05's PDF are byte-identical.
+- The scorer reads `eval/extraction/heldout-2/` (D5). R1's score is unchanged.
+- Composition: 74 expected blockers across 11 types, 22 clean, 4 adversarial, 327 lines, and 10 reference-size
+  cases at 5 pages and 10 lines. That is fewer lines than the plan's estimate of about 395, but above the floor.
+- `scripts/heldout_2_review.py` (D9) writes `docs/rc1-783-annotation-pack.md`. On a perfect reading the
+  deterministic pipeline agrees with 74 of 80 answers. The 6 disagreements are deliberate:
+  - DG-101..103 are D8's written-out dates;
+  - DG-117, 129 and 132 have a vague date, which the pipeline blocks but carries as text into the order's
+    requested date.
+- Found while building, and fixed before the pack:
+  - "recall cards" also matches index cards (SCH-9007), so its line is now unit-less;
+  - LF-135's description was too wide for its column;
+  - a terms line named Ferry Lane, the unapproved address in LF-131.

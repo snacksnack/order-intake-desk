@@ -1,0 +1,76 @@
+{
+  "case_id": "DG-136",
+  "split": "heldout-2",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "messages": [
+      {
+        "message_id": "<dg-136@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 16:12:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Carlos's list below. Actually, send it to the Westside office.\nOur PO number is BHD-PO-2736.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Fri, 18 Dec 2026 at 09:15, Carlos Ibarra <carlos.ibarra@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 2 packs of sign-in sheets\n> - 3 boxes of coffee pods\n>\n> These are for the Harbor Street office.\n> Thanks!\n> Carlos Ibarra\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-2736",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 6,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "74.10",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pod",
+        "base_qty": 72,
+        "unit_price": "15.96",
+        "price_unit": "box",
+        "line_amount": "47.88",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "121.98",
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": null,
+        "field": "ship_to",
+        "why": "Harbor Street in the list, Westside in the reply",
+        "values": [
+          "Harbor Street",
+          "Westside"
+        ]
+      }
+    ]
+  }
+}

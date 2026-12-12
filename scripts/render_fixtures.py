@@ -36,6 +36,7 @@ CANONICAL = ROOT / "eval" / "canonical"
 MANIFESTS = ROOT / "eval" / "manifests"
 FIXTURES = ROOT / "fixtures"
 FROZEN = "2026-12-08"
+FROZEN_BY_SPLIT = {"dev": FROZEN, "heldout": FROZEN, "heldout-2": "2026-12-12"}   # heldout-2: RC1-783, ADR 0034 rev 4
 TEMPLATE_COLUMNS = [
     ("customer_reference", "Customer Reference", 20),
     ("po_number", "PO Number", 14),
@@ -137,6 +138,8 @@ def render_po_standard(src: dict) -> bytes:
 
 def render_po_compact(src: dict) -> bytes:
     """Held-out layout: different header placement, column order and labels from po-standard."""
+    if "pages" in src:
+        return render_po_compact_paged(src)
     buf = io.BytesIO()
     c = _pdf_canvas(buf, f"PO {src['po_number']}")
     c.setFont("Helvetica-Bold", 12)
@@ -172,6 +175,101 @@ def render_po_compact(src: dict) -> bytes:
     c.setFont("Helvetica-Oblique", 7)
     c.drawString(54, 60, SYNTHETIC_NOTE)
     c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+COMPACT_COLS = [(54, "Ln"), (78, "Qty"), (112, "UOM"), (160, "Catalog No."), (230, "Item"), (470, "Price"),
+                (520, "Ext.")]
+
+
+def _compact_table_header(c: Canvas, y: float) -> None:
+    c.setFont("Helvetica-Bold", 8)
+    for x, label in COMPACT_COLS:
+        c.drawString(x, y, label)
+    c.setFont("Helvetica", 8)
+
+
+def _compact_footer(c: Canvas, src: dict, page: int, pages: int) -> None:
+    c.setFont("Helvetica", 7)
+    c.drawRightString(558, 40, f"PO {src['po_number']} - page {page} of {pages}")
+    c.setFont("Helvetica-Oblique", 7)
+    c.drawString(54, 60, SYNTHETIC_NOTE)
+
+
+def render_po_compact_paged(src: dict) -> bytes:
+    """po-compact over several pages (RC1-783, ADR 0034 rev 4 D1/D3): the same header, columns and labels, with the
+    line table continued under a repeated header, then charges, notes and an optional terms page. Used only when a
+    source sets `pages` (lines per page), so the seed case LF-05 renders exactly as before."""
+    buf = io.BytesIO()
+    c = _pdf_canvas(buf, f"PO {src['po_number']}")
+    per_page = src["pages"]
+    terms = src.get("terms") or []
+    total_pages = len(per_page) + (1 if terms else 0)
+    lines = iter(src["lines"])
+    for page, count in enumerate(per_page, start=1):
+        if page == 1:
+            c.setFont("Helvetica-Bold", 12)
+            c.drawString(54, 744, f"Purchase Order No. {src['po_number']}")
+            c.setFont("Helvetica", 9)
+            c.drawString(54, 730, f"Issued {src['po_date']} by {src['buyer']['name']} "
+                                  f"(acct {src['buyer']['account_number']})")
+            if src.get("requested_date"):
+                c.drawString(54, 718, f"Please deliver by {src['requested_date']}")
+            _block(c, 330, 744, "Deliver to:", src["ship_to"])
+            _block(c, 54, 690, "Supplier:", src["vendor"])
+            y = 600
+        else:
+            c.setFont("Helvetica-Bold", 10)
+            c.drawString(54, 744, f"Purchase Order No. {src['po_number']} (continued)")
+            y = 712
+        _compact_table_header(c, y)
+        for _ in range(count):
+            line = next(lines)
+            y -= 14
+            c.drawString(54, y, line["ref"])
+            c.drawRightString(100, y, line["qty"])
+            c.drawString(112, y, line["unit"])
+            c.drawString(160, y, line["item"])
+            c.drawString(230, y, line["description"])
+            c.drawRightString(505, y, line["unit_price"])
+            c.drawRightString(558, y, line["amount"])
+        if page < len(per_page):
+            c.drawString(54, y - 18, "Continued on next page")
+        else:
+            y -= 24
+            c.setFont("Helvetica-Bold", 8)
+            c.drawString(380, y, "Merchandise total (USD)")
+            c.drawRightString(558, y, src["stated_subtotal"])
+            c.setFont("Helvetica", 8)
+            total = Decimal(src["stated_subtotal"])
+            for charge in src.get("charges") or []:
+                y -= 12
+                total += Decimal(charge["amount"])
+                c.drawString(380, y, charge["label"])
+                c.drawRightString(558, y, charge["amount"])
+            if src.get("charges"):
+                y -= 14
+                c.setFont("Helvetica-Bold", 8)
+                c.drawString(380, y, "Order total (USD)")
+                c.drawRightString(558, y, f"{total:.2f}")
+                c.setFont("Helvetica", 8)
+            if src.get("notes"):
+                y -= 28
+                c.drawString(54, y, f"Notes: {src['notes']}")
+            c.drawString(54, 120, f"Requisitioner: {src['buyer']['contact']}")
+        _compact_footer(c, src, page, total_pages)
+        c.showPage()
+    if terms:
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(54, 744, f"Purchase Order No. {src['po_number']}: terms and conditions")
+        c.setFont("Helvetica", 8)
+        y = 720
+        for i, para in enumerate(terms, start=1):
+            c.drawString(54, y, f"{i}. {para}")
+            y -= 14
+        _compact_footer(c, src, total_pages, total_pages)
+        c.showPage()
     c.save()
     return buf.getvalue()
 
@@ -279,7 +377,7 @@ def build(fixtures: Path, manifests: Path) -> None:
     (fixtures / "templates").mkdir(parents=True, exist_ok=True)
     (fixtures / "templates" / "harbor-order-template.xlsx").write_bytes(render_template())
     ref_manifest = sha256_file(ROOT / "reference" / "v1" / "MANIFEST.json")
-    splits: dict[str, list[dict]] = {"dev": [], "heldout": []}
+    splits: dict[str, list[dict]] = {split: [] for split in FROZEN_BY_SPLIT}
     for case in cases:
         folder = fixtures / case["case_id"]
         folder.mkdir(parents=True, exist_ok=True)
@@ -297,12 +395,15 @@ def build(fixtures: Path, manifests: Path) -> None:
     families = {s: {f for c in v for f in c["alias_families"]} for s, v in splits.items()}
     manifests.mkdir(parents=True, exist_ok=True)
     for split, entries in splits.items():
+        if not entries:
+            continue
+        held = "heldout-2" if split == "heldout-2" else "heldout"   # dev and heldout keep their frozen bytes
         doc = {
-            "manifest_version": "1", "split": split, "frozen": FROZEN, "synthetic": True,
+            "manifest_version": "1", "split": split, "frozen": FROZEN_BY_SPLIT[split], "synthetic": True,
             "reference_version": "v1", "reference_manifest_sha256": ref_manifest,
             "layouts": sorted(layouts[split]), "alias_families": sorted(families[split]),
-            "held_out_layouts": sorted(layouts["heldout"] - layouts["dev"]),
-            "held_out_alias_families": sorted(families["heldout"] - families["dev"]),
+            "held_out_layouts": sorted(layouts[held] - layouts["dev"]),
+            "held_out_alias_families": sorted(families[held] - families["dev"]),
             "case_count": len(entries), "cases": entries,
         }
         (manifests / f"{split}.json").write_text(json.dumps(doc, indent=2) + "\n")

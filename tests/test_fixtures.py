@@ -11,7 +11,8 @@ from openpyxl import load_workbook
 from harbor.hashing import sha256_file, sha256_json
 from tests.conftest import ROOT, canonical_cases
 
-MANIFESTS = {s: json.loads((ROOT / "eval" / "manifests" / f"{s}.json").read_text()) for s in ("dev", "heldout")}
+MANIFESTS = {s: json.loads((ROOT / "eval" / "manifests" / f"{s}.json").read_text())
+             for s in ("dev", "heldout", "heldout-2")}
 CASES = {c["case_id"]: c for c in canonical_cases()}
 
 
@@ -47,7 +48,8 @@ def test_held_out_layouts_and_aliases_never_appear_in_development():
 def test_pdfs_are_text_based():
     for case in (c for c in CASES.values() if c["format"] == "pdf"):
         path = ROOT / "fixtures" / case["case_id"] / f"{case['source']['po_number']}.pdf"
-        text = pdfplumber.open(path).pages[0].extract_text()
+        with pdfplumber.open(path) as pdf:
+            text = "\n".join(page.extract_text() for page in pdf.pages)
         assert case["source"]["po_number"] in text
         for line in case["source"]["lines"]:
             assert line["item"] in text and line["description"] in text

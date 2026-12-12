@@ -1,0 +1,178 @@
+{
+  "case_id": "LF-123",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-8862",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-02-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1006",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel blue",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "161.20"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "13.05",
+        "amount": "39.15"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "6",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "5.16"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "8.10"
+      }
+    ],
+    "stated_subtotal": "498.01",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-8862",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1006",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "151.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "folder",
+        "base_qty": 300,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "39.15",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "6",
+        "base_unit": "ruler",
+        "base_qty": 6,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "5.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "highlighter",
+        "base_qty": 12,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "8.10",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "488.01",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 2,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "161.20"
+      }
+    ]
+  }
+}

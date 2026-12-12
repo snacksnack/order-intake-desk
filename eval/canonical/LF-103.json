@@ -1,0 +1,283 @@
+{
+  "case_id": "LF-103",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 783)",
+  "size_band": "reference",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-7467",
+    "po_date": "2026-12-17",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "18.63"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "2",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "194.40"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "142.20"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "118.80"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "57.60"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "18.45"
+      },
+      {
+        "ref": "8",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "52.20"
+      },
+      {
+        "ref": "9",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "6",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "123.12"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "30.24"
+      }
+    ],
+    "stated_subtotal": "794.34",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-7467",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bottle",
+        "base_qty": 72,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "18.63",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "194.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "canister",
+        "base_qty": 24,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "18.45",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "52.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 6,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "123.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "794.34",
+    "exceptions": []
+  }
+}

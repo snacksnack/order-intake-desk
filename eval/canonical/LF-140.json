@@ -1,0 +1,132 @@
+{
+  "case_id": "LF-140",
+  "split": "heldout-2",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "hand-authored",
+  "size_band": "small",
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-0140",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-01-11",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "TON-6003",
+        "description": "Harbor laser toner HT-76, black, standard yield",
+        "qty": "1",
+        "unit": "cartridge",
+        "unit_price": "61.20",
+        "amount": "61.20"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "64.80"
+      }
+    ],
+    "stated_subtotal": "126.00",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "18.00"
+      },
+      {
+        "label": "Sales tax",
+        "amount": "6.12"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-0140",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-11"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "TON-6003",
+        "order_unit": "cartridge",
+        "order_qty": "1",
+        "base_unit": "cartridge",
+        "base_qty": 1,
+        "unit_price": "61.20",
+        "price_unit": "cartridge",
+        "line_amount": "61.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "126.00",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Freight 18.00",
+        "charge": "Freight",
+        "amount": "18.00"
+      },
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Sales tax 6.12",
+        "charge": "Sales tax",
+        "amount": "6.12"
+      }
+    ]
+  }
+}
