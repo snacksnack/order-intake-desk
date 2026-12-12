@@ -173,6 +173,34 @@ class Paused:
         return self.results[0]
 
 
+# Two live workers (AT-22 and the measurements): the destination holds worker A's commit this long. Worker B must
+# claim after A's lease runs out and before this hold ends, or A finishes first and B finds nothing (RC1-797).
+HELD_COMMIT_SECONDS = 3
+
+
+def until_lease_expired(settings, case_id, timeout=30.0) -> None:
+    """Wait until Postgres says the case's newest submit job's lease has run out, by the claim's own test
+    (lease_until < now()), instead of sleeping for a guess. Fails at once if the job stopped running first."""
+    deadline = time.monotonic() + timeout
+    with psycopg.connect(settings.database_url, autocommit=True) as conn:   # autocommit: now() moves per poll
+        while True:
+            state, expired = conn.execute(
+                "SELECT state, lease_until < now() FROM jobs WHERE case_id = %s AND kind = 'submit' "
+                "ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
+            assert state == "running", f"submit job is {state} before its lease ran out"
+            if expired:
+                return
+            assert time.monotonic() < deadline, "the lease did not run out"
+            time.sleep(0.02)
+
+
+def take_over(settings, adapter):
+    """Worker B's claim, once A's lease has run out and while the destination still holds A's commit."""
+    result = go(settings, adapter)
+    assert result is not None, "worker B found nothing claimable: worker A's held commit finished first (RC1-797)"
+    return result
+
+
 # --- AT-20 / AT-21 / AT-24: an order committed whose answer was lost -------------------------------------------------
 
 def test_at20_commit_then_lost_response_is_confirmed_by_lookup_without_a_second_post(client, settings, sandbox, erp,
@@ -218,17 +246,17 @@ def test_at22_two_live_workers_after_lease_expiry_make_one_order(client, setting
     order up (not visible: A has not committed), and sends the same key, which waits for A's commit and replays it.
     A's answer arrives after B took over, before or after B's: fenced out, kept as evidence, consistent."""
     intent = approve(client, settings, case, erp)
-    fault(http, intent, "delay_before_commit", seconds=3)
+    fault(http, intent, "delay_before_commit", seconds=HELD_COMMIT_SECONDS)
     a = Paused(settings, fresh(sandbox), "started", lease=1)
     a.gate.set()                                                    # A sends at once; the destination holds it
-    time.sleep(1.5)                                                 # A's lease runs out while its create sleeps
+    until_lease_expired(settings, case)                             # A's lease runs out while its create sleeps
     worker_b = fresh(sandbox)
     if late_first:
         b = Paused(settings, worker_b, "started")                  # B is about to send; A finishes first
         a.thread.join(60)
         b_result = b.release()
     else:
-        b_result = go(settings, worker_b)
+        b_result = take_over(settings, worker_b)
         a.thread.join(60)
     a_result = a.results[0]
     assert a_result.action == "stale" and a_result.detail["classification"] == "CREATED"

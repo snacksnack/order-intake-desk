@@ -16,7 +16,6 @@ Counted from the destination's tables (orders, reservations, received requests) 
 
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
 
-import time
 import uuid
 from collections import Counter
 
@@ -26,7 +25,16 @@ from tests.integration.conftest import harbor_reset
 from tests.integration.test_approval import approver_settings, client  # noqa: F401
 from tests.integration.test_corrections import order, text_for
 from tests.integration.test_sandbox_erp import admin, http, sandbox  # noqa: F401
-from tests.integration.test_submit_recovery import LOSE, Paused, Scripted, fresh, go, until_settled
+from tests.integration.test_submit_recovery import (
+    HELD_COMMIT_SECONDS,
+    LOSE,
+    Paused,
+    Scripted,
+    fresh,
+    take_over,
+    until_lease_expired,
+    until_settled,
+)
 from tests.integration.test_submit_worker import _kill, approve, destination, expire_lease, fault
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse)
 from tests.test_extraction import response
@@ -83,11 +91,11 @@ def _outage(settings, sandbox, http, case_id, intent):
 
 
 def _two_workers(settings, sandbox, http, case_id, intent):
-    fault(http, intent, "delay_before_commit", seconds=2)
+    fault(http, intent, "delay_before_commit", seconds=HELD_COMMIT_SECONDS)
     a = Paused(settings, fresh(sandbox), "started", lease=1)
     a.gate.set()
-    time.sleep(1.3)
-    assert go(settings, fresh(sandbox)).action == "submitted"
+    until_lease_expired(settings, case_id)
+    assert take_over(settings, fresh(sandbox)).action == "submitted"
     a.thread.join(60)
     assert a.results[0].action == "stale"
     return 0
