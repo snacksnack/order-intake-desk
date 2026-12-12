@@ -1,7 +1,32 @@
 # 36. Requested-date rules: written-out, vague and unreported dates
 
-Status: Proposed (RC1-801 + RC1-802, Phase 1, 2026-12-12). Amends ADR 0015's requested-date rule. Nothing is built
-until Reid answers the questions below.
+Status: Accepted (RC1-801 + RC1-802, revision 2; Q1-Q9 approved by Reid as recommended, 2026-12-12). Amends ADR
+0015's requested-date rule. Implemented in `harbor/dates.py`, `harbor/validation.py` (`validate-1.3`),
+`harbor/identity.py` (`terms-3`), `harbor/corrections.py`, `harbor/revisions.py` and `harbor/worker.py`; tests in
+`tests/test_requested_dates.py` and `tests/integration/test_requested_dates.py`.
+
+Revision 2 records what implementation settled:
+- **Where the cues live.** In the revision payload only (`payload["date_cues"]`), not in a new extraction-result
+  column, so no migration. Revision 1 gets them from the worker; every later revision copies its parent's (a
+  correction, a carry-forward, an applied amendment). A carried-forward amendment is reviewer evidence, not a new
+  extraction, so it adds no cues.
+- **How the section 3 terms read in code** (`date-cues-1`):
+  - "need(ed) by" allows up to three words between ("need these by Friday").
+  - A delivery term followed only by a place ("deliver to the Harbor Street office", "Delivery address: ...") is not
+    a cue unless a timing word follows (by, on, before, until, within, no later than).
+  - "due" in payment wording ("payment due upon receipt", "due in 30 days") is not a cue.
+  - The excluded message-header lines are From, Sent, Date, To and Cc, quoted or not, and "On ... wrote:". Subject
+    lines count.
+  - A PDF line is read across its columns, and a spreadsheet cell with its column's header cell, so a label in one
+    segment and its value in the next still make one cue.
+- **The "no requested date" decision** is a `set_field` on `requested_date` with `"value": null`, either basis. A
+  transcription still needs a quote, but no value is checked against it. In the effective view the field is
+  `missing`, with the reviewer as its source; the validator passes it with `detail.decided_by`. Recording it twice
+  is NO_CHANGE. Only `requested_date` takes a null. The review screen shows it ("Not stated" plus the corrected
+  badge). The screen action to create it is a follow-up story; until then it is API-only.
+- **Ruleset bump.** Readiness requires the current ruleset, so a draft case whose latest report is `validate-1.2`
+  is not approvable until it is revalidated, as with every earlier bump.
+- **Q1 exposure** is recorded in the Gate 0 change log.
 
 ## Context
 R2 (`docs/heldout-2-report.md`) found two faults in one field:
@@ -148,7 +173,7 @@ If carry rate matters later, a prompt change can be its own ticket, measured on 
 - Revisions extracted before `cue_version` have no cues. See Q9.
 - One more versioned input to validation. Reports stay reproducible from the payload alone.
 
-## Questions for Reid
+## Questions (approved 2026-12-12, as recommended)
 1. **Exposure:** label DG-101..103/117/129/132 as exposed for the requested-date rule (recommended), or move them to
    development under PRD 17.1? This is not a prompt change, but the guard's terms were written after reading their
    phrases.
