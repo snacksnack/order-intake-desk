@@ -150,6 +150,7 @@ uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_E
                                              # declaring the 4 capabilities); --once
 uv run pytest                                # unit and integration tests (integration needs compose)
 uv run pytest -n 4 -m "not serial" && uv run pytest -m serial   # the same, in parallel, as CI runs it
+uv run pytest -n 4 -m "not serial" --store-durations --durations-path .test_durations   # refresh CI shard balance
 docker build -t order-intake-desk . && uv run python scripts/check_image.py order-intake-desk
 uv run python scripts/gen_reference.py       # regenerate catalog, prices, inventory and MANIFEST.json
 uv run python scripts/render_fixtures.py     # re-render fixtures and freeze manifests (--check in CI)
