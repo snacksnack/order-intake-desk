@@ -29,7 +29,9 @@ function Value({ view, evidence, line, field, raw }: {
 }) {
   const fix = corrected(view.revision?.corrections ?? [], line, field);
   const blocking = blockersFor(view, line, field).length > 0;
-  const shown = fix ? { status: "present", value: fix.value, evidence: [], candidates: [], note: null } : raw;
+  const shown = fix
+    ? { status: fix.value === null ? "missing" : "present", value: fix.value, evidence: [], candidates: [], note: null }
+    : raw;
   const p = present(shown, blocking);
   const refs = refsFor(view, evidence, { kind: "field", line, field });
   const bad = unresolved(refs);

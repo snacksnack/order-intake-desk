@@ -131,7 +131,7 @@ def test_approval_commits_the_approval_intent_job_and_event_together(client, set
     approvable(client, settings, case)
     p = preview(client, case)
     assert p["readiness"]["ready"] and p["unbuildable"] is None and p["approval"] is None
-    assert p["report"]["facts_source"] == "erp" and p["report"]["ruleset_version"] == "validate-1.2"
+    assert p["report"]["facts_source"] == "erp" and p["report"]["ruleset_version"] == "validate-1.3"
     body = body_from(p)
     r = client.post(f"/api/cases/{case}/approve", json=body)
     assert r.status_code == 201, r.text

@@ -58,7 +58,7 @@ export interface Correction {
   basis: string;          // transcription | instruction
   field: string;
   line: number | null;
-  value: string;
+  value: string | null;   // null only for requested_date: a reviewer recorded that no date was requested (ADR 0036)
   reason: string;
   revision: number;
   actor: string;
