@@ -22,6 +22,7 @@ from harbor.cost_kpi import percentile  # noqa: E402
 
 SPIKE = ROOT / "eval" / "results" / "spike" / "runs.jsonl"
 COST = ROOT / "eval" / "results" / "cost"
+HELDOUT = ROOT / "eval" / "manifests" / "heldout.json"
 REPORT = ROOT / "docs" / "cost-report.md"
 
 
@@ -80,9 +81,18 @@ def main() -> None:
     out += ["## Cost per intake", ""]
     if p1:
         cases = p1["cases"]
+        heldout = {c["case_id"] for c in json.loads(HELDOUT.read_text())["cases"]}
+        exposed = sorted({c["case"] for c in cases if c["case"] in heldout})
         out += [f"Paid run P1 (`{p1['label']}`, {len(cases)} intakes through the real application path: intake, "
-                "worker, outbox, sender, validation, approval and submission to the sandbox). p50 / p95 / max:", "",
-                "| Sample | Intakes | Cost per intake p50 / p95 / max | Model calls sent |", "|---|---|---|---|"]
+                "worker, outbox, sender, validation, approval and submission to the sandbox). p50 / p95 / max:", ""]
+        if exposed:
+            dev = sum(c["case"] not in heldout for c in cases)
+            out += [f"**Held-out exposure:** {', '.join(exposed)} is in the held-out split "
+                    "(`eval/manifests/heldout.json`), not the development split; P1 picked it by mistake. It went "
+                    "through the model once: cost, tokens and status were recorded, no expected answer was read, and "
+                    "nothing was tuned on it. RC1-751 records the exposure and decides whether it still counts as "
+                    f"held out. The other {dev} intakes are development cases.", ""]
+        out += ["| Sample | Intakes | Cost per intake p50 / p95 / max | Model calls sent |", "|---|---|---|---|"]
         groups = [("All", cases)]
         groups += [(f"Batch: {b}", [c for c in cases if c["batch"] == b]) for b in ("warm", "cold")]
         groups += [(f"Format: {f}", [c for c in cases if c["emission"] and c["emission"]["format"] == f])
@@ -224,8 +234,9 @@ def main() -> None:
             "`ml_app:order-intake`, one trace per intake, one LLM span per model call, tokens only. Dry-run data "
             "(spike replay, P1) is tagged `service:dry-run`, `env:dev`, and no monitor reads it.", ""]
     out += ["## Limits", "",
-            "- The samples are the development cases: one-page documents, at most five lines. They show the pipeline "
-            "and the levers, not release targets (decided on the held-out corpus at G4, RC1-751).",
+            "- The samples are one-page documents with at most five lines: development cases, plus the one held-out "
+            "case P1 ran by mistake (above). They show the pipeline and the levers, not release targets (decided "
+            "on the held-out corpus at G4, RC1-751).",
             "- No production traffic exists yet; the monitor and dashboard read `env:prod` and are empty until a "
             "deploy sets `DD_API_KEY` and `DD_ENV=prod` on the worker.",
             "- A case left in technical hold is not in the distribution (ADR 0033 section 4); its spend is in the "
