@@ -312,3 +312,9 @@ as written, and what is proposed instead. Evidence: `docs/rc1-783-inventory.md`.
   - "recall cards" also matches index cards (SCH-9007), so its line is now unit-less;
   - LF-135's description was too wide for its column;
   - a terms line named Ferry Lane, the unapproved address in LF-131.
+
+**Frozen (RC1-783 Phase 3, 2026-12-12):**
+- The annotation review was decided by the authoring agent at Reid's delegation, so it is not an independent
+  review. Every annotation was kept, and the wording of DG-132 was fixed.
+- `heldout-2.json` is pinned in `tests/test_freeze.py`, with a Gate 0 change-log entry naming commit `670dab3`.
+
