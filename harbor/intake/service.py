@@ -146,8 +146,10 @@ def accept(database_url: str, store: ObjectStore, *, actor: str, scope: str, ide
                     lock_shared(conn)
                     epoch = _epoch(conn)
                     hook("epoch_chosen")
+                    # No conflict target: object_key is derived from sha256, and two concurrent inserts of the same
+                    # artifact can meet on either unique index first (RC1-796). A different artifact cannot share a key.
                     conn.execute("INSERT INTO artifacts (sha256, object_key, size_bytes, media_type, pages) "
-                                 "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (sha256) DO NOTHING",
+                                 "VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
                                  (sha, key, len(data), media_type, pages))
                     conn.execute("INSERT INTO cases (id, channel, submitted_by, scope, dataset_epoch) "
                                  "VALUES (%s, %s, %s, %s, %s)", (case_id, channel, actor, scope, epoch))
