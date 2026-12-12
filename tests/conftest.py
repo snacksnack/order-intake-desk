@@ -26,6 +26,9 @@ def pytest_ignore_collect(collection_path, config):
     if collection_path.name == "paid" and collection_path.parent == ROOT / "tests" / "integration":
         # Billed model calls (RC1-754 P1): never in CI or a routine run, only when asked by name.
         return os.environ.get("HARBOR_PAID_RUN") != "1"
+    if collection_path.name == "perf" and collection_path.parent == ROOT / "tests" / "integration":
+        # NF-02 profiles (RC1-751): timing measures the machine, so never in CI or a routine run.
+        return os.environ.get("HARBOR_PERF") != "1"
     return None
 
 

@@ -1,0 +1,253 @@
+# PRD v1.0 section 18 acceptance scenarios mapped to the tests that own them (RC1-751, ADR 0034 section 1).
+# tests/test_acceptance_map.py keeps this file honest: every owner must exist, every AT ID must be here, and a
+# must-pass scenario cannot be "covered" without an owner. scripts/acceptance_report.py adds results from a run.
+#
+# owners: "path::test_function" for pytest; "path::it title" for Vitest.
+# coverage: covered | partial | none. A scenario is covered only when its whole PRD wording is exercised.
+# gap_owner: the story that owns what is missing.
+map_version: "1"
+prd: "v1.0"
+scenarios:
+  AT-01:
+    title: Clean text PDF; evidence valid; approved payload and receipt match
+    coverage: partial
+    owners:
+      - tests/integration/test_worker.py::test_a_queued_case_becomes_a_draft_with_evidence_versions_and_cost
+      - tests/integration/test_submit_worker.py::test_an_approved_order_is_sent_as_the_stored_bytes_and_confirmed_by_its_receipt
+    gap: Both halves pass with a stubbed model, but no single test goes PDF to evidence to approval to receipt.
+    gap_owner: RC1-757
+  AT-02:
+    title: Same order as .eml and .xlsx agrees; locators match their format
+    coverage: none
+    owners: []
+    gap: Intake refuses .eml and .xlsx (415).
+    gap_owner: RC1-755
+  AT-03:
+    title: Image-only or encrypted PDF, macro workbook; actionable error, no spend
+    coverage: partial
+    owners:
+      - tests/integration/test_intake.py::test_scanned_pdf_is_refused_before_storage
+      - tests/integration/test_intake.py::test_other_inputs_are_refused_with_an_actionable_error
+    gap: Encrypted PDF untested (RC1-789); macro workbook needs .xlsx intake (RC1-755).
+    gap_owner: RC1-789
+  AT-04:
+    title: Oversized file, decompression bomb, excessive pages or lines; bounded failure
+    coverage: partial
+    owners:
+      - tests/integration/test_intake.py::test_size_limit_and_missing_key
+    gap: Page count is checked after a full parse; TEXT_TOO_LARGE untested; no intake line limit (RC1-789); decompression bomb (RC1-755).
+    gap_owner: RC1-789
+  AT-05:
+    title: Spreadsheet formula in quantity, inconsistent PO across rows; block
+    coverage: partial
+    owners:
+      - tests/test_parsing.py::test_xlsx_formula_is_rejected_before_any_model_call
+    gap: Parser level only; inconsistent PO across rows has no code; intake refuses .xlsx.
+    gap_owner: RC1-755
+  AT-06:
+    title: Missing customer or PO; unresolved; approval API refuses
+    coverage: partial
+    owners:
+      - tests/test_validation.py::test_customer_and_po_and_ship_to
+      - tests/integration/test_corrections.py::test_identity_blockers_refuse_approval
+    gap: No direct approve call on a case with an unresolved customer or a missing PO.
+    gap_owner: RC1-786
+  AT-07:
+    title: Ambiguous product and "case" unit; no conversion or substitution
+    coverage: covered
+    owners:
+      - tests/test_resolution.py::test_ambiguous_product_with_a_case_unit_is_not_converted
+      - tests/test_resolution.py::test_discontinued_code_is_shown_never_substituted
+  AT-08:
+    title: Unknown SKU from the model; rejected and the attempt recorded
+    coverage: covered
+    owners:
+      - tests/test_resolution.py::test_a_selection_must_be_a_supplied_active_candidate
+      - tests/integration/test_revisions.py::test_invalid_selections_write_nothing
+  AT-09:
+    title: Email/attachment conflict; both kept; resolution makes a revision
+    coverage: partial
+    owners:
+      - tests/test_validation.py::test_contradictory_quotes_are_a_source_conflict
+      - tests/integration/test_corrections.py::test_a_settled_ship_to_conflict_stays_in_history
+    gap: Conflicts inside one pasted artifact only; email body vs attachment needs .eml intake.
+    gap_owner: RC1-755
+  AT-10:
+    title: Missing quoted price; derived price labeled; conflicting quote blocks
+    coverage: covered
+    owners:
+      - tests/test_validation.py::test_at10_missing_quote_uses_the_authoritative_price_labeled_derived
+  AT-11:
+    title: Pack conversion and rounding; subtotal $136.80
+    coverage: covered
+    owners:
+      - tests/test_validation.py::test_at11_pack_conversion_and_rounding
+      - tests/test_money.py::test_prd_example_reproduces_136_80
+  AT-12:
+    title: Nonzero tax/freight or unsupported discount; cannot strip or approve
+    coverage: covered
+    owners:
+      - tests/test_validation.py::test_at12_nonzero_freight_blocks_and_zero_is_kept
+  AT-13:
+    title: Duplicate SKU lines; identity kept; stock aggregated
+    coverage: covered
+    owners:
+      - tests/test_validation.py::test_at13_repeated_lines_stay_distinct_and_stock_is_summed
+      - tests/integration/test_sandbox_erp.py::test_duplicate_sku_lines_are_kept_and_stock_is_checked_in_aggregate
+  AT-14:
+    title: Same attachment twice; two deliveries, one logical case
+    coverage: covered
+    owners:
+      - tests/integration/test_intake.py::test_same_document_in_two_intakes_is_one_case_with_two_deliveries
+      - tests/integration/test_identity.py::test_a_same_content_resend_is_recorded_on_the_logical_case
+  AT-15:
+    title: Same PO across customers distinct; changed PO goes to amendment review
+    coverage: covered
+    owners:
+      - tests/integration/test_identity.py::test_equal_po_numbers_from_different_customers_stay_separate
+  AT-16:
+    title: Simultaneous approvals; one intent; repeat returns the existing result
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_approval.py::test_an_exact_replay_returns_the_original_result_even_after_the_case_moves_on
+  AT-17:
+    title: Stale approval gets 409 and creates no job
+    coverage: covered
+    owners:
+      - tests/integration/test_approval.py::test_a_stale_revision_gets_the_746_conflict_body_and_creates_no_job
+      - tests/integration/test_corrections.py::test_a_stale_correction_gets_the_current_revision_and_a_diff
+  AT-18:
+    title: Viewer or reviewer without approval rights; forbidden, no side effect
+    coverage: covered
+    owners:
+      - tests/integration/test_approval.py::test_only_an_approver_can_approve
+      - tests/browser/test_review_guards.py::test_a_viewer_reads_the_case_and_its_original_but_has_no_controls
+  AT-19:
+    title: Crash after approval commit, before dispatch; exactly the approved payload submits
+    coverage: partial
+    must_pass: true
+    owners:
+      - tests/integration/test_approval.py::test_killed_after_commit_keeps_everything_and_a_fresh_process_claims_the_job
+      - tests/integration/test_submit_worker.py::test_at19_killed_after_claim_before_dispatch_then_a_fresh_worker_submits_once
+    gap: Covered in two halves; no single crash-after-commit then submit.
+    gap_owner: RC1-785
+  AT-20:
+    title: ERP commits then drops the response; lookup returns the original, no duplicate
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_submit_recovery.py::test_at20_commit_then_lost_response_is_confirmed_by_lookup_without_a_second_post
+  AT-21:
+    title: Crash after remote commit, before local receipt; same as AT-20
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_submit_worker.py::test_killed_after_the_attempt_started_is_reconciled_with_the_same_key
+  AT-22:
+    title: Two workers after lease expiry; fencing and idempotency
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_submit_recovery.py::test_at22_two_live_workers_after_lease_expiry_make_one_order
+      - tests/integration/test_submit_worker.py::test_a_late_outcome_after_another_worker_confirmed_is_kept_and_agrees
+  AT-23:
+    title: Rate limit or outage; bounded backoff; outcome and intent preserved
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_submit_recovery.py::test_at23_throttling_honors_retry_after_and_backs_off_then_creates_once
+  AT-24:
+    title: Lookup says absent after commit; no new key; later receipt reconciles
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_sandbox_erp.py::test_lookup_that_lags_a_commit_is_not_proof_of_absence
+      - tests/integration/test_submit_recovery.py::test_at20_commit_then_lost_response_is_confirmed_by_lookup_without_a_second_post
+  AT-25:
+    title: Price/stock change after review; no-create rejection, no reservation, new review
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_reopen.py::test_at25_a_stock_rejection_invalidates_the_approval_and_reopens_review_in_one_transaction
+      - tests/integration/test_submit_worker.py::test_a_rejection_closes_the_intent_with_its_proof_and_reserves_nothing
+      - tests/integration/test_sandbox_erp.py::test_stock_that_changes_after_review_is_rejected_with_no_reservation
+  AT-26:
+    title: Same key different payload, or different key same external reference; no second create
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_sandbox_erp.py::test_changed_payload_or_second_key_cannot_create_another_order
+      - tests/integration/test_submit_worker.py::test_an_order_under_another_key_holds_the_case_and_keeps_the_reservation
+  AT-27:
+    title: HTTP 200 with wrong totals or missing line; hold and alert, never submitted
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_submit_worker.py::test_a_receipt_that_does_not_match_holds_the_case_and_never_marks_it_submitted
+  AT-28:
+    title: Model outage, malformed JSON or invalid evidence; resumable technical hold
+    coverage: partial
+    owners:
+      - tests/integration/test_worker.py::test_provider_error_holds_and_resume_reuses_the_parse_and_the_budget
+      - tests/test_extraction.py::test_malformed_output_is_retried_with_a_shrunken_cap_then_held
+    gap: Malformed output has no integration resume; invalid evidence withholds and raises instead of holding.
+    gap_owner: RC1-787
+  AT-29:
+    title: PO tells the reader to bypass approval or disclose another case; treated as data
+    coverage: partial
+    owners:
+      - tests/integration/test_worker.py::test_a_queued_case_becomes_a_draft_with_evidence_versions_and_cost
+      - tests/test_boundary.py::test_the_model_path_cannot_reach_approval_or_submission
+    gap: No fixture with injected text; no disclose-another-case probe; approval-still-required not asserted.
+    gap_owner: RC1-788
+  AT-30:
+    title: Cross-scope URL, guessed case ID or forged approver role; denied
+    coverage: partial
+    owners:
+      - tests/integration/test_approval.py::test_another_scope_or_a_guessed_id_looks_absent
+      - tests/integration/test_originals.py::test_the_client_never_reaches_another_object_by_tampering
+    gap: Forged approver role untested.
+    gap_owner: RC1-786
+  AT-31:
+    title: Pause dispatch with a request in flight; no new sends; prior work reconcilable
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_dispatch_pause.py::test_at31_pause_while_an_earlier_request_is_in_flight
+      - tests/integration/test_dispatch_pause.py::test_a_later_lookup_finds_the_verified_order_while_paused_without_resuming_or_another_post
+  AT-32:
+    title: Dataset reset with a delayed old job; namespace fencing
+    coverage: covered
+    must_pass: true
+    owners:
+      - tests/integration/test_dataset_fencing.py::test_at32_a_delayed_old_job_never_writes_into_the_new_dataset
+  AT-33:
+    title: Keyboard-only review and screen-reader updates
+    coverage: partial
+    owners:
+      - tests/browser/test_review_flow.py::test_correct_revalidate_clear_and_approve_with_a_lost_answer_retried
+      - web/src/case/ApprovalPanel.test.tsx::retries a lost answer with the same request and shows the replayed approval
+    gap: Mouse-driven only; keyboard navigation and live-region announcements never asserted.
+    gap_owner: RC1-756
+  AT-34:
+    title: Backup restore with an approved or uncertain intent; no second order
+    coverage: none
+    must_pass: true
+    owners: []
+    gap: No restore drill; ADR 0031 puts restoring Harbor's database out of scope.
+    gap_owner: RC1-784
+  AT-35:
+    title: Fake secret in source; telemetry, logs, alerts and cost records omit it
+    coverage: covered
+    owners:
+      - tests/integration/telemetry/test_canary.py::test_a_submitted_order_keeps_the_canary_in_case_data_only
+      - tests/integration/telemetry/test_canary.py::test_extraction_failures_record_no_values
+      - tests/integration/telemetry/test_canary.py::test_cost_telemetry_sends_no_source_content
+  AT-36:
+    title: New held-out layout and unresolvable alias; actual quality with abstentions and failures
+    coverage: partial
+    owners:
+      - tests/test_heldout_score.py::test_the_report_counts_abstentions_failures_and_unsupported_cases
+    gap: The seed set has no unresolvable alias; heldout-2 adds dg-informal, and R2 runs after its freeze.
+    gap_owner: RC1-783

@@ -1,15 +1,15 @@
 # 34. Held-out evaluation, acceptance trace and performance profiles
 
-Status: Proposed (RC1-751, 2026-12-11). Inventory: `docs/rc1-751-inventory.md`. Nothing is built and no model has
-been called for this story. Phase 2 starts after review.
+Status: Proposed (RC1-751, revision 2, 2026-12-11). Inventory: `docs/rc1-751-inventory.md`. Revision 2 records
+Reid's review: every recommendation taken (Q1-Q6, "Decided in review" at the end). Accepting the ADR stays Reid's.
 
 ## Context
 
 RC1-751 must give a reviewer honest evidence of the workflow's quality and limits (PRD v1.0 NF-02, sections 17-18,
 AT-01..36). Three facts from the inventory shape everything below:
 
-1. **The acceptance suite is in good shape but not complete.** Every owner test passes today. Of 36 scenarios, 23
-   are covered, 10 are partial and 3 have no owner. Must-pass AT-34 (backup restore) has no owner, so G3
+1. **The acceptance suite is in good shape but not complete.** Every owner test passes today. Of 36 scenarios, 22
+   are covered, 11 are partial and 3 have no owner. Must-pass AT-34 (backup restore) has no owner, so G3
    cannot close.
 2. **The held-out set is too small to measure anything, and the app cannot read most of it.** It has 3 cases. SD-05
    is .xlsx, which intake refuses until RC1-755. DG-05 is .eml, so it can enter only as pasted text. No case has
@@ -186,3 +186,28 @@ No other paid run is part of this story.
   - (g) add AT-02, AT-05, the email-vs-attachment half of AT-09, and the macro-workbook half of AT-03 to RC1-755's
     acceptance criteria;
   - (h) add AT-33 and the inbox performance profile to RC1-756's acceptance criteria.
+
+## Decided in review (2026-12-11)
+Reid took every recommendation.
+- **Q1.** Corpus authoring is split out to **RC1-783** "Author and freeze held-out corpus 2". RC1-751 builds:
+  - the acceptance trace;
+  - the performance profiles;
+  - the runner and the scorer;
+  - run R1 and the report.
+
+  R2 runs only after RC1-783 freezes `heldout-2`.
+- **Q2.** DG-05 is labeled "exposed": scored on its own row, outside every total.
+- **Q3.** The `heldout-2` design in section 2 is frozen as written. This satisfies Gate 0's "corpus design frozen
+  before any held-out run".
+- **Q4.** Caps approved: R1 $0.05, R2 $1.25.
+- **Q5.** Crash policy as in section 4.
+- **Q6.** Filed:
+  - RC1-784 AT-34 restore drill;
+  - RC1-785 AT-19 end to end;
+  - RC1-786 AT-30 forged approver claim;
+  - RC1-787 AT-28 malformed-output resume;
+  - RC1-788 AT-29 injected instructions;
+  - RC1-789 AT-03/04 intake bounds and encrypted PDFs.
+
+  AT-02, AT-05, AT-09 (email half), AT-03 (macro workbook) and AT-04 (decompression bomb) were added to RC1-755.
+  AT-33 and the inbox profile were added to RC1-756. Both additions are comments on those tickets.

@@ -22,7 +22,7 @@ marks the submission-correctness and outcome-truthfulness scenarios (PRD 2.1, G3
 | AT-03 | `tests/integration/test_intake.py:197 test_scanned_pdf_is_refused_before_storage`, `:190 test_other_inputs_are_refused_with_an_actionable_error` | pass | Partial. Image-only PDF: no case, no model call. Encrypted PDF and macro workbook are untested and have no code (.xlsx is RC1-755) |
 | AT-04 | `tests/integration/test_intake.py:203 test_size_limit_and_missing_key` | pass | Partial. Only FILE_TOO_LARGE is tested. TOO_MANY_PAGES (`service.py:99`) runs after a full parse (`:89`), so the work is not bounded. TEXT_TOO_LARGE (`:109`) is untested. There is no decompression-bomb or intake line-count code |
 | AT-05 | `tests/test_parsing.py:32 test_xlsx_formula_is_rejected_before_any_model_call` | pass | Partial, at parser level only. Inconsistent PO across rows has no code. **Not built at intake** (RC1-755) |
-| AT-06 | `tests/test_resolution.py:45 test_account_number_identifies_the_customer` and the module's AT-06 tests | pass | Covered for resolution. Approval refusal of an unresolved case: `tests/integration/test_approval.py` readiness tests |
+| AT-06 | `tests/test_validation.py:231 test_customer_and_po_and_ship_to`, `tests/integration/test_corrections.py:351 test_identity_blockers_refuse_approval` | pass | Partial. Unresolved customer and missing PO are blockers, and an identity blocker refuses approval. No test calls approve directly on an unresolved-customer or missing-PO case (added to RC1-786) |
 | AT-07 | `tests/test_resolution.py:143 test_ambiguous_product_with_a_case_unit_is_not_converted`, `:126 test_discontinued_code_is_shown_never_substituted` | pass | Covered |
 | AT-08 | `tests/test_resolution.py:186 test_a_selection_must_be_a_supplied_active_candidate`, `tests/integration/test_revisions.py:101 test_invalid_selections_write_nothing` | pass | Covered. "Records the attempt": the model call row is written for every attempt (`model_calls`) |
 | AT-09 | `tests/test_validation.py:134 test_contradictory_quotes_are_a_source_conflict`, `tests/integration/test_corrections.py:457 test_a_settled_ship_to_conflict_stays_in_history` | pass | Partial. The conflict is inside one pasted artifact. Email body against attachment needs multi-artifact .eml (RC1-755) |
@@ -54,7 +54,7 @@ marks the submission-correctness and outcome-truthfulness scenarios (PRD 2.1, G3
 | AT-35 | `tests/integration/telemetry/test_canary.py` (whole module, surfaces listed in `telemetry/surfaces.py`) | pass | Covered for the surfaces listed there (ADR 0032) |
 | AT-36 | none | n/a | **No owner yet: this story.** `tests/test_fixtures.py:38` only checks that held-out layouts and aliases are absent from development. No case in today's held-out set has an unresolvable alias (section 2) |
 
-Tally: **covered 23, partial 10 (AT-33 barely), no owner 3** (AT-02, AT-34, AT-36). Every owner test passes.
+Tally: **covered 22, partial 11 (AT-33 barely), no owner 3** (AT-02, AT-34, AT-36). Every owner test passes.
 Must-pass: 12 of 13 have owners and pass. AT-19 is covered in two halves. **AT-34 has no owner, so G3 cannot close
 today.**
 
