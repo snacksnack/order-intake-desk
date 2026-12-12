@@ -16,7 +16,6 @@ Counted from the destination's tables (orders, reservations, received requests) 
 
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
 
-import time
 from collections import Counter
 
 from tests.integration.conftest import harbor_reset
@@ -33,7 +32,15 @@ from tests.integration.test_reopen import (
     rows,
 )
 from tests.integration.test_sandbox_erp import admin, http, sandbox  # noqa: F401
-from tests.integration.test_submit_recovery import Paused, fresh, go, until_settled
+from tests.integration.test_submit_recovery import (
+    HELD_COMMIT_SECONDS,
+    Paused,
+    fresh,
+    go,
+    take_over,
+    until_lease_expired,
+    until_settled,
+)
 from tests.integration.test_submit_worker import approve, destination, fault, skus_of
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse)
 
@@ -110,11 +117,11 @@ def _replacement_two_workers(client, settings, sandbox, http, case_id, counts):
     fault(http, first, "reject_before_create")
     _rejected(settings, fresh(sandbox), counts)
     second = reapprove(client, settings, case_id, sandbox)
-    fault(http, second, "delay_before_commit", seconds=2)
+    fault(http, second, "delay_before_commit", seconds=HELD_COMMIT_SECONDS)
     a = Paused(settings, fresh(sandbox), "started", lease=1)
     a.gate.set()
-    time.sleep(1.3)
-    assert go(settings, fresh(sandbox)).action == "submitted"
+    until_lease_expired(settings, case_id)
+    assert take_over(settings, fresh(sandbox)).action == "submitted"
     a.thread.join(60)
     assert a.results[0].action == "stale"
 
