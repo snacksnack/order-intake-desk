@@ -50,7 +50,8 @@ READ_TABLES = (
     "approval_invalidations", "case_reopenings", "case_rejections", "artifact_access", "revalidation_requests",
     "dispatch_pause_holds", "dispatch_control_events", "conflict_verify_episodes", "submission_conflict_resolutions",
     "submission_conflict_resolution_items", "submission_resolution_evidence", "dataset_fence_holds", "dataset_events",
-    "dataset_requests", "dataset_seed_calls", "dataset_seed_answers", "dataset_seedings",
+    "dataset_requests", "dataset_seed_calls", "dataset_seed_answers", "dataset_seedings", "harbor_restores",
+    "harbor_restore_suspects",
 )
 
 # case_events.ref keys that hold IDs or codes. Anything else (nested evidence, free-form detail) is left out.
@@ -300,6 +301,15 @@ def _dataset_event(r):
          "seed_calls": r["seed_calls"], "seed_answers": r["seed_answers"], "seeded_at": _iso(r["seeded_at"])}
 
 
+def _restore(r):
+    # A restore of Harbor's database listed this case's intent as in flight (RC1-784, ADR 0035). Everything the case
+    # recorded between the backup and the restore is gone; the destination decides what happened.
+    return "restore.recorded", r["actor"], r["reason"], \
+        {"restore_id": r["restore_id"], "intent_id": str(r["intent_id"]), "job_id": r["job_id"]}, {}, None, \
+        {"backup_label": r["backup_label"], "backup_taken_at": _iso(r["backup_taken_at"]), "method": r["method"],
+         "intent_status": r["intent_status"], "case_status": r["case_status"]}
+
+
 def _episode(r):
     # A verification budget opened by a person: lookups only. Its lookups appear as reconcile.lookup_* entries.
     kind = "reconcile.verification_opened" if r["opened_reason"] == "new" else "reconcile.verification_renewed"
@@ -434,6 +444,11 @@ SOURCES = (
            "FROM cases c JOIN dataset_events e ON e.epoch = c.dataset_epoch OR e.follows_epoch = c.dataset_epoch "
            "JOIN dataset_requests q ON q.id = e.request "
            "WHERE c.id = %(case)s AND c.scope = %(scope)s AND e.scope = %(scope)s", _dataset_event),
+    Source("restore", "harbor_restore_suspects", "restore_id, intent_id",
+           "SELECT s.restore_id::text || ':' || s.intent_id::text AS row_key, r.restored_at AS at, s.restore_id, "
+           "s.intent_id, s.job_id, s.intent_status, s.case_status, r.backup_label, r.backup_taken_at, r.method, "
+           "r.actor, r.reason FROM harbor_restore_suspects s JOIN harbor_restores r ON r.id = s.restore_id "
+           "WHERE s.case_id = %(case)s AND s.scope = %(scope)s", _restore),
     Source("verification_episode", "conflict_verify_episodes", "id",
            "SELECT id AS row_key, created_at AS at, seq, previous_id, intent_id, opened_reason, actor, reason, "
            "request_id FROM conflict_verify_episodes WHERE case_id = %(case)s AND scope = %(scope)s", _episode),
