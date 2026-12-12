@@ -1,10 +1,10 @@
 # 34. Held-out evaluation, acceptance trace and performance profiles
 
-Status: Proposed (RC1-751, revision 3, 2026-12-12). Inventory: `docs/rc1-751-inventory.md`.
+Status: Accepted (RC1-751, revision 3; accepted by Reid 2026-12-12). Implemented in PR #58 (9f42f7b).
+Inventory: `docs/rc1-751-inventory.md`. Open: run R2 waits on RC1-783 (heldout-2 authored and frozen); AT-34 has no
+owner until RC1-784.
 - Revision 2 records Reid's review: every recommendation taken (Q1-Q6, "Decided in review" at the end).
 - Revision 3 records the build and run R1 ("Built and run" at the end).
-
-Accepting the ADR stays Reid's.
 
 ## Context
 
