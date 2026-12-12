@@ -1,0 +1,4 @@
+{"at": "2026-12-12T03:39:20+00:00", "case": "DG-05", "cost_usd": "0", "invocation": "20261212T033920Z-25383c", "kind": "call", "label": "rc1-751-r1-seed", "phase": "sending", "worst_case_usd": "0.005222125"}
+{"at": "2026-12-12T03:39:35+00:00", "case": "DG-05", "cost_usd": "0.00229395", "invocation": "20261212T033920Z-25383c", "kind": "call", "label": "rc1-751-r1-seed", "model": "claude-haiku-5-5"}
+{"at": "2026-12-12T03:39:36+00:00", "case": "LF-05", "cost_usd": "0", "invocation": "20261212T033920Z-25383c", "kind": "call", "label": "rc1-751-r1-seed", "phase": "sending", "worst_case_usd": "0.005351125"}
+{"at": "2026-12-12T03:39:48+00:00", "case": "LF-05", "cost_usd": "0.0021328", "invocation": "20261212T033920Z-25383c", "kind": "call", "label": "rc1-751-r1-seed", "model": "claude-haiku-5-5"}

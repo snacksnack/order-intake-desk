@@ -1,7 +1,10 @@
 # 34. Held-out evaluation, acceptance trace and performance profiles
 
-Status: Proposed (RC1-751, revision 2, 2026-12-11). Inventory: `docs/rc1-751-inventory.md`. Revision 2 records
-Reid's review: every recommendation taken (Q1-Q6, "Decided in review" at the end). Accepting the ADR stays Reid's.
+Status: Proposed (RC1-751, revision 3, 2026-12-12). Inventory: `docs/rc1-751-inventory.md`.
+- Revision 2 records Reid's review: every recommendation taken (Q1-Q6, "Decided in review" at the end).
+- Revision 3 records the build and run R1 ("Built and run" at the end).
+
+Accepting the ADR stays Reid's.
 
 ## Context
 
@@ -137,7 +140,7 @@ production capacity.
 
 | Profile | Proposed target | How measured | Denominator |
 |---|---|---|---|
-| Validation, 100-line draft, no external fetch | p95 < 2 s | Synthetic 100-line drafts from the reference catalog (generated, not held out), snapshot facts. Timed twice: the `validate` function alone, and the validate job including its database write. 20 warm-up runs, then 500 timed | 500 runs per variant |
+| Validation, 100-line draft, no external fetch | p95 < 2 s | Synthetic 100-line drafts from the reference catalog (generated, not held out), snapshot facts. Timed twice, each after 20 warm-up runs: the `validate` function alone (500 timed), and the validate job including its database write (200 timed) | 500 and 200 runs |
 | Detail API, 10 reviewers, 1,000 cases | p95 < 500 ms | 1,000 cases seeded through intake with a stubbed extractor. Local uvicorn. 10 concurrent clients each make 300 requests across the four calls the review screen makes. Client-side latency | 3,000 requests |
 | Inbox API, same profile | p95 < 500 ms | **Not measurable: no endpoint** (RC1-756). Reported as such | n/a |
 | Burst intake | none in the PRD | 50 concurrent PDF uploads with no worker running. Acceptance latency, and all 50 durable afterwards | 50 requests |
@@ -211,3 +214,40 @@ Reid took every recommendation.
 
   AT-02, AT-05, AT-09 (email half), AT-03 (macro workbook) and AT-04 (decompression bomb) were added to RC1-755.
   AT-33 and the inbox profile were added to RC1-756. Both additions are comments on those tickets.
+
+## Built and run (2026-12-12)
+
+**Built:**
+- `tests/acceptance_map.yaml`, `tests/test_acceptance_map.py` and `scripts/acceptance_report.py`, which generates
+  `docs/acceptance.md` from one full run.
+- `tests/integration/perf/test_profiles.py`, gated by `HARBOR_PERF=1`.
+- The runner, `tests/integration/paid/test_heldout_run.py`.
+- Its unbilled parts, tested in `tests/integration/test_heldout_runner.py`.
+- The scorer, `scripts/heldout_score.py`, with `tests/test_heldout_score.py`.
+
+**Acceptance (`docs/acceptance.md`):** every owner test passes.
+- Coverage: 22 covered, 12 partial, 2 none.
+- AT-06 moved from covered to partial: no test calls approve directly on an unresolved case (added to RC1-786).
+- AT-36 is now partially owned by the scorer test.
+- Must-pass: 12 of 13 have owners and pass. AT-34 has no owner (RC1-784).
+
+**R1:**
+- Config `eval/heldout/config-rc1-751-r1-seed.json`, frozen at `faa91315` and committed (`b26a842`) before the
+  first call.
+- Spend: $0.0044 of the $0.05 cap. 2 calls, no retries.
+- Results: LF-05 is the only case in the totals, and every quality verdict is "not established". SD-05 was refused at
+  intake. DG-05 is exposed and reported on its own row.
+- Findings:
+  - `bill_to` missed on `po-compact`: RC1-790;
+  - a pasted email loses its sender, so the customer stays unresolved: RC1-755.
+
+  Neither was rerun or tuned.
+- Report: `docs/heldout-report.md`.
+
+**Performance (`eval/results/perf/rc1-751-perf-1.json`):** p95 values, each against its proposed target.
+- Validation, 29 ms (pure) and 83 ms (job), against 2 s.
+- Detail API, 89 ms, against 500 ms.
+- Burst intake of 50 PDFs, 888 ms. The PRD states no target.
+- Inbox: not measurable.
+
+These are local profiles, not capacity.
