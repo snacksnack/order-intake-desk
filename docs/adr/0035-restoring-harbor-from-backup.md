@@ -1,6 +1,21 @@
 # 35. Restoring Harbor's database from a backup
 
-Status: Proposed (RC1-784). Amends ADR 0031 section 11. Open questions Q1-Q5 at the end.
+Status: Proposed (RC1-784, revision 2). Amends ADR 0031 section 11. Q1-Q5 approved by Reid as recommended
+(2026-12-12). Implemented in migration 0021, `harbor/restore.py`, `harbor/submit_worker.py` and
+`tests/integration/test_restore_drill.py`; runbook entry in `docs/runbook.md`.
+
+Revision 2 records what implementation settled:
+- `id_floors` stores each sequence's value right after the gap. "After the restore" means an id above that floor, not
+  a timestamp, so a clock jump cannot move a lookup across the restore (NF-08).
+- A suspect counts as looked up once a lookup authorized after its latest restore has any recorded answer. FOUND,
+  NOT_VISIBLE and UNKNOWN all count: after any answer, the existing rules apply (a lookup that proves nothing leads to
+  the same key and bytes, ADR 0021). A lookup authorized with no answer (worker died) does not count.
+- A pending suspect whose lookup finds an order that does not verify moves `pending -> outcome_unknown` and holds
+  (`RECEIPT_MISMATCH` or `RECEIPT_CONFLICT`). That is the second guarded edge. It needs a FOUND lookup after the
+  restore.
+- The record also refuses `RESTORE_NOT_MIGRATED` (run step 3 first) and `LABEL_REUSED`. An exact replay returns the
+  original record.
+- Cancelled jobs keep their token: the 0013 guard refuses any change to them, and they are never claimed.
 
 ## Context
 PRD NF-01: database-backed state and object references are the recovery source of truth, and "a backup/restore drill
@@ -138,26 +153,32 @@ The other section 16 entries are F4.
 
 ### 9. The drill (AT-34 owner)
 `tests/integration/test_restore_drill.py::test_at34_a_restore_reconciles_a_pending_and_an_unknown_intent_without_a_second_order`:
-1. Own databases: a Harbor database from a migrated template, bound to its own sandbox database, then a Harbor reset
-   to a fresh dataset. Cases are built from fixtures (stubbed model, no spend).
-2. Intent A approved, job queued (pending). Intent B approved, then one claim against a `transient_5xx` fault:
-   `outcome_unknown`, nothing created.
+1. Own databases: a Harbor database per test, cloned from a migrated template and bound like a session database, on
+   the module's sandbox database, then a Harbor reset to a fresh dataset. Cases are built from fixtures (stubbed
+   model, no spend).
+2. Intent B approved, then one claim against a `transient_5xx` fault: `outcome_unknown`, nothing created. Intent A
+   approved after it, job queued (pending).
 3. **Backup** (`pg_dump -Fc`).
 4. **The world moves on:** the worker sends A (created) and retries B (created). Exactly one order per reference.
-5. **Isolation:** the test's worker loop stops, and `pg_stat_activity` shows no other connection.
+5. **Isolation:** the test runs no worker from here, and `harbor.restore record` checks `pg_stat_activity`.
 6. **Restore** into a new database, migrate, record. Before any claim, A is `pending` and B `outcome_unknown`. The
    record lists both, and neither is decided by the restored data.
 7. **Reconcile:** run the worker until idle.
 8. **Assert against destination truth:** one order per reference (`exactly_one_order`). Every request since step 5
-   is a lookup: `received_requests` gains no create for either key (under Q1). Both intents confirmed by a lookup
-   authorized after `restored_at`. The status command reports both, with proof. Every job token is above its
-   pre-restore value. The abandoned database still holds the window's attempts, and the restored one does not. That
-   proves the loss the runbook describes.
+   is a lookup: `received_requests` gains no create request for either reference. Both intents are confirmed by a
+   lookup above the restore's lookup floor, and A's case is `submitted`. The status command reports both, with
+   lookup proof and no POST. Every job token is above its value in the abandoned database. The abandoned database
+   still holds the window's attempts, and the restored one does not: the loss the runbook describes. A's timeline shows
+   `restore.recorded`.
 
-Further tests in the same module: a suspect past its budget window is held, sends nothing, and its manual resume
-looks up first; a suspect while paused looks up and is never parked; `RESTORE_SCHEMA_AHEAD`; the command refuses with
-another connection open; the record is append-only and once per label; sessions are ended; the new edges are refused
-without a post-restore lookup of a suspect.
+With the lookup-first branch disabled, this test and two others fail (checked once while building).
+
+Further tests in the same module: a pending suspect never sent is looked up (NOT_VISIBLE) and then sent once under
+its own key; a suspect past its budget window is held, sends nothing, and its manual resume looks up first; while
+paused, suspects are looked up and confirmed, never parked; `RESTORE_NOT_ISOLATED`, `RESTORE_SCHEMA_AHEAD`, the exact
+replay and `LABEL_REUSED`; sessions are ended, every sequence moves past its gap, and the record refuses UPDATE,
+DELETE and TRUNCATE; the new edges are refused for an intent no restore lists and for a suspect with no lookup since
+its restore.
 
 Isolation: not `serial`. Each test creates uniquely named Harbor and sandbox databases and drops them, and restarts no
 service. `pg_dump` and `pg_restore` run through `docker compose exec`, which xdist workers can call concurrently.
@@ -171,31 +192,32 @@ full run.
 - AT-34 gets an owner, and G3's last must-pass gap closes if the drill passes.
 - A restored pending intent costs one lookup before its POST. Nothing else on the normal path changes.
 - Migration 0021 and a new CLI module. The worker change is confined to `_uncertain`, the pending branch of `begin`,
-  `after_lookup`'s status check, and one intent edge.
+  `after_lookup`'s status check, `_decide` accepting a pending suspect, and two guarded intent edges plus the case
+  edge `approved -> submitted`.
 - Everyone signs in again after a restore.
 - Restores leave gaps in the audit record that only the abandoned database can fill. The audit record is still
   application-enforced and not complete (RC1-778, RC1-779).
 
-## Follow-ups (to file after review)
-- **F1** NF-09: per-job schema version and worker refusal, plus the rollback runbook entry.
-- **F2** Orphans: orders created at the destination for intents a restore lost. Needs a destination listing or a
+## Follow-ups (filed 2026-12-12)
+- **F1** (RC1-791) NF-09: per-job schema version and worker refusal, plus the rollback runbook entry.
+- **F2** (RC1-792) Orphans: orders created at the destination for intents a restore lost. Needs a destination listing or a
   reconciliation by reference from re-intake.
-- **F3** Cost outbox after a restore: emissions sent in the window are unsent again. Decide between skip-with-record
+- **F3** (RC1-793) Cost outbox after a restore: emissions sent in the window are unsent again. Decide between skip-with-record
   and send-with-dedupe.
-- **F4** The other PRD section 16 runbook entries (provider outage, object storage failure, database outage,
+- **F4** (RC1-794) The other PRD section 16 runbook entries (provider outage, object storage failure, database outage,
   queue/lease problems, ERP rate limiting, remote response loss, mismatched receipt, stale catalog, failed
   deployment).
-- **F5** A Neon restore rehearsal on a throwaway branch, run by a person, after RC1-757.
+- **F5** (RC1-795) A Neon restore rehearsal on a throwaway branch, run by a person, after RC1-757.
 
-## Open questions
-- **Q1. Lookup before POST for restored pending intents (section 4).** Recommended. Without it the drill still passes
-  today, because the sandbox never expires keys and enforces one order per reference: A's POST is replayed, not
-  created. But that relies on two destination behaviors a real ERP may not have. The alternative: keep the worker
-  unchanged, accept one replayed POST for A, and say so in the runbook.
+## Questions (approved 2026-12-12, as recommended)
+- **Q1. Lookup before POST for restored pending intents (section 4).** Approved. Without it, A's restored POST would
+  be replayed by the sandbox rather than create a second order, which relies on two destination behaviors a real ERP
+  may not have (keys that never expire, one order per reference). The drill asserts no create request after the
+  restore, so it checks this rule.
 - **Q2. Counter gap.** Recommended: tokens +10^6, sequences +10^9, recorded on the restore. The alternative is to rely
   on process isolation alone.
 - **Q3. End all sessions at restore.** Recommended. The alternative: leave them, and accept that sign-outs in the window
   are undone until each session expires.
 - **Q4. Scope of NF-09 here.** Recommended: only the `RESTORE_SCHEMA_AHEAD` refusal, with per-job versions as F1.
-- **Q5. AT-34 wording.** The PRD says "approved/uncertain". The drill covers both in one run, the reading this ticket
-  gives. Confirm that one owner test is enough to mark it covered.
+- **Q5. AT-34 wording.** The PRD says "approved/uncertain". One owner test covers both in one run; AT-34 is marked
+  covered.
