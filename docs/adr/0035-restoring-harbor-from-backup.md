@@ -1,6 +1,6 @@
 # 35. Restoring Harbor's database from a backup
 
-Status: Proposed (RC1-784, revision 2). Amends ADR 0031 section 11. Q1-Q5 approved by Reid as recommended
+Status: Accepted (RC1-784, revision 2; accepted by Reid 2026-12-12). Amends ADR 0031 section 11. Q1-Q5 approved by Reid as recommended
 (2026-12-12). Implemented in migration 0021, `harbor/restore.py`, `harbor/submit_worker.py` and
 `tests/integration/test_restore_drill.py`; runbook entry in `docs/runbook.md`.
 
