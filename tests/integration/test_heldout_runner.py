@@ -18,6 +18,8 @@ from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, stub  #
 from tests.test_extraction import payload, response
 
 DEV = {c["case_id"]: c for c in json.loads((ROOT / "eval" / "manifests" / "dev.json").read_text())["cases"]}
+# Case IDs and artifact paths only, as the runner reads them; never the answers.
+HELDOUT_2 = json.loads((ROOT / "eval" / "manifests" / "heldout-2.json").read_text())["cases"]
 
 
 def test_an_unsupported_format_is_refused_at_intake_with_no_case(client):
@@ -50,3 +52,11 @@ def test_a_config_that_does_not_match_the_code_is_refused(tmp_path):
         frozen_config(path)
     assert "prompt_version: frozen '0000000000000000'" in str(refused.value)
     assert "the manifest does not match its frozen hash" in str(refused.value)
+
+
+@pytest.mark.parametrize("case", HELDOUT_2, ids=lambda c: c["case_id"])
+def test_every_heldout_2_document_passes_intake(client, case):
+    """R2 preflight (RC1-800): each document enters the app the way the billed run sends it, with no model call.
+    A refusal found here costs nothing; found mid-run, it costs a scored case."""
+    status, body = intake(client, case)
+    assert status == 201, body

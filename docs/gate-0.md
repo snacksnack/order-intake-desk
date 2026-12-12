@@ -211,4 +211,6 @@ uncertain prior outcome.
   and the 40 `heldout-2` PDFs. No manifest, fixture, canonical answer or development gold changed: every hash in
   `tests/test_freeze.py` is unchanged. R1 was rescored from its stored record (31 of 32 fields as first published,
   31 of 31 plus 1 of 1 abstentions corrected). R2 has not run.
-
+- 2026-12-12: R2 ran once on `heldout-2` (RC1-800; config `aab216d`, code `b51da12`). 80 of 80 recorded, $0.1653 of
+  $1.25. Fields, SKU accuracy and SKU precision met their targets. Blocking-exception recall (71 of 74) is not
+  established. Findings RC1-801..804. `docs/heldout-2-report.md`. G4 awaits Reid's decision.

@@ -9,6 +9,7 @@ owner until RC1-784.
   and what was built.
 - Revision 5 (RC1-790; accepted by Reid 2026-12-12, in the story PR) corrects the `po-compact` bill-to field gold and
   rescores R1 from its stored record.
+- "Run R2" (RC1-800) records the `heldout-2` run and its findings.
 
 ## Context
 
@@ -346,3 +347,26 @@ Status: **Accepted** by Reid, 2026-12-12, in the story PR. This carries out revi
   - The notes file keeps the original figure and the reason. The finding row is closed.
   - LF-05 stays held out. The fix is to the gold, not the prompt or parser, so PRD 17.1's move-to-development
     rule does not apply.
+
+## Run R2 (RC1-800, 2026-12-12)
+
+- **Frozen before the first call.** Code `b51da12` added a by-size-band table to the scorer and an unbilled check
+  that all 80 documents pass intake. Config `eval/heldout/config-rc1-800-r2-heldout-2.json` was committed
+  (`aab216d`) with R1's versions and the `heldout-2` hash.
+- **Run.** 80 of 80 recorded, 80 calls, no holds or retries, $0.1653 of the $1.25 cap, 18 minutes.
+- **Against the proposed targets** (exact one-sided 95% bound):
+  - fields 1997 of 2003, met;
+  - SKU top candidate 311 of 311, met;
+  - SKU precision 311 of 311, met;
+  - blocking-exception recall 71 of 74, not established.
+- **Reference-size profile:** 10 of 10 within 60 s (p95 27.3 s) and 10 of 10 at most $0.25 (max $0.005).
+- **Findings, each a ticket, none rerun:**
+  - RC1-801: a vague date read as missing raises no blocker (DG-117, DG-132);
+  - RC1-802: written-out dates falsely block 3 of 26 clean cases (D8, predicted);
+  - RC1-803: a split ship-to reported as ambiguous, not contradictory (DG-140);
+  - RC1-804: the scorer does not drop an "x" quantity multiplier (5 field misses).
+- **Disclosed:** the scorer's binomial bound overflowed at n = 2003 and was fixed in log space after the run, before
+  any figure was read. Verdicts are identical to the old code wherever it ran, and R1 renders byte-identical. The
+  agent that ran R2 had read parts of the `heldout-2` answers in the same session, so this is not an independent
+  evaluation.
+- G4 is Reid's decision. Report: `docs/heldout-2-report.md`; notes: `eval/heldout/notes-rc1-800-r2-heldout-2.md`.

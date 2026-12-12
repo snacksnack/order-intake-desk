@@ -40,7 +40,15 @@ LINE_VALUES = ("base_qty", "unit_price", "price_unit", "line_amount", "price_sou
 # --- statistics ------------------------------------------------------------------------------------------------------
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
-    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    """P(X <= k) for X ~ Binomial(n, p), summed in log space: math.comb(n, i) overflows a float once n is in the
+    hundreds (R2's field count), which the direct product did."""
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 1.0 if k >= n else 0.0
+    lp, lq, ln_fact_n = math.log(p), math.log1p(-p), math.lgamma(n + 1)
+    return min(1.0, math.fsum(math.exp(ln_fact_n - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * lp
+                                       + (n - i) * lq) for i in range(k + 1)))
 
 
 def bounds(k: int, n: int, confidence: float = CONFIDENCE) -> tuple[float, float]:
@@ -100,7 +108,8 @@ def score_case(name: str, entry: dict, canon: dict) -> dict:
     exp = canon["expected"]
     out = {"case": name, "format": canon["format"], "layout": canon["layout"], "state": entry["state"],
            "delivered_as": entry.get("delivered_as"), "expected_outcome": exp["outcome"], "categories":
-           canon["categories"], "alias_families": canon["alias_families"]}
+           canon["categories"], "alias_families": canon["alias_families"],
+           **({"size_band": canon["size_band"]} if "size_band" in canon else {})}
     if entry["state"] != "recorded":
         out["failure"] = entry["state"]
         out["detail"] = entry.get("error") or entry.get("note")
@@ -312,6 +321,34 @@ def detail_table(t: dict) -> list[str]:
     return out
 
 
+def _nearest_rank(values: list[float], q: float) -> float:
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(q * len(ordered)) - 1)]
+
+
+def size_band_table(rows: list[dict]) -> list[str]:
+    """Intake-to-review and cost per case by size band (ADR 0034 sections 5-6). The operational targets apply to
+    reference-size intakes only (10 lines, 5 pages); other bands are shown without a verdict."""
+    op = _targets()["operational"]
+    seconds, ceiling = float(op["intake_to_review_p95_seconds_max"]), Decimal(op["cost_per_intake_max_usd"])
+    out = ["| Size band | Cases attempted / reaching review | Intake to review p50 / p95 / max | Within "
+           f"{seconds:.0f} s | Cost per case max | At or under ${ceiling} |", "|---|---|---|---|---|---|"]
+    for band in sorted({r.get("size_band") or "unbanded" for r in rows}):
+        mine = [r for r in rows if (r.get("size_band") or "unbanded") == band]
+        timed = [r["intake_to_review_s"] for r in mine if r.get("intake_to_review_s") is not None]
+        costs = [Decimal(r["cost_usd"]) for r in mine if r["state"] == "recorded"]
+        latency = (f"{_nearest_rank(timed, 0.5)} / {_nearest_rank(timed, 0.95)} / {max(timed)} s" if timed
+                   else "none reached review")
+        if band == "reference":
+            within = figure(sum(t <= seconds for t in timed), len(timed))
+            under = figure(sum(c <= ceiling for c in costs), len(costs))
+        else:
+            within = under = "n/a (targets are for reference size)"
+        out.append(f"| {band} | {len(mine)} / {len(timed)} | {latency} | {within} | "
+                   f"{'$' + str(max(costs)) if costs else 'n/a'} | {under} |")
+    return out
+
+
 def case_rows(rows: list[dict]) -> list[str]:
     out = ["| Case | Format, layout | Delivered as | State | Customer | SKUs | Blockers found / expected / extra | "
            "Outcome (approvable / expected) | Intake to review | Cost |", "|---|---|---|---|---|---|---|---|---|---|"]
@@ -385,6 +422,9 @@ def render(run: dict, cfg: dict, groups: dict[str, list[dict]], perf: dict | Non
         lines += [f"- {code}: {v.get('expected', 0)} / {v.get('found', 0)} / {v.get('raised', 0)}"
                   for code, v in t["per_type"].items()] or ["- none"]
         lines += ["", "Against the proposed targets (`config/targets.yaml`):", "", *quality_table(t), ""]
+        if any(r.get("size_band") for r in rows):
+            lines += ["By size band (p95 is nearest-rank; below 30 cases read it as the k-th slowest):", "",
+                      *size_band_table(rows), ""]
         for r in rows:
             if r.get("misses") or (r.get("fields", {}).get("wrong")):
                 lines.append(f"- {r['case']} misses: " + "; ".join(r.get("misses", []) +

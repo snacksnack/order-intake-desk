@@ -10,7 +10,7 @@ import json
 import pytest
 
 from scripts.gen_extraction_gold import pdf_gold
-from scripts.heldout_score import bounds, figure, floor_n, render, score_case, totals, verdict
+from scripts.heldout_score import bounds, figure, floor_n, render, score_case, size_band_table, totals, verdict
 from tests.conftest import ROOT
 
 CANON = ROOT / "eval" / "canonical"
@@ -112,6 +112,33 @@ def test_the_report_keeps_exposed_cases_apart_and_states_the_config(rows):
     assert "$0.004 of a $0.05 cap" in text
     customer = next(ln for ln in text.splitlines() if ln.startswith("| Customer resolved correctly"))
     assert "of 1 |" in customer and "%" not in customer                       # n < 30: a count, not a rate
+
+
+def test_bounds_hold_at_held_out_2_scale():
+    """R2 has well over a thousand field observations; the bound must not overflow there (RC1-800)."""
+    lower, upper = bounds(1500, 1500)
+    assert upper == 1.0 and abs(lower - 0.05 ** (1 / 1500)) < 1e-9          # closed form with none missed
+    assert verdict(1500, 1500, 0.98) == "met" and verdict(1450, 1500, 0.98) == "missed"
+
+
+def test_size_bands_judge_only_reference_size_against_the_operational_targets():
+    def row(band, seconds, cost, state="recorded"):
+        return {"state": state, "size_band": band, "intake_to_review_s": seconds, "cost_usd": cost}
+    rows = [row("reference", 20.0, "0.010"), row("reference", 61.5, "0.30"), row("reference", None, "0", "refused"),
+            row("small", 9.0, "0.002"), row("small", 11.0, "0.003")]
+    table = size_band_table(rows)
+    reference = next(ln for ln in table if ln.startswith("| reference"))
+    assert "| 3 / 2 |" in reference and "1 of 2 |" in reference and "$0.30 |" in reference
+    assert "20.0 / 61.5 / 61.5 s" in reference
+    small = next(ln for ln in table if ln.startswith("| small"))
+    assert "n/a (targets are for reference size)" in small and "9.0 / 11.0 / 11.0 s" in small
+
+
+def test_a_report_without_size_bands_has_no_band_table(rows):
+    cfg = {"run": "t", "code_commit": "a" * 40, "manifest": {"path": "m", "sha256": "b" * 64, "frozen": "f"},
+           "versions": {}, "facts": "f", "delivery": "d", "spend_cap_usd": "1", "cap_approved": "r", "set_title": "S"}
+    run = {"config": "c.json", "git_head": "a" * 40, "started_at": "s"}
+    assert "By size band" not in render(run, cfg, {"S": rows}, None, "")
 
 
 def test_the_runner_never_reads_expected_answers():

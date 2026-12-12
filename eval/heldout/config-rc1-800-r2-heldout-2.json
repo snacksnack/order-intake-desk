@@ -1,0 +1,34 @@
+{
+  "run": "rc1-800-r2-heldout-2",
+  "set_title": "Held-out set 2 (eval/manifests/heldout-2.json, 80 cases)",
+  "story": "RC1-800",
+  "adr": "docs/adr/0034-held-out-evaluation.md",
+  "code_commit": "b51da1253fb899ff7eef5581e90f3435b4d45ac0",
+  "manifest": {
+    "path": "eval/manifests/heldout-2.json",
+    "sha256": "f87dfb7fdff4077406ae769e9d9fa2719bf2e0ce91e0f9c27e83d1f352586726",
+    "frozen": "2026-12-12"
+  },
+  "versions": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "prompt_version": "5f32fbfab9b662cf",
+    "schema_version": "extraction-0.1",
+    "parser_version": "0.1.0",
+    "resolver_version": "resolve-0.2",
+    "ruleset_version": "validate-1.2",
+    "budget_version": "0.2-spike",
+    "price_table_version": "2026-12-08",
+    "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457"
+  },
+  "spend_cap_usd": "1.25",
+  "cap_approved": "by Reid, 2026-12-11 (ADR 0034 Q4)",
+  "worst_case_usd": "1.004 (80 cases x 2 attempts x $0.006275; every case is at or under reference size, 10 lines and 5 pages)",
+  "facts": "the sandbox ERP's live prices and stock through ErpFacts, on a freshly seeded dataset",
+  "delivery": "PDF uploaded; .eml pasted as text (From, Subject, text body), the only email path before RC1-755",
+  "stops_at": "review readiness (revision 1 validated); no approval, no submission",
+  "exposed": [],
+  "known_gaps": "Recorded before the run (ADR 0034 rev 4-5): DG-101..103 written-out dates are expected to false-block (D8); DG-117/129/132 vague dates are blocked but carried as text; DOCUMENT_INSTRUCTION is not scored (RC1-788); cv-art is not exercised; bill_to stays missing for po-compact, including the 'Accounts Payable' terms line (RC1-790).",
+  "notes": "eval/heldout/notes-rc1-800-r2-heldout-2.md",
+  "report": "docs/heldout-2-report.md"
+}
