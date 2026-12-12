@@ -71,11 +71,16 @@ class Built:
 
 
 def build(ref: ReferenceSet, draft: dict, sender_addresses: list[str], selections: list[dict],
-          corrections: list[dict] = (), acceptances: list[dict] = (), line_edits: list[dict] = ()) -> Built:
+          corrections: list[dict] = (), acceptances: list[dict] = (), line_edits: list[dict] = (),
+          date_cues: dict | None = None) -> Built:
     """The payload of a revision. `draft` is the extracted draft and is stored unchanged; corrections, price
     acceptances (ADR 0018) and line edits (ADR 0027) sit beside it, and resolution runs on the effective view. The
-    keys are present only when non-empty, so a revision without them hashes as before."""
+    keys are present only when non-empty, so a revision without them hashes as before. `date_cues` is the delivery
+    timing the extracted document states (ADR 0036), computed once from the parse and carried by every later
+    revision; it is absent only on revisions extracted before it existed."""
     payload = {"draft": draft, "sender_addresses": list(sender_addresses), "selections": list(selections)}
+    if date_cues is not None:
+        payload["date_cues"] = date_cues
     if corrections:
         payload["corrections"] = list(corrections)
     if acceptances:
@@ -146,11 +151,12 @@ def revalidate(database_url: str, case_id: str, *, expected_revision: int, actor
 
 
 def create_first(conn: psycopg.Connection, *, case_id: str, extraction_result_id: int, draft: dict,
-                 extraction_versions: dict, source_set: dict, sender_addresses: list[str] = ()) -> dict:
+                 extraction_versions: dict, source_set: dict, sender_addresses: list[str] = (),
+                 date_cues: dict | None = None) -> dict:
     """Inside the worker's outcome transaction, after the case row is locked and marked draft_ready: revision 1, the
     resolved draft, its business identity (RC1-745) and, unless it proved to repeat another case, its validation."""
     ref = reference()
-    built = build(ref, draft, list(sender_addresses), [])
+    built = build(ref, draft, list(sender_addresses), [], date_cues=date_cues)
     row = _insert(conn, case_id=case_id, number=1, parent_id=None, extraction_result_id=extraction_result_id,
                   kind="resolved_draft", built=built, source_set=source_set,
                   rule_versions=_rule_versions(ref, extraction_versions), actor=SERVICE_ACTOR, reason=None)
@@ -279,7 +285,8 @@ def corrected(conn: psycopg.Connection, head: dict, items: list[dict], *, actor:
     ref = reference(head["rule_versions"]["reference"])
     try:
         built = build(ref, head["payload"]["draft"], head["payload"]["sender_addresses"],
-                      choices.selections, choices.corrections, choices.acceptances, choices.line_edits)
+                      choices.selections, choices.corrections, choices.acceptances, choices.line_edits,
+                      date_cues=head["payload"].get("date_cues"))
     except SelectionRefused as err:
         raise RevisionRefused(422, err.code, str(err)) from err
     _check_units(ref, built, items)

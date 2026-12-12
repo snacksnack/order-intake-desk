@@ -29,7 +29,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Protocol
 
-from harbor.draft_views import acceptance, effective_view, instructions_on, removal, source_view
+from harbor.dates import read_requested_date
+from harbor.draft_views import BASES, acceptance, effective_view, instructions_on, removal, source_view
 from harbor.draft_views import lines as draft_lines
 from harbor.hashing import sha256_json
 from harbor.money import (
@@ -48,7 +49,7 @@ from harbor.money import (
 from harbor.reference import Product, ReferenceSet
 from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
 
-RULESET_VERSION = "validate-1.2"
+RULESET_VERSION = "validate-1.3"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -326,7 +327,8 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                   "Ship-to is missing or is not one of the customer's approved addresses", field="ship_to",
                   observed=status))
 
-    checks.append(_requested_date(header.get("requested_date"), validated_at.date()))
+    date_check, requested = _requested_date(header.get("requested_date"), validated_at.date(), payload.get("date_cues"))
+    checks.append(date_check)
 
     status, currency = _field(header.get("currency"))
     if status == "missing" or (status == "present" and currency.upper() in _CURRENCY_USD):
@@ -527,8 +529,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
 
     order = {"customer_id": customer_id, "po_number": po if _field(header.get("po_number"))[0] == "present" else None,
              "ship_to_address_id": address,
-             "requested_date": _field(header.get("requested_date"))[1]
-             if _field(header.get("requested_date"))[0] == "present" else None,
+             "requested_date": requested.isoformat() if requested else None,
              "currency": "USD", "lines": order_lines, "subtotal": total}
     exceptions, warnings = _exceptions(checks)
     return Report(RULESET_VERSION, ref.version, dict(ref.versions), facts.meta(), validated_at.isoformat(),
@@ -581,32 +582,44 @@ def _candidates(f: dict | None) -> list[str]:
     return [c.get("value") for c in (f or {}).get("candidates", [])]
 
 
-def _requested_date(f: dict | None, today: date) -> Check:
+def _requested_date(f: dict | None, today: date, date_cues: dict | None) -> tuple[Check, date | None]:
+    """The requested-date rule (validate-1.3, ADR 0036): a missing date is allowed only when the document states no
+    delivery timing, or a reviewer recorded that none was requested. A present date must read as a calendar date
+    (harbor.dates); the order carries that date, never the text. Returns the check and the date for the order."""
+    rule, fld = "header.requested_date", "requested_date"
     status, text = _field(f)
     if status == "missing":
-        return Check("header.requested_date", PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
-                     "No requested date; it stays absent", field="requested_date")
+        if f and f.get("source") in BASES:
+            return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                         "A reviewer recorded that no delivery date was requested", field=fld, evidence=_evidence(f),
+                         detail={"decided_by": f.get("actor"), "revision": f.get("revision")}), None
+        if date_cues is None:   # extracted before ADR 0036: there is no scan to consult
+            return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", "No requested date; it stays absent",
+                         field=fld, detail={"cues": "not_computed"}), None
+        if date_cues["cues"]:
+            return Check(rule, UNKNOWN, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                         "The document mentions delivery timing, but no requested date was read: enter the date, or "
+                         "record that none was requested", field=fld,
+                         evidence=[ev for cue in date_cues["cues"] for ev in cue["evidence"]],
+                         detail={"cue_version": date_cues["version"], "cues": len(date_cues["cues"])}), None
+        return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", "No requested date; it stays absent",
+                     field=fld, detail={"cue_version": date_cues["version"], "cues": 0}), None
     if status == "contradictory":
-        return Check("header.requested_date", FAIL, BLOCKING, "SOURCE_CONFLICT",
-                     "The sources give different requested dates", field="requested_date",
-                     detail={"values": _candidates(f)})
-    parsed = None
-    if status == "present" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", text or ""):
-        try:
-            parsed = date.fromisoformat(text)
-        except ValueError:
-            parsed = None
-    if parsed is None:
-        return Check("header.requested_date", FAIL if status == "present" else UNKNOWN, BLOCKING,
-                     "REQUESTED_DATE_UNSUPPORTED", f"Requested date {text or status!r} is not an unambiguous date; "
-                     "clarify", field="requested_date", observed=text)
+        return Check(rule, FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different requested dates",
+                     field=fld, detail={"values": _candidates(f)}), None
+    reading = read_requested_date(text) if status == "present" else None
+    if reading is None or reading.date is None:
+        return Check(rule, FAIL if status == "present" else UNKNOWN, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                     f"Requested date {text or status!r} is not an unambiguous date; clarify", field=fld,
+                     observed=text, evidence=_evidence(f), detail={"refused": reading.refused} if reading else {}), None
+    parsed = reading.date
+    detail = {"as_written": text, "date": parsed.isoformat(), "form": reading.form}
     if parsed < today:
-        return Check("header.requested_date", FAIL, WARNING, "REQUESTED_DATE_UNSUPPORTED",
-                     f"Requested date {parsed} is in the past; confirm with the customer", field="requested_date",
-                     observed=str(parsed), expected=f">= {today}", evidence=_evidence(f))
-    return Check("header.requested_date", PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
-                 f"Requested {parsed} (a request, not a promise)", field="requested_date", observed=str(parsed),
-                 evidence=_evidence(f))
+        return Check(rule, FAIL, WARNING, "REQUESTED_DATE_UNSUPPORTED",
+                     f"Requested date {parsed} is in the past; confirm with the customer", field=fld,
+                     observed=str(parsed), expected=f">= {today}", evidence=_evidence(f), detail=detail), parsed
+    return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", f"Requested {parsed} (a request, not a promise)",
+                 field=fld, observed=str(parsed), evidence=_evidence(f), detail=detail), parsed
 
 
 def _charge(i: int, charge: dict) -> Check:

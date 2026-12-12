@@ -235,8 +235,11 @@ def parse_batch(raw: object, *, line_edits: bool = False) -> list[dict]:
             if field not in allowed:
                 raise _refuse("FIELD_NOT_CORRECTABLE", f"correctable {'line' if line else 'header'} fields are "
                                                        f"{sorted(allowed)}", i)
-            value = _text(c, "value", i, 200)
-            _check_value(field, value, i)
+            if field == "requested_date" and line is None and c.get("value") is None:
+                value = None   # "no delivery date was requested" (ADR 0036): the field becomes a reviewer's missing
+            else:
+                value = _text(c, "value", i, 200)
+                _check_value(field, value, i)
             if basis == TRANSCRIPTION and not any("quote" in ev for ev in item["evidence"]):
                 raise _refuse("QUOTE_REQUIRED", "a transcription correction needs a quote from the source document",
                               i)
@@ -380,7 +383,7 @@ def verify_evidence(docs: dict[str, ParsedDocument | Source], item: dict) -> Non
         if failures:
             raise _refuse("EVIDENCE_NOT_VERIFIED", f"evidence check failed: {failures[0].reason}", item["position"],
                           artifact=ev["artifact"], segment=ev["segment"])
-    if item.get("basis") == TRANSCRIPTION and item.get("kind") in ("set_field", None):
+    if item.get("basis") == TRANSCRIPTION and item.get("kind") in ("set_field", None) and item["value"] is not None:
         if not _in_quotes(item["value"], quotes):
             raise _refuse("EVIDENCE_NOT_VERIFIED", f"the quotes do not contain the corrected value {item['value']!r}",
                           item["position"])
@@ -606,6 +609,8 @@ def apply_batch(payload: dict, items: list[dict], *, revision: int, actor: str,
             prior = _prior(payload["draft"], ch, item)
             if prior["status"] == "present" and prior["value"] == item["value"]:
                 raise _refuse("NO_CHANGE", f"{item['field']} is already {item['value']!r}", item["position"])
+            if item["value"] is None and prior["status"] == "missing" and prior["source"] != "extraction":
+                raise _refuse("NO_CHANGE", f"{item['field']} is already recorded as not requested", item["position"])
             ch.corrections = [c for c in ch.corrections if not (
                 c["basis"] == item["basis"] and c.get("line") == item["line"] and c["field"] == item["field"])]
             ch.corrections.append({"basis": item["basis"], "field": item["field"], "line": item["line"],

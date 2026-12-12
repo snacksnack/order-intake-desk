@@ -2,7 +2,8 @@
 
 - `payload["draft"]` is the extracted draft. It is never changed.
 - `payload["corrections"]` are the reviewer's field corrections, each a transcription (the document says otherwise) or
-  an instruction (the customer asked for otherwise).
+  an instruction (the customer asked for otherwise). A requested-date correction with a null value records that no
+  delivery date was requested (ADR 0036): the field is missing, with the reviewer as its source.
 - Two views are derived from them. The *source view* applies transcriptions only: it is what the document says, and
   document arithmetic is checked on it. The *effective view* applies instructions on top: it is the order, and
   resolution, identity and every other check read it.
@@ -71,7 +72,9 @@ def _apply(draft: dict, corrections: list[dict]) -> dict:
         if hit is None:
             continue
         node, name = hit
-        node[name] = {"status": "present", "value": c["value"], "evidence": list(c["evidence"]), "candidates": [],
+        # A null value is a reviewer's "not requested" (ADR 0036): missing, but decided, so it names its source.
+        node[name] = {"status": "present" if c["value"] is not None else "missing", "value": c["value"],
+                      "evidence": list(c["evidence"]), "candidates": [],
                       "note": None, "source": c["basis"], "revision": c["revision"], "actor": c["actor"],
                       "reason": c["reason"], "prior": c["prior"]}
     return draft
