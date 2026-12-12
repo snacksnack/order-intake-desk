@@ -114,6 +114,13 @@ def test_the_report_keeps_exposed_cases_apart_and_states_the_config(rows):
     assert "of 1 |" in customer and "%" not in customer                       # n < 30: a count, not a rate
 
 
+def test_bounds_hold_at_held_out_2_scale():
+    """R2 has well over a thousand field observations; the bound must not overflow there (RC1-800)."""
+    lower, upper = bounds(1500, 1500)
+    assert upper == 1.0 and abs(lower - 0.05 ** (1 / 1500)) < 1e-9          # closed form with none missed
+    assert verdict(1500, 1500, 0.98) == "met" and verdict(1450, 1500, 0.98) == "missed"
+
+
 def test_size_bands_judge_only_reference_size_against_the_operational_targets():
     def row(band, seconds, cost, state="recorded"):
         return {"state": state, "size_band": band, "intake_to_review_s": seconds, "cost_usd": cost}

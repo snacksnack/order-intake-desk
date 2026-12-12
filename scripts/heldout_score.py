@@ -40,7 +40,15 @@ LINE_VALUES = ("base_qty", "unit_price", "price_unit", "line_amount", "price_sou
 # --- statistics ------------------------------------------------------------------------------------------------------
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
-    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    """P(X <= k) for X ~ Binomial(n, p), summed in log space: math.comb(n, i) overflows a float once n is in the
+    hundreds (R2's field count), which the direct product did."""
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 1.0 if k >= n else 0.0
+    lp, lq, ln_fact_n = math.log(p), math.log1p(-p), math.lgamma(n + 1)
+    return min(1.0, math.fsum(math.exp(ln_fact_n - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * lp
+                                       + (n - i) * lq) for i in range(k + 1)))
 
 
 def bounds(k: int, n: int, confidence: float = CONFIDENCE) -> tuple[float, float]:
