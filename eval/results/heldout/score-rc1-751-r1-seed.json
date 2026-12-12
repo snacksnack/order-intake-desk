@@ -111,17 +111,15 @@
       "fields": {
         "scorable": true,
         "correct": 31,
-        "fields": 32,
-        "abstain_ok": 0,
-        "abstain": 0,
+        "fields": 31,
+        "abstain_ok": 1,
+        "abstain": 1,
         "false_fills": 0,
         "evidence_failures": 0,
         "missing_lines": 0,
         "extra_lines": 0,
         "lines_expected": 4,
-        "wrong": [
-          "header.bill_to: got missing None, expected {'contains_all': ['200 Wharf Street, Suite 1400', 'Port Calder, MA 01999']}"
-        ]
+        "wrong": []
       },
       "customer": {
         "expected": "CUS-1001",
@@ -194,9 +192,9 @@
         "cases": 2,
         "recorded": 1,
         "fields.correct": 31,
-        "fields.fields": 32,
-        "fields.abstain_ok": 0,
-        "fields.abstain": 0,
+        "fields.fields": 31,
+        "fields.abstain_ok": 1,
+        "fields.abstain": 1,
         "fields.false_fills": 0,
         "fields.evidence_failures": 0,
         "fields.missing_lines": 0,

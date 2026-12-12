@@ -206,4 +206,9 @@ uncertain prior outcome.
     `docs/rc1-783-annotation-pack.md`.
   - `eval/manifests/heldout.json` is unchanged. No model has run on `heldout-2`. R2 (RC1-751, cap $1.25) runs on
     it once, after RC1-790 fixes the `po-compact` bill-to field gold.
+- 2026-12-12: `po-compact` bill-to field gold corrected (RC1-790, ADR 0034 revision 5). `pdf_gold` expects
+  `bill_to` missing for `po-compact`, because the layout prints no bill-to block. This changes the field gold of LF-05
+  and the 40 `heldout-2` PDFs. No manifest, fixture, canonical answer or development gold changed: every hash in
+  `tests/test_freeze.py` is unchanged. R1 was rescored from its stored record (31 of 32 fields as first published,
+  31 of 31 plus 1 of 1 abstentions corrected). R2 has not run.
 

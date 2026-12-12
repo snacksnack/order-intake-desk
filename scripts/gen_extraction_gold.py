@@ -22,6 +22,10 @@ GOLD = ROOT / "eval" / "extraction"
 FIXTURES = ROOT / "fixtures"
 MISSING = {"status": "missing"}
 UNSCORED = {"status": "unscored"}
+# Whether each PDF layout prints a bill-to block. po-compact never does (LF-05 and all of heldout-2), so its gold
+# expects an abstention; decided by layout, never by split or case (ADR 0034 revision 5, RC1-790). An unknown layout
+# is a KeyError, not a guess.
+PRINTS_BILL_TO = {"po-standard": True, "po-compact": False}
 
 MUST_PASS = {
     "LF-03": [{"path": "lines[1].unit_price", "money": "68.00",
@@ -49,7 +53,7 @@ def pdf_gold(case: dict) -> dict:
             "po_date": _v(s["po_date"]),
             "requested_date": _v(s["requested_date"]),
             "ship_to": {"contains_all": s["ship_to"][-2:]},
-            "bill_to": {"contains_all": s["bill_to"][-2:]},
+            "bill_to": {"contains_all": s["bill_to"][-2:]} if PRINTS_BILL_TO[case["layout"]] else MISSING,
             "stated_subtotal": _v(s["stated_subtotal"]),
             "currency": UNSCORED,
         },

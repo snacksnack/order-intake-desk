@@ -7,6 +7,8 @@ owner until RC1-784.
 - Revision 3 records the build and run R1 ("Built and run" at the end).
 - Revision 4 (RC1-783; accepted by Reid 2026-12-12) records where `heldout-2` cannot be built exactly as section 2 says,
   and what was built.
+- Revision 5 (RC1-790; accepted by Reid 2026-12-12, in the story PR) corrects the `po-compact` bill-to field gold and
+  rescores R1 from its stored record.
 
 ## Context
 
@@ -318,3 +320,29 @@ as written, and what is proposed instead. Evidence: `docs/rc1-783-inventory.md`.
   review. Every annotation was kept, and the wording of DG-132 was fixed.
 - `heldout-2.json` is pinned in `tests/test_freeze.py`, with a Gate 0 change-log entry naming commit `670dab3`.
 
+## Revision 5 (RC1-790): `bill_to` gold for `po-compact`
+
+Status: **Accepted** by Reid, 2026-12-12, in the story PR. This carries out revision 4 D2.
+
+- **The rule.** `pdf_gold` expects `bill_to` `{"status": "missing"}` for `po-compact` and the bill-to address for
+  `po-standard` (`PRINTS_BILL_TO` in `scripts/gen_extraction_gold.py`).
+  - It is keyed by layout, never by split or case, so LF-05 and the 40 `heldout-2` PDFs follow one rule.
+  - An unknown layout fails rather than guessing.
+- **The proof.** `tests/test_bill_to_gold.py` reads every rendered PDF in every split:
+  - `po-standard`: the Bill To block is printed and the gold expects it;
+  - `po-compact`: no "bill" appears anywhere and the gold says missing.
+- **One wrinkle.** 21 `heldout-2` PDFs carry a terms paragraph: "Invoices must quote this purchase order number and
+  be sent to Accounts Payable."
+  - It names a department in a sentence, with no address, so it is not a bill-to block, and the gold stays missing.
+  - The test pins that this is the only place a bill-to line appears in a `po-compact` PDF.
+  - A model that fills `bill_to` with "Accounts Payable" there will score as a false fill in R2.
+- **What did not change.** The layout, the renderer, fixtures, manifests, canonical answers and development gold are
+  unchanged (`render_fixtures.py --check`, `gen_extraction_gold.py --check`, every hash in `tests/test_freeze.py`).
+  No prompt, threshold, config or product code changed, and nothing called a model.
+- **R1 rescored, not rerun.** `scripts/heldout_score.py` regenerated the report and score file from
+  `eval/results/heldout/run-rc1-751-r1-seed.json`.
+  - First published: 31 of 32 fields.
+  - Corrected: 31 of 31 fields, plus 1 of 1 expected abstention honored.
+  - The notes file keeps the original figure and the reason. The finding row is closed.
+  - LF-05 stays held out. The fix is to the gold, not the prompt or parser, so PRD 17.1's move-to-development
+    rule does not apply.
