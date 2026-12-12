@@ -35,6 +35,11 @@ would insert the attempt row, after every other pre-dispatch hold. Paused: no at
 send the job is parked until dispatch resumes; with an uncertain send it is scheduled for a lookup-only claim (same
 budgets, same window, backoff between lookups), so reconciliation and decisions from evidence carry on.
 
+**A restore asks the destination first** (RC1-784, ADR 0035). An intent a restore listed as in flight counts as
+uncertain until a lookup made after the restore is answered, so even a `pending` one is looked up before any POST. A
+verified FOUND confirms it (`pending -> confirmed`, guarded in migration 0021); anything else proves nothing and is
+followed by the same key and stored bytes.
+
 No model is on this path (tests/test_boundary.py). Lock order everywhere: job row, then intent row, then case row, then
 the identity key (advisory), then the scope's dispatch control lock (advisory, shared; authorization only). The
 late-evidence path holds no job row: intent row, then case row, then identity.
@@ -243,12 +248,33 @@ def _window(conn: psycopg.Connection, c: SubmitClaim) -> Window:
     return Window(row["d"], row["l"])
 
 
+def restore_suspect(conn: psycopg.Connection, intent_id: str) -> bool:
+    """Whether a restore listed this intent as in flight (RC1-784, ADR 0035)."""
+    return conn.execute("SELECT EXISTS (SELECT 1 FROM harbor_restore_suspects WHERE intent_id = %s) AS s",
+                        (intent_id,)).fetchone()["s"]
+
+
+def restore_unlooked(conn: psycopg.Connection, intent_id: str) -> bool:
+    """A restore suspect with no answered lookup since its restore: its restored status is what Harbor knew at the
+    backup, so the destination is asked before any POST (ADR 0035 section 4)."""
+    return conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM harbor_restore_suspects WHERE intent_id = %(i)s) "
+        "AND NOT EXISTS (SELECT 1 FROM harbor_restore_suspects s JOIN harbor_restores r ON r.id = s.restore_id "
+        "  JOIN submission_lookups l ON l.intent_id = s.intent_id "
+        "   AND l.id > (r.id_floors ->> 'submission_lookups_id_seq')::bigint "
+        "  JOIN submission_lookup_outcomes o ON o.lookup_id = l.id "
+        "  WHERE s.intent_id = %(i)s AND r.id = (SELECT max(restore_id) FROM harbor_restore_suspects "
+        "                                         WHERE intent_id = %(i)s)) AS u",
+        {"i": intent_id}).fetchone()["u"]
+
+
 def _uncertain(conn: psycopg.Connection, intent_id: str) -> bool:
-    """Whether any attempt might have created an order: an UNKNOWN answer, or none recorded (lost or in flight)."""
+    """Whether any attempt might have created an order: an UNKNOWN answer, or none recorded (lost or in flight); or
+    the intent was in flight when a restore discarded its evidence and has not been looked up since."""
     return conn.execute(
         "SELECT EXISTS (SELECT 1 FROM submission_attempts a LEFT JOIN submission_attempt_outcomes o "
         "ON o.attempt_id = a.id WHERE a.intent_id = %s AND (o.attempt_id IS NULL OR o.classification = 'UNKNOWN')) "
-        "AS u", (intent_id,)).fetchone()["u"]
+        "AS u", (intent_id,)).fetchone()["u"] or restore_unlooked(conn, intent_id)
 
 
 NO_CREATE = ("THROTTLED", "CONFLICT", "INVALID", "REJECTED")   # classes whose answer carries a no-create guarantee
@@ -389,9 +415,10 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
         kind, rid = v.ref
         _set_intent(conn, c.intent_id, "confirmed", confirmed_attempt_id=rid if kind == "outcome" else None,
                     confirmed_lookup_id=rid if kind == "lookup" else None)
+        # approved: a pending restore suspect confirmed by its lookup (ADR 0035), the database checks it
         transition(conn, c.case_id, "submitted", actor=SERVICE_ACTOR, reason="destination receipt verified",
                    ref={**ref, "order_id": v.order_id, "confirmed_by": f"{kind}:{rid}"},
-                   expect_from=("submitting", "outcome_unknown"))
+                   expect_from=("submitting", "outcome_unknown", "approved"))
         _set_job(conn, c.job_id, "done", None)
         hook("confirm_decided")     # still inside the transaction, holding the case row (RC1-761 race tests)
         return Result("submitted", {"order_id": v.order_id, "confirmed_by": f"{kind}:{rid}"})
@@ -429,7 +456,7 @@ def _decide(conn: psycopg.Connection, c: SubmitClaim, intent: dict, v: Verdict, 
         return Result("rejected", detail)
     # mismatch or conflict: an order exists, but not provably the approved one (or the evidence disagrees)
     reason = "RECEIPT_MISMATCH" if v.kind == "mismatch" else "RECEIPT_CONFLICT"
-    if intent["status"] == "dispatching":
+    if intent["status"] in ("dispatching", "pending"):   # pending: a restore suspect's lookup found an order
         _set_intent(conn, c.intent_id, "outcome_unknown")
     if v.kind == "conflict":
         _record_conflict(conn, intent, v, trigger_ref, SERVICE_ACTOR)
@@ -636,6 +663,10 @@ def begin(conn: psycopg.Connection, c: SubmitClaim, env: Env = DEFAULT_ENV,
             claims = _claims_without_pause(conn, c)
             if claims > MAX_CLAIMS:
                 return _hold_before_dispatch(conn, c, intent, "WORKER_LOST_BEFORE_DISPATCH", {"claims": claims})
+            if restore_unlooked(conn, c.intent_id):   # RC1-784: ask the destination before the first POST
+                if _window(conn, c).lookups >= policy.MAX_LOOKUPS:
+                    return _exhaust(conn, c, intent, policy.EXHAUSTED)
+                return _authorize_lookup(conn, c, intent)
             return _start_attempt(conn, c, intent, env, hook)
         w = _window(conn, c)
         if _uncertain(conn, c.intent_id):
@@ -657,7 +688,8 @@ def after_lookup(conn: psycopg.Connection, c: SubmitClaim, auth: LookupAuth, lk:
         with conn.transaction():
             fence(conn, c)
             intent = _lock_intent(conn, c.intent_id)
-            if intent["status"] not in IN_FLIGHT:
+            if intent["status"] not in IN_FLIGHT and not (intent["status"] == "pending"
+                                                          and restore_suspect(conn, c.intent_id)):
                 raise StaleClaim(f"intent {c.intent_id} is {intent['status']}")
             lookup_id = _record_lookup(conn, c, auth, lk, check, applied=True)
             v = verdict(conn, c.intent_id)

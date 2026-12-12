@@ -232,11 +232,10 @@ scenarios:
     gap_owner: RC1-756
   AT-34:
     title: Backup restore with an approved or uncertain intent; no second order
-    coverage: none
+    coverage: covered
     must_pass: true
-    owners: []
-    gap: No restore drill; ADR 0031 puts restoring Harbor's database out of scope.
-    gap_owner: RC1-784
+    owners:
+      - tests/integration/test_restore_drill.py::test_at34_a_restore_reconciles_a_pending_and_an_unknown_intent_without_a_second_order
   AT-35:
     title: Fake secret in source; telemetry, logs, alerts and cost records omit it
     coverage: covered

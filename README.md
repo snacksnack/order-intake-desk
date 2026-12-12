@@ -30,6 +30,7 @@ harbor/api/          HTTP API (FastAPI): upload, paste, read a case, correct, re
                      decide an amendment or PO collision (reviewer), resume a held submission (administrator),
                      evidence locators and presigned links to originals (ADR 0025), the case audit timeline
                      (ADR 0029), submission conflicts: view, verify, resolve from evidence (ADR 0028), health
+harbor/restore.py    records a restore of Harbor's database: suspects, counter gap, ended sessions (ADR 0035)
 harbor/worker.py     worker loop: submit jobs first, then conflict verification lookups, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
@@ -143,6 +144,8 @@ uv run uvicorn --factory sandbox_erp.app:create_app --port 8100   # sandbox ERP
 curl -X POST localhost:8000/api/admin/dataset-bind -H 'Content-Type: application/json' -H 'Origin: http://localhost:8000' \
   -d '{"reason": "Bind the local demo dataset", "client_request_id": "bind-local-0001"}'
 # Reset the demo dataset: POST /api/admin/dataset-reset; finish a pending one: POST .../dataset-reset/{id}/complete.
+# Restoring Harbor's database from a backup (ADR 0035): follow docs/runbook.md. After pg_restore and migrate, with
+# every Harbor process stopped: python -m harbor.restore record ...; then python -m harbor.restore status <id>.
 uv run python -m harbor.worker               # needs ANTHROPIC_API_KEY, HARBOR_ERP_URL, HARBOR_ERP_TOKEN (and a destination
                                              # declaring the 4 capabilities); --once
 uv run pytest                                # unit and integration tests (integration needs compose)

@@ -3,6 +3,8 @@
 Status: Accepted (RC1-774, revision 4; accepted by Reid 2026-12-11). Implemented in PR #51, including the
 publication fix in 0877183.
 
+Amended by ADR 0035 (RC1-784): section 11's last bullet, on restoring Harbor's own database.
+
 Revision 4 records what implementation settled. None of it changes approved behavior:
 - one request table, `dataset_requests`, for bind, reset and completion, holding actor and reason (sections 2, 4.3);
 - the sandbox's negative answer code is `RETIRED_FOREVER` (4.2);
@@ -321,8 +323,10 @@ Intake idempotency is unchanged: replaying an upload request returns its origina
   writes are closed at the process or network level: the app scaled to zero, or the order API's service token
   revoked. A flag in the database being restored doesn't count. Writes stay closed from before the restore starts
   until the Harbor reset that follows it has a committed seeding row. That reset acknowledges whatever the restore
-  made current (4.4), and the sandbox never reactivates a retired id (4.2). Restoring Harbor's own database is out
-  of scope: it would discard evidence.
+  made current (4.4), and the sandbox never reactivates a retired id (4.2).
+- **Restoring Harbor's own database** (amended by ADR 0035, RC1-784): it discards the evidence written after the
+  backup. It is a recovery from a lost or corrupt database, never a rollback tool, and it follows ADR 0035. A restore
+  of the sandbox and of Harbor together is out of scope.
 
 ### 12. Pause, conflicts and the timeline
 - **Pause (ADR 0030):** a reset is allowed paused or not and never changes a pause record. Parked old-epoch jobs are
