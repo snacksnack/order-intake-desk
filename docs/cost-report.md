@@ -7,6 +7,8 @@ Definitions: docs/rc1-754-inventory.md section 2 and ADR 0033. Every figure is m
 
 Paid run P1 (`rc1-754-p1-20261212T011702`, 12 intakes through the real application path: intake, worker, outbox, sender, validation, approval and submission to the sandbox). p50 / p95 / max:
 
+**Held-out exposure:** DG-05 is in the held-out split (`eval/manifests/heldout.json`), not the development split; P1 picked it by mistake. It went through the model once: cost, tokens and status were recorded, no expected answer was read, and nothing was tuned on it. RC1-751 records the exposure and decides whether it still counts as held out. The other 11 intakes are development cases.
+
 | Sample | Intakes | Cost per intake p50 / p95 / max | Model calls sent |
 |---|---|---|---|
 | All | 12 | $0.0019 / $0.0030 / $0.0030 | 12 |
@@ -109,7 +111,7 @@ Metrics: `order_intake.intake.cost_usd` (distribution, one point per intake at i
 
 ## Limits
 
-- The samples are the development cases: one-page documents, at most five lines. They show the pipeline and the levers, not release targets (decided on the held-out corpus at G4, RC1-751).
+- The samples are one-page documents with at most five lines: development cases, plus the one held-out case P1 ran by mistake (above). They show the pipeline and the levers, not release targets (decided on the held-out corpus at G4, RC1-751).
 - No production traffic exists yet; the monitor and dashboard read `env:prod` and are empty until a deploy sets `DD_API_KEY` and `DD_ENV=prod` on the worker.
 - A case left in technical hold is not in the distribution (ADR 0033 section 4); its spend is in the app's record and in this report's queries.
 - The audit log is not described as complete: RC1-778 and RC1-779 are outstanding.

@@ -5,7 +5,7 @@ path: intake (upload or paste), the worker with the real model client (Haiku 5.5
 outbox, the sender to Datadog (`service:dry-run`, `env:dev`, a `version` label unique to the run), validation against
 the live sandbox, and approval and submission for every case that validates approvable without a reviewer.
 
-- **warm:** the 4 development PDFs uploaded and the 4 development emails pasted as text, back to back.
+- **warm:** the 4 development PDFs uploaded and 3 development emails pasted as text, back to back.
 - **cold:** the 4 PDFs again, in a fresh dataset epoch, each more than 5 minutes after the previous call so the
   5-minute prompt cache has expired.
 
@@ -53,7 +53,12 @@ OUT = ROOT / "eval" / "results" / "cost"
 CAP = Decimal("0.50")
 COLD_GAP_S = 330
 PDFS = ("LF-01", "LF-02", "LF-03", "LF-04")
-EMAILS = ("DG-01", "DG-02", "DG-03", "DG-05")   # DG-04 is two deliveries: its resend would be a repeat
+EMAILS = ("DG-01", "DG-02", "DG-03")   # DG-04 is two deliveries: its resend would be a repeat
+# Development cases only. The first P1 sent held-out DG-05 by mistake (recorded in docs/cost-report.md);
+# a case outside the dev manifest now stops the module before any call is made.
+DEV = {c["case_id"] for c in json.loads((ROOT / "eval" / "manifests" / "dev.json").read_text())["cases"]}
+if not set(PDFS + EMAILS) <= DEV:
+    raise RuntimeError(f"P1 may only run development cases: {sorted(set(PDFS + EMAILS) - DEV)}")
 # HARBOR_P1_RESUME=<label> reruns only the cases that label's results lack, into the same file.
 RESUME = os.environ.get("HARBOR_P1_RESUME")
 LABEL = RESUME or f"rc1-754-p1-{datetime.now(UTC):%Y%m%dT%H%M%S}"
