@@ -480,6 +480,8 @@ def email_case(num: int, tokens: list[str], rng: random.Random, used_po: set[str
     sent = date(2026, 12, 14) + timedelta(days=rng.randint(0, 9))
     office = rng.choice(sorted(OFFICES))
     po = None if "missing_po" in tokens else _unique(used_po, lambda: f"BHD-PO-{rng.randint(3000, 3999)}")
+    # Known defect, kept because heldout-3 is frozen (RC1-813): bad-unit, invalid and candidate products are not
+    # added here, so 7 cases repeat a product. A later generator follows scripts/heldout_checks.py instead.
     taken = {PHRASE_LINES[t][0] for t in special if t in PHRASE_LINES} | {SPLIT_LINES[t][1] for t in special
                                                                           if t in SPLIT_LINES}
     if "stock" in special or "E1" in special:
