@@ -1,0 +1,88 @@
+{
+  "case_id": "DG-203",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "unknown_unit"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261215-9176@brightharbordental.example>",
+        "date": "Tue, 15 Dec 2026 14:31:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 4 boxes of large gloves\n- 1 box of appointment cards\n- 3 packs of small gloves\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3973.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Mon, 14 Dec 2026 at 8:42, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Carlos, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3973",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "37.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "19.95",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 3,
+        "field": "unit",
+        "why": "GLV-7101 does not come in packs",
+        "raw": "packs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "case_id": "LF-291",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Handling fee"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-29528",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-02-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "12.24"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "75.40"
+      }
+    ],
+    "stated_subtotal": "87.64",
+    "charges": [
+      {
+        "label": "Handling fee",
+        "amount": "21.72"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-29528",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "12.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 125,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "75.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "87.64",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Handling fee 21.72: only the merchandise subtotal is supported",
+        "charge": "Handling fee",
+        "amount": "21.72"
+      }
+    ]
+  }
+}

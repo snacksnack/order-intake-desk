@@ -1,0 +1,201 @@
+{
+  "case_id": "LF-220",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-51129",
+    "po_date": "2026-12-15",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Conference Center",
+      "12 Pilot Street",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5006",
+        "description": "File folder labels, 1/3-cut, assorted colors",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "7.47",
+        "amount": "22.41"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "6",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "5.16"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "30.24"
+      },
+      {
+        "ref": "4",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "60.48"
+      },
+      {
+        "ref": "5",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "56.70"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "57.60"
+      }
+    ],
+    "stated_subtotal": "232.59",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-51129",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5006",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "7.47",
+        "price_unit": "pack",
+        "line_amount": "22.41",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "6",
+        "base_unit": "ruler",
+        "base_qty": 6,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "5.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pod",
+        "base_qty": 48,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 60,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "56.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "232.59",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "12 Pilot Street, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

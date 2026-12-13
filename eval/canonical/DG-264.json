@@ -1,0 +1,107 @@
+{
+  "case_id": "DG-264",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "ambiguous-product",
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "F4"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-6215@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 13:31:00 -0500",
+        "from": "Anika Shah <anika.shah@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Jules's list below.\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3002.\n\nThanks,\nAnika Shah\nOffice Manager, Bright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 10:05, Jules Bennett <jules.bennett@brightharbordental.example> wrote:\n> Hi Anika, can we put in an order for these?\n>\n> - 3 boxes of large gloves\n> - Copy paper, qty: 8.5 x 11\n> - 2 cases of table paper\n> - 3 refills of foaming hand soap\n>\n> Thanks!\n> Jules Bennett\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3002",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "27.93",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "PAP-1001",
+          "PAP-1002",
+          "PAP-1005"
+        ],
+        "raw_qty": "8.5 x 11"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "roll",
+        "base_qty": 24,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "110.20",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7008",
+        "order_unit": "refill",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 3,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "29.21",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "why": "'Copy paper, qty: 8.5 x 11' names no one product",
+        "phrase": "F4"
+      },
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 2,
+        "field": "quantity",
+        "why": "'8.5 x 11' is not a single whole number of packs",
+        "raw": "8.5 x 11",
+        "phrase": "F4"
+      }
+    ]
+  }
+}

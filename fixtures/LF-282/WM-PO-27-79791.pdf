@@ -1,0 +1,199 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 612 792 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Contents 11 0 R /MediaBox [ 0 0 612 792 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+>>
+endobj
+8 0 obj
+<<
+/Author (Synthetic fixture) /CreationDate (D:20000101000000+00'00') /Creator (order-intake-desk scripts/render_fixtures.py) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (PO WM-PO-27-79791) /Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Count 2 /Kids [ 5 0 R 6 0 R ] /Type /Pages
+>>
+endobj
+10 0 obj
+<<
+/Length 3698
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 744 Tm (Purchase Order No. WM-PO-27-79791) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 730 Tm (Issued 2026-12-12 by Whitlock & Marsh LLP \(acct WM-20417\)) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 330 744 Tm (Deliver to:) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 330 732 Tm (Whitlock & Marsh LLP) Tj T* ET
+BT 1 0 0 1 330 720 Tm (Attn: Office Services) Tj T* ET
+BT 1 0 0 1 330 708 Tm (200 Wharf Street, Suite 1400) Tj T* ET
+BT 1 0 0 1 330 696 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 690 Tm (Supplier:) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 678 Tm (Harbor Office Supply) Tj T* ET
+BT 1 0 0 1 54 666 Tm (Order Desk) Tj T* ET
+BT 1 0 0 1 54 654 Tm (9 Quarry Road) Tj T* ET
+BT 1 0 0 1 54 642 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 600 Tm (Ln) Tj T* ET
+BT 1 0 0 1 78 600 Tm (Qty) Tj T* ET
+BT 1 0 0 1 112 600 Tm (UOM) Tj T* ET
+BT 1 0 0 1 160 600 Tm (Catalog No.) Tj T* ET
+BT 1 0 0 1 230 600 Tm (Item) Tj T* ET
+BT 1 0 0 1 470 600 Tm (Price) Tj T* ET
+BT 1 0 0 1 520 600 Tm (Ext.) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 586 Tm (1) Tj T* ET
+BT 1 0 0 1 95.552 586 Tm (5) Tj T* ET
+BT 1 0 0 1 112 586 Tm (box) Tj T* ET
+BT 1 0 0 1 160 586 Tm (PEN-2012) Tj T* ET
+BT 1 0 0 1 230 586 Tm (Felt-tip pen, fine, black ink) Tj T* ET
+BT 1 0 0 1 484.984 586 Tm (14.85) Tj T* ET
+BT 1 0 0 1 537.984 586 Tm (74.25) Tj T* ET
+BT 1 0 0 1 54 572 Tm (2) Tj T* ET
+BT 1 0 0 1 95.552 572 Tm (1) Tj T* ET
+BT 1 0 0 1 112 572 Tm (binder) Tj T* ET
+BT 1 0 0 1 160 572 Tm (BND-4001) Tj T* ET
+BT 1 0 0 1 230 572 Tm (View binder, 1 in, round ring, white) Tj T* ET
+BT 1 0 0 1 489.432 572 Tm (3.69) Tj T* ET
+BT 1 0 0 1 542.432 572 Tm (3.69) Tj T* ET
+BT 1 0 0 1 54 558 Tm (3) Tj T* ET
+BT 1 0 0 1 95.552 558 Tm (6) Tj T* ET
+BT 1 0 0 1 112 558 Tm (cartridge) Tj T* ET
+BT 1 0 0 1 160 558 Tm (TON-6001) Tj T* ET
+BT 1 0 0 1 230 558 Tm (Harbor laser toner HT-26, black, standard yield) Tj T* ET
+BT 1 0 0 1 484.984 558 Tm (75.60) Tj T* ET
+BT 1 0 0 1 533.536 558 Tm (453.60) Tj T* ET
+BT 1 0 0 1 54 544 Tm (4) Tj T* ET
+BT 1 0 0 1 95.552 544 Tm (3) Tj T* ET
+BT 1 0 0 1 112 544 Tm (set) Tj T* ET
+BT 1 0 0 1 160 544 Tm (BND-4006) Tj T* ET
+BT 1 0 0 1 230 544 Tm (Index dividers, 5-tab, clear tabs) Tj T* ET
+BT 1 0 0 1 489.432 544 Tm (1.22) Tj T* ET
+BT 1 0 0 1 542.432 544 Tm (3.66) Tj T* ET
+BT 1 0 0 1 54 530 Tm (5) Tj T* ET
+BT 1 0 0 1 95.552 530 Tm (2) Tj T* ET
+BT 1 0 0 1 112 530 Tm (carton) Tj T* ET
+BT 1 0 0 1 160 530 Tm (PAP-1012) Tj T* ET
+BT 1 0 0 1 230 530 Tm (Laser paper, legal 8.5x14, 24 lb, 98 bright, white) Tj T* ET
+BT 1 0 0 1 484.984 530 Tm (79.20) Tj T* ET
+BT 1 0 0 1 533.536 530 Tm (158.40) Tj T* ET
+BT 1 0 0 1 54 516 Tm (6) Tj T* ET
+BT 1 0 0 1 95.552 516 Tm (1) Tj T* ET
+BT 1 0 0 1 112 516 Tm (set) Tj T* ET
+BT 1 0 0 1 160 516 Tm (ART-9101) Tj T* ET
+BT 1 0 0 1 230 516 Tm (Tempera paint, washable, 16 oz, assorted 6-color set) Tj T* ET
+BT 1 0 0 1 484.984 516 Tm (21.60) Tj T* ET
+BT 1 0 0 1 537.984 516 Tm (21.60) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 380 492 Tm (Merchandise total \(USD\)) Tj T* ET
+BT 1 0 0 1 533.536 492 Tm (715.20) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 380 480 Tm (Handling fee) Tj T* ET
+BT 1 0 0 1 542.432 480 Tm (5.60) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 380 466 Tm (Order total \(USD\)) Tj T* ET
+BT 1 0 0 1 533.536 466 Tm (720.80) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 120 Tm (Requisitioner: Priya Nandakumar) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 447.897 40 Tm (PO WM-PO-27-79791 - page 1 of 2) Tj T* ET
+BT /F3 7 Tf 8.4 TL ET
+BT 1 0 0 1 54 60 Tm (SYNTHETIC DEMO DOCUMENT - fictional organizations, products and prices.) Tj T* ET
+ 
+endstream
+endobj
+11 0 obj
+<<
+/Length 973
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 54 744 Tm (Purchase Order No. WM-PO-27-79791: terms and conditions) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 720 Tm (1. Prices are those agreed in the current supply agreement between the parties.) Tj T* ET
+BT 1 0 0 1 54 706 Tm (2. Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.) Tj T* ET
+BT 1 0 0 1 54 692 Tm (3. Partial deliveries are accepted only with the requisitioner's written consent.) Tj T* ET
+BT 1 0 0 1 54 678 Tm (4. Invoices must quote this purchase order number and be sent to Accounts Payable.) Tj T* ET
+BT 1 0 0 1 54 664 Tm (5. Goods remain subject to inspection and may be returned within 30 days if defective.) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 447.897 40 Tm (PO WM-PO-27-79791 - page 2 of 2) Tj T* ET
+BT /F3 7 Tf 8.4 TL ET
+BT 1 0 0 1 54 60 Tm (SYNTHETIC DEMO DOCUMENT - fictional organizations, products and prices.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000446 00000 n 
+0000000640 00000 n 
+0000000834 00000 n 
+0000000902 00000 n 
+0000001215 00000 n 
+0000001280 00000 n 
+0000005030 00000 n 
+trailer
+<<
+/ID 
+[<cba3c4cc7fcd238d45a207ca05defa7b><cba3c4cc7fcd238d45a207ca05defa7b>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 8 0 R
+/Root 7 0 R
+/Size 12
+>>
+startxref
+6054
+%%EOF

@@ -1,0 +1,212 @@
+{
+  "case_id": "LF-272",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-39250",
+    "po_date": "2026-12-15",
+    "requested_date": "2027-01-15",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "41.04"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "3",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "105.30"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "12.42"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "52.92"
+      },
+      {
+        "ref": "7",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "5.24"
+      }
+    ],
+    "stated_subtotal": "356.06",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      7
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-39250",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-15"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 48,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 9,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "105.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bottle",
+        "base_qty": 48,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "12.42",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "52.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "5.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "356.06",
+    "exceptions": []
+  }
+}

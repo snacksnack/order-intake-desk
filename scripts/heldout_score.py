@@ -30,7 +30,7 @@ from scripts.spike import SCORER_VERSION  # noqa: E402
 from scripts.spike import score as score_fields  # noqa: E402
 
 CANONICAL = ROOT / "eval" / "canonical"
-HELDOUT_2_GOLD = ROOT / "eval" / "extraction" / "heldout-2"
+EXTRACTION = ROOT / "eval" / "extraction"
 REPORT = ROOT / "docs" / "heldout-report.md"
 TARGETS = ROOT / "config" / "targets.yaml"
 MIN_RATE_N = 30
@@ -96,8 +96,8 @@ def _gold(canon: dict) -> dict | None:
         return {**pdf_gold(canon), "must_pass": []}
     if canon["format"] == "xlsx":
         return {**xlsx_gold(canon), "must_pass": []}
-    if canon.get("split") == "heldout-2":   # written with the case by scripts/gen_heldout_2.py (ADR 0034 rev 4 D5)
-        return json.loads((HELDOUT_2_GOLD / f"{canon['case_id']}.json").read_text())
+    if canon.get("split", "").startswith("heldout-"):   # written with the case by gen_heldout_N.py (ADR 0034 rev 4 D5)
+        return json.loads((EXTRACTION / canon["split"] / f"{canon['case_id']}.json").read_text())
     return None   # email gold is hand-written for development cases only; the seed held-out email has none
 
 

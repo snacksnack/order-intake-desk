@@ -1,0 +1,138 @@
+{
+  "case_id": "LF-261",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "invalid:2.5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-49789",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-05",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "4",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "32.04"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "2.5",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "33.53"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "86.40"
+      }
+    ],
+    "stated_subtotal": "151.97",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-49789",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-05"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "4",
+        "base_unit": "dispenser",
+        "base_qty": 4,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "32.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8001",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pocket",
+        "base_qty": 30,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 2,
+        "field": "quantity",
+        "why": "Quantity 2.5 stapler is not a positive whole number of staplers",
+        "raw": "2.5"
+      }
+    ]
+  }
+}

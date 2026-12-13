@@ -1,0 +1,118 @@
+{
+  "case_id": "LF-209",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-62121",
+    "po_date": "2026-12-09",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "3",
+        "unit": "ream",
+        "unit_price": "18.47",
+        "amount": "55.41"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5001",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      }
+    ],
+    "stated_subtotal": "94.11",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-62121",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 3,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "61.56",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "100.26",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 18.47 per ream; the customer's price is 20.52",
+        "quoted": "18.47",
+        "authoritative": "20.52"
+      }
+    ]
+  }
+}

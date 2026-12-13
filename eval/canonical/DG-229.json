@@ -1,0 +1,101 @@
+{
+  "case_id": "DG-229",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A9"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261215-9111@brightharbordental.example>",
+        "date": "Tue, 15 Dec 2026 13:47:00 -0500",
+        "from": "Lena Morrow <lena.morrow@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 1 box of medium gloves\n- 4 packs of sign-in sheets\n- 1 box of small gloves\n- 2 dozen of yellow legal pads\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3882.\nBy the end of the month please!\n\nThank you,\nLena Morrow\nBright Harbor Dental Group\n\nOn Mon, 14 Dec 2026 at 11:05, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Lena, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3882",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "148.20",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 24,
+        "unit_price": "15.96",
+        "price_unit": "dozen",
+        "line_amount": "31.92",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "198.74",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'By the end of the month please!' gives no delivery date",
+        "raw": "By the end of the month please!",
+        "phrase": "A9"
+      }
+    ]
+  }
+}

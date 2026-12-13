@@ -1,0 +1,160 @@
+{
+  "case_id": "LF-216",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-89954",
+    "po_date": "2026-12-10",
+    "requested_date": "2027-02-04",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "44.10"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "74.66",
+        "amount": "74.66"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "29.70"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "5.24"
+      }
+    ],
+    "stated_subtotal": "153.70",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-89954",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-04"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "44.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "canister",
+        "base_qty": 6,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "29.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "5.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "150.14",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 74.66 per carton; the customer's price is 71.10",
+        "quoted": "74.66",
+        "authoritative": "71.10"
+      }
+    ]
+  }
+}

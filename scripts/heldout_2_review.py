@@ -104,7 +104,7 @@ def perfect_draft(case: dict) -> dict:
         gold = pdf_gold(case)
         gold["header"]["currency"] = "USD"                      # the layout prints "Merchandise total (USD)"
     else:
-        gold = json.loads((GOLD / f"{case['case_id']}.json").read_text())
+        gold = json.loads((GOLD.parent / case["split"] / f"{case['case_id']}.json").read_text())   # heldout-N
     raw_date = next((e.get("raw") for e in case["expected"]["exceptions"]
                      if e["code"] == "REQUESTED_DATE_UNSUPPORTED"), None)
     header = {k: from_gold(v, raw_date if k == "requested_date" else None) for k, v in gold["header"].items()}

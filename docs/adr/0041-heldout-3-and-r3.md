@@ -1,7 +1,7 @@
 # 41. `heldout-3` and run R3
 
-Status: Proposed (RC1-809 Phase 1). Nothing is authored until the questions below are decided. No model has been
-called. Evidence and the full plan: `docs/rc1-809-inventory.md`.
+Status: Accepted (RC1-809, 2026-12-13). Reid deferred Q1-Q6 to the recommendations; see "Decisions" below. No model
+has been called. Evidence and the full plan: `docs/rc1-809-inventory.md`.
 
 ## Context
 G4 stays open after R2 (ADR 0040). Blocking-exception recall was 71 of 74, which does not establish the 95% target
@@ -14,7 +14,7 @@ Two things R2 taught about the set itself:
 - **R2 was not independent.** The same agent wrote the cases, decided the annotation review (delegated) and ran
   the evaluation. The rules R3 must test were also written in the session that wrote this plan.
 
-## Decision (proposed)
+## Decision
 1. **A new split, `heldout-3`,** built with the `heldout-2` machinery: answers first from `reference/v1`, rendered
    and hashed, email field gold beside it, an annotation diagnostic that never edits an answer. The split-specific
    code paths in the renderer and scorer generalize to any `heldout-N`. Every existing manifest, score and report
@@ -55,6 +55,20 @@ Two things R2 taught about the set itself:
   the expected cost is about $0.40.
 - **Q6. `heldout-2`'s unexposed cases.** Recommended: not rerun and not pooled with R3. They were already scored,
   and the agent that ran R2 had read parts of their answers.
+
+## Decisions (2026-12-13)
+Reid took every recommendation:
+- **Q1:** 200 cases, floor 153 expected blockers.
+- **Q2:** every type at least 10; the areas R2 missed weighted like the others.
+- **Q3:** the full option, with one change. Reid declined to write the edge phrasings and asked the builder to. To
+  keep the firewall, a separate agent with no tools and no repository access wrote 62 phrasings from a brief giving
+  only the business rules, the customers' sites and the counts. They are committed unedited as
+  `eval/heldout/phrases-heldout-3.md`, and the generator reads them from that file. They are **not an independent
+  human source**, and R3's report must say so. Who decides the annotation pack is to be confirmed with Reid when
+  the pack is ready (`docs/rc1-809-annotation-pack.md`).
+- **Q4:** the same two held-out layouts.
+- **Q5:** cap $3.00.
+- **Q6:** `heldout-2` is not rerun and not pooled with R3.
 
 ## Consequences
 - G4 stays open until R3 is scored. The release claim cites R2 as "not established" until then.

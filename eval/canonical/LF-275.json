@@ -1,0 +1,284 @@
+{
+  "case_id": "LF-275",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-74078",
+    "po_date": "2026-12-15",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "3",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "40.23"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "10.26"
+      },
+      {
+        "ref": "3",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "8.82"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "12.96"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "216.00"
+      },
+      {
+        "ref": "6",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "48.60"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "59.40"
+      },
+      {
+        "ref": "8",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "6",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "48.06"
+      },
+      {
+        "ref": "9",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "17.01"
+      },
+      {
+        "ref": "10",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "248.40"
+      }
+    ],
+    "stated_subtotal": "709.74",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-74078",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "3",
+        "base_unit": "stapler",
+        "base_qty": 3,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "40.23",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "10.26",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "8.82",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "12.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 60,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "216.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "highlighter",
+        "base_qty": 72,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "48.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "59.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "6",
+        "base_unit": "dispenser",
+        "base_qty": 6,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "48.06",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "17.01",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "248.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "709.74",
+    "exceptions": []
+  }
+}

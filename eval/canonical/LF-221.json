@@ -1,0 +1,284 @@
+{
+  "case_id": "LF-221",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-70856",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-02-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "5",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "27.90"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "4.95"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "9.36"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "26.76"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "184.50"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "103.98"
+      },
+      {
+        "ref": "7",
+        "item": "ENV-5002",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "17.82",
+        "amount": "89.10"
+      },
+      {
+        "ref": "8",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "4",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "17.64"
+      },
+      {
+        "ref": "9",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "158.40"
+      },
+      {
+        "ref": "10",
+        "item": "ENV-5001",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      }
+    ],
+    "stated_subtotal": "661.29",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-70856",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "5",
+        "base_unit": "bag",
+        "base_qty": 5,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "27.90",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "4.95",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "9.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "26.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "refill",
+        "base_qty": 20,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "184.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "103.98",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "ENV-5002",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "17.82",
+        "price_unit": "box",
+        "line_amount": "89.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "4",
+        "base_unit": "binder",
+        "base_qty": 4,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "158.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "661.29",
+    "exceptions": []
+  }
+}

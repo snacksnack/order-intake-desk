@@ -1,0 +1,144 @@
+{
+  "case_id": "LF-292",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-10796",
+    "po_date": "2026-12-18",
+    "requested_date": "2027-02-02",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "54.00"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "6.12"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "72.45"
+      }
+    ],
+    "stated_subtotal": "132.57",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-10796",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-02"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "marker",
+        "base_qty": 60,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "54.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "6.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "71.55",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "131.67",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 3,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "72.45"
+      }
+    ]
+  }
+}

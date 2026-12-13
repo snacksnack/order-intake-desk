@@ -1,0 +1,102 @@
+{
+  "case_id": "DG-201",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-7754@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 13:18:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Jules's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3112.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 8:20, Jules Bennett <jules.bennett@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 3 refills of foaming hand soap\n> - 5 boxes of trash bags\n> - 4 rolls of table paper\n> - 2 boxes of appointment cards\n> - 1 pack of sign-in sheets\n>\n> Thanks!\n> Jules Bennett\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3112",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7008",
+        "order_unit": "refill",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 3,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "29.21",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "117.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "4",
+        "base_unit": "roll",
+        "base_qty": 4,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "18.37",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "39.90",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 3,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "37.05",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "242.33",
+    "exceptions": []
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "case_id": "LF-228",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Sales tax"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-58226",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-01-27",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "90.48"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "10.53"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "5",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "102.60"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "4.46"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3010",
+        "description": "Paper clips, #1 standard, box of 100",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "5.85",
+        "amount": "23.40"
+      },
+      {
+        "ref": "6",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "210.60"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "11.52"
+      }
+    ],
+    "stated_subtotal": "453.59",
+    "charges": [
+      {
+        "label": "Sales tax",
+        "amount": "28.35"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-58226",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-27"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "90.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "10.53",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 5,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "4.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3010",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 40,
+        "unit_price": "5.85",
+        "price_unit": "pack",
+        "line_amount": "23.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 18,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "210.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "11.52",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "453.59",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Sales tax 28.35: only the merchandise subtotal is supported",
+        "charge": "Sales tax",
+        "amount": "28.35"
+      }
+    ]
+  }
+}

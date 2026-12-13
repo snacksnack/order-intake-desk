@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-250",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-88754",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-01-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      }
+    ],
+    "stated_subtotal": "711.00",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-88754",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "711.00",
+    "exceptions": []
+  }
+}

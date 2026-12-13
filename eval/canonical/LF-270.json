@@ -1,0 +1,244 @@
+{
+  "case_id": "LF-270",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "unit"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-13601",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-02-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "74.25"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5002",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.82",
+        "amount": "71.28"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "1",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "0.86"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "110.70"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "6",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "23.76"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "1",
+        "unit": "drum",
+        "unit_price": "176.40",
+        "amount": "176.40"
+      },
+      {
+        "ref": "7",
+        "item": "NTE-2303",
+        "description": "Sticky notes, 4x6 in, lined, yellow",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "9.72",
+        "amount": "19.44"
+      },
+      {
+        "ref": "8",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "48.00"
+      }
+    ],
+    "stated_subtotal": "524.69",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-13601",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "74.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "17.82",
+        "price_unit": "box",
+        "line_amount": "71.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "1",
+        "base_unit": "ruler",
+        "base_qty": 1,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "0.86",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 12,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "110.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "6",
+        "base_unit": "cup",
+        "base_qty": 300,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "23.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 7,
+        "sku": "NTE-2303",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "9.72",
+        "price_unit": "pack",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "48.00",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 6,
+        "field": "unit",
+        "why": "GLV-7101 does not come by the drum",
+        "raw": "drum"
+      }
+    ]
+  }
+}

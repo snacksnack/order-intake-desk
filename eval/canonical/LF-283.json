@@ -1,0 +1,153 @@
+{
+  "case_id": "LF-283",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "stock",
+    "charge:Freight"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-71531",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-02-11",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8008",
+        "description": "Calculator, desktop, 12-digit",
+        "qty": "35",
+        "unit": "calculator",
+        "unit_price": "12.15",
+        "amount": "425.25"
+      },
+      {
+        "ref": "2",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "6.48",
+        "amount": "19.44"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "89.28"
+      }
+    ],
+    "stated_subtotal": "533.97",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "20.37"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-71531",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-11"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8008",
+        "order_unit": "calculator",
+        "order_qty": "35",
+        "base_unit": "calculator",
+        "base_qty": 35,
+        "unit_price": "12.15",
+        "price_unit": "calculator",
+        "line_amount": "425.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "89.28",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "533.97",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "35 calculator of DSK-8008 ordered; 32 on hand",
+        "sku": "DSK-8008"
+      },
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Freight 20.37: only the merchandise subtotal is supported",
+        "charge": "Freight",
+        "amount": "20.37"
+      }
+    ]
+  }
+}

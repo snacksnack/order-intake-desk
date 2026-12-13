@@ -1,0 +1,89 @@
+{
+  "case_id": "DG-286",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "F2"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261217-2609@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 16:18:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nRob approved our restock. Could you send:\n\n- 4 boxes of appointment cards\n- Patient bibs, qty: 2 x 500\n- 5 cases of bottled water\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3139.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Wed, 16 Dec 2026 at 9:42, Rob Tanaka <rob.tanaka@brightharbordental.example> wrote:\n> Dana, go ahead and send our restock order.\n> Rob Tanaka\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3139",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "79.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9202",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bottle",
+        "base_qty": 120,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "32.80",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 2,
+        "field": "quantity",
+        "why": "'2 x 500' is not a single whole number of packs",
+        "raw": "2 x 500",
+        "phrase": "F2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "case_id": "LF-259",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-61394",
+    "po_date": "2026-12-02",
+    "requested_date": "2027-01-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "2 Granite Row",
+      "North Calder, MA 01997"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "14.85"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "51.99"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "13.05",
+        "amount": "65.25"
+      },
+      {
+        "ref": "6",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      }
+    ],
+    "stated_subtotal": "358.71",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-61394",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "14.85",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "folder",
+        "base_qty": 75,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "51.99",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 500,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "65.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "marker",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "358.71",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "2 Granite Row, North Calder, MA 01997 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

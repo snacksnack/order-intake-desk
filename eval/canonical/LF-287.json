@@ -1,0 +1,203 @@
+{
+  "case_id": "LF-287",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-40080",
+    "po_date": "2026-12-18",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "148.50"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8009",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "96.66"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "79.65"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "22.30"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "142.20"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "13.70",
+        "amount": "27.40"
+      }
+    ],
+    "stated_subtotal": "516.71",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-40080",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "canister",
+        "base_qty": 30,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "148.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8009",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "96.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 36,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "79.65",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "22.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 200,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "26.10",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "515.41",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 6,
+        "field": "unit_price",
+        "why": "Quoted 13.70 per box; the customer's price is 13.05",
+        "quoted": "13.70",
+        "authoritative": "13.05"
+      }
+    ]
+  }
+}

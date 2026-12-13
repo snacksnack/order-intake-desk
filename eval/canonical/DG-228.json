@@ -1,0 +1,93 @@
+{
+  "case_id": "DG-228",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "B4"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261221-5319@brightharbordental.example>",
+        "date": "Mon, 21 Dec 2026 15:02:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 1 box of medium gloves\n- 4 boxes of trash bags\n- 5 pads of sign-in sheets\n- 1 case of coffee pods\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3793.\nWe'd like this to arrive Feb. 3rd 2027.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Sun, 20 Dec 2026 at 11:42, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Dana, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3793",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": "2027-02-03"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "94.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9203",
+        "order_unit": "pad",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 5,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "61.75",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7001",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "pod",
+        "base_qty": 96,
+        "unit_price": "15.96",
+        "price_unit": "box",
+        "line_amount": "63.84",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "229.14",
+    "exceptions": []
+  }
+}

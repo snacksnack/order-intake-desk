@@ -1,0 +1,81 @@
+{
+  "case_id": "DG-265",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "B3"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261223-2072@brightharbordental.example>",
+        "date": "Wed, 23 Dec 2026 14:02:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3752.\nDelivery for April 22, 2027 please, mornings are best.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Tue, 22 Dec 2026 at 9:05, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 3 pads of sign-in sheets\n> - 1 case of small gloves\n> - 1 case of foaming hand soap\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3752",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": "2027-04-22"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9203",
+        "order_unit": "pad",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 3,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "37.05",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "93.10",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "refill",
+        "base_qty": 4,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "38.95",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "169.10",
+    "exceptions": []
+  }
+}

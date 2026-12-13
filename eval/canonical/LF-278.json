@@ -1,0 +1,124 @@
+{
+  "case_id": "LF-278",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-76620",
+    "po_date": "2026-12-16",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "14.26",
+        "amount": "28.52"
+      },
+      {
+        "ref": "2",
+        "item": "PCL-2101",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "qty": "3",
+        "unit": "dozen",
+        "unit_price": "3.24",
+        "amount": "9.72"
+      }
+    ],
+    "stated_subtotal": "38.24",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-76620",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "31.68",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "3",
+        "base_unit": "pencil",
+        "base_qty": 36,
+        "unit_price": "3.24",
+        "price_unit": "dozen",
+        "line_amount": "9.72",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "41.40",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 14.26 per pack; the customer's price is 15.84",
+        "quoted": "14.26",
+        "authoritative": "15.84"
+      }
+    ]
+  }
+}

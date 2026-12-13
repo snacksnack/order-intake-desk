@@ -1,0 +1,159 @@
+{
+  "case_id": "LF-256",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-50821",
+    "po_date": "2026-12-20",
+    "requested_date": "2027-01-24",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "3",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "24.03"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "34.02"
+      },
+      {
+        "ref": "4",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.74"
+      }
+    ],
+    "stated_subtotal": "143.83",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-50821",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-24"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "3",
+        "base_unit": "dispenser",
+        "base_qty": 3,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "24.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "143.73",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 4,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "17.74"
+      }
+    ]
+  }
+}

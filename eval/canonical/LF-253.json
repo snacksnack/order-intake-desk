@@ -1,0 +1,144 @@
+{
+  "case_id": "LF-253",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-74875",
+    "po_date": "2026-12-21",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "346.50"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "165.60"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "10.80"
+      }
+    ],
+    "stated_subtotal": "522.90",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-74875",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "345.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "165.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "marker",
+        "base_qty": 12,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "10.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "522.00",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 1,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "346.50"
+      }
+    ]
+  }
+}

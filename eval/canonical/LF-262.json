@@ -1,0 +1,296 @@
+{
+  "case_id": "LF-262",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [
+    "C1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-69614",
+    "po_date": "2026-12-04",
+    "requested_date": "2027-02-09",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "2",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "56.70"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "6.48"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "1",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "3.96"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "3.51"
+      },
+      {
+        "ref": "6",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "47.52"
+      },
+      {
+        "ref": "7",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "10",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "62.10"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "270.00"
+      },
+      {
+        "ref": "9",
+        "item": "SCH-9003",
+        "description": "Glue stick, 0.21 oz, washable",
+        "qty": "5",
+        "unit": "stick",
+        "unit_price": "0.3825",
+        "amount": "1.91"
+      },
+      {
+        "ref": "10",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "2.97"
+      }
+    ],
+    "stated_subtotal": "881.75",
+    "charges": [],
+    "notes": "Deliver 6 cases to Main office; remaining 4 cases to Hartwell Annex records center.",
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-69614",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-09"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "56.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "6.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "1",
+        "base_unit": "cup",
+        "base_qty": 50,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "3.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "3.51",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "47.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "10",
+        "base_unit": "bottle",
+        "base_qty": 240,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "62.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "270.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "SCH-9003",
+        "order_unit": "stick",
+        "order_qty": "5",
+        "base_unit": "stick",
+        "base_qty": 5,
+        "unit_price": "0.3825",
+        "price_unit": "stick",
+        "line_amount": "1.91",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "2.97",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "881.75",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two delivery sites; v1 delivers an order to one address",
+        "phrase": "C1"
+      }
+    ]
+  }
+}

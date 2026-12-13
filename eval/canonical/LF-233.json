@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-233",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-18723",
+    "po_date": "2026-12-08",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "111.60"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "19.98"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "178.20"
+      },
+      {
+        "ref": "4",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "79.65"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.86",
+        "amount": "35.72"
+      }
+    ],
+    "stated_subtotal": "587.15",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-18723",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "111.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "19.98",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "178.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bib",
+        "base_qty": 2500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 36,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "79.65",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "34.02",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "585.45",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 6,
+        "field": "unit_price",
+        "why": "Quoted 17.86 per box; the customer's price is 17.01",
+        "quoted": "17.86",
+        "authoritative": "17.01"
+      }
+    ]
+  }
+}

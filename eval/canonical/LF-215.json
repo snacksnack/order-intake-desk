@@ -1,0 +1,297 @@
+{
+  "case_id": "LF-215",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [
+    "A1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-19996",
+    "po_date": "2026-12-03",
+    "requested_date": "Q2 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "230.40"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1006",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel blue",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "142.20"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "118.80"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "15.08"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "7",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "5",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "424.80"
+      },
+      {
+        "ref": "9",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "3.96"
+      },
+      {
+        "ref": "10",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "18.63"
+      }
+    ],
+    "stated_subtotal": "1406.46",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "requested_line": "Requested Delivery Date: Q2 2027"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-19996",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "230.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1006",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "folder",
+        "base_qty": 25,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "15.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "5",
+        "base_unit": "notebook",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 32,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "424.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "3.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bottle",
+        "base_qty": 72,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "18.63",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1406.46",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Q2 2027' is not a date",
+        "raw": "Q2 2027",
+        "phrase": "A1"
+      }
+    ]
+  }
+}

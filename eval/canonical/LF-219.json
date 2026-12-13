@@ -1,0 +1,204 @@
+{
+  "case_id": "LF-219",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A4"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-69998",
+    "po_date": "2026-12-14",
+    "requested_date": "Upon approval, at vendor's earliest convenience",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "6.48",
+        "amount": "12.96"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "19.20"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "172.80"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "34.02"
+      }
+    ],
+    "stated_subtotal": "355.62",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [],
+    "requested_line": "Requested Delivery: Upon approval, at vendor's earliest convenience"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-69998",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "12.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "19.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "marker",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 15,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "172.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "355.62",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "\"Upon approval, at vendor's earliest convenience\" is not a date",
+        "raw": "Upon approval, at vendor's earliest convenience",
+        "phrase": "A4"
+      }
+    ]
+  }
+}

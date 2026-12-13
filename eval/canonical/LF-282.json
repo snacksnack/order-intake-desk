@@ -1,0 +1,213 @@
+{
+  "case_id": "LF-282",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Handling fee"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-79791",
+    "po_date": "2026-12-12",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "74.25"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "1",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "3.69"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "6",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "453.60"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "1.22",
+        "amount": "3.66"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "158.40"
+      },
+      {
+        "ref": "6",
+        "item": "ART-9101",
+        "description": "Tempera paint, washable, 16 oz, assorted 6-color set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "21.60",
+        "amount": "21.60"
+      }
+    ],
+    "stated_subtotal": "715.20",
+    "charges": [
+      {
+        "label": "Handling fee",
+        "amount": "5.60"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-79791",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "74.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "1",
+        "base_unit": "binder",
+        "base_qty": 1,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "3.69",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "6",
+        "base_unit": "cartridge",
+        "base_qty": 6,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "453.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "3.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "158.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ART-9101",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "21.60",
+        "price_unit": "set",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "715.20",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Handling fee 5.60: only the merchandise subtotal is supported",
+        "charge": "Handling fee",
+        "amount": "5.60"
+      }
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "case_id": "LF-222",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-22984",
+    "po_date": "2026-12-10",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "59.94"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "80.64"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "79.38",
+        "amount": "238.14"
+      }
+    ],
+    "stated_subtotal": "378.72",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-22984",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "roll",
+        "base_qty": 36,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "59.94",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "80.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "226.80",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "367.38",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 3,
+        "field": "unit_price",
+        "why": "Quoted 79.38 per cartridge; the customer's price is 75.60",
+        "quoted": "79.38",
+        "authoritative": "75.60"
+      }
+    ]
+  }
+}

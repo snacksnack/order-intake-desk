@@ -1,0 +1,124 @@
+{
+  "case_id": "LF-244",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-63388",
+    "po_date": "2026-12-05",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "23.64"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "4",
+        "unit": "binder",
+        "unit_price": "3.87",
+        "amount": "15.48"
+      }
+    ],
+    "stated_subtotal": "39.12",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-63388",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "folder",
+        "base_qty": 75,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "23.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "4",
+        "base_unit": "binder",
+        "base_qty": 4,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "14.76",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "38.40",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 3.87 per binder; the customer's price is 3.69",
+        "quoted": "3.87",
+        "authoritative": "3.69"
+      }
+    ]
+  }
+}

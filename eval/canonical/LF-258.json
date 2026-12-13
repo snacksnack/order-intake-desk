@@ -1,0 +1,159 @@
+{
+  "case_id": "LF-258",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_sub"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-22957",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-15",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "40.32"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "2",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "26.82"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3009",
+        "description": "Binder clip, large 2 in",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "3.78",
+        "amount": "3.78"
+      }
+    ],
+    "stated_subtotal": "118.17",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-22957",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-15"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "40.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "2",
+        "base_unit": "stapler",
+        "base_qty": 2,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "26.82",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3009",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "clip",
+        "base_qty": 12,
+        "unit_price": "3.78",
+        "price_unit": "box",
+        "line_amount": "3.78",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "121.95",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "118.17"
+      }
+    ]
+  }
+}

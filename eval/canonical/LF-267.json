@@ -1,0 +1,203 @@
+{
+  "case_id": "LF-267",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-45899",
+    "po_date": "2026-12-07",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2101",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "qty": "4",
+        "unit": "dozen",
+        "unit_price": "3.40",
+        "amount": "13.60"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3002",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "16.38",
+        "amount": "32.76"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "318.60"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "85.86"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "10.44"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "9.60"
+      }
+    ],
+    "stated_subtotal": "470.86",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-45899",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "4",
+        "base_unit": "pencil",
+        "base_qty": 48,
+        "unit_price": "3.24",
+        "price_unit": "dozen",
+        "line_amount": "12.96",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3002",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 200,
+        "unit_price": "16.38",
+        "price_unit": "box",
+        "line_amount": "32.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 24,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "318.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "85.86",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "10.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "9.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "470.22",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 3.40 per dozen; the customer's price is 3.24",
+        "quoted": "3.40",
+        "authoritative": "3.24"
+      }
+    ]
+  }
+}

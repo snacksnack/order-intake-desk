@@ -1,0 +1,63 @@
+{
+  "case_id": "DG-272",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A13"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261220-9491@brightharbordental.example>",
+        "date": "Sun, 20 Dec 2026 14:02:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Carlos's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3814.\nThe week after Presidents' Day, before we reopen the second chair.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Sat, 19 Dec 2026 at 8:05, Carlos Ibarra <carlos.ibarra@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 2 cases of disinfecting wipes\n>\n> Thanks!\n> Carlos Ibarra\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3814",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "canister",
+        "base_qty": 12,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "62.70",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "62.70",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "\"The week after Presidents' Day, before we reopen the second chair.\" gives no delivery date",
+        "raw": "The week after Presidents' Day, before we reopen the second chair.",
+        "phrase": "A13"
+      }
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "case_id": "LF-299",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-45310",
+    "po_date": "2026-12-15",
+    "requested_date": "2027-01-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "67.54",
+        "amount": "135.08"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "32.40"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "147.60"
+      }
+    ],
+    "stated_subtotal": "315.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-45310",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "highlighter",
+        "base_qty": 48,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "32.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "refill",
+        "base_qty": 16,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "147.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "322.20",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 67.54 per carton; the customer's price is 71.10",
+        "quoted": "67.54",
+        "authoritative": "71.10"
+      }
+    ]
+  }
+}
