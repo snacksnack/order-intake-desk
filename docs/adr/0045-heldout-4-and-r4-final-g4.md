@@ -1,7 +1,7 @@
 # 45. `heldout-4` and run R4: the final G4 verdict
 
-Status: Proposed (RC1-815, 2026-12-13). No case has been authored and no model has been called. Evidence and the
-full plan: `docs/rc1-815-inventory.md`.
+Status: Accepted (RC1-815, 2026-12-13). Reid deferred Q1-Q9 to the recommendations; see "Decisions" below. No
+case has been authored and no model has been called. Evidence and the full plan: `docs/rc1-815-inventory.md`.
 
 ## Context
 R3 left blocking-exception recall not established: 163 of 173 (94.2%), lower bound 90.4% (ADR 0041). G4 stays open
@@ -69,6 +69,20 @@ That decision is settled. This ADR decides how R4 is built and run, so the verdi
   with no rerun. Either way, ADR 0045's Result section, `docs/heldout-4-report.md`, a Gate 0 entry and a comment on
   RC1-757 carry the same figure, its bounds and the independence disclosures; RC1-815 closes; no later fix changes
   the figure.
+
+## Decisions (2026-12-13)
+Reid took every recommendation:
+- **Q1:** 300 cases, 285 planned expected blockers, floor 260.
+- **Q2:** the inventory section 4 mix; every type at least 20; R3's missed areas weighted like the others.
+- **Q3:** the same two held-out layouts.
+- **Q4:** seed 815, `LF-401..550` and `DG-401..550`, `gen_heldout_4.py` calling `assert_distinct_products`.
+- **Q5:** a separate agent with no repository access writes the edge phrasings from a rules-only brief; disclosed as
+  not an independent human source.
+- **Q6:** Reid decides the diagnostic disagreements in the annotation pack. If he defers them at pack time, a
+  separate no-repo agent decides each from the rule and the case text, not the builder, and the report says so.
+- **Q7:** cap $4.50.
+- **Q8:** the inventory section 7 procedure.
+- **Q9:** the two outcomes below; "passes" needs recall established and the other four targets met on R4.
 
 ## Outcomes, written before the run
 - **Established:** "G4's model-quality targets pass on R4 (`heldout-4`, run once): blocking-exception recall

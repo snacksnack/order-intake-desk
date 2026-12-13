@@ -1,6 +1,6 @@
 # RC1-815 Phase 1: inventory and plan for `heldout-4`
 
-Status: Phase 1, for review with ADR 0045 (Proposed). Nothing has been authored, and no model was called.
+Status: Phase 1, decided with ADR 0045 (Accepted 2026-12-13; Reid deferred Q1-Q9 to the recommendations). Nothing has been authored, and no model was called.
 
 `heldout-4` is the last held-out set for G4, and R4 is its one scored run. R4 gives the final G4 verdict either way
 (decided 2026-12-13 under Reid's delegation): if blocking-exception recall is established, G4 passes; if not, G4
