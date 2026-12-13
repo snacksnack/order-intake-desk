@@ -64,8 +64,9 @@ Reid took every recommendation:
   keep the firewall, a separate agent with no tools and no repository access wrote 62 phrasings from a brief giving
   only the business rules, the customers' sites and the counts. They are committed unedited as
   `eval/heldout/phrases-heldout-3.md`, and the generator reads them from that file. They are **not an independent
-  human source**, and R3's report must say so. Who decides the annotation pack is to be confirmed with Reid when
-  the pack is ready (`docs/rc1-809-annotation-pack.md`).
+  human source**, and R3's report must say so. Reid then deferred the annotation pack's decisions to the builder,
+  so **the annotation review is not independent** either; R3's report says that too. Every annotation was kept
+  (`docs/rc1-809-annotation-pack.md`).
 - **Q4:** the same two held-out layouts.
 - **Q5:** cap $3.00.
 - **Q6:** `heldout-2` is not rerun and not pooled with R3.
