@@ -893,7 +893,7 @@
             "price_list": "v1.1",
             "profile": "v1.1"
           },
-          "resolver_version": "resolve-0.2"
+          "resolver_version": "resolve-0.3"
         },
         "rule_versions": {
           "parser": "0.1.0",
@@ -905,7 +905,7 @@
           "reference_mapping": "v1.1",
           "reference_price_list": "v1.1",
           "reference_profile": "v1.1",
-          "resolver": "resolve-0.2",
+          "resolver": "resolve-0.3",
           "schema": "extraction-0.1"
         },
         "selections": []
@@ -1395,7 +1395,7 @@
         },
         "report_id": 5,
         "revision": 2,
-        "ruleset_version": "validate-1.3",
+        "ruleset_version": "validate-1.4",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": [
           {

@@ -88,6 +88,15 @@ def test_a_correction_that_changes_nothing_is_refused(ref):
     assert err.value.code == "NO_CHANGE"
 
 
+def test_a_transcribed_x3_is_accepted_and_read_as_3(ref):
+    """ADR 0038 Q2: corrections use the resolver's rule, so a transcription of "x3" is kept as written and read as 3."""
+    p0 = payload_of(ref, draft(line("PAP-1001", "17", "carton", "$54.00", "$108.00")))
+    p1 = correct(ref, p0, [set_field("quantity", "x3", basis="transcription", line=1,
+                                     evidence=[{**QUOTE[0], "quote": "x3 carton"}])])
+    assert source_view(p1)["lines"][0]["quantity"]["value"] == "x3"
+    assert p1["resolution"]["lines"][0]["base_qty"] == 30
+
+
 # --- shape and evidence ----------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("raw, code", [
@@ -95,6 +104,8 @@ def test_a_correction_that_changes_nothing_is_refused(ref):
     ([set_field("quantity", "2", line=1, evidence=[])], "EVIDENCE_REQUIRED"),
     ([set_field("quantity", "-2", line=1)], "BAD_VALUE"),
     ([set_field("quantity", "lots", line=1)], "BAD_VALUE"),
+    ([set_field("quantity", "3x5", line=1)], "BAD_VALUE"),
+    ([set_field("quantity", "x0", line=1)], "BAD_VALUE"),
     ([set_field("requested_date", "12/20/2026")], "BAD_VALUE"),
     ([set_field("stated_subtotal", "about 100")], "BAD_VALUE"),
     ([set_field("ship_to", "Dock 4")], "FIELD_NOT_CORRECTABLE"),           # ship-to is an address selection
