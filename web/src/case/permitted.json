@@ -1,5 +1,5 @@
 {
-  "_comment": "What this screen can do about each exception code (RC1-760). Kinds are RC1-746 correction kinds, or 'revalidate'. An empty list means the remedy is elsewhere (link decisions, reject: RC1-756/761). tests/test_screen_codes.py fails if the server can emit a code missing here.",
+  "_comment": "What this screen can do about each exception code (RC1-760). Kinds are RC1-746 correction kinds, or 'revalidate'. A third part ':null' is the 'no requested date' decision (ADR 0036, RC1-805), offered only for a blocker raised from date cues. An empty list means the remedy is elsewhere (link decisions, reject: RC1-756/761). tests/test_screen_codes.py fails if the server can emit a code missing here.",
   "ADDRESS_UNRESOLVED": ["select_address"],
   "AMBIGUOUS_PRODUCT": ["select_product"],
   "CUSTOMER_UNRESOLVED": ["select_customer"],
@@ -8,7 +8,7 @@
   "PO_MISSING_OR_COLLISION": ["set_field:po_number"],
   "POSSIBLE_AMENDMENT": [],
   "PRICE_MISMATCH": ["accept_authoritative_price"],
-  "REQUESTED_DATE_UNSUPPORTED": ["set_field:requested_date"],
+  "REQUESTED_DATE_UNSUPPORTED": ["set_field:requested_date", "set_field:requested_date:null"],
   "SOURCE_CONFLICT": ["select_address", "set_field", "accept_authoritative_price"],
   "TOTAL_MISMATCH": ["set_field:amount", "set_field:stated_subtotal"],
   "UNKNOWN_UNIT": ["set_field:unit", "select_product"],

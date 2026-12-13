@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { fx } from "../test/fixtures";
 import {
-  blockersFor, findingText, instructionAdd, knownCode, lineRows, present, refsFor, remedies, removalOf, unresolved,
+  blockersFor, findingText, instructionAdd, knownCode, lineRows, present, refsFor, remedies, remediesFor, removalOf, unresolved,
 } from "./model";
 
 describe("present", () => {
@@ -38,6 +38,15 @@ describe("blockers and evidence for a field", () => {
     expect(knownCode("SOMETHING_NEW")).toBe(false);
     expect(remedies("SOMETHING_NEW")).toEqual([]);
     expect(remedies("INVALID_QUANTITY")).toEqual(["set_field:quantity"]);
+  });
+
+  it("offers 'no requested date' only for a blocker raised from delivery-timing cues (ADR 0036, RC1-805)", () => {
+    const code = "REQUESTED_DATE_UNSUPPORTED";
+    expect(remediesFor({ code, detail: { cue_version: "date-cues-1", cues: 1 } }))
+      .toEqual(["set_field:requested_date", "set_field:requested_date:null"]);
+    // A date that was read but is not a date ("end of next week") needs a date, not a decision that none applies.
+    expect(remediesFor({ code, detail: { refused: "relative" } })).toEqual(["set_field:requested_date"]);
+    expect(remediesFor({ code })).toEqual(["set_field:requested_date"]);
   });
 });
 

@@ -2,7 +2,7 @@
 // it, and its history across revisions. Nothing is hidden or dismissed here; resolved and superseded exceptions stay
 // listed under history.
 import type { Blocker, CaseView } from "../api/types";
-import { FIELD_NAMES, type Target, knownCode, remedies } from "./model";
+import { FIELD_NAMES, type Target, knownCode, remedies, remediesFor } from "./model";
 
 interface Props {
   view: CaseView;
@@ -19,7 +19,8 @@ const REMEDY_LABELS: Record<string, string> = {
 };
 
 function remedyLabel(r: string): string {
-  const [kind, field] = r.split(":");
+  const [kind, field, value] = r.split(":");
+  if (kind === "set_field" && field === "requested_date" && value === "null") return "Record no requested date";
   if (kind === "set_field" && field) return `Correct ${FIELD_NAMES[field] ?? field}`;
   return REMEDY_LABELS[kind ?? r] ?? r;
 }
@@ -45,7 +46,7 @@ export function BlockersPane({ view, selected, canCorrect, canRevalidate, onSele
           const key = b.key ?? `${b.source}-${i}`;
           const h = history.find((x) => x.key === b.key);
           const isSel = selected?.kind === "exception" && selected.key === key;
-          const options = remedies(b.code).filter((r) => (r === "revalidate" ? canRevalidate : canCorrect));
+          const options = remediesFor(b).filter((r) => (r === "revalidate" ? canRevalidate : canCorrect));
           return (
             <li key={key} className={isSel ? "blocker selected" : "blocker"}>
               <button type="button" className="blocker-head" aria-pressed={isSel}

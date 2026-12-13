@@ -23,7 +23,10 @@ Revision 2 records what implementation settled:
   transcription still needs a quote, but no value is checked against it. In the effective view the field is
   `missing`, with the reviewer as its source; the validator passes it with `detail.decided_by`. Recording it twice
   is NO_CHANGE. Only `requested_date` takes a null. The review screen shows it ("Not stated" plus the corrected
-  badge). The screen action to create it is a follow-up story; until then it is API-only.
+  badge). RC1-805 adds the screen action: "Record no requested date" on a REQUESTED_DATE_UNSUPPORTED blocker
+  raised from date cues only (detail `cue_version`), next to "Correct Requested date". A date that was read but is not
+  a date gets no such offer: it needs a date. The tray shows no value input for it, and a transcription still needs a
+  quote.
 - **Ruleset bump.** Readiness requires the current ruleset, so a draft case whose latest report is `validate-1.2`
   is not approvable until it is revalidated, as with every earlier bump. No bulk revalidation job or script ships
   (decided 2026-12-12, deferred to the builder by Reid): there is no deployed install, readiness already refuses

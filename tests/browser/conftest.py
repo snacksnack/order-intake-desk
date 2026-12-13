@@ -134,9 +134,9 @@ class Desk:
     def __init__(self, settings, api):
         self.settings, self.api, self.facts = settings, api, ErpLive()
 
-    def upload_case(self, *, quantity_2: bool = False, validate: bool = True) -> dict:
+    def upload_case(self, *, quantity_2: bool = False, validate: bool = True, note: str | None = None) -> dict:
         po = po_number()
-        data = make_pdf(po)
+        data = make_pdf(po, note=note)
         r = self.api.post("/api/intakes", files={"file": ("po.pdf", data, "application/pdf")},
                           headers={"Idempotency-Key": f"b-{uuid.uuid4()}"})
         assert r.status_code == 201, r.text
