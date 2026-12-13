@@ -49,6 +49,9 @@ class Raising:
         raise ConnectionError("datadog is down")
 
 
+EXTRACT_JOB_ID = "SELECT id FROM jobs WHERE case_id = %s AND kind = 'extract'"
+
+
 def independent_cost(settings, case_id) -> Decimal:
     """Not harbor.cost_kpi: the guard's own definition, straight from the rows."""
     with connect(settings.database_url) as conn:
@@ -149,7 +152,7 @@ def test_a_billing_unknown_timeout_is_charged_at_worst_case_and_sent_without_tok
 def test_a_reserved_but_unsettled_row_counts_at_worst_case_and_is_not_a_span(client, settings, store):
     case_id = paste(client)
     with connect(settings.database_url) as conn:   # a worker that crashed after reserving (worker.py SpendGate)
-        job_id = conn.execute("SELECT id FROM jobs WHERE case_id = %s", (case_id,)).fetchone()["id"]
+        job_id = conn.execute(EXTRACT_JOB_ID, (case_id,)).fetchone()["id"]
         conn.execute(
             "INSERT INTO model_calls (case_id, job_id, fencing_token, call, state, attempt, model, effort, "
             "max_tokens, prompt_version, schema_version, parser_version, input_hash, budget_version, "
@@ -166,7 +169,7 @@ def test_a_reserved_but_unsettled_row_counts_at_worst_case_and_is_not_a_span(cli
 def test_an_over_budget_case_is_emitted_with_no_calls(client, settings, store):
     case_id = paste(client)
     with connect(settings.database_url) as conn:
-        job_id = conn.execute("SELECT id FROM jobs WHERE case_id = %s", (case_id,)).fetchone()["id"]
+        job_id = conn.execute(EXTRACT_JOB_ID, (case_id,)).fetchone()["id"]
         conn.execute(
             "INSERT INTO model_calls (case_id, job_id, fencing_token, call, state, attempt, model, effort, "
             "max_tokens, prompt_version, schema_version, parser_version, input_hash, budget_version, "
@@ -183,7 +186,9 @@ def app_state(settings, case_id) -> dict:
     """Everything the app decides, without ids or times."""
     with connect(settings.database_url) as conn:
         case = conn.execute("SELECT status FROM cases WHERE id = %s", (case_id,)).fetchone()
-        job = conn.execute("SELECT state, hold_reason, attempts FROM jobs WHERE case_id = %s", (case_id,)).fetchone()
+        # A case also gets a validate job once its draft is ready: name the kind, or either row can come back.
+        job = conn.execute("SELECT state, hold_reason, attempts FROM jobs WHERE case_id = %s AND kind = 'extract'",
+                           (case_id,)).fetchone()
         rows = conn.execute("SELECT state, attempt, model, result, cost_usd, worst_case_usd, usage, billing_unknown, "
                             "thinking_tokens FROM model_calls WHERE case_id = %s ORDER BY id", (case_id,)).fetchall()
         result = conn.execute("SELECT status, hold_reason, draft FROM extraction_results WHERE case_id = %s",
