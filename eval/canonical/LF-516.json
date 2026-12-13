@@ -1,0 +1,102 @@
+{
+  "case_id": "LF-516",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Discount"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-594553",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-02-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      }
+    ],
+    "stated_subtotal": "26.46",
+    "charges": [
+      {
+        "label": "Discount",
+        "amount": "-35.80"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-594553",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "26.46",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Discount -35.80: only the merchandise subtotal is supported",
+        "charge": "Discount",
+        "amount": "-35.80"
+      }
+    ]
+  }
+}

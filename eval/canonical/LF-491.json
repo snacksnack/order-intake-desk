@@ -1,0 +1,289 @@
+{
+  "case_id": "LF-491",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "reference-size",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "B4"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-874606",
+    "po_date": "2026-12-16",
+    "requested_date": "June 30th, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "6",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "23.76"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5002",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.82",
+        "amount": "35.64"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "4.30"
+      },
+      {
+        "ref": "4",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "11.34"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "73.80"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "7",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "47.52"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "396.00"
+      },
+      {
+        "ref": "9",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "86.40"
+      },
+      {
+        "ref": "10",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "318.60"
+      }
+    ],
+    "stated_subtotal": "1281.76",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "requested_line": "Delivery: June 30th, 2027"
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-874606",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-06-30"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "6",
+        "base_unit": "cup",
+        "base_qty": 300,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "23.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5002",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "17.82",
+        "price_unit": "box",
+        "line_amount": "35.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "5",
+        "base_unit": "ruler",
+        "base_qty": 5,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "4.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "11.34",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "refill",
+        "base_qty": 8,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "73.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "47.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "396.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 24,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 24,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "318.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1281.76",
+    "exceptions": []
+  }
+}

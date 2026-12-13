@@ -1,0 +1,207 @@
+{
+  "case_id": "LF-519",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Freight"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-434325",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-02-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3002",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "16.38",
+        "amount": "32.76"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "6",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "34.56"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "1",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "5.58"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "5",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "96.75"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "111.60"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "119.88"
+      }
+    ],
+    "stated_subtotal": "401.13",
+    "charges": [
+      {
+        "label": "Freight",
+        "amount": "32.76"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-434325",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3002",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 200,
+        "unit_price": "16.38",
+        "price_unit": "box",
+        "line_amount": "32.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "6",
+        "base_unit": "binder",
+        "base_qty": 6,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "34.56",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "1",
+        "base_unit": "bag",
+        "base_qty": 1,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "5.58",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 5,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "96.75",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "111.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "roll",
+        "base_qty": 72,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "119.88",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "401.13",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Freight 32.76: only the merchandise subtotal is supported",
+        "charge": "Freight",
+        "amount": "32.76"
+      }
+    ]
+  }
+}

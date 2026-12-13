@@ -1,0 +1,302 @@
+{
+  "case_id": "LF-520",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued",
+    "line-arithmetic",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "disc",
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-499864",
+    "po_date": "2026-12-03",
+    "requested_date": "2027-01-11",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "5",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "67.05"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2305",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "9.18",
+        "amount": "65.08"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "324.00"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "48.60"
+      },
+      {
+        "ref": "5",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "3.96"
+      },
+      {
+        "ref": "6",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "30.24"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "531.00"
+      },
+      {
+        "ref": "8",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "26.55"
+      },
+      {
+        "ref": "9",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "15.76"
+      },
+      {
+        "ref": "10",
+        "item": "FIL-3090",
+        "description": "File folder, letter, manila, straight-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "13.90",
+        "amount": "13.90"
+      }
+    ],
+    "stated_subtotal": "1126.14",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-499864",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-11"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "5",
+        "base_unit": "stapler",
+        "base_qty": 5,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "67.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2305",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "9.18",
+        "price_unit": "dozen",
+        "line_amount": "55.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "324.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "highlighter",
+        "base_qty": 72,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "48.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "3.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pod",
+        "base_qty": 48,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "531.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 12,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "26.55",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 50,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "15.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": null,
+        "candidates": [
+          "FIL-3090",
+          "FIL-3001"
+        ]
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 2,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "65.08"
+      },
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 10,
+        "field": "sku",
+        "why": "FIL-3090 is discontinued; v1 never substitutes FIL-3001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "FIL-3090",
+        "replaced_by": "FIL-3001"
+      }
+    ]
+  }
+}

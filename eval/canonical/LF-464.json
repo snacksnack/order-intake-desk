@@ -1,0 +1,170 @@
+{
+  "case_id": "LF-464",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-526306",
+    "po_date": "2026-12-13",
+    "requested_date": "2027-02-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "261.00"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "85.05"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "118.80"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "4.68"
+      },
+      {
+        "ref": "5",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "34.02"
+      }
+    ],
+    "stated_subtotal": "503.55",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-526306",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "roll",
+        "base_qty": 60,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "261.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "85.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "canister",
+        "base_qty": 24,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "clip",
+        "base_qty": 24,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "4.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "503.55",
+    "exceptions": []
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "case_id": "LF-443",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-261891",
+    "po_date": "2026-12-19",
+    "requested_date": "2027-01-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "128.80"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4007",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "1.67",
+        "amount": "10.02"
+      }
+    ],
+    "stated_subtotal": "138.82",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-261891",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4007",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "1.67",
+        "price_unit": "set",
+        "line_amount": "10.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "38.82",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 1,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "128.80"
+      }
+    ]
+  }
+}

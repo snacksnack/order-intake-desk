@@ -1,0 +1,213 @@
+{
+  "case_id": "LF-481",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line",
+    "A3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-512909",
+    "po_date": "2026-12-17",
+    "requested_date": "ASAP",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "41.04"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "57.60"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "38.88"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "1.22",
+        "amount": "107.32"
+      }
+    ],
+    "stated_subtotal": "581.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [],
+    "requested_line": "Delivery date: ASAP"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-512909",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "marker",
+        "base_qty": 36,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "38.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "7.32",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "481.08",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 6,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "107.32"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Delivery date: ASAP' gives no one delivery date",
+        "raw": "Delivery date: ASAP",
+        "phrase": "A3"
+      }
+    ]
+  }
+}

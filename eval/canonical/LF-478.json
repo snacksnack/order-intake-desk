@@ -1,0 +1,201 @@
+{
+  "case_id": "LF-478",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-449916",
+    "po_date": "2026-12-02",
+    "requested_date": "2027-02-15",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "1.22",
+        "amount": "2.44"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "8.92"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "1",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "0.86"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "15.66"
+      },
+      {
+        "ref": "6",
+        "item": "SCH-9002",
+        "description": "Construction paper, 12x18 in, assorted colors, 50 sheets",
+        "qty": "24",
+        "unit": "pack",
+        "unit_price": "5.31",
+        "amount": "127.44"
+      }
+    ],
+    "stated_subtotal": "207.16",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-449916",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-15"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "2.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "8.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "1",
+        "base_unit": "ruler",
+        "base_qty": 1,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "0.86",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "15.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "SCH-9002",
+        "order_unit": "pack",
+        "order_qty": "24",
+        "base_unit": "pack",
+        "base_qty": 24,
+        "unit_price": "5.31",
+        "price_unit": "pack",
+        "line_amount": "127.44",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "207.16",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "24 pack of SCH-9002 ordered; 23 on hand",
+        "sku": "SCH-9002"
+      }
+    ]
+  }
+}

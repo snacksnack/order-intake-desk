@@ -1,0 +1,219 @@
+{
+  "case_id": "LF-548",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-864694",
+    "po_date": "2026-12-05",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4007",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "1",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "4.41"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9101",
+        "description": "Tempera paint, washable, 16 oz, assorted 6-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "21.60",
+        "amount": "64.80"
+      },
+      {
+        "ref": "4",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "3",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "4.47"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3002",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "16.38",
+        "amount": "81.90"
+      },
+      {
+        "ref": "7",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "12.24"
+      }
+    ],
+    "stated_subtotal": "247.27",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-864694",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4007",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "set",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "1",
+        "base_unit": "binder",
+        "base_qty": 1,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "4.41",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9101",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "21.60",
+        "price_unit": "set",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "3",
+        "base_unit": "notebook",
+        "base_qty": 3,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "4.47",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3002",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 500,
+        "unit_price": "16.38",
+        "price_unit": "box",
+        "line_amount": "81.90",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "12.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "247.27",
+    "exceptions": []
+  }
+}

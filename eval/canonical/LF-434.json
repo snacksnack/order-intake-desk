@@ -1,0 +1,129 @@
+{
+  "case_id": "LF-434",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price",
+    "A2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-435799",
+    "po_date": "2026-12-17",
+    "requested_date": "end of month",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.50",
+        "amount": "42.50"
+      },
+      {
+        "ref": "2",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "5",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "102.60"
+      }
+    ],
+    "stated_subtotal": "145.10",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [],
+    "requested_line": "Deliver by end of month"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-435799",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "highlighter",
+        "base_qty": 60,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "40.50",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 5,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "143.10",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 8.50 per box; the customer's price is 8.10 per box",
+        "quoted": "8.50",
+        "authoritative": "8.10"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Deliver by end of month' gives no one delivery date",
+        "raw": "Deliver by end of month",
+        "phrase": "A2"
+      }
+    ]
+  }
+}

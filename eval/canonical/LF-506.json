@@ -1,0 +1,148 @@
+{
+  "case_id": "LF-506",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock",
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price",
+    "stock"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-881551",
+    "po_date": "2026-12-05",
+    "requested_date": "2027-01-23",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "2",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "16.02"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4004",
+        "description": "View binder, 3 in, D-ring, white",
+        "qty": "6",
+        "unit": "binder",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "27.36",
+        "amount": "82.08"
+      }
+    ],
+    "stated_subtotal": "145.38",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-881551",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-23"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "2",
+        "base_unit": "dispenser",
+        "base_qty": 2,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "16.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4004",
+        "order_unit": "binder",
+        "order_qty": "6",
+        "base_unit": "binder",
+        "base_qty": 6,
+        "unit_price": "7.88",
+        "price_unit": "binder",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pocket",
+        "base_qty": 30,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "86.40",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "149.70",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "6 binder of BND-4004 ordered; 5 on hand",
+        "sku": "BND-4004"
+      },
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 3,
+        "field": "unit_price",
+        "why": "Quoted 27.36 per box; the customer's price is 28.80 per box",
+        "quoted": "27.36",
+        "authoritative": "28.80"
+      }
+    ]
+  }
+}

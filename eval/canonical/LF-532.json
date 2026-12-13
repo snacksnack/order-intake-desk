@@ -1,0 +1,97 @@
+{
+  "case_id": "LF-532",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-255647",
+    "po_date": "2026-12-10",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "6.16",
+        "amount": "30.80"
+      }
+    ],
+    "stated_subtotal": "30.80",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-255647",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "32.40",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "32.40",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 6.16 per set; the customer's price is 6.48 per set",
+        "quoted": "6.16",
+        "authoritative": "6.48"
+      }
+    ]
+  }
+}

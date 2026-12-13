@@ -1,0 +1,111 @@
+{
+  "case_id": "DG-414",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "missing-po"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "missing_po"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261222-5192@brightharbordental.example>",
+        "date": "Tue, 22 Dec 2026 16:18:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Westside office.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Mon, 21 Dec 2026 at 11:05, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 2 dozen of yellow legal pads\n> - 1 pad of sign-in sheets\n> - 3 refills of foaming hand soap\n> - 2 cases of patient bibs\n> - 3 boxes of trash bags\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": null,
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 24,
+        "unit_price": "15.96",
+        "price_unit": "dozen",
+        "line_amount": "31.92",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9203",
+        "order_unit": "pad",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 1,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "12.35",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7008",
+        "order_unit": "refill",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 3,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "29.21",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bib",
+        "base_qty": 1000,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "68.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "70.68",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "212.56",
+    "exceptions": [
+      {
+        "code": "PO_MISSING_OR_COLLISION",
+        "line": null,
+        "field": "po_number",
+        "why": "No PO number anywhere in the thread"
+      }
+    ]
+  }
+}

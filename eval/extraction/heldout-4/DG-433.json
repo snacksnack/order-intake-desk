@@ -1,0 +1,146 @@
+{
+  "case_id": "DG-433",
+  "format": "eml",
+  "generated_by": "scripts/gen_heldout_4.py (RC1-815)",
+  "artifacts": [
+    "message-1.eml"
+  ],
+  "header": {
+    "buyer_name": "Bright Harbor Dental Group",
+    "buyer_account": {
+      "status": "missing"
+    },
+    "po_number": "BHD-PO-43488",
+    "po_date": {
+      "status": "unscored"
+    },
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": {
+      "contains_all": [
+        "Westside"
+      ]
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "disinfecting wipes"
+        ]
+      },
+      "quantity": "3",
+      "unit": "canisters",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "yellow legal pads"
+        ]
+      },
+      "quantity": "2",
+      "unit": "pads",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "bottled water"
+        ]
+      },
+      "quantity": "4",
+      "unit": "cases",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "table paper"
+        ]
+      },
+      "quantity": "5",
+      "unit": "rolls",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "Copy paper 24 lb white"
+        ]
+      },
+      "quantity": {
+        "status": "unscored"
+      },
+      "unit": "cartons",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

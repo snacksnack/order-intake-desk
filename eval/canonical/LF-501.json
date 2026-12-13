@@ -1,0 +1,294 @@
+{
+  "case_id": "LF-501",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-264197",
+    "po_date": "2026-12-06",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "14 Lantern Square",
+      "Calder Valley, MA 01998"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "89.28"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "17.01"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "68.04"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "9.72"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "56.70"
+      },
+      {
+        "ref": "7",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "63.36"
+      },
+      {
+        "ref": "8",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "115.20"
+      },
+      {
+        "ref": "9",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      },
+      {
+        "ref": "10",
+        "item": "DSK-8009",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "16.11"
+      }
+    ],
+    "stated_subtotal": "551.25",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-264197",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "89.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "17.01",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "clip",
+        "base_qty": 72,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "9.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "marker",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "56.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "63.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pocket",
+        "base_qty": 40,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "115.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "DSK-8009",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "16.11",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "551.25",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "14 Lantern Square, Calder Valley, MA 01998 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

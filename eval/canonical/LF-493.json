@@ -1,0 +1,174 @@
+{
+  "case_id": "LF-493",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "multiplier-quantity",
+    "near-miss"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "E1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-216052",
+    "po_date": "2026-12-15",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter, 20 lb, white",
+        "qty": "x 8",
+        "unit": "ream",
+        "unit_price": "5.40",
+        "amount": "43.20"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "8.82"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "129.60"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "5",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "5.24"
+      }
+    ],
+    "stated_subtotal": "254.90",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-216052",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "ream",
+        "order_qty": "8",
+        "base_unit": "ream",
+        "base_qty": 8,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "8.82",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "129.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "5.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "254.90",
+    "exceptions": []
+  }
+}

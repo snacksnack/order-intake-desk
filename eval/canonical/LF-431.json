@@ -1,0 +1,117 @@
+{
+  "case_id": "LF-431",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "unit"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-166840",
+    "po_date": "2026-12-20",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "1",
+        "unit": "bundle",
+        "unit_price": "26.20",
+        "amount": "26.20"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8009",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "80.55"
+      }
+    ],
+    "stated_subtotal": "106.75",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-166840",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9004",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8009",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "80.55",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "SCH-9004 does not come by the bundle",
+        "raw": "bundle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "case_id": "LF-511",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-228452",
+    "po_date": "2026-12-03",
+    "requested_date": "2027-01-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "178.20"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "25.22",
+        "amount": "100.88"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "15.76"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "2",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "31.68"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "1",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "0.86"
+      },
+      {
+        "ref": "7",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "30.78"
+      }
+    ],
+    "stated_subtotal": "396.86",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-228452",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "canister",
+        "base_qty": 36,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "178.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 48,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "106.20",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 50,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "15.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "31.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "1",
+        "base_unit": "ruler",
+        "base_qty": 1,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "0.86",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "30.78",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "402.18",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 25.22 per case; the customer's price is 26.55 per case",
+        "quoted": "25.22",
+        "authoritative": "26.55"
+      }
+    ]
+  }
+}

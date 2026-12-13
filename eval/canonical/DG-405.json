@@ -1,0 +1,95 @@
+{
+  "case_id": "DG-405",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "G22",
+    "address_none"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261215-9417@brightharbordental.example>",
+        "date": "Tue, 15 Dec 2026 14:18:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nOur PO number is BHD-PO-49258.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Mon, 14 Dec 2026 at 10:42, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 3 rolls of table paper\n> - 3 cases of disinfecting wipes\n> - 4 boxes of black markers\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-49258",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "3",
+        "base_unit": "roll",
+        "base_qty": 3,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "13.78",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "canister",
+        "base_qty": 18,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "94.05",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": null,
+        "candidates": [
+          "MKR-2201",
+          "MKR-2203"
+        ],
+        "raw_qty": "4"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 3,
+        "field": "sku",
+        "why": "'black markers' names no one product in the reference tables; a person must choose",
+        "name": "black markers",
+        "phrase": "G22"
+      },
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Neither office is named, and the group has two"
+      }
+    ]
+  }
+}

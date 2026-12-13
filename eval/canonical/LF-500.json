@@ -1,0 +1,295 @@
+{
+  "case_id": "LF-500",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-710335",
+    "po_date": "2026-12-16",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "7.02"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.40"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8009",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "32.22"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "1.31"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "80.64"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "5",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "40.05"
+      },
+      {
+        "ref": "7",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "2",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "41.04"
+      },
+      {
+        "ref": "8",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "43.20"
+      },
+      {
+        "ref": "9",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "26.10"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "57.60"
+      }
+    ],
+    "stated_subtotal": "542.58",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-710335",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "7.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8009",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "32.22",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "1.31",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "80.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "5",
+        "base_unit": "dispenser",
+        "base_qty": 5,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "40.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 2,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 12,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "26.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "542.48",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 2,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "213.40"
+      }
+    ]
+  }
+}

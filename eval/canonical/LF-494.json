@@ -1,0 +1,113 @@
+{
+  "case_id": "LF-494",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-673660",
+    "po_date": "2026-12-09",
+    "requested_date": "2027-02-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "89.28"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      }
+    ],
+    "stated_subtotal": "154.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-673660",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "89.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "154.08",
+    "exceptions": []
+  }
+}

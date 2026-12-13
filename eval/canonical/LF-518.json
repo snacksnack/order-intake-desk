@@ -1,0 +1,159 @@
+{
+  "case_id": "LF-518",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "B2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-452590",
+    "po_date": "2026-12-07",
+    "requested_date": "the second of February, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "9.72"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "4.30"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "6.48",
+        "amount": "25.92"
+      },
+      {
+        "ref": "4",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      }
+    ],
+    "stated_subtotal": "57.58",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "requested_line": "Deliver on: the second of February, 2027"
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-452590",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-02"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "clip",
+        "base_qty": 72,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "9.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "5",
+        "base_unit": "ruler",
+        "base_qty": 5,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "4.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "57.58",
+    "exceptions": []
+  }
+}

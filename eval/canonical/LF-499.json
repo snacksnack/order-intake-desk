@@ -1,0 +1,131 @@
+{
+  "case_id": "LF-499",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "multiplier-quantity",
+    "near-miss"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "E3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-804203",
+    "po_date": "2026-12-09",
+    "requested_date": "2027-01-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "24.84"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "3",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "13.23"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2304",
+        "description": "Legal pads",
+        "qty": "× 24",
+        "unit": "pad",
+        "unit_price": "1.26",
+        "amount": "30.24"
+      }
+    ],
+    "stated_subtotal": "68.31",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-804203",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "24.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "3",
+        "base_unit": "binder",
+        "base_qty": 3,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "13.23",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2304",
+        "order_unit": "pad",
+        "order_qty": "24",
+        "base_unit": "pad",
+        "base_qty": 24,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "68.31",
+    "exceptions": []
+  }
+}

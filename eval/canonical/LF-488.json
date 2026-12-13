@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-488",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-242026",
+    "po_date": "2026-12-07",
+    "requested_date": "2027-01-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "226.80"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "4",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "20.16"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "40.32"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3009",
+        "description": "Binder clips, large",
+        "qty": "2.5",
+        "unit": "boxes",
+        "unit_price": "3.78",
+        "amount": "9.45"
+      },
+      {
+        "ref": "6",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "6",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "496.80"
+      }
+    ],
+    "stated_subtotal": "845.37",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-242026",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "226.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "4",
+        "base_unit": "pair",
+        "base_qty": 4,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "20.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "40.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3009",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 6,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "6",
+        "base_unit": "cartridge",
+        "base_qty": 6,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "496.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 5,
+        "field": "quantity",
+        "why": "'2.5' is not one positive number of the unit",
+        "raw": "2.5",
+        "phrase": "F2"
+      }
+    ]
+  }
+}

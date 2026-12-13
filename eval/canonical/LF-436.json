@@ -1,0 +1,295 @@
+{
+  "case_id": "LF-436",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "invalid:0"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-750794",
+    "po_date": "2026-12-17",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "351.00"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "5",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "67.05"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3010",
+        "description": "Paper clips, #1 standard, box of 100",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "5.85",
+        "amount": "11.70"
+      },
+      {
+        "ref": "5",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "5",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "102.60"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "8.10"
+      },
+      {
+        "ref": "7",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "110.70"
+      },
+      {
+        "ref": "8",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "0",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "0.00"
+      },
+      {
+        "ref": "9",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "86.40"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "30.24"
+      }
+    ],
+    "stated_subtotal": "1194.39",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-750794",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "351.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "5",
+        "base_unit": "stapler",
+        "base_qty": 5,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "67.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3010",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "5.85",
+        "price_unit": "pack",
+        "line_amount": "11.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 5,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "clip",
+        "base_qty": 60,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "8.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 12,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "110.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "NTE-2304",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 9,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 24,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 8,
+        "field": "quantity",
+        "why": "Quantity 0 dozen is not a positive whole number of dozens",
+        "raw": "0"
+      }
+    ]
+  }
+}

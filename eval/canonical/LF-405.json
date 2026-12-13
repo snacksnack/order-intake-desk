@@ -1,0 +1,153 @@
+{
+  "case_id": "LF-405",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic",
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line",
+    "unit"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-746204",
+    "po_date": "2026-12-20",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "1",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "119.35"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2305",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "qty": "1",
+        "unit": "skid",
+        "unit_price": "183.60",
+        "amount": "183.60"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      }
+    ],
+    "stated_subtotal": "350.23",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-746204",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 1,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "19.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2305",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 1,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "119.35"
+      },
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 2,
+        "field": "unit",
+        "why": "NTE-2305 does not come by the skid",
+        "raw": "skid"
+      }
+    ]
+  }
+}

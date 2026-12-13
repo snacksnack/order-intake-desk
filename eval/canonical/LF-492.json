@@ -1,0 +1,165 @@
+{
+  "case_id": "LF-492",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-817983",
+    "po_date": "2026-12-13",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "90.48"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "13.05",
+        "amount": "13.05"
+      },
+      {
+        "ref": "3",
+        "item": "PCL-2104",
+        "description": "Colored pencils, 12-color set",
+        "qty": "72",
+        "unit": "set",
+        "unit_price": "3.83",
+        "amount": "275.76"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "3",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "11.88"
+      }
+    ],
+    "stated_subtotal": "391.17",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-817983",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "90.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "folder",
+        "base_qty": 100,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "13.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PCL-2104",
+        "order_unit": "set",
+        "order_qty": "72",
+        "base_unit": "set",
+        "base_qty": 72,
+        "unit_price": "3.83",
+        "price_unit": "set",
+        "line_amount": "275.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "3",
+        "base_unit": "cup",
+        "base_qty": 150,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "11.88",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "391.17",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "72 set of PCL-2104 ordered; 71 on hand",
+        "sku": "PCL-2104"
+      }
+    ]
+  }
+}

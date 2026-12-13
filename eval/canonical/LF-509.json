@@ -1,0 +1,145 @@
+{
+  "case_id": "LF-509",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-552167",
+    "po_date": "2026-12-07",
+    "requested_date": "2027-02-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "50.40"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "50.40"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9105",
+        "description": "Modeling clay, 1 lb, assorted 4-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "6.48",
+        "amount": "19.44"
+      }
+    ],
+    "stated_subtotal": "120.24",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-552167",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "50.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "48.00",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9105",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "6.48",
+        "price_unit": "set",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "117.84",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 10.08 per box; the customer's price is 9.60 per box",
+        "quoted": "10.08",
+        "authoritative": "9.60"
+      }
+    ]
+  }
+}

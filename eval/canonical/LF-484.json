@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-484",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-391722",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-01-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "324.00"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.30"
+      }
+    ],
+    "stated_subtotal": "537.30",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-391722",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "324.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "537.30",
+    "exceptions": []
+  }
+}

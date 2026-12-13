@@ -1,0 +1,231 @@
+{
+  "case_id": "LF-540",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued",
+    "missing-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "disc",
+    "H1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-216461",
+    "po_date": "2026-12-21",
+    "requested_date": "2027-02-01",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "129.60"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "129.60"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "5",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "102.60"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "165.60"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "2",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "16.02"
+      },
+      {
+        "ref": "6",
+        "item": "SCH-9090",
+        "description": "Construction paper, 9x12 in, assorted, 48 sheets, budget grade",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "2.80",
+        "amount": "11.20"
+      },
+      {
+        "ref": "7",
+        "item": "FIL-3007",
+        "description": "Binder clips, small",
+        "qty": "6",
+        "unit": "",
+        "unit_price": "1.62",
+        "amount": "9.72"
+      }
+    ],
+    "stated_subtotal": "564.34",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      7
+    ],
+    "terms": [],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-216461",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-01"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "bib",
+        "base_qty": 2000,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "129.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 36,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "129.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 5,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "165.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "2",
+        "base_unit": "dispenser",
+        "base_qty": 2,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "16.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": null,
+        "candidates": [
+          "SCH-9090",
+          "SCH-9001"
+        ]
+      },
+      {
+        "line": 7,
+        "sku": "FIL-3007",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 6,
+        "field": "sku",
+        "why": "SCH-9090 is discontinued; v1 never substitutes SCH-9001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "SCH-9090",
+        "replaced_by": "SCH-9001"
+      },
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 7,
+        "field": "unit",
+        "why": "No unit and no pack count is written; FIL-3007 comes by the clip, box",
+        "raw": null,
+        "phrase": "H1"
+      }
+    ]
+  }
+}

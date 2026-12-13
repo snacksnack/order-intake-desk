@@ -1,0 +1,123 @@
+{
+  "case_id": "DG-404",
+  "format": "eml",
+  "generated_by": "scripts/gen_heldout_4.py (RC1-815)",
+  "artifacts": [
+    "message-1.eml"
+  ],
+  "header": {
+    "buyer_name": "Bright Harbor Dental Group",
+    "buyer_account": {
+      "status": "missing"
+    },
+    "po_number": "BHD-PO-48173",
+    "po_date": {
+      "status": "unscored"
+    },
+    "requested_date": {
+      "status": "unscored"
+    },
+    "ship_to": {
+      "contains_all": [
+        "Harbor Street"
+      ]
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "paper towels"
+        ]
+      },
+      "quantity": "3",
+      "unit": "packs",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "medium gloves"
+        ]
+      },
+      "quantity": "1",
+      "unit": "box",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "large gloves"
+        ]
+      },
+      "quantity": "5",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "appointment cards"
+        ]
+      },
+      "quantity": "2",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

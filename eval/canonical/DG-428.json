@@ -1,0 +1,76 @@
+{
+  "case_id": "DG-428",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261220-7018@brightharbordental.example>",
+        "date": "Sun, 20 Dec 2026 17:31:00 -0500",
+        "from": "Jules Bennett <jules.bennett@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nRob approved our restock. Could you send:\n\n- 3 cases of patient bibs\n- 1 case of medium gloves\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-45792.\n\nThank you,\nJules Bennett\nBright Harbor Dental Group\n\nOn Sat, 19 Dec 2026 at 9:20, Rob Tanaka <rob.tanaka@brightharbordental.example> wrote:\n> Jules, go ahead and send our restock order.\n> Rob Tanaka\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-45792",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bib",
+        "base_qty": 1500,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "102.60",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7102",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "93.10",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "195.70",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "10 boxes of GLV-7102 ordered; 4 on hand",
+        "sku": "GLV-7102"
+      }
+    ]
+  }
+}

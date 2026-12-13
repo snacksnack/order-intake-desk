@@ -1,0 +1,95 @@
+{
+  "case_id": "LF-427",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-155846",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-20",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Conference Center",
+      "12 Pilot Street",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "20.52"
+      }
+    ],
+    "stated_subtotal": "20.52",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-155846",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-20"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "20.52",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "20.52",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "12 Pilot Street, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

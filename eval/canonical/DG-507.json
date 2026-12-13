@@ -1,0 +1,89 @@
+{
+  "case_id": "DG-507",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "A25"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261222-6804@brightharbordental.example>",
+        "date": "Tue, 22 Dec 2026 14:02:00 -0500",
+        "from": "Anika Shah <anika.shah@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-43307.\nSame turnaround as last time please.\n\nThanks,\nAnika Shah\nOffice Manager, Bright Harbor Dental Group\n\nOn Mon, 21 Dec 2026 at 11:05, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Anika, can we put in an order for these?\n>\n> - 4 rolls of table paper\n> - 5 pads of yellow legal pads\n> - 4 cases of bottled water\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-43307",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "4",
+        "base_unit": "roll",
+        "base_qty": 4,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "18.37",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2304",
+        "order_unit": "pad",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 5,
+        "unit_price": "15.96",
+        "price_unit": "dozen",
+        "line_amount": "6.65",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "bottle",
+        "base_qty": 96,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "26.24",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "51.26",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Same turnaround as last time please.' gives no one delivery date",
+        "raw": "Same turnaround as last time please.",
+        "phrase": "A25"
+      }
+    ]
+  }
+}

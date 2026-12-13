@@ -1,0 +1,115 @@
+{
+  "case_id": "LF-462",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-370551",
+    "po_date": "2026-12-02",
+    "requested_date": "2027-02-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "17.33"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6090",
+        "description": "Harbor laser toner HT-25, black, standard yield",
+        "qty": "1",
+        "unit": "cartridge",
+        "unit_price": "79.00",
+        "amount": "79.00"
+      }
+    ],
+    "stated_subtotal": "96.33",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-370551",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "folder",
+        "base_qty": 25,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "17.33",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "TON-6090",
+          "TON-6001"
+        ]
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "why": "TON-6090 is discontinued; v1 never substitutes TON-6001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "TON-6090",
+        "replaced_by": "TON-6001"
+      }
+    ]
+  }
+}

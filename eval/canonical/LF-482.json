@@ -1,0 +1,181 @@
+{
+  "case_id": "LF-482",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-406463",
+    "po_date": "2026-12-08",
+    "requested_date": "2027-01-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "4",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "77.40"
+      },
+      {
+        "ref": "2",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "2",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "41.04"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "7.02"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "39.40"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "9.83",
+        "amount": "9.83"
+      }
+    ],
+    "stated_subtotal": "174.69",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-406463",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 4,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "77.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 2,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "clip",
+        "base_qty": 36,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "7.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 125,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "39.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "10.35",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "175.21",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 5,
+        "field": "unit_price",
+        "why": "Quoted 9.83 per pack; the customer's price is 10.35 per pack",
+        "quoted": "9.83",
+        "authoritative": "10.35"
+      }
+    ]
+  }
+}

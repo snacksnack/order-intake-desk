@@ -1,0 +1,171 @@
+{
+  "case_id": "LF-550",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-573733",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-19",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "4",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "32.04"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "29.70"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3010",
+        "description": "Paper clips, #1 standard, box of 100",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "5.85",
+        "amount": "23.40"
+      }
+    ],
+    "stated_subtotal": "264.78",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-573733",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-19"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "4",
+        "base_unit": "dispenser",
+        "base_qty": 4,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "32.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "29.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3010",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 40,
+        "unit_price": "5.85",
+        "price_unit": "pack",
+        "line_amount": "23.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "264.78",
+    "exceptions": []
+  }
+}

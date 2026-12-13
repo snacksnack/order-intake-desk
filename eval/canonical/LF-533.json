@@ -1,0 +1,284 @@
+{
+  "case_id": "LF-533",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-353407",
+    "po_date": "2026-12-04",
+    "requested_date": "2027-02-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "20.88"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "22.32"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "60.48"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "2",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "16.02"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "184.50"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "52.92"
+      },
+      {
+        "ref": "7",
+        "item": "ENV-5006",
+        "description": "File folder labels, 1/3-cut, assorted colors",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "7.47",
+        "amount": "29.88"
+      },
+      {
+        "ref": "8",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "8.64"
+      },
+      {
+        "ref": "9",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "31.52"
+      },
+      {
+        "ref": "10",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "5",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "27.90"
+      }
+    ],
+    "stated_subtotal": "455.06",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-353407",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "20.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "22.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "2",
+        "base_unit": "dispenser",
+        "base_qty": 2,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "16.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "refill",
+        "base_qty": 20,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "184.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "52.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "ENV-5006",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "7.47",
+        "price_unit": "pack",
+        "line_amount": "29.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "folder",
+        "base_qty": 100,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "31.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "5",
+        "base_unit": "bag",
+        "base_qty": 5,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "27.90",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "455.06",
+    "exceptions": []
+  }
+}

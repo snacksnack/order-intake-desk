@@ -1,0 +1,296 @@
+{
+  "case_id": "LF-513",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "not-a-count",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "F3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-937721",
+    "po_date": "2026-12-19",
+    "requested_date": "2027-01-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "26.55"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "38.88"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "34.02"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "18.45"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "43.20"
+      },
+      {
+        "ref": "6",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "45.36"
+      },
+      {
+        "ref": "7",
+        "item": "SCH-9003",
+        "description": "Glue stick, 0.21 oz, washable",
+        "qty": "3",
+        "unit": "stick",
+        "unit_price": "0.3825",
+        "amount": "1.15"
+      },
+      {
+        "ref": "8",
+        "item": "NTE-2304",
+        "description": "Legal pads",
+        "qty": "10-12",
+        "unit": "pads",
+        "unit_price": "1.26",
+        "amount": ""
+      },
+      {
+        "ref": "9",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "51.84"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "10.08"
+      }
+    ],
+    "stated_subtotal": "269.53",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-937721",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 12,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "26.55",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "38.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "18.45",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 12,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "45.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "SCH-9003",
+        "order_unit": "stick",
+        "order_qty": "3",
+        "base_unit": "stick",
+        "base_qty": 3,
+        "unit_price": "0.3825",
+        "price_unit": "stick",
+        "line_amount": "1.15",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "NTE-2304",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 9,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pencil",
+        "base_qty": 72,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 8,
+        "field": "quantity",
+        "why": "'10-12' is not one positive number of the unit",
+        "raw": "10-12",
+        "phrase": "F3"
+      }
+    ]
+  }
+}

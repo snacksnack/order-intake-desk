@@ -1,0 +1,297 @@
+{
+  "case_id": "LF-440",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "A5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-692071",
+    "po_date": "2026-12-13",
+    "requested_date": "March 3 or March 4, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "25.92"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "11.34"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "5",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "6",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "56.70"
+      },
+      {
+        "ref": "7",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "37.80"
+      },
+      {
+        "ref": "8",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "21.60"
+      },
+      {
+        "ref": "9",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "1",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "5.04"
+      },
+      {
+        "ref": "10",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "178.20"
+      }
+    ],
+    "stated_subtotal": "763.56",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "requested_line": "Requested date: March 3 or March 4, 2027"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-692071",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pencil",
+        "base_qty": 36,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "11.34",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 60,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "56.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "37.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "1",
+        "base_unit": "pair",
+        "base_qty": 1,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "5.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "canister",
+        "base_qty": 36,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "178.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "763.56",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Requested date: March 3 or March 4, 2027' gives no one delivery date",
+        "raw": "Requested date: March 3 or March 4, 2027",
+        "phrase": "A5"
+      }
+    ]
+  }
+}

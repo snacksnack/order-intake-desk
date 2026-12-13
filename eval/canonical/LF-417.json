@@ -1,0 +1,180 @@
+{
+  "case_id": "LF-417",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-771263",
+    "po_date": "2026-12-05",
+    "requested_date": "2027-01-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "270.00"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "16.20"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "4",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "5.96"
+      },
+      {
+        "ref": "4",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "247.60"
+      }
+    ],
+    "stated_subtotal": "566.22",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-771263",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "270.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "highlighter",
+        "base_qty": 24,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "16.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "4",
+        "base_unit": "notebook",
+        "base_qty": 4,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "5.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "237.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "556.22",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 5,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "247.60"
+      }
+    ]
+  }
+}

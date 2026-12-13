@@ -1,0 +1,196 @@
+{
+  "case_id": "LF-528",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "pack-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "I1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-606242",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "56.70"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "21.60"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clips, medium, 12 count",
+        "qty": "4",
+        "unit": "",
+        "unit_price": "2.34",
+        "amount": "9.36"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "1",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "3.69"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "82.08"
+      },
+      {
+        "ref": "6",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "22.32"
+      }
+    ],
+    "stated_subtotal": "195.75",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-606242",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "56.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "9.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "1",
+        "base_unit": "binder",
+        "base_qty": 1,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "3.69",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "82.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "22.32",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "195.75",
+    "exceptions": []
+  }
+}

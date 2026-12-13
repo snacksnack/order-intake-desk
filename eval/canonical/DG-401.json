@@ -1,0 +1,88 @@
+{
+  "case_id": "DG-401",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "unknown_unit"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261220-9752@brightharbordental.example>",
+        "date": "Sun, 20 Dec 2026 13:31:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-41285.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Sat, 19 Dec 2026 at 8:20, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 2 packs of small gloves\n> - 3 dozen of yellow legal pads\n> - 2 rolls of table paper\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-41285",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "15.96",
+        "price_unit": "dozen",
+        "line_amount": "47.88",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "2",
+        "base_unit": "roll",
+        "base_qty": 2,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "9.18",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "GLV-7101 does not come in packs",
+        "raw": "packs"
+      }
+    ]
+  }
+}

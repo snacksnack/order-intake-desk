@@ -1,0 +1,138 @@
+{
+  "case_id": "LF-507",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "invalid:2.5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-740429",
+    "po_date": "2026-12-20",
+    "requested_date": "2027-01-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "388.80"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "2",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "10.08"
+      },
+      {
+        "ref": "3",
+        "item": "ENV-5005",
+        "description": "Shipping labels, 2x4 in, white, 10 per sheet, 100 sheets",
+        "qty": "2.5",
+        "unit": "pack",
+        "unit_price": "17.46",
+        "amount": "43.65"
+      }
+    ],
+    "stated_subtotal": "442.53",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-740429",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "388.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "2",
+        "base_unit": "pair",
+        "base_qty": 2,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ENV-5005",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 3,
+        "field": "quantity",
+        "why": "Quantity 2.5 pack is not a positive whole number of packs",
+        "raw": "2.5"
+      }
+    ]
+  }
+}

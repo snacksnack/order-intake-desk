@@ -1,0 +1,140 @@
+{
+  "case_id": "LF-465",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "A8"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-908044",
+    "po_date": "2026-12-02",
+    "requested_date": "mid-June 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "6",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "453.60"
+      },
+      {
+        "ref": "2",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "34.56"
+      },
+      {
+        "ref": "3",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "8.64"
+      }
+    ],
+    "stated_subtotal": "496.80",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [],
+    "requested_line": "Requested date: mid-June 2027"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-908044",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "6",
+        "base_unit": "cartridge",
+        "base_qty": 6,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "453.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pencil",
+        "base_qty": 48,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "34.56",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "496.80",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Requested date: mid-June 2027' gives no one delivery date",
+        "raw": "Requested date: mid-June 2027",
+        "phrase": "A8"
+      }
+    ]
+  }
+}

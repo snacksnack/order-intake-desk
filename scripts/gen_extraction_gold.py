@@ -58,7 +58,8 @@ def pdf_gold(case: dict) -> dict:
             "currency": UNSCORED,
         },
         "lines": [{"line_ref": UNSCORED, "item_code": ln["item"], "description": ln["description"],
-                   "quantity": ln["qty"], "unit": ln["unit"], "unit_price": _v(ln["unit_price"]),
+                   "quantity": ln["qty"], "unit": _v(ln["unit"]) if s.get("unit_may_be_blank") else ln["unit"],
+                   "unit_price": _v(ln["unit_price"]),
                    "amount": _v(ln["amount"])} for ln in s["lines"]],
         "charges": [{"label": c["label"], "amount": c["amount"]} for c in s["charges"]],
     }

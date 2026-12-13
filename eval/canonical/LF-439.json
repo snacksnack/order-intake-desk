@@ -1,0 +1,200 @@
+{
+  "case_id": "LF-439",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-978754",
+    "po_date": "2026-12-05",
+    "requested_date": "2027-01-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "9.60"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3090",
+        "description": "File folder, letter, manila, straight-cut tab",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "13.90",
+        "amount": "27.80"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "9.36"
+      },
+      {
+        "ref": "4",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "43.20"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "8.10"
+      },
+      {
+        "ref": "6",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "31.32"
+      }
+    ],
+    "stated_subtotal": "129.38",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-978754",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "9.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "FIL-3090",
+          "FIL-3001"
+        ]
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "9.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pencil",
+        "base_qty": 60,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "clip",
+        "base_qty": 60,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "8.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "31.32",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "why": "FIL-3090 is discontinued; v1 never substitutes FIL-3001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "FIL-3090",
+        "replaced_by": "FIL-3001"
+      }
+    ]
+  }
+}

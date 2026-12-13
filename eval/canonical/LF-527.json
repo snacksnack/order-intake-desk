@@ -1,0 +1,223 @@
+{
+  "case_id": "LF-527",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_sub"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-559781",
+    "po_date": "2026-12-10",
+    "requested_date": "2027-01-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "43.20"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "475.20"
+      },
+      {
+        "ref": "3",
+        "item": "PCL-2101",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "qty": "1",
+        "unit": "dozen",
+        "unit_price": "3.24",
+        "amount": "3.24"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "237.60"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "26.76"
+      },
+      {
+        "ref": "6",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "17.28"
+      },
+      {
+        "ref": "7",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "44.10"
+      }
+    ],
+    "stated_subtotal": "803.28",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-559781",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 12,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "475.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "3.24",
+        "price_unit": "dozen",
+        "line_amount": "3.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "237.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "26.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pencil",
+        "base_qty": 24,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "17.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "44.10",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "847.38",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "803.28"
+      }
+    ]
+  }
+}

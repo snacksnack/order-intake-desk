@@ -1,0 +1,144 @@
+{
+  "case_id": "LF-430",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-534936",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-02-03",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "118.90"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3009",
+        "description": "Binder clip, large 2 in",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "3.78",
+        "amount": "11.34"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "2.97"
+      }
+    ],
+    "stated_subtotal": "133.21",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-534936",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-03"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "18.90",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3009",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "clip",
+        "base_qty": 36,
+        "unit_price": "3.78",
+        "price_unit": "box",
+        "line_amount": "11.34",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "2.97",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "33.21",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 1,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "118.90"
+      }
+    ]
+  }
+}

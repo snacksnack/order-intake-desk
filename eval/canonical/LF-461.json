@@ -1,0 +1,158 @@
+{
+  "case_id": "LF-461",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-395191",
+    "po_date": "2026-12-21",
+    "requested_date": "2027-01-25",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Records Storage",
+      "88 Ropewalk Lane",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "45.36"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "38.40"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "2",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "133.92"
+      }
+    ],
+    "stated_subtotal": "256.38",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-395191",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-25"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "45.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "38.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "133.92",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "256.38",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "88 Ropewalk Lane, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

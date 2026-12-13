@@ -1,0 +1,91 @@
+{
+  "case_id": "DG-431",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "conflict_qty"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261217-6436@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 17:02:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Carlos's list below.\nPlease deliver to our Westside office.\nOne change: make the coffee pods 3 boxes instead of 4.\nOur PO number is BHD-PO-41673.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Wed, 16 Dec 2026 at 10:20, Carlos Ibarra <carlos.ibarra@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 3 boxes of large gloves\n> - 4 boxes of small gloves\n> - 4 boxes of coffee pods\n>\n> Thanks!\n> Carlos Ibarra\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-41673",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "27.93",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "37.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": 3,
+        "field": "quantity",
+        "why": "The list says 4, the reply says 3; a person decides",
+        "values": [
+          "4",
+          "3"
+        ]
+      }
+    ]
+  }
+}
