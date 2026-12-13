@@ -44,11 +44,11 @@ MAX_EVIDENCE = 10
 MAX_TEXT = 2000
 MAX_LINES = 200          # lines in the order after an add (RC1-763)
 _SHA = re.compile(r"^[0-9a-f]{64}$")
-_ORDER = {"select_customer": 0, "select_address": 1, "add_line": 2, "remove_line": 3, "select_product": 4,
-          TRANSCRIPTION: 5, INSTRUCTION: 6, "accept_authoritative_price": 7}
+_ORDER = {"select_customer": 0, "select_address": 1, "confirm_single_delivery": 1, "add_line": 2,
+          "remove_line": 3, "select_product": 4, TRANSCRIPTION: 5, INSTRUCTION: 6, "accept_authoritative_price": 7}
 LINE_EDIT_KINDS = frozenset({"add_line", "remove_line"})
-_KINDS = {"select_customer", "select_address", "select_product", "set_field", "accept_authoritative_price",
-          *LINE_EDIT_KINDS}
+_KINDS = {"select_customer", "select_address", "confirm_single_delivery", "select_product", "set_field",
+          "accept_authoritative_price", *LINE_EDIT_KINDS}
 # The fields an added line may state. A transcription add may state any of them; an instruction add states what the
 # customer asked for, and takes the authoritative price: its quote and amount are refused, not ignored (ADR 0027).
 ADD_FIELDS = ("item_code", "description", "quantity", "unit", "unit_price", "amount")
@@ -216,7 +216,7 @@ def parse_batch(raw: object, *, line_edits: bool = False) -> list[dict]:
         item = {"kind": c["kind"], "position": i, "reason": _text(c, "reason", i), "evidence": _evidence(c, i)}
         if c["kind"] == "select_customer":
             item["customer_id"] = _text(c, "customer_id", i, 100)
-        elif c["kind"] == "select_address":
+        elif c["kind"] in ("select_address", "confirm_single_delivery"):
             item["address_id"] = _text(c, "address_id", i, 100)
         elif c["kind"] == "select_product":
             override = c.get("override", False)
@@ -263,6 +263,8 @@ def _target(item: dict) -> tuple:
         return (kind, item["line"])
     if kind == "add_line":
         return (kind, item["position"])
+    if kind == "confirm_single_delivery":   # both choose the ship-to address: one batch may not do both
+        return ("select_address",)
     return (kind,)
 
 
@@ -292,7 +294,8 @@ def order_batch(items: list[dict]) -> list[dict]:
         if item["kind"] != "remove_line":
             continue
         other = next((it for it in items if it is not item and it["kind"] not in ("add_line", "select_customer",
-                                                                                   "select_address")
+                                                                                   "select_address",
+                                                                                   "confirm_single_delivery")
                       and it.get("line") == item["line"]), None)
         if other is not None:
             raise _refuse("CONFLICTING_CORRECTIONS", f"corrections {other['position']} and {item['position']} both "
@@ -596,6 +599,12 @@ def apply_batch(payload: dict, items: list[dict], *, revision: int, actor: str,
         elif kind == "select_address":
             ch.selections = [s for s in ch.selections if s["kind"] != "address"]
             ch.selections.append({"kind": "address", "address_id": item["address_id"], **common})
+        elif kind == "confirm_single_delivery":
+            # The customer revised a split request to one site (ADR 0039): an address choice that says so. A later
+            # plain select_address replaces it without the flag, and the split blocks again.
+            ch.selections = [s for s in ch.selections if s["kind"] != "address"]
+            ch.selections.append({"kind": "address", "address_id": item["address_id"], "single_delivery": True,
+                                  **common})
         elif kind == "select_product":
             line = item["line"]
             ch.selections = [s for s in ch.selections if not (s["kind"] == "product" and s["line"] == line)]

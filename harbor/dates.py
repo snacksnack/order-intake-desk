@@ -123,7 +123,7 @@ def _states_timing(text: str) -> bool:
     return False
 
 
-def _groups(doc: ParsedDocument) -> list[list[Segment]]:
+def cue_units(doc: ParsedDocument) -> list[list[Segment]]:
     """The units a cue is read in: a printed line (all columns of a PDF line), a spreadsheet cell with its column's
     header, or one line of text. A label alone ("Requested Date" over blank cells) has nothing after it."""
     if doc.kind == "pdf":
@@ -149,7 +149,7 @@ def delivery_cues(doc: ParsedDocument) -> dict:
     """{"version", "cues": [{"evidence": [{"segment", "quote"}]}]}: every unit of the document stating delivery
     timing, in document order. An empty list means the scan ran and found none."""
     cues = []
-    for group in _groups(doc):
+    for group in cue_units(doc):
         if _states_timing(": ".join(s.text for s in group)):
             cues.append({"evidence": [{"segment": s.id, "quote": s.text} for s in group]})
     return {"version": CUE_VERSION, "cues": cues}

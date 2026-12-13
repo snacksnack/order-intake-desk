@@ -333,7 +333,7 @@
       "freshness_limit_seconds": 300,
       "id": 3,
       "report_sha256": "dfd5922f5aa9441e95d21ed58bb9f2209a004912a1232e89f75f725bd37f3d4a",
-      "ruleset_version": "validate-1.4",
+      "ruleset_version": "validate-1.5",
       "validated_at": "2026-01-01T00:00:00+00:00"
     },
     "revision": {

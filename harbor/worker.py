@@ -46,6 +46,7 @@ from harbor.hashing import sha256_bytes
 from harbor.parsing import PARSER_VERSION, ParsedDocument, RejectedInput, Segment, parse_pdf, parse_text
 from harbor.revisions import SERVICE_ACTOR, create_first, reference
 from harbor.settings import Settings
+from harbor.shipping import split_cues
 from harbor.states import transition
 from harbor.storage import ObjectStore
 from harbor.submission_jobs import StaleClaim
@@ -302,7 +303,7 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
                          draft=outcome.extraction.model_dump(mode="json"),
                          extraction_versions={"schema": SCHEMA_VERSION, "prompt": PROMPT_VERSION,
                                               "parser": PARSER_VERSION},
-                         date_cues=delivery_cues(doc),
+                         date_cues=delivery_cues(doc), ship_cues=split_cues(doc),
                          source_set={"input_hash": doc.input_hash,
                                      "artifacts": [a["artifact_sha256"].strip() for a in artifacts]})
         if outcome.status in FINAL_OUTCOMES:   # the case's model spend is final: its cost per intake (ADR 0033)

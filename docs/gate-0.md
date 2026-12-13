@@ -227,3 +227,9 @@ uncertain prior outcome.
   model was called. **Exposure:** DG-114, 115, 116, 118 and 120 are exposed for the quantity rule, because it was
   written from their "x3"/"x2" lines published in R2's report. Any later reading of `heldout-2` reports them apart
   for that rule. The manifest stays frozen.
+- 2026-12-12: validation `validate-1.5` and split cues `ship-cues-1` (RC1-803, ADR 0039). A request to split
+  delivery across sites is unsupported (PRD section 5): it raises UNSUPPORTED_TERMS, which an address selection does
+  not clear; a reviewer's `confirm_single_delivery` with evidence, or rejection, does. The prompt, schema, parser,
+  gold and every frozen manifest are unchanged; no model was called. **Exposure:** DG-140 is exposed for the split
+  rule, because it was written from its phrase published in R2's report. Any later reading of `heldout-2` reports it
+  apart for that rule. The manifest stays frozen.
