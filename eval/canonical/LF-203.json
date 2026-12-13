@@ -1,0 +1,205 @@
+{
+  "case_id": "LF-203",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-89638",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-01-30",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "2",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "10.08"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "12.96"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2090",
+        "description": "Ballpoint pen, medium, blue ink, stick, classic barrel",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "9.90",
+        "amount": "9.90"
+      },
+      {
+        "ref": "4",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "30.24"
+      },
+      {
+        "ref": "6",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "6",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "10.02"
+      }
+    ],
+    "stated_subtotal": "90.84",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-89638",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-30"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "2",
+        "base_unit": "pair",
+        "base_qty": 2,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "12.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": null,
+        "candidates": [
+          "PEN-2090",
+          "PEN-2001"
+        ]
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "6",
+        "base_unit": "notebook",
+        "base_qty": 6,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "10.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 3,
+        "field": "sku",
+        "why": "PEN-2090 is discontinued; v1 never substitutes PEN-2001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "PEN-2090",
+        "replaced_by": "PEN-2001"
+      }
+    ]
+  }
+}

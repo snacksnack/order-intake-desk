@@ -1,0 +1,76 @@
+{
+  "case_id": "DG-224",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "unknown_unit"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261219-5309@brightharbordental.example>",
+        "date": "Sat, 19 Dec 2026 14:31:00 -0500",
+        "from": "Jules Bennett <jules.bennett@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 4 boxes of sign-in sheets\n- 2 cases of small gloves\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3235.\n\nThank you,\nJules Bennett\nBright Harbor Dental Group\n\nOn Fri, 18 Dec 2026 at 11:05, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Jules, go ahead and send our restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3235",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9203",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "186.20",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "MED-9203 does not come in boxes",
+        "raw": "boxes"
+      }
+    ]
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "case_id": "LF-204",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-40974",
+    "po_date": "2026-12-06",
+    "requested_date": "2027-01-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "1.22",
+        "amount": "2.44"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "5",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "62.10"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "31.05"
+      },
+      {
+        "ref": "5",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "52.20"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "3.06"
+      },
+      {
+        "ref": "7",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.83",
+        "amount": "94.98"
+      },
+      {
+        "ref": "8",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "48.60"
+      }
+    ],
+    "stated_subtotal": "302.78",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-40974",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "2.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "5",
+        "base_unit": "notebook",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "62.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "31.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "52.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "3.06",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "90.48",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 8,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "highlighter",
+        "base_qty": 72,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "48.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "298.28",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 7,
+        "field": "unit_price",
+        "why": "Quoted 15.83 per box; the customer's price is 15.08",
+        "quoted": "15.83",
+        "authoritative": "15.08"
+      }
+    ]
+  }
+}

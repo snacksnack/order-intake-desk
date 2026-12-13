@@ -1,0 +1,58 @@
+{
+  "case_id": "DG-281",
+  "format": "eml",
+  "generated_by": "scripts/gen_heldout_3.py (RC1-809)",
+  "artifacts": [
+    "message-1.eml"
+  ],
+  "header": {
+    "buyer_name": "Bright Harbor Dental Group",
+    "buyer_account": {
+      "status": "missing"
+    },
+    "po_number": "BHD-PO-3809",
+    "po_date": {
+      "status": "unscored"
+    },
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": {
+      "status": "unscored"
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "patient bibs"
+        ]
+      },
+      "quantity": "5",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

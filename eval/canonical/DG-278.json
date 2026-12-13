@@ -1,0 +1,113 @@
+{
+  "case_id": "DG-278",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "C8"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261216-4672@brightharbordental.example>",
+        "date": "Wed, 16 Dec 2026 16:18:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Carlos's list below.\nDrop most of it at Harbor Street but leave a case of paper at Unit B on the way.\nOur PO number is BHD-PO-3671.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Tue, 15 Dec 2026 at 9:20, Carlos Ibarra <carlos.ibarra@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 5 rolls of table paper\n> - 2 cases of small gloves\n> - 1 box of medium gloves\n> - 4 boxes of trash bags\n> - 4 boxes of coffee pods\n>\n> Thanks!\n> Carlos Ibarra\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3671",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "5",
+        "base_unit": "roll",
+        "base_qty": 5,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "22.96",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "186.20",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "94.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pod",
+        "base_qty": 96,
+        "unit_price": "15.96",
+        "price_unit": "box",
+        "line_amount": "63.84",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "376.55",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across sites; v1 delivers an order to one address",
+        "phrase": "C8"
+      }
+    ]
+  }
+}

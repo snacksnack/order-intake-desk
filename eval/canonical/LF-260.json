@@ -1,0 +1,294 @@
+{
+  "case_id": "LF-260",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-42128",
+    "po_date": "2026-12-12",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Records Storage",
+      "88 Ropewalk Lane",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "NTE-2305",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "qty": "3",
+        "unit": "dozen",
+        "unit_price": "9.18",
+        "amount": "27.54"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "2.62"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "79.20"
+      },
+      {
+        "ref": "5",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "35.28"
+      },
+      {
+        "ref": "6",
+        "item": "ART-9101",
+        "description": "Tempera paint, washable, 16 oz, assorted 6-color set",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "21.60",
+        "amount": "129.60"
+      },
+      {
+        "ref": "7",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "38.88"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "259.20"
+      },
+      {
+        "ref": "9",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      },
+      {
+        "ref": "10",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "142.20"
+      }
+    ],
+    "stated_subtotal": "829.84",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-42128",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2305",
+        "order_unit": "dozen",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "9.18",
+        "price_unit": "dozen",
+        "line_amount": "27.54",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "2.62",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "79.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "35.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ART-9101",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "21.60",
+        "price_unit": "set",
+        "line_amount": "129.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "38.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "259.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "829.84",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "88 Ropewalk Lane, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-242",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-84806",
+    "po_date": "2026-12-04",
+    "requested_date": "2027-01-22",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4007",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "2",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      }
+    ],
+    "stated_subtotal": "25.99",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-84806",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-22"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4007",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "set",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "25.99",
+    "exceptions": []
+  }
+}

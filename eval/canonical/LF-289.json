@@ -1,0 +1,296 @@
+{
+  "case_id": "LF-289",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "reference",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-16491",
+    "po_date": "2026-12-06",
+    "requested_date": "2027-02-03",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "10.08"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "15.30"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9101",
+        "description": "Tempera paint, washable, 16 oz, assorted 6-color set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "20.52",
+        "amount": "61.56"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "28.80"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8010",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "64.44"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3010",
+        "description": "Paper clips, #1 standard, box of 100",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "5.85",
+        "amount": "5.85"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "4",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "14.76"
+      },
+      {
+        "ref": "8",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "51.84"
+      },
+      {
+        "ref": "9",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "6",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "30.24"
+      },
+      {
+        "ref": "10",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "37.26"
+      }
+    ],
+    "stated_subtotal": "320.13",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-16491",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-03"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "15.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9101",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "21.60",
+        "price_unit": "set",
+        "line_amount": "64.80",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8010",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "64.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3010",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "5.85",
+        "price_unit": "pack",
+        "line_amount": "5.85",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "4",
+        "base_unit": "binder",
+        "base_qty": 4,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "14.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "6",
+        "base_unit": "pair",
+        "base_qty": 6,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "bottle",
+        "base_qty": 144,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "37.26",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "323.37",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 3,
+        "field": "unit_price",
+        "why": "Quoted 20.52 per set; the customer's price is 21.60",
+        "quoted": "20.52",
+        "authoritative": "21.60"
+      }
+    ]
+  }
+}

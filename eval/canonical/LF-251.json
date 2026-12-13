@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-251",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "unit"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-82672",
+    "po_date": "2026-12-02",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "57.24"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "24.84"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "86.40"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "4.68"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "1",
+        "unit": "bundle",
+        "unit_price": "1422.00",
+        "amount": "1422.00"
+      }
+    ],
+    "stated_subtotal": "2021.76",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-82672",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "57.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "24.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 24,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "clip",
+        "base_qty": 24,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "4.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1013",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 6,
+        "field": "unit",
+        "why": "PAP-1013 does not come by the bundle",
+        "raw": "bundle"
+      }
+    ]
+  }
+}

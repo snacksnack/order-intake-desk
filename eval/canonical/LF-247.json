@@ -1,0 +1,157 @@
+{
+  "case_id": "LF-247",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-77523",
+    "po_date": "2026-12-13",
+    "requested_date": "2027-02-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3009",
+        "description": "Binder clip, large 2 in",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "3.78",
+        "amount": "11.34"
+      },
+      {
+        "ref": "2",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6090",
+        "description": "Harbor laser toner HT-25, black, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "79.00",
+        "amount": "237.00"
+      }
+    ],
+    "stated_subtotal": "342.84",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-77523",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3009",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "clip",
+        "base_qty": 36,
+        "unit_price": "3.78",
+        "price_unit": "box",
+        "line_amount": "11.34",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": null,
+        "candidates": [
+          "TON-6090",
+          "TON-6001"
+        ]
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 4,
+        "field": "sku",
+        "why": "TON-6090 is discontinued; v1 never substitutes TON-6001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "TON-6090",
+        "replaced_by": "TON-6001"
+      }
+    ]
+  }
+}

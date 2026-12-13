@@ -1,0 +1,159 @@
+{
+  "case_id": "LF-240",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-63334",
+    "po_date": "2026-12-07",
+    "requested_date": "2027-02-05",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "38.40"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6004",
+        "description": "Harbor laser toner HT-76, cyan, standard yield",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "82.80",
+        "amount": "414.00"
+      },
+      {
+        "ref": "3",
+        "item": "ENV-5002",
+        "description": "Envelope, 9x12 catalog, kraft, clasp, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "17.82",
+        "amount": "99.10"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "38.40"
+      }
+    ],
+    "stated_subtotal": "589.90",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-63334",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-05"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "38.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "TON-6004",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "82.80",
+        "price_unit": "cartridge",
+        "line_amount": "414.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ENV-5002",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "17.82",
+        "price_unit": "box",
+        "line_amount": "89.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "38.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "579.90",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 3,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "99.10"
+      }
+    ]
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "case_id": "LF-269",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "C2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-57477",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-29",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "159.30"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "90.48"
+      },
+      {
+        "ref": "3",
+        "item": "PCL-2101",
+        "description": "Pencil, #2 HB, wood case, yellow, pre-sharpened",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "3.24",
+        "amount": "19.44"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "77.76"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "172.80"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "118.80"
+      }
+    ],
+    "stated_subtotal": "638.58",
+    "charges": [],
+    "notes": "Split shipment, half to Main office and half to Litigation Support at 40 Ferry Street.",
+    "pages": [
+      6
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-57477",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-29"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 72,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "159.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "90.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PCL-2101",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pencil",
+        "base_qty": 72,
+        "unit_price": "3.24",
+        "price_unit": "dozen",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "77.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pocket",
+        "base_qty": 60,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "172.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "638.58",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two delivery sites; v1 delivers an order to one address",
+        "phrase": "C2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "case_id": "LF-206",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity",
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price",
+    "invalid:2.5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-27223",
+    "po_date": "2026-12-15",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9001",
+        "description": "Construction paper, 9x12 in, assorted colors, 50 sheets",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "2.88",
+        "amount": "17.28"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "2.5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "2.15"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "123.12"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "31.05"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      },
+      {
+        "ref": "6",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "26.73",
+        "amount": "133.65"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "424.80"
+      }
+    ],
+    "stated_subtotal": "783.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      7
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-27223",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9001",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "2.88",
+        "price_unit": "pack",
+        "line_amount": "17.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8006",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "123.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bottle",
+        "base_qty": 120,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "31.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "canister",
+        "base_qty": 30,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "148.50",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 32,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "424.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 2,
+        "field": "quantity",
+        "why": "Quantity 2.5 ruler is not a positive whole number of rulers",
+        "raw": "2.5"
+      },
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 6,
+        "field": "unit_price",
+        "why": "Quoted 26.73 per case; the customer's price is 29.70",
+        "quoted": "26.73",
+        "authoritative": "29.70"
+      }
+    ]
+  }
+}

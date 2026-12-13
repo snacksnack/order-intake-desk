@@ -13,6 +13,7 @@ BASELINE = {
     "eval/manifests/dev.json": "6637d7e9accc2bf5d3062c569fccdef1167364bf53e9b764496697e1a71b06ca",
     "eval/manifests/heldout.json": "f02e619036c4cbc186f3cf67f2078fe4229093a878df35b4f4678e1afda64e83",
     "eval/manifests/heldout-2.json": "f87dfb7fdff4077406ae769e9d9fa2719bf2e0ce91e0f9c27e83d1f352586726",
+    "eval/manifests/heldout-3.json": "3aa680ebc1e93b130945a1f7c66a8cc4b78477f0cf1744b7ff416697a497b326",
 }
 
 

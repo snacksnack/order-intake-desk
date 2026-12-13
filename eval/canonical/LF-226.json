@@ -1,0 +1,90 @@
+{
+  "case_id": "LF-226",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "near_written"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-35918",
+    "po_date": "2026-12-14",
+    "requested_date": "February 4, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7007",
+        "description": "Disinfecting wipes, canister of 75",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "29.70",
+        "amount": "148.50"
+      }
+    ],
+    "stated_subtotal": "148.50",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": [],
+    "requested_line": "Please deliver by February 4, 2027"
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-35918",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-04"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "canister",
+        "base_qty": 30,
+        "unit_price": "29.70",
+        "price_unit": "case",
+        "line_amount": "148.50",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "148.50",
+    "exceptions": []
+  }
+}

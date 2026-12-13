@@ -1,0 +1,98 @@
+{
+  "case_id": "LF-205",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-76212",
+    "po_date": "2026-12-21",
+    "requested_date": "Week of April 12, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "102.60"
+      }
+    ],
+    "stated_subtotal": "102.60",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": [],
+    "requested_line": "Delivery Date: Week of April 12, 2027"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-76212",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 48,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "102.60",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Week of April 12, 2027' is not a date",
+        "raw": "Week of April 12, 2027",
+        "phrase": "A3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "case_id": "LF-254",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-26145",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-02-05",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "210.60"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "104.40"
+      },
+      {
+        "ref": "3",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "32.50"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "115.20"
+      }
+    ],
+    "stated_subtotal": "462.70",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-26145",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-05"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "210.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "roll",
+        "base_qty": 24,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "104.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "bib",
+        "base_qty": 500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "32.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pocket",
+        "base_qty": 40,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "115.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "462.60",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 3,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "32.50"
+      }
+    ]
+  }
+}

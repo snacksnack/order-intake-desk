@@ -1,0 +1,223 @@
+{
+  "case_id": "LF-224",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "near_written"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-14631",
+    "po_date": "2026-12-18",
+    "requested_date": "January 20, 2027",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "15.76"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8010",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "96.66"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "24.30"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "424.80"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.30"
+      },
+      {
+        "ref": "6",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "21.60"
+      },
+      {
+        "ref": "7",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "8.64"
+      }
+    ],
+    "stated_subtotal": "805.06",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "requested_line": "Please deliver by January 20, 2027"
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-14631",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-20"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "folder",
+        "base_qty": 50,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "15.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8010",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "96.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "highlighter",
+        "base_qty": 36,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "24.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 32,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "424.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "805.06",
+    "exceptions": []
+  }
+}

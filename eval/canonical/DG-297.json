@@ -1,0 +1,87 @@
+{
+  "case_id": "DG-297",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A10"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261222-4793@brightharbordental.example>",
+        "date": "Tue, 22 Dec 2026 16:31:00 -0500",
+        "from": "Lena Morrow <lena.morrow@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 5 cases of bottled water\n- 5 boxes of trash bags\n- 4 canisters of disinfecting wipes\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3947.\nThursday or Friday, either one works for Dr. Patel.\n\nThank you,\nLena Morrow\nBright Harbor Dental Group\n\nOn Mon, 21 Dec 2026 at 8:42, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Lena, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3947",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bottle",
+        "base_qty": 120,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "32.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "117.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7007",
+        "order_unit": "canister",
+        "order_qty": "4",
+        "base_unit": "canister",
+        "base_qty": 4,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "20.90",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "171.50",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Thursday or Friday, either one works for Dr. Patel.' gives no delivery date",
+        "raw": "Thursday or Friday, either one works for Dr. Patel.",
+        "phrase": "A10"
+      }
+    ]
+  }
+}

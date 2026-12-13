@@ -1,0 +1,145 @@
+{
+  "case_id": "LF-241",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-80369",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-02-01",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "9.75",
+        "amount": "9.75"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "34.02"
+      }
+    ],
+    "stated_subtotal": "134.49",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-80369",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-01"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pod",
+        "base_qty": 144,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "10.26",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "135.00",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 9.75 per pack; the customer's price is 10.26",
+        "quoted": "9.75",
+        "authoritative": "10.26"
+      }
+    ]
+  }
+}

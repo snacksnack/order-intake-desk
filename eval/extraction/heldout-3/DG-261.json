@@ -1,0 +1,82 @@
+{
+  "case_id": "DG-261",
+  "format": "eml",
+  "generated_by": "scripts/gen_heldout_3.py (RC1-809)",
+  "artifacts": [
+    "message-1.eml"
+  ],
+  "header": {
+    "buyer_name": "Bright Harbor Dental Group",
+    "buyer_account": {
+      "status": "missing"
+    },
+    "po_number": "BHD-PO-3379",
+    "po_date": {
+      "status": "unscored"
+    },
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": {
+      "contains_all": [
+        "Westside"
+      ]
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "coffee pods",
+          "dark roast"
+        ]
+      },
+      "quantity": "4",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "sign-in sheets"
+        ]
+      },
+      "quantity": "5",
+      "unit": "packs",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

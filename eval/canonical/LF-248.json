@@ -1,0 +1,219 @@
+{
+  "case_id": "LF-248",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-81043",
+    "po_date": "2026-12-10",
+    "requested_date": "2027-01-26",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "129.60"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "20.70"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "64.80"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "6",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "22.68"
+      },
+      {
+        "ref": "7",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "60.32"
+      }
+    ],
+    "stated_subtotal": "815.42",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-81043",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-26"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pod",
+        "base_qty": 144,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "129.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "20.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "22.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "folder",
+        "base_qty": 100,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "60.32",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "815.42",
+    "exceptions": []
+  }
+}

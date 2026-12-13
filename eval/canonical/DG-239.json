@@ -1,0 +1,66 @@
+{
+  "case_id": "DG-239",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "insufficient-stock",
+    "multiplier-quantity"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "E1"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261217-5241@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 13:31:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- Nitrile exam gloves, medium, qty: x12\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3716.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Wed, 16 Dec 2026 at 8:20, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Carlos, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3716",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "12",
+        "base_unit": "box",
+        "base_qty": 12,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "111.72",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "111.72",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "12 boxes of GLV-7102 ordered; 4 on hand",
+        "sku": "GLV-7102",
+        "phrase": "E1"
+      }
+    ]
+  }
+}

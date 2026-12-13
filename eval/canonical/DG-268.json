@@ -1,0 +1,120 @@
+{
+  "case_id": "DG-268",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "G2",
+    "A5"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-1911@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 17:47:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 2 boxes of small gloves\n- 1 box of trash bags\n- 3 boxes of purple gloves, size S\n- 2 cases of disinfecting wipes\n- 2 pads of sign-in sheets\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-3426.\nSometime next week works for us.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 9:20, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Carlos, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3426",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "18.62",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "23.56",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": null,
+        "candidates": [
+          "GLV-7101"
+        ],
+        "raw_qty": "3"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "canister",
+        "base_qty": 12,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "62.70",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "MED-9203",
+        "order_unit": "pad",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 2,
+        "unit_price": "37.05",
+        "price_unit": "pack",
+        "line_amount": "24.70",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 3,
+        "field": "sku",
+        "why": "'purple gloves, size S' names no one product in the reference tables; a person must choose",
+        "name": "purple gloves, size S",
+        "phrase": "G2"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Sometime next week works for us.' gives no delivery date",
+        "raw": "Sometime next week works for us.",
+        "phrase": "A5"
+      }
+    ]
+  }
+}

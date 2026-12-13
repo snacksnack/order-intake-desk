@@ -1,0 +1,192 @@
+{
+  "case_id": "LF-236",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-77369",
+    "po_date": "2026-12-06",
+    "requested_date": "2027-02-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "75.60"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "1.22",
+        "amount": "1.22"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "388.80"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8010",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "16.11"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "47.52"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "6",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "48.06"
+      }
+    ],
+    "stated_subtotal": "577.31",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-77369",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "75.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "1.22",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "388.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8010",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "16.11",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "47.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "6",
+        "base_unit": "dispenser",
+        "base_qty": 6,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "48.06",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "577.31",
+    "exceptions": []
+  }
+}

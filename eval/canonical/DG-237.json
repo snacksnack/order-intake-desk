@@ -1,0 +1,108 @@
+{
+  "case_id": "DG-237",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "F1",
+    "G6"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261216-1885@brightharbordental.example>",
+        "date": "Wed, 16 Dec 2026 13:02:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 2 sleeves of Dixie cups for the ops\n- Nitrile exam gloves, small, qty: 3-4 boxes\n- 4 boxes of trash bags\n- 1 box of large gloves\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3272.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Tue, 15 Dec 2026 at 9:05, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Dana, go ahead and send our restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3272",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": null,
+        "candidates": [
+          "BRK-7002"
+        ],
+        "raw_qty": "2"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "94.24",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 1,
+        "field": "sku",
+        "why": "'Dixie cups for the ops' names no one product in the reference tables; a person must choose",
+        "name": "Dixie cups for the ops",
+        "phrase": "G6"
+      },
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 2,
+        "field": "quantity",
+        "why": "'3-4' is not a single whole number of packs",
+        "raw": "3-4",
+        "phrase": "F1"
+      }
+    ]
+  }
+}

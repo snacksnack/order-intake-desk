@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-213",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "invalid-quantity"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "invalid:0.5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-35183",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-08",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "0.5",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "7.56"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "21.60"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "42.93"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "15.08"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3009",
+        "description": "Binder clip, large 2 in",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "3.78",
+        "amount": "7.56"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "11.52"
+      }
+    ],
+    "stated_subtotal": "106.25",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-35183",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-08"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "NTE-2304",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "42.93",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "folder",
+        "base_qty": 25,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "15.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3009",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "clip",
+        "base_qty": 24,
+        "unit_price": "3.78",
+        "price_unit": "box",
+        "line_amount": "7.56",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "11.52",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 1,
+        "field": "quantity",
+        "why": "Quantity 0.5 dozen is not a positive whole number of dozens",
+        "raw": "0.5"
+      }
+    ]
+  }
+}

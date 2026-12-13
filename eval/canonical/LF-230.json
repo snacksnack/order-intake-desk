@@ -1,0 +1,203 @@
+{
+  "case_id": "LF-230",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-25410",
+    "po_date": "2026-12-20",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "13.59",
+        "amount": "40.77"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "4.68"
+      },
+      {
+        "ref": "4",
+        "item": "ENV-5005",
+        "description": "Shipping labels, 2x4 in, white, 10 per sheet, 100 sheets",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "17.46",
+        "amount": "69.84"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "20.70"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      }
+    ],
+    "stated_subtotal": "485.19",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-25410",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "42.93",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "clip",
+        "base_qty": 24,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "4.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ENV-5005",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "17.46",
+        "price_unit": "pack",
+        "line_amount": "69.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "20.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "487.35",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 13.59 per box; the customer's price is 14.31",
+        "quoted": "13.59",
+        "authoritative": "14.31"
+      }
+    ]
+  }
+}

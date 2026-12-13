@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-252",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-74414",
+    "po_date": "2026-12-20",
+    "requested_date": "2027-01-25",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9001",
+        "description": "Construction paper, 9x12 in, assorted colors, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "2.88",
+        "amount": "8.64"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "10.35"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "103.60"
+      },
+      {
+        "ref": "5",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "35.10"
+      },
+      {
+        "ref": "6",
+        "item": "ENV-5001",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "96.75"
+      }
+    ],
+    "stated_subtotal": "319.24",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-74414",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-25"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9001",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "2.88",
+        "price_unit": "pack",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "10.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 3,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "35.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "96.75",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "318.24",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 4,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "103.60"
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@ from harbor.hashing import sha256_file, sha256_json
 from tests.conftest import ROOT, canonical_cases
 
 MANIFESTS = {s: json.loads((ROOT / "eval" / "manifests" / f"{s}.json").read_text())
-             for s in ("dev", "heldout", "heldout-2")}
+             for s in ("dev", "heldout", "heldout-2", "heldout-3")}
 CASES = {c["case_id"]: c for c in canonical_cases()}
 
 

@@ -1,0 +1,228 @@
+{
+  "case_id": "LF-212",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "stock"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-93895",
+    "po_date": "2026-12-20",
+    "requested_date": "2027-02-01",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "77.76"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "142.20"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "280.80"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8010",
+        "description": "Batteries, AAA alkaline, pack of 24",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "32.22"
+      },
+      {
+        "ref": "5",
+        "item": "TON-6002",
+        "description": "Harbor laser toner HT-58, black, high yield",
+        "qty": "4",
+        "unit": "cartridge",
+        "unit_price": "100.80",
+        "amount": "403.20"
+      },
+      {
+        "ref": "6",
+        "item": "NTE-2305",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "qty": "3",
+        "unit": "dozen",
+        "unit_price": "9.18",
+        "amount": "27.54"
+      },
+      {
+        "ref": "7",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      }
+    ],
+    "stated_subtotal": "1011.00",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      7
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-93895",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-01"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "77.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "142.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "280.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8010",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "32.22",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "TON-6002",
+        "order_unit": "cartridge",
+        "order_qty": "4",
+        "base_unit": "cartridge",
+        "base_qty": 4,
+        "unit_price": "100.80",
+        "price_unit": "cartridge",
+        "line_amount": "403.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "NTE-2305",
+        "order_unit": "dozen",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "9.18",
+        "price_unit": "dozen",
+        "line_amount": "27.54",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1011.00",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "4 cartridge of TON-6002 ordered; 3 on hand",
+        "sku": "TON-6002"
+      }
+    ]
+  }
+}

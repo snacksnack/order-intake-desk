@@ -1,0 +1,186 @@
+{
+  "case_id": "LF-202",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-43549",
+    "po_date": "2026-12-19",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "1",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "1.67"
+      },
+      {
+        "ref": "2",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "44.10"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "136.80"
+      },
+      {
+        "ref": "4",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "134.56"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1006",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel blue",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.30"
+      }
+    ],
+    "stated_subtotal": "530.43",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-43549",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "1",
+        "base_unit": "notebook",
+        "base_qty": 1,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "1.67",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "44.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 64,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "136.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pencil",
+        "base_qty": 48,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "34.56",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1006",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "430.43",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 4,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "134.56"
+      }
+    ]
+  }
+}

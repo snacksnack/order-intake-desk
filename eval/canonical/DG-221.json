@@ -1,0 +1,119 @@
+{
+  "case_id": "DG-221",
+  "split": "heldout-3",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "G3",
+    "stock"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261217-1157@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 13:47:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 5 boxes of coffee pods\n- 9 boxes of medium gloves\n- 3 cases of large gloves\n- 3 cases of paper bibs\n- 5 boxes of appointment cards\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-3585.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Wed, 16 Dec 2026 at 8:42, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Carlos, go ahead and send our restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-3585",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pod",
+        "base_qty": 120,
+        "unit_price": "15.96",
+        "price_unit": "box",
+        "line_amount": "79.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "9",
+        "base_unit": "box",
+        "base_qty": 9,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "83.79",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7103",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 30,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "279.30",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": null,
+        "candidates": [
+          "MED-9202"
+        ],
+        "raw_qty": "3"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "99.75",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "9 boxes of GLV-7102 ordered; 4 on hand",
+        "sku": "GLV-7102"
+      },
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 4,
+        "field": "sku",
+        "why": "'paper bibs' names no one product in the reference tables; a person must choose",
+        "name": "paper bibs",
+        "phrase": "G3"
+      }
+    ]
+  }
+}

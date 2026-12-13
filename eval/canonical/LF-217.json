@@ -1,0 +1,164 @@
+{
+  "case_id": "LF-217",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-51390",
+    "po_date": "2026-12-12",
+    "requested_date": "2027-01-13",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Docketing",
+      "200 Wharf Street, Suite 1600",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "28.80"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "40.32"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "421.20"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "6",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "22.14"
+      }
+    ],
+    "stated_subtotal": "512.46",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-51390",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-13"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pocket",
+        "base_qty": 10,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "40.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "421.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "6",
+        "base_unit": "binder",
+        "base_qty": 6,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "22.14",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "512.46",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "200 Wharf Street, Suite 1600, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

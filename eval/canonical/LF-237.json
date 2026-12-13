@@ -1,0 +1,119 @@
+{
+  "case_id": "LF-237",
+  "split": "heldout-3",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 809); edge phrases from eval/heldout/phrases-heldout-3.md",
+  "size_band": "small",
+  "recipe": [
+    "A2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-95144",
+    "po_date": "2026-12-04",
+    "requested_date": "No later than end of fiscal quarter",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "3",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "110.70"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "345.60"
+      }
+    ],
+    "stated_subtotal": "456.30",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": [],
+    "requested_line": "Delivery Required: No later than end of fiscal quarter"
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-95144",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "refill",
+        "base_qty": 12,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "110.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "345.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "456.30",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'No later than end of fiscal quarter' is not a date",
+        "raw": "No later than end of fiscal quarter",
+        "phrase": "A2"
+      }
+    ]
+  }
+}
