@@ -183,7 +183,7 @@ under the frozen config above. All 80 were recorded; nothing failed, held or ret
 target, but with 3 misses the lower bound does not, so the verdict is "not established". (The scorer's "needs >= 59
 with none missed" is the floor with zero misses; with 3 misses, far more observations would be needed.)
 
-Whether G4 passes is Reid's decision. RC1-801 below is the finding that bears on it.
+G4 verdict, 2026-12-13 (ADR 0040, delegated by Reid to the builder): **G4 is not passed and stays open.** No target or scope changes, and recall is not rescored on `heldout-2`. G4 can close only on a fresh held-out run (RC1-809).
 
 ## Misses, all read from the run record
 
@@ -235,3 +235,17 @@ is now `score-fields-2`; the first figure was produced by the unlabeled rule bef
 - The first-published score is kept unchanged in `eval/results/heldout/score-rc1-800-r2-heldout-2.json`; the
   rescore is in `score-rc1-800-r2-heldout-2-rescore-rc1-804.json`.
 - The app does not accept "x3": its fault is RC1-806, and the field figure above does not measure it.
+
+## G4 verdict, 2026-12-13 (RC1-808, ADR 0040)
+
+Reid delegated the G4 call to the builder, so this is not his independent review.
+
+- **G4 is not passed and stays open.** Blocking-exception recall is not established (71 of 74, lower bound 0.899),
+  and "not established" does not count as "met".
+- No target or scope is revised. Changing the recall target after seeing the result is the adjustment the PRD rules
+  out. None of the three misses is a capability to scope out.
+- Recall is not rescored on `heldout-2`. The fixes since R2 (RC1-801..806) were written from its published cases,
+  which are recorded as exposed.
+- G4 can close only on a fresh held-out set run once (RC1-809). That set needs enough expected blockers to establish
+  95% with a few misses: 93 for one miss, 124 for two, 153 for three. `heldout-2` had 74.
+- This report, its score and the RC1-804 rescore are unchanged.

@@ -17,7 +17,7 @@ under the frozen config above. All 80 were recorded; nothing failed, held or ret
 target, but with 3 misses the lower bound does not, so the verdict is "not established". (The scorer's "needs >= 59
 with none missed" is the floor with zero misses; with 3 misses, far more observations would be needed.)
 
-Whether G4 passes is Reid's decision. RC1-801 below is the finding that bears on it.
+G4 verdict, 2026-12-13 (ADR 0040, delegated by Reid to the builder): **G4 is not passed and stays open.** No target or scope changes, and recall is not rescored on `heldout-2`. G4 can close only on a fresh held-out run (RC1-809).
 
 ## Misses, all read from the run record
 

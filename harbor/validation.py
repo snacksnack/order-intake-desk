@@ -308,7 +308,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     address = resolution["customer"].get("ship_to_address_id")
     # An evidenced address selection settles conflicting ship-to evidence (RC1-746); the conflict stays visible.
     chosen = next((s for s in reversed(payload.get("selections", [])) if s["kind"] == "address"), None)
-    # A split-shipment request is unsupported (PRD section 5, ADR 0039): it holds the case in place of the address
+    # A split-shipment request is unsupported (PRD section 3, ADR 0039): it holds the case in place of the address
     # rules, and only a confirmed single delivery clears it, never an ordinary address pick.
     split = split_request(header.get("ship_to"), payload.get("ship_cues"))
     single = bool(chosen and chosen.get("single_delivery") and customer_id and address == chosen["address_id"])

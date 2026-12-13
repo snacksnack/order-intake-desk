@@ -1,6 +1,6 @@
 """Split-shipment requests (RC1-803, ADR 0039): finding where a document divides one order across delivery sites.
 
-Split shipments are deferred (PRD section 5) and must not be simplified into a one-site order. `split_cues` reads
+Split shipments are deferred (PRD section 3) and must not be simplified into a one-site order. `split_cues` reads
 only the parse, never the model's output, and is versioned (`SHIP_CUE_VERSION`). Like the date cues (ADR 0036) the
 result is stored with revision 1 and carried in every later revision's payload. The validator raises a split only
 where a cue shares a segment with two or more ship-to candidates, so a division word elsewhere, or two candidates
