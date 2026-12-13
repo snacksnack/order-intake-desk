@@ -30,7 +30,7 @@ from harbor.draft_views import lines as draft_lines
 from harbor.reference import Customer, Product, ReferenceSet, normalize_text
 from harbor.units import QuantityError, normalize
 
-RESOLVER_VERSION = "resolve-0.2"
+RESOLVER_VERSION = "resolve-0.3"   # 0.3: a quantity may carry one multiplier, "x3" (ADR 0038)
 MAX_CANDIDATES = 8
 MIN_WORDS_FOR_TEXT_MATCH = 2
 
@@ -40,6 +40,9 @@ _NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())}
 _NUMBER_WORDS["dozen"] = 12
+# One multiplication marker before or after a number: "x3", "3 x", "×3". Not "3x5". Same forms as the field
+# scorer (score-fields-2); tests/test_quantity_parity.py keeps the two in step (ADR 0038).
+_QTY_MARKER = (re.compile(r"[x×]\s*(\d+(?:\.\d+)?)"), re.compile(r"(\d+(?:\.\d+)?)\s*[x×]"))
 
 
 def singular(word: str) -> str:
@@ -316,6 +319,8 @@ def parse_quantity(text: str | None) -> Decimal | None:
     if text is None:
         return None
     t = text.strip().casefold().replace(",", "")
+    m = _QTY_MARKER[0].fullmatch(t) or _QTY_MARKER[1].fullmatch(t)
+    t = m.group(1) if m else t
     if t in _NUMBER_WORDS:
         return Decimal(_NUMBER_WORDS[t])
     try:

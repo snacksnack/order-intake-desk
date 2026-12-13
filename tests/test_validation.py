@@ -173,6 +173,15 @@ def test_a_wrong_line_amount_is_caught_even_when_the_subtotal_agrees(ref):
     assert blockers(r) == [("TOTAL_MISMATCH", 1)]
 
 
+def test_a_quantity_written_x2_is_checked_as_2(ref):
+    """ADR 0038 (validate-1.4): "x2" is read as 2 in the line and subtotal arithmetic, so a right order passes and a
+    wrong amount is still caught."""
+    r = run(ref, draft(line("PAP-1001", "x2", "carton", "$54.00", "$108.00"), subtotal="$108.00"))
+    assert r.approvable and r.exceptions == [] and r.order["lines"][0]["base_qty"] == 20
+    r = run(ref, draft(line("PAP-1001", "x2", "carton", "$54.00", "$100.00"), subtotal="$100.00"))
+    assert blockers(r) == [("TOTAL_MISMATCH", 1)]
+
+
 def test_an_omitted_line_shows_as_a_subtotal_mismatch(ref):
     r = run(ref, draft(line("PAP-1001", "2", "carton", "$54.00", "$108.00"),
                        line("PEN-2001", "3", "box", "$9.60", "$28.80"), subtotal="$108.00"))

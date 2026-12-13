@@ -167,6 +167,16 @@ def test_bad_quantities_are_exceptions(ref):
     assert codes(res) == [("INVALID_QUANTITY", 1), ("INVALID_QUANTITY", 2)]
 
 
+def test_a_quantity_may_carry_one_multiplier(ref):
+    """ADR 0038 (RC1-806): "x3" is 3 cartons; R2 showed the false blocker once SKU and unit were settled."""
+    for written in ("x3", "3x", "×3", "x 3"):
+        res = resolve(ref, draft(line("PAP-1001", qty=written, unit="carton"), account="WM-20417"))
+        assert codes(res) == [] and res.lines[0].order_qty == "3", written
+    res = resolve(ref, draft(line("PAP-1001", qty="3x5", unit="carton"), line("PAP-1001", qty="x0", unit="carton"),
+                             account="WM-20417"))
+    assert codes(res) == [("INVALID_QUANTITY", 1), ("INVALID_QUANTITY", 2)]
+
+
 @pytest.mark.parametrize("word,want", [("boxes", "box"), ("gloves", "glove"), ("wipes", "wipe"), ("cases", "case"),
                                        ("glass", "glass"), ("supplies", "supply"), ("pens", "pen")])
 def test_singular(word, want):

@@ -1,6 +1,10 @@
 # 38. Quantities written with a multiplier ("x3")
 
-Status: Proposed (RC1-806). Open questions Q1-Q5 below wait on Reid. No code until they are decided.
+Status: Accepted (RC1-806; Q1-Q5 decided as recommended, deferred to the builder by Reid, 2026-12-12).
+Implemented in `harbor/resolution.py` (`parse_quantity`, `resolve-0.3`) and `harbor/validation.py`
+(`validate-1.4`); tests in `tests/test_resolution.py`, `tests/test_validation.py`, `tests/test_corrections.py` and
+`tests/test_quantity_parity.py`. Exposure of DG-114, 115, 116, 118 and 120 for this rule is recorded in the Gate 0
+change log.
 
 ## Context
 ADR 0037 (RC1-804) found that `parse_quantity` (`harbor/resolution.py`) returns None for "x3", "x2", "3x" and
@@ -60,7 +64,7 @@ so dev results cannot move.
 - RC1-806 changes no prompt, threshold, config, gold or scorer rule, and needs no model spend. R2 is not re-run: its
   outcome figures never reached these quantities.
 
-## Open questions for Reid
+## Questions (decided as recommended)
 - **Q1. Accepted forms (decision 1).** Recommended: exactly the scorer's forms, nothing wider ("qty 3", "3 ea"
   and "3 pcs" stay out).
 - **Q2. Corrections accept "x3" (decision 3).** Recommended: yes, one rule in one function. The alternative is a

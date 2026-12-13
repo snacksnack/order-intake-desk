@@ -221,3 +221,9 @@ uncertain prior outcome.
   every frozen manifest are unchanged; no model was called. **Exposure:** DG-101..103, 117, 129 and 132 are exposed
   for the requested-date rule, because the scan's terms were written after their phrases were published in R2's
   report. Any later reading of `heldout-2` reports them apart for that rule. The manifest stays frozen.
+- 2026-12-12: resolver `resolve-0.3` and validation `validate-1.4` (RC1-806, ADR 0038). A quantity may carry one
+  multiplier ("x3", "3x", "×3"), read as the number; "3x5" still blocks. The field scorer reads the same forms
+  (`score-fields-2`, RC1-804, ADR 0037). The prompt, schema, parser, gold and every frozen manifest are unchanged; no
+  model was called. **Exposure:** DG-114, 115, 116, 118 and 120 are exposed for the quantity rule, because it was
+  written from their "x3"/"x2" lines published in R2's report. Any later reading of `heldout-2` reports them apart
+  for that rule. The manifest stays frozen.
