@@ -255,3 +255,13 @@ uncertain prior outcome.
   orders were held. The misses are email split requests without halves or counts (4), vague timing read as missing
   (2), lines with no unit (1) or not a count (2), and one authoring defect (DG-251), counted as it stands.
   `docs/heldout-3-report.md`.
+- 2026-12-13: validation `validate-1.6` and split cues `ship-cues-2` (RC1-810, ADR 0042). A split stated without
+  halves or counts is still a split: strong wording ("split it between both offices", "divide evenly") raises
+  UNSUPPORTED_TERMS whenever ship-to was not read as one present site, and weak wording ("everything else", "most of
+  it") still needs two or more cited sites. An address pick still does not clear it. The prompt, schema, parser,
+  gold and every frozen manifest are unchanged; no model was called. **Exposure:** DG-217, 230, 278 and 284 are
+  exposed for the split rule, because it was written from their phrases published in R3's report. DG-253, 281,
+  LF-262 and 269 (caught splits) and DG-260, 271, 254 and 206 (single-site near misses D1-D4) were replayed against
+  it and are tested verbatim, so they are exposed for the split rule too. Any later reading of `heldout-3` reports
+  these 12 apart for that rule. heldout-3 is not rescored, and G4 still needs a fresh held-out run. The R3 report's
+  DG-206 row, which quoted D1, now quotes D4 (no count changes).

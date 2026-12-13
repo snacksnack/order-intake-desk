@@ -1307,7 +1307,7 @@
         },
         "report_id": 3,
         "revision": 2,
-        "ruleset_version": "validate-1.5",
+        "ruleset_version": "validate-1.6",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }

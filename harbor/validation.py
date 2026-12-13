@@ -50,7 +50,7 @@ from harbor.reference import Product, ReferenceSet
 from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
 from harbor.shipping import split_request
 
-RULESET_VERSION = "validate-1.5"
+RULESET_VERSION = "validate-1.6"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -313,8 +313,9 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     split = split_request(header.get("ship_to"), payload.get("ship_cues"))
     single = bool(chosen and chosen.get("single_delivery") and customer_id and address == chosen["address_id"])
     if split and not single:
+        across = ", ".join(map(str, split["sites"])) or "more than one site"
         add(Check("header.ship_to", FAIL, BLOCKING, "UNSUPPORTED_TERMS",
-                  f"The customer asked to split delivery across {', '.join(map(str, split['sites']))}; split "
+                  f"The customer asked to split delivery across {across}; split "
                   "shipments are not supported. Reject, or record the one delivery address the customer confirms",
                   field="ship_to", evidence=split["evidence"],
                   detail={"reason": "split_shipment", "cue_version": split["cue_version"], "sites": split["sites"]}))

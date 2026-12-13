@@ -1,6 +1,8 @@
 # 39. Split-shipment requests are unsupported, not an address question
 
 Status: Accepted (RC1-803; Q1-Q5 decided as recommended, deferred to the builder by Reid, 2026-12-12).
+Amended by ADR 0042 (RC1-810, 2026-12-13): cues now have a strength, and a strong cue raises a split without two
+cited candidates; Q3 below holds only for weak cues. Cue wording is `ship-cues-2`.
 Implemented in `harbor/shipping.py` (`ship-cues-1`), `harbor/validation.py` (`validate-1.5`),
 `harbor/corrections.py` (`confirm_single_delivery`), `harbor/revisions.py` and `harbor/worker.py`; tests in
 `tests/test_split_shipments.py`. Exposure of DG-140 is recorded in the Gate 0 change log.

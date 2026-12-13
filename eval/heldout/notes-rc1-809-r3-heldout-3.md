@@ -32,12 +32,16 @@ of $3.00, in 47 minutes.
 | Finding | Cases | Predicted? | Effect |
 |---|---|---|---|
 | Written-out dates in ordinal words ("the fourteenth of January, 2027", "June first, 2027") are not read as dates | DG-249, DG-274 | Yes (X3) | 2 clean near misses held |
-| A timing phrase that is not a delivery request ("Westside is closed for renovation that week", D1) raised REQUESTED_DATE_UNSUPPORTED although the model read no date | DG-206 | No | 1 clean near miss held |
+| A phrase that is not a delivery request ("Westside placed the order but Harbor Street is receiving it, please deliver there.", D4) raised REQUESTED_DATE_UNSUPPORTED although the model read no date | DG-206 | No | 1 clean near miss held |
 | A line with no unit ("Patient bibs, 500 ct, ×6", E3) raised UNKNOWN_UNIT | DG-212 | Yes (X2) | 1 clean near miss held |
 | An informal name written with a unit drew an extra UNKNOWN_UNIT | DG-207, 215, 221, 268, 277 | Yes (X1) | Extras on already-blocked cases |
 | "1 refill of foaming hand soap": the model left the unit out, so UNKNOWN_UNIT fired | DG-293 | No | Extra on a blocked case |
 | Split cases drew extra blockers: ADDRESS_UNRESOLVED (4, above). On DG-281 the model read the split phrase as the order (two lines of "bibs", 3 and 2) in place of the "5 boxes of patient bibs" line, so both lines were ambiguous; the split was still caught | DG-217, 230, 278, 281, 284 | No | Extras on blocked cases |
 | "2 cartridges of HT-26 laser toner": the model put "HT-26" in the item-code field, and the line was left ambiguous | DG-217 | No | Extra on a blocked case |
+
+Correction (2026-12-13, RC1-810): the DG-206 row first quoted D1 ("Westside is closed for renovation that week").
+DG-206 is D4, and its date cue was the D4 sentence quoted above. D1 is DG-260, which reached review clean. No count
+changes.
 
 All 11 near misses from the phrase list and all 6 the builder wrote are in the sections above: 4 of the 11
 phrase-list near misses were held, none of the builder's 6.
