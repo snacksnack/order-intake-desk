@@ -10,7 +10,8 @@ export interface TrayItem {
   kind: "set_field" | "select_product" | "select_customer" | "select_address" | "accept_authoritative_price";
   line: number | null;
   field?: string;
-  value?: string;
+  /** null is the "no requested date" decision (ADR 0036): only on requested_date, never a guessed date. */
+  value?: string | null;
   basis?: Basis;
   sku?: string;
   override?: boolean;
@@ -59,7 +60,12 @@ export function problem(item: TrayItem, view?: CaseView): string | null {
     return `Line ${item.line} was added by instruction: the document never stated it. Use an instruction.`;
   }
   if (item.reason.trim().length < 3) return "Give a reason.";
-  if (item.kind === "set_field") {
+  if (item.kind === "set_field" && item.value === null) {
+    if (item.field !== "requested_date") return "Only the requested date can be recorded as not requested.";
+    if (item.basis === "transcription" && !item.evidence.some((e) => "quote" in e)) {
+      return "A transcription needs a quote from this case's own original.";
+    }
+  } else if (item.kind === "set_field") {
     if (!item.value?.trim()) return "Enter the value.";
     const quotes = item.evidence.filter((e) => "quote" in e);
     if (item.basis === "transcription") {

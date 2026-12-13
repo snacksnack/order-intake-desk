@@ -55,15 +55,15 @@ export function CaseScreen({ caseId, me, fetchers = api as Fetchers }: { caseId:
   const pickingItem = items.find((i) => i.id === picking) ?? null;
 
   const add = (item: Omit<TrayItem, "id">) => setItems((prev) => [...prev, { ...item, id: newId() }]);
-  const fix = (line: number | null, field: string) => {
+  const fix = (line: number | null, field: string, value: string | null = "") => {
     const basis = view && instructionAdd(view, line) ? "instruction" : "transcription";
-    add({ kind: "set_field", line, field, value: "", basis, reason: "", evidence: [] });
+    add({ kind: "set_field", line, field, value, basis, reason: "", evidence: [] });
     select({ kind: "field", line, field });
   };
   const remedy = (b: Blocker, r: string) => {
-    const [kind, field] = r.split(":");
+    const [kind, field, value] = r.split(":");
     const line = b.line ?? null;
-    if (kind === "set_field") fix(line, field ?? b.field ?? "quantity");
+    if (kind === "set_field") fix(line, field ?? b.field ?? "quantity", value === "null" ? null : "");
     else if (kind === "accept_authoritative_price" && line !== null && view) {
       const bound = acceptanceFor(view, line);
       if (bound) add({ kind: "accept_authoritative_price", line, ...bound, reason: "", evidence: [] });

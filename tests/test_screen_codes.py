@@ -33,6 +33,9 @@ def test_entries_name_real_correction_kinds_and_correctable_fields():
         if code.startswith("_"):
             continue
         for kind in kinds:
-            name, _, field = kind.partition(":")
+            name, field, value, *rest = [*kind.split(":"), "", ""]
             assert name in KINDS, (code, kind)
             assert not field or field in FIELDS, (code, kind)
+            # A ":null" value is the "no requested date" decision (ADR 0036, RC1-805); only that field takes a null.
+            assert value in ("", "null") and not any(rest), (code, kind)
+            assert value != "null" or (name, field) == ("set_field", "requested_date"), (code, kind)

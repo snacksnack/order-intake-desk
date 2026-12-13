@@ -1,7 +1,7 @@
 // RC1-769: the tray holds back what the server would refuse on an edited line, and offers nothing it would refuse.
 import { describe, expect, it } from "vitest";
 import { fx } from "../test/fixtures";
-import { type TrayItem, acceptanceFor, problem } from "./trayModel";
+import { type TrayItem, acceptanceFor, problem, toRequest } from "./trayModel";
 
 const note = [{ note: "Buyer, by phone" }];
 const item = (patch: Partial<TrayItem>): TrayItem => ({
@@ -40,5 +40,30 @@ describe("tray items on edited lines", () => {
     expect(acceptanceFor(view, 1)).toMatchObject({ sku: "PAP-1001", price: "54.00" });
     expect(acceptanceFor(view, 3)).toBeNull();
     expect(acceptanceFor(view, 2)).toBeNull();
+  });
+});
+
+// RC1-805: "no requested date" (ADR 0036) is a set_field with a null value. The screen never puts a date in it.
+describe("the no-requested-date decision", () => {
+  const none = (patch: Partial<TrayItem>) => item({ line: null, field: "requested_date", value: null, ...patch });
+  const quote = [{ artifact: "a", segment: "a1.p1.l9", quote: "Please deliver by end of next week" }];
+
+  it("sends value null on the header field", () => {
+    expect(toRequest(none({ basis: "transcription", evidence: quote }))).toEqual({
+      kind: "set_field", basis: "transcription", field: "requested_date", value: null,
+      reason: "A second reviewer's reading.", evidence: quote });
+  });
+
+  it("needs a quote as a transcription, but no value inside it", () => {
+    expect(problem(none({ basis: "transcription", evidence: note })))
+      .toBe("A transcription needs a quote from this case's own original.");
+    expect(problem(none({ basis: "transcription", evidence: quote }))).toBeNull();
+    expect(problem(none({ basis: "instruction" }))).toBeNull();
+    expect(problem(none({ basis: "instruction", evidence: [] }))).toBe("Add evidence: a quote or a note.");
+    expect(problem(none({ reason: "" }))).toBe("Give a reason.");
+  });
+
+  it("is refused on any other field", () => {
+    expect(problem(item({ value: null }))).toBe("Only the requested date can be recorded as not requested.");
   });
 });

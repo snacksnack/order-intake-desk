@@ -176,6 +176,13 @@ export function remedies(code: string): string[] {
   return PERMITTED[code] ?? [];
 }
 
+/** What this screen offers for one blocker. "No requested date" (`set_field:requested_date:null`, ADR 0036) is offered
+ * only when the blocker was raised from delivery-timing cues: a date that was read but is not a date needs a date. */
+export function remediesFor(b: Pick<Blocker, "code" | "detail">): string[] {
+  const cues = b.detail !== undefined && "cue_version" in b.detail;
+  return remedies(b.code).filter((r) => !r.endsWith(":null") || cues);
+}
+
 export function knownCode(code: string): boolean {
   return Object.prototype.hasOwnProperty.call(PERMITTED, code) && !code.startsWith("_");
 }

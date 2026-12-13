@@ -53,7 +53,8 @@ interface Props {
 function describe(item: TrayItem): string {
   const where = item.line === null ? "Header" : `Line ${item.line}`;
   switch (item.kind) {
-    case "set_field": return `${where} · ${FIELD_NAMES[item.field ?? ""] ?? item.field}`;
+    case "set_field":
+      return `${where} · ${FIELD_NAMES[item.field ?? ""] ?? item.field}${item.value === null ? ": none requested" : ""}`;
     case "select_product": return `${where} · product ${item.sku ?? "?"}${item.override ? " (override)" : ""}`;
     case "select_customer": return `Customer ${item.customer_id ?? "?"}`;
     case "select_address": return `Ship-to address ${item.address_id ?? "?"}`;
@@ -194,9 +195,16 @@ export function Tray({ caseId, view, refreshing, reference, store, items, setIte
               <p className="tray-what">{describe(it)}{it.refreshed && <span className="badge warn">Rebound to the current report</span>}</p>
               {it.kind === "set_field" && (
                 <>
-                  <label htmlFor={`${fieldId}-value`}>New value</label>
-                  <input id={`${fieldId}-value`} value={it.value ?? ""} disabled={closed}
-                         onChange={(e) => update(it.id, { value: e.target.value })} />
+                  {it.value === null ? (
+                    <p className="muted">No requested date: the order will carry none. To enter a date instead,
+                      remove this and use "Correct Requested date".</p>
+                  ) : (
+                    <>
+                      <label htmlFor={`${fieldId}-value`}>New value</label>
+                      <input id={`${fieldId}-value`} value={it.value ?? ""} disabled={closed}
+                             onChange={(e) => update(it.id, { value: e.target.value })} />
+                    </>
+                  )}
                   <fieldset disabled={closed}>
                     <legend>Basis</legend>
                     <label><input type="radio" name={`${fieldId}-basis`} checked={it.basis === "transcription"}
