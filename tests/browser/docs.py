@@ -18,8 +18,9 @@ def po_number() -> str:
     return f"WM-PO-{uuid.uuid4().hex[:8].upper()}"
 
 
-def make_pdf(po: str, ref: str | None = None) -> bytes:
-    """`ref` makes the bytes unique; the contract fixtures pass a fixed one so the bytes (and hash) are stable."""
+def make_pdf(po: str, ref: str | None = None, note: str | None = None) -> bytes:
+    """`ref` makes the bytes unique; the contract fixtures pass a fixed one so the bytes (and hash) are stable. `note`
+    adds one line of buyer text under the subtotal (RC1-805: delivery timing the extraction does not read)."""
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=letter, invariant=1)
     c.setTitle("Purchase order")
@@ -42,6 +43,8 @@ def make_pdf(po: str, ref: str | None = None) -> bytes:
     row(182, ("PEN-2001", "Ballpoint pen, medium, blue, stick", "3", "box", "$9.60", "$28.80"))
     c.drawString(467, h - 204, "Subtotal")
     c.drawString(526, h - 204, "$136.80")
+    if note:
+        c.drawString(54, h - 240, note)
     c.setFont("Helvetica", 7)
     c.drawString(54, h - 730, f"SYNTHETIC DEMO DOCUMENT - fictional. Ref {ref or uuid.uuid4()}")
     c.showPage()
