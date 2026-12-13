@@ -1,6 +1,23 @@
 # 39. Split-shipment requests are unsupported, not an address question
 
-Status: Proposed (RC1-803). Open questions Q1-Q5 below wait on Reid. No code until they are decided.
+Status: Accepted (RC1-803; Q1-Q5 decided as recommended, deferred to the builder by Reid, 2026-12-12).
+Implemented in `harbor/shipping.py` (`ship-cues-1`), `harbor/validation.py` (`validate-1.5`),
+`harbor/corrections.py` (`confirm_single_delivery`), `harbor/revisions.py` and `harbor/worker.py`; tests in
+`tests/test_split_shipments.py`. Exposure of DG-140 is recorded in the Gate 0 change log.
+
+Implementation settled:
+- **The action** is a correction kind, `confirm_single_delivery` `{address_id, reason, evidence}`. It is an address
+  choice that carries `single_delivery: true`, so it and `select_address` cannot share a batch, and a later plain
+  `select_address` replaces it (the split blocks again). Ship-to stays selection-only: no `set_field` on it.
+- **The blocker** is UNSUPPORTED_TERMS under rule `header.ship_to`, so exception history tracks it with the same
+  inputs as the address rules it replaces. Once confirmed, warning `header.ship_to_split` keeps the split visible.
+- **Cue wording** (`ship-cues-1`): half, halves, split, splitting, rest, remainder, partial, partially, "part of",
+  or two "N ... to" phrases in one unit ("10 boxes to Westside and 5 boxes to Harbor Street"), read in the same units
+  as the date cues (`harbor.dates.cue_units`).
+- **R2's DG-140 replayed** from its stored draft (no model call, the cue built from its own evidence quote "send half
+  to Westside"): ADDRESS_UNRESOLVED becomes blocking UNSUPPORTED_TERMS.
+- **The review screen** offers no remedy for UNSUPPORTED_TERMS yet (`permitted.json` unchanged); the button is a
+  follow-up story (Q5).
 
 ## Context
 R2 (`docs/heldout-2-report.md`, RC1-800) DG-140: the email says "send half to Westside, half to Harbor Street".
@@ -59,7 +76,7 @@ None of the 15 development cases has a split request, so any rule is built from 
 - The cue list is small and English. It is a guard for the stated case, not a general understanding of delivery
   instructions.
 
-## Open questions for Reid
+## Questions (decided as recommended)
 - **Q1. Split = unsupported (decision 1).** Recommended: yes, per PRD section 5. The alternative is picking one of
   the ticket's two codes, which keeps the one-pick approval path.
 - **Q2. Detect in code (decision 2), not by prompt.** Recommended: code. A prompt change resets the prompt version,

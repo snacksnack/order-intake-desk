@@ -48,8 +48,9 @@ from harbor.money import (
 )
 from harbor.reference import Product, ReferenceSet
 from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
+from harbor.shipping import split_request
 
-RULESET_VERSION = "validate-1.4"
+RULESET_VERSION = "validate-1.5"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -307,7 +308,17 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     address = resolution["customer"].get("ship_to_address_id")
     # An evidenced address selection settles conflicting ship-to evidence (RC1-746); the conflict stays visible.
     chosen = next((s for s in reversed(payload.get("selections", [])) if s["kind"] == "address"), None)
-    if status == "contradictory" and not (chosen and customer_id and address == chosen["address_id"]):
+    # A split-shipment request is unsupported (PRD section 5, ADR 0039): it holds the case in place of the address
+    # rules, and only a confirmed single delivery clears it, never an ordinary address pick.
+    split = split_request(header.get("ship_to"), payload.get("ship_cues"))
+    single = bool(chosen and chosen.get("single_delivery") and customer_id and address == chosen["address_id"])
+    if split and not single:
+        add(Check("header.ship_to", FAIL, BLOCKING, "UNSUPPORTED_TERMS",
+                  f"The customer asked to split delivery across {', '.join(map(str, split['sites']))}; split "
+                  "shipments are not supported. Reject, or record the one delivery address the customer confirms",
+                  field="ship_to", evidence=split["evidence"],
+                  detail={"reason": "split_shipment", "cue_version": split["cue_version"], "sites": split["sites"]}))
+    elif status == "contradictory" and not (chosen and customer_id and address == chosen["address_id"]):
         add(Check("header.ship_to", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different ship-to "
                   "addresses", field="ship_to", detail={"values": _candidates(header.get("ship_to"))}))
     elif not customer_id:
@@ -318,6 +329,11 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
             if status == "contradictory" else {}
         add(Check("header.ship_to", PASS, BLOCKING, "ADDRESS_UNRESOLVED", f"Ship-to {address}", field="ship_to",
                   observed=address, evidence=_evidence(header.get("ship_to")), detail=conflict))
+        if split:
+            add(Check("header.ship_to_split", FAIL, WARNING, None,
+                      f"The customer first asked to split delivery; one delivery to {address} was confirmed in "
+                      f"revision {chosen['revision']}", field="ship_to", evidence=split["evidence"],
+                      detail={"reason": "split_shipment", "sites": split["sites"], "selected_by": _by(chosen)}))
         if conflict:
             add(Check("header.ship_to_selected", FAIL, WARNING, None,
                       f"The sources gave different ship-to addresses; {address} was selected in revision "

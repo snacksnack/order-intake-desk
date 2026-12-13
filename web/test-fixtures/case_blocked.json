@@ -9,7 +9,7 @@
             "detail": {
               "approvable": false,
               "complete": true,
-              "ruleset": "validate-1.4"
+              "ruleset": "validate-1.5"
             },
             "message": "The latest validation of this revision does not allow approval."
           }
@@ -1263,7 +1263,7 @@
         },
         "report_id": 1,
         "revision": 1,
-        "ruleset_version": "validate-1.4",
+        "ruleset_version": "validate-1.5",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }
