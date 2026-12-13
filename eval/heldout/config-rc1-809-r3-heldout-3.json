@@ -1,0 +1,45 @@
+{
+  "run": "rc1-809-r3-heldout-3",
+  "set_title": "Held-out set 3 (eval/manifests/heldout-3.json, 200 cases)",
+  "story": "RC1-809",
+  "adr": "docs/adr/0041-heldout-3-and-r3.md",
+  "code_commit": "a1df338db3323d605f296c7c6024d3d3edbae072",
+  "manifest": {
+    "path": "eval/manifests/heldout-3.json",
+    "sha256": "3aa680ebc1e93b130945a1f7c66a8cc4b78477f0cf1744b7ff416697a497b326",
+    "frozen": "2026-12-13"
+  },
+  "versions": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "prompt_version": "5f32fbfab9b662cf",
+    "schema_version": "extraction-0.1",
+    "parser_version": "0.1.0",
+    "resolver_version": "resolve-0.3",
+    "ruleset_version": "validate-1.5",
+    "budget_version": "0.2-spike",
+    "price_table_version": "2026-12-08",
+    "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457"
+  },
+  "spend_cap_usd": "3.00",
+  "cap_approved": "by Reid, 2026-12-13 (ADR 0041 Q5)",
+  "worst_case_usd": "2.51 (200 cases x 2 attempts x $0.006275; every case is at or under reference size, 10 lines and 5 pages)",
+  "facts": "the sandbox ERP's live prices and stock through ErpFacts, on a freshly seeded dataset",
+  "delivery": "PDF uploaded; .eml pasted as text (From, Subject, text body), the only email path before RC1-755",
+  "stops_at": "review readiness (revision 1 validated); no approval, no submission",
+  "exposed": [],
+  "disclosures": [
+    "The 62 edge phrasings were written by a separate agent with no tools and no repository access (Reid declined to write them). They are used verbatim, but they are not an independent human source.",
+    "The same agent wrote the generator and the expected answers, decided the annotation pack at Reid's deferral (every annotation kept), and ran and scored this run. The annotation review is not independent.",
+    "The authoring session did not open the date, split, quantity or resolution code, their tests, ADRs 0036-0039 or the heldout-2 misses table before the freeze. No used phrase appears in harbor/, tests/, docs/adr/ or the heldout-2 sources (scripts/heldout_3_firewall.py).",
+    "The 6 PDF near misses are the builder's wording; the 11 email near misses come from the phrase list. Both groups are shown apart below."
+  ],
+  "show_key_mismatches": true,
+  "shown_apart": {
+    "Near misses from the phrase list (email)": ["DG-206", "DG-212", "DG-228", "DG-241", "DG-249", "DG-254", "DG-260", "DG-265", "DG-271", "DG-274", "DG-282"],
+    "Near misses written by the builder (PDF)": ["LF-224", "LF-226", "LF-231", "LF-245", "LF-246", "LF-257"]
+  },
+  "known_gaps": "Recorded before the run, from the annotation pack's diagnostic (perfect reading, no model): DG-249 and DG-274 (ordinal written dates) are expected to false-block (X3); DG-207, 215, 221, 268 and 277 may draw an extra UNKNOWN_UNIT on the abstained informal line (X1); DG-212 may false-block and DG-239 may show UNKNOWN_UNIT in place of INSUFFICIENT_STOCK if no unit is read (X2); DG-286 may show UNKNOWN_UNIT in place of INVALID_QUANTITY and DG-264 may miss INVALID_QUANTITY (X6); the split cases (LF-262, LF-269, DG-217, 230, 253, 278, 281, 284) are not predicted, because the diagnostic cannot see document text (X4, X5). DOCUMENT_INSTRUCTION is not scored (RC1-788); .xlsx and uploaded .eml are not exercised (RC1-755); bill_to stays missing for po-compact.",
+  "notes": "eval/heldout/notes-rc1-809-r3-heldout-3.md",
+  "report": "docs/heldout-3-report.md"
+}
