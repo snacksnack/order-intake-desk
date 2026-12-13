@@ -4,8 +4,10 @@ Payloads are built with the application's harbor.money arithmetic; the sandbox c
 accepted order therefore also cross-checks the two implementations.
 """
 
+import contextlib
 import dataclasses
 import os
+import queue
 import socket
 import subprocess
 import sys
@@ -426,21 +428,47 @@ def test_two_identical_resets_at_once_answer_seeded_then_already_current(sandbox
     """The second waits on the reset lock and then sees the first's commit whole: ALREADY_CURRENT, never a false
     RETIRED_FOREVER (which Harbor would take as permanent refutation)."""
     dataset = f"harbor-v1-twin-{uuid.uuid4().hex[:8]}"
+    connected = queue.Queue()
+
+    def second_reset():
+        with connect(sandbox.database_url, autocommit=True) as conn:
+            connected.put(conn.info.backend_pid)
+            return seed_named(conn, dataset, expected)
+
     with connect(sandbox.database_url, autocommit=True) as first:
         expected = first.execute("SELECT id FROM datasets WHERE retired_at IS NULL").fetchone()["id"]
         with ThreadPoolExecutor(1) as pool:
             with first.transaction():
                 assert seed_named(first, dataset, expected)[0] == "SEEDED"
-                second = pool.submit(lambda: seed_named(connect(sandbox.database_url, autocommit=True), dataset,
-                                                        expected))
-                deadline = time.monotonic() + 10
-                while not first.execute("SELECT count(*) AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid = "
-                                        "l.pid WHERE NOT l.granted AND a.datname = current_database()"
-                                        ).fetchone()["n"]:
-                    assert time.monotonic() < deadline, "the second reset did not wait"
-                    time.sleep(0.02)
+                second = pool.submit(second_reset)
+                pid = _until_connected(second, connected)
+                _until_blocked_by(first, pid, second)
             code, detail = second.result(timeout=10)
     assert (code, detail["current"]) == ("ALREADY_CURRENT", dataset)
+
+
+def _until_connected(future, connected: queue.Queue, seconds: float = 10) -> int:
+    """The second reset's backend pid, once it has connected. RC1-799: the old poll could not tell a connect that
+    failed or never finished from a reset that did not wait, and never read the thread's outcome."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        with contextlib.suppress(queue.Empty):
+            return connected.get(timeout=0.02)
+        if future.done():
+            future.result()     # raises what the thread raised
+            raise AssertionError("the second reset returned without connecting")
+    raise AssertionError(f"the second reset did not connect within {seconds:g} s")
+
+
+def _until_blocked_by(first, pid: int, future, seconds: float = 10) -> None:
+    """Postgres shows this exact backend blocked by `first` (pg_blocking_pids), not any ungranted lock."""
+    deadline = time.monotonic() + seconds
+    while not first.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s)) AS blocked", (pid,)
+                            ).fetchone()["blocked"]:
+        if future.done():
+            raise AssertionError(f"the second reset finished without waiting: {future.result()}")
+        assert time.monotonic() < deadline, f"the second reset connected but did not wait within {seconds:g} s"
+        time.sleep(0.02)
 
 
 def test_a_create_racing_the_retirement_commits_first_or_is_refused(sandbox, erp):
