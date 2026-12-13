@@ -20,6 +20,7 @@ labeled quoted, derived (no quote) or authoritative (after a mismatch). Repeated
 their base quantities are summed for the stock check (AT-13).
 """
 
+import math
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
@@ -50,7 +51,7 @@ from harbor.reference import Product, ReferenceSet
 from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
 from harbor.shipping import split_request
 
-RULESET_VERSION = "validate-1.7"
+RULESET_VERSION = "validate-1.8"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -379,7 +380,8 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
 
         qty_status, qty_text = _field(line.get("quantity"))
         unit_status, _ = _field(line.get("unit"))
-        unit_exc = res_exception("UNKNOWN_UNIT", i) or res_exception("INVALID_QUANTITY", i)
+        # Both are shown when both fail (ADR 0044 decision 5): the quantity first, then the unit.
+        unit_excs = [e for e in (res_exception("INVALID_QUANTITY", i), res_exception("UNKNOWN_UNIT", i)) if e]
         if base_qty is not None:
             add(Check("line.quantity", PASS, BLOCKING, "INVALID_QUANTITY",
                       f"{rl['order_qty']} {rl['order_unit']} = {base_qty} {rl['base_unit']}", line=i,
@@ -388,9 +390,10 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
         elif "contradictory" in (qty_status, unit_status):
             add(Check("line.quantity", FAIL, BLOCKING, "SOURCE_CONFLICT", "The sources give different quantities "
                       "or units", line=i, field="quantity" if qty_status == "contradictory" else "unit"))
-        elif unit_exc:
-            add(Check("line.quantity", FAIL, BLOCKING, unit_exc["code"], unit_exc["message"], line=i,
-                      field=unit_exc["field"], detail=unit_exc.get("detail", {})))
+        elif unit_excs:
+            for unit_exc in unit_excs:
+                add(Check("line.quantity", FAIL, BLOCKING, unit_exc["code"], unit_exc["message"], line=i,
+                          field=unit_exc["field"], detail=unit_exc.get("detail", {})))
         else:
             add(Check("line.quantity", UNKNOWN, BLOCKING, "INVALID_QUANTITY", "Quantity needs the product first",
                       line=i, field="quantity", blocked_by="line.product"))
@@ -518,6 +521,7 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                                  fld="stated_subtotal"))
 
     # --- stock: repeated lines for one SKU are summed, each kept distinct (AT-13) -------------------------------
+    draft_line = dict(draft_lines(draft))
     by_sku: dict[str, list[dict]] = {}
     for ln in resolution["lines"]:
         if ln.get("sku"):
@@ -525,7 +529,20 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
     for sku in skus:
         lines = by_sku[sku]
         refs = [ln["line"] for ln in lines]
-        if any(ln.get("base_qty") is None for ln in lines):
+        floors = {ln["line"]: _missing_unit_floor(ref.product(sku), ln["line"], draft_line.get(ln["line"], {}),
+                                                  res_exc)
+                  for ln in lines if ln.get("base_qty") is None}
+        have = None if facts.available is None else facts.available.get(sku)
+        if floors and None not in floors.values() and have is not None:
+            # Only the unit is missing on these lines: the smallest pack gives a floor (ADR 0044 decision 3).
+            need = sum(ln["base_qty"] for ln in lines if ln.get("base_qty") is not None) + sum(floors.values())
+            if need > have:
+                add(Check("stock.available", FAIL, BLOCKING, "INSUFFICIENT_STOCK",
+                          f"At least {need} {ref.product(sku).base_unit} needed across lines {refs}, whatever the "
+                          f"unit; {have} available", sku=sku, lines=refs, observed=have, expected=need,
+                          detail={"floor_lines": sorted(floors)}))
+                continue
+        if floors:
             add(Check("stock.available", UNKNOWN, BLOCKING, "INSUFFICIENT_STOCK",
                       "Stock needs every line's quantity first", sku=sku, lines=refs, blocked_by="line.quantity"))
             continue
@@ -553,6 +570,20 @@ def validate(ref: ReferenceSet, payload: dict, facts: Facts, validated_at: datet
                   complete=not facts.errors, approvable=not facts.errors and not any(c.blocks for c in checks),
                   checks=checks,
                   exceptions=exceptions, warnings=warnings, order=order)
+
+
+def _missing_unit_floor(product: Product, line_no: int, line: dict, res_exc: list[dict]) -> int | None:
+    """The fewest base units a line can need when only its unit is missing (ADR 0044 decision 3): its count times the
+    product's smallest pack. None when the unit was written (a unit the catalog lacks may be smaller than the base
+    unit), when the quantity is not a count, or when the unit is not the only thing missing."""
+    excs = [e for e in res_exc if e["line"] == line_no]
+    if [e["code"] for e in excs] != ["UNKNOWN_UNIT"] or excs[0].get("detail", {}).get("unit") is not None:
+        return None
+    status, text = _field(line.get("quantity"))
+    qty = parse_quantity(text) if status == "present" else None
+    if qty is None or qty <= 0:
+        return None
+    return math.ceil(Fraction(qty) * min(p.base_units for p in product.packaging))
 
 
 def _document_only_line(ref: ReferenceSet, i: int, src: dict, customer_id: str | None) -> DocLine:

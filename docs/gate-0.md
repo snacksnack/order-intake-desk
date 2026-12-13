@@ -50,6 +50,11 @@ prices and stock are fictional. Targets below are proposed release requirements,
 - A unit means only what the selected product's packaging says. "Box" is 12 for every pen; only PEN-2001 and
   PEN-2002 have a "case". Fractional packs are allowed only where the packaging row sets `allow_fractional`.
 - Quantities normalize to whole base units, at most 100,000 per line.
+- A line with no unit written takes one only from the customer's item mapping or a written pack count ("500 ct",
+  "500 count", "500-count") that equals exactly one packaging row; otherwise it is UNKNOWN_UNIT (PRD 3.1): no base-unit
+  or price-unit default. A quantity that is not one positive number is INVALID_QUANTITY on any line, resolved or not,
+  beside UNKNOWN_UNIT when both fail. When only the unit is missing, stock is checked at its floor (count times the
+  smallest pack). On an unresolved line, a unit some candidate lacks stays UNKNOWN_UNIT (AT-07). ADR 0044.
 - **Document arithmetic (TOTAL_MISMATCH)** uses only what the document states, in two steps
   (`harbor.money.check_document_arithmetic`):
   1. Each stated line amount is checked against quantity x quoted price, computed exactly and rounded half-up.
@@ -277,3 +282,11 @@ uncertain prior outcome.
   The replay's one false-cue class (a returns clause on LF-210, 263, 275, 277 and 286) was fixed as a class, not a
   phrase. Any later reading of `heldout-3` reports these 60 apart for that rule. heldout-3 is not rescored, and G4
   still needs a fresh held-out run.
+- 2026-12-13: resolver `resolve-0.4` and validation `validate-1.8` (RC1-812, ADR 0044). Section 2 gains the missing-unit
+  rule: a written pack count names the unit, nothing else defaults it; the quantity is checked before the unit and
+  without a product; both blockers show; a missing unit's floor can fail stock. AT-07 is unchanged, so an informal
+  name with a unit some candidate lacks still raises UNKNOWN_UNIT. The prompt, schema, parser, gold and every frozen
+  manifest are unchanged; no model was called. **Exposure:** the rule was written from R3's report and records, and
+  all 200 heldout-3 drafts were replayed against it (`docs/rc1-812-replay.md`), so all 200 are exposed for the unit
+  and quantity rule; DG-212, 239, 264, 286, 293, 207, 215, 221, 268 and 277 are tested verbatim. Any later reading of
+  `heldout-3` reports them apart for that rule. heldout-3 is not rescored, and G4 still needs a fresh held-out run.

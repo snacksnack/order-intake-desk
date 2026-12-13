@@ -1,6 +1,6 @@
 # RC1-812 inventory: lines with no unit written, and quantity checks (R3 findings)
 
-Phase 1, 2026-12-13. Read: the ticket, `eval/heldout/notes-rc1-809-r3-heldout-3.md`, Q-B, Q-E, X1, X2 and X6 in
+Phase 1, 2026-12-13. Q1-Q8 decided as recommended (Reid deferred); built in the same PR. Read: the ticket, `eval/heldout/notes-rc1-809-r3-heldout-3.md`, Q-B, Q-E, X1, X2 and X6 in
 `docs/rc1-809-annotation-pack.md`, ADRs 0037 and 0038, `harbor/resolution.py` (`resolve_unit`, `parse_quantity`),
 `harbor/units.py`, `harbor/validation.py` (line quantity and stock checks), Gate 0 sections 1-2, the PRD (sections 3.1,
 5.2, EX-06, the exception table, AT-07), and the R3 run record and canonical answers for the ten named cases. No code
@@ -98,7 +98,8 @@ that fails to parse on an unresolved line.
 
 - `harbor/resolution.py` (`resolve_unit`): pack count, quantity first and on unresolved lines, both blockers;
   `RESOLVER_VERSION` `resolve-0.4`.
-- `harbor/validation.py`: one check per resolver code on a line (quantity and unit), the stock floor;
+- `harbor/validation.py`: one `line.quantity` check per resolver code on a line (fields quantity and unit), the stock
+  floor;
   `RULESET_VERSION` `validate-1.8`.
 - `harbor/identity.py`: unchanged (`terms-4`). Identity compares the resolver's `order_qty`; the rule is unchanged.
 - Tests: the ten named cases verbatim from R3's drafts, AT-07 unchanged, synthetic negatives for the pack count.
