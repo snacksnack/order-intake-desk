@@ -237,3 +237,14 @@ uncertain prior outcome.
   stays open**: blocking-exception recall is not established (71 of 74). No target, scope or frozen manifest
   changes, and recall is not rescored on `heldout-2`, whose exposed cases informed RC1-801..806. G4 can close only
   on a fresh held-out set run once (RC1-809), sized to establish recall with a few misses.
+- 2026-12-13: `heldout-3` frozen (RC1-809, ADR 0041 accepted). `eval/manifests/heldout-3.json` is pinned in
+  `tests/test_freeze.py` (`3aa680eb…`), at the annotation-review commit d0ac1bebbdc5744b4edebae340b59a5acf769e84.
+  - 200 cases: 100 `po-compact` PDF (LF-201..300) and 100 `reply-thread` email delivered as pasted text
+    (DG-201..300), from seed 809. 173 expected blockers across all 11 types (floor 153), at most 2 per case, 40
+    clean (17 near misses), 6 adversarial, 910 lines and 20 reference-size cases.
+  - **Neither the phrases nor the annotation review is independent.** The 62 edge phrasings were written by a
+    separate agent with no repository access (Reid declined to write them) and are used verbatim; two were
+    rejected (G17, G19). Reid deferred the pack's decisions to the builder, which kept every annotation. The
+    questions, the 19 diagnostic disagreements and each decision are in `docs/rc1-809-annotation-pack.md`.
+  - The firewall check found no used phrase in `harbor/`, `tests/`, `docs/adr/` or the `heldout-2` sources.
+  - Every other manifest is unchanged. No model has run on `heldout-3`. R3 (RC1-809, cap $3.00) runs on it once.

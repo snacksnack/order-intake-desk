@@ -37,7 +37,7 @@ MANIFESTS = ROOT / "eval" / "manifests"
 FIXTURES = ROOT / "fixtures"
 FROZEN = "2026-12-08"
 FROZEN_BY_SPLIT = {"dev": FROZEN, "heldout": FROZEN, "heldout-2": "2026-12-12",   # heldout-2: RC1-783, ADR 0034 rev 4
-                   "heldout-3": None}   # RC1-809, ADR 0041: null until the annotation review freezes it
+                   "heldout-3": "2026-12-13"}   # RC1-809, ADR 0041; frozen at the annotation review d0ac1be
 TEMPLATE_COLUMNS = [
     ("customer_reference", "Customer Reference", 20),
     ("po_number", "PO Number", 14),

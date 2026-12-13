@@ -1,7 +1,7 @@
 {
   "manifest_version": "1",
   "split": "heldout-3",
-  "frozen": null,
+  "frozen": "2026-12-13",
   "synthetic": true,
   "reference_version": "v1",
   "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457",
