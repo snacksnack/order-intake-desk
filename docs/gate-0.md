@@ -228,8 +228,12 @@ uncertain prior outcome.
   written from their "x3"/"x2" lines published in R2's report. Any later reading of `heldout-2` reports them apart
   for that rule. The manifest stays frozen.
 - 2026-12-12: validation `validate-1.5` and split cues `ship-cues-1` (RC1-803, ADR 0039). A request to split
-  delivery across sites is unsupported (PRD section 5): it raises UNSUPPORTED_TERMS, which an address selection does
+  delivery across sites is unsupported (PRD section 3): it raises UNSUPPORTED_TERMS, which an address selection does
   not clear; a reviewer's `confirm_single_delivery` with evidence, or rejection, does. The prompt, schema, parser,
   gold and every frozen manifest are unchanged; no model was called. **Exposure:** DG-140 is exposed for the split
   rule, because it was written from its phrase published in R2's report. Any later reading of `heldout-2` reports it
   apart for that rule. The manifest stays frozen.
+- 2026-12-13: G4 verdict on R2 (RC1-808, ADR 0040). Reid delegated the call to the builder. **G4 is not passed and
+  stays open**: blocking-exception recall is not established (71 of 74). No target, scope or frozen manifest
+  changes, and recall is not rescored on `heldout-2`, whose exposed cases informed RC1-801..806. G4 can close only
+  on a fresh held-out set run once (RC1-809), sized to establish recall with a few misses.

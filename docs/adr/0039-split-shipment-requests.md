@@ -25,7 +25,7 @@ From the R2 run record, the model returned `ship_to` **ambiguous** with both sit
 ship-to cannot be stated". The gold expects **contradictory**. So ADDRESS_UNRESOLVED fired instead of
 SOURCE_CONFLICT. The ticket asks which of the two a split is.
 
-The PRD answers a different question. Section 5: "Partial fulfillment, substitutions, backorders, **split
+The PRD answers a different question. Section 3: "Partial fulfillment, substitutions, backorders, **split
 shipments** ... are deferred. A request requiring one of these capabilities is identified as unsupported and cannot
 be silently simplified to fit the implementation." Its exception table gives that case UNSUPPORTED_TERMS: "a
 required out-of-scope process; reject or obtain a supported revised request."
@@ -77,7 +77,7 @@ None of the 15 development cases has a split request, so any rule is built from 
   instructions.
 
 ## Questions (decided as recommended)
-- **Q1. Split = unsupported (decision 1).** Recommended: yes, per PRD section 5. The alternative is picking one of
+- **Q1. Split = unsupported (decision 1).** Recommended: yes, per PRD section 3. The alternative is picking one of
   the ticket's two codes, which keeps the one-pick approval path.
 - **Q2. Detect in code (decision 2), not by prompt.** Recommended: code. A prompt change resets the prompt version,
   needs a dev re-run with model spend, and moves DG-140 to development with a held-out replacement (PRD 17.1).
