@@ -214,3 +214,10 @@ uncertain prior outcome.
 - 2026-12-12: R2 ran once on `heldout-2` (RC1-800; config `aab216d`, code `b51da12`). 80 of 80 recorded, $0.1653 of
   $1.25. Fields, SKU accuracy and SKU precision met their targets. Blocking-exception recall (71 of 74) is not
   established. Findings RC1-801..804. `docs/heldout-2-report.md`. G4 awaits Reid's decision.
+- 2026-12-12: validation `validate-1.3` and identity `terms-3` (RC1-801, RC1-802, ADR 0036). Section 2's "a missing
+  requested date is allowed and stays absent" now reads: allowed when the document states no delivery timing
+  (a deterministic scan of the parse, `date-cues-1`), or when a reviewer records that none was requested. A
+  written-out date ("January 17, 2027") is a date, and the order carries it as ISO. The prompt, schema, parser and
+  every frozen manifest are unchanged; no model was called. **Exposure:** DG-101..103, 117, 129 and 132 are exposed
+  for the requested-date rule, because the scan's terms were written after their phrases were published in R2's
+  report. Any later reading of `heldout-2` reports them apart for that rule. The manifest stays frozen.

@@ -207,7 +207,7 @@
           "detail": {
             "approvable": false,
             "complete": true,
-            "ruleset": "validate-1.2"
+            "ruleset": "validate-1.3"
           },
           "message": "The latest validation of this revision does not allow approval."
         }
@@ -225,7 +225,7 @@
       "freshness_limit_seconds": 300,
       "id": 1,
       "report_sha256": "bf7be128c7d4dc05da04c62f93c864bf00620d58d53613b228ba8085440cf858",
-      "ruleset_version": "validate-1.2",
+      "ruleset_version": "validate-1.3",
       "validated_at": "2026-01-01T00:00:00+00:00"
     },
     "revision": {

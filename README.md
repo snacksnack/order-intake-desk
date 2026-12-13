@@ -34,6 +34,7 @@ harbor/restore.py    records a restore of Harbor's database: suspects, counter g
 harbor/worker.py     worker loop: submit jobs first, then conflict verification lookups, then extraction (claim, parse once, reserve spend, extract,
                      persist; ADR 0011), then validation
 harbor/resolution.py customer and product resolution, units, selection checks (ADR 0014)
+harbor/dates.py      requested dates: reading written-out dates, finding stated delivery timing (ADR 0036)
 harbor/revisions.py  immutable draft revisions: revision 1 from the worker, corrections as revisions, carry-forward
                      after a verified no-create rejection (ADR 0014, 0018, 0022)
 harbor/corrections.py   typed, evidenced correction batches; review view and 409 diff (ADR 0018)

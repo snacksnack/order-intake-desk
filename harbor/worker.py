@@ -35,6 +35,7 @@ from harbor import conflict_verify, diagnostics, submit_worker, validation_jobs
 from harbor.cost import Budget, load_budget
 from harbor.cost_kpi import FINAL_OUTCOMES
 from harbor.cost_telemetry import Config, Notify, Sender, record_emission, writer_from_env
+from harbor.dates import delivery_cues
 from harbor.db import connect
 from harbor.erp import CapabilityError, ErpAdapter
 from harbor.erp_facts import READ_TIMEOUT_SECONDS, ErpFacts
@@ -301,6 +302,7 @@ def process(conn: psycopg.Connection, store: ObjectStore, client, budget: Budget
                          draft=outcome.extraction.model_dump(mode="json"),
                          extraction_versions={"schema": SCHEMA_VERSION, "prompt": PROMPT_VERSION,
                                               "parser": PARSER_VERSION},
+                         date_cues=delivery_cues(doc),
                          source_set={"input_hash": doc.input_hash,
                                      "artifacts": [a["artifact_sha256"].strip() for a in artifacts]})
         if outcome.status in FINAL_OUTCOMES:   # the case's model spend is final: its cost per intake (ADR 0033)

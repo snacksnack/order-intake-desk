@@ -43,6 +43,7 @@ from functools import cache
 import psycopg
 from psycopg.types.json import Jsonb
 
+from harbor.dates import read_requested_date
 from harbor.draft_views import effective_view, source_view
 from harbor.draft_views import lines as draft_lines
 from harbor.hashing import canonical_json, sha256_json
@@ -53,7 +54,7 @@ from harbor.states import transition
 from harbor.validation import money_text
 
 PO_NORM_VERSION = "po-norm-1"
-TERMS_VERSION = "terms-2"
+TERMS_VERSION = "terms-3"
 SERVICE_ACTOR = "service:identity"
 
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -138,13 +139,14 @@ def _reference(version: str):
 
 
 def material_terms(payload: dict) -> dict:
-    """Everything a resend must repeat to be the same order (terms-2), split into:
+    """Everything a resend must repeat to be the same order (terms-3), split into:
 
-    - `terms`: canonical values compared for equality: customer, PO as written, resolved ship-to, requested date,
-      stated subtotal, currency, every charge, and per line the resolved SKU, order unit and quantity, the quoted
-      price as a canonical decimal with its currency and the unit the document wrote it in (terms-2), the stated
-      amount, and any accepted authoritative price with its binding (terms-2, RC1-746). Each source field carries its
-      state, so 'missing' and 'present' differ. Lines and charges are multisets: reordering is not a change.
+    - `terms`: canonical values compared for equality: customer, PO as written, resolved ship-to, requested date (a
+      calendar date when it reads as one, terms-3), stated subtotal, currency, every charge, and per line the
+      resolved SKU, order unit and quantity, the quoted price as a canonical decimal with its currency and the unit
+      the document wrote it in (terms-2), the stated amount, and any accepted authoritative price with its binding
+      (terms-2, RC1-746). Each source field carries its state, so 'missing' and 'present' differ. Lines and charges
+      are multisets: reordering is not a change.
     - `gaps`: why equality cannot be established (an unresolved customer, ship-to or line, or a field that is
       ambiguous, contradictory, unreadable, unverified or unparseable). With any gap, nothing is a proven repeat.
     - `wording`: the original text and evidence, kept for the reviewer and never compared.
@@ -176,6 +178,8 @@ def material_terms(payload: dict) -> dict:
 
     po_state, po = state("po_number", header.get("po_number"), "header")
     rd_state, rd = state("requested_date", header.get("requested_date"), "header")
+    if rd_state == "present" and (when := read_requested_date(rd).date) is not None:
+        rd = when.isoformat()   # terms-3: "January 17, 2027" and "2027-01-17" are the same request (ADR 0036)
     if any(sel["kind"] == "address" for sel in payload.get("selections", [])) and cust.get("ship_to_address_id"):
         # An evidenced address selection settles the ship-to, even over conflicting evidence (RC1-746).
         st_state = "selected"
