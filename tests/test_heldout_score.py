@@ -10,7 +10,17 @@ import json
 import pytest
 
 from scripts.gen_extraction_gold import pdf_gold
-from scripts.heldout_score import bounds, figure, floor_n, render, score_case, size_band_table, totals, verdict
+from scripts.heldout_score import (
+    bounds,
+    figure,
+    floor_n,
+    key_mismatches,
+    render,
+    score_case,
+    size_band_table,
+    totals,
+    verdict,
+)
 from tests.conftest import ROOT
 
 CANON = ROOT / "eval" / "canonical"
@@ -112,6 +122,28 @@ def test_the_report_keeps_exposed_cases_apart_and_states_the_config(rows):
     assert "$0.004 of a $0.05 cap" in text
     customer = next(ln for ln in text.splitlines() if ln.startswith("| Customer resolved correctly"))
     assert "of 1 |" in customer and "%" not in customer                       # n < 30: a count, not a rate
+
+
+def test_key_mismatches_are_shown_apart_and_still_counted():
+    """ADR 0041 pack Q-A: the same code on the same line under another field is listed, never rescored."""
+    row = {"case": "X-1", "state": "recorded",
+           "exceptions": {"missed": [["UNSUPPORTED_TERMS", None, "ship_to"], ["PRICE_MISMATCH", 2, "unit_price"]],
+                          "extra": [["UNSUPPORTED_TERMS", None, "notes"], ["UNKNOWN_UNIT", 2, "unit"]]}}
+    assert key_mismatches([row]) == ["- X-1: UNSUPPORTED_TERMS expected on `ship_to`, raised on `notes` (order)"]
+    assert key_mismatches([{**row, "exceptions": {"missed": [], "extra": []}}]) == ["- none"]
+
+
+def test_disclosures_and_cases_shown_apart_render_only_when_configured(rows):
+    cfg = {"run": "t", "code_commit": "a" * 40, "manifest": {"path": "m", "sha256": "b" * 64, "frozen": "2026-12-08"},
+           "versions": {"model": "claude-haiku-5-5"}, "facts": "sandbox", "delivery": "upload or paste",
+           "spend_cap_usd": "0.05", "cap_approved": "by Reid", "set_title": "Seed set"}
+    run = {"config": "c.json", "git_head": "a" * 40, "started_at": "s", "finished_at": "f", "spent_usd": "0.004"}
+    plain = render(run, cfg, {"Seed set": rows}, None, "")
+    assert "## Independence" not in plain and "Missed only by key" not in plain and "Shown apart" not in plain
+    text = render(run, {**cfg, "disclosures": ["Not independent."], "show_key_mismatches": True},
+                  {"Seed set": rows}, None, "", {"Near misses": rows[:1]})
+    assert "## Independence\n\n- Not independent." in text and "Missed only by key" in text
+    assert "## Near misses" in text and "also counted in the totals above" in text
 
 
 def test_bounds_hold_at_held_out_2_scale():

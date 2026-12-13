@@ -393,7 +393,24 @@ def perf_table(perf: dict | None) -> list[str]:
     return out
 
 
-def render(run: dict, cfg: dict, groups: dict[str, list[dict]], perf: dict | None, notes: str) -> str:
+def key_mismatches(rows: list[dict]) -> list[str]:
+    """Expected blockers missed only by key: the same code was raised as blocking on the same line under another
+    field (ADR 0041 annotation pack, Q-A). Shown apart, never rescored: each still counts as a miss and an extra."""
+    out = []
+    for r in rows:
+        if r["state"] != "recorded":
+            continue
+        extra = [tuple(k) for k in r["exceptions"]["extra"]]
+        for code, line, field in (tuple(k) for k in r["exceptions"]["missed"]):
+            other = [f for c, ln, f in extra if c == code and ln == line and f != field]
+            if other:
+                out.append(f"- {r['case']}: {code} expected on `{field}`, raised on `{other[0]}` "
+                           f"({'line ' + str(line) if line else 'order'})")
+    return out or ["- none"]
+
+
+def render(run: dict, cfg: dict, groups: dict[str, list[dict]], perf: dict | None, notes: str,
+           apart: dict[str, list[dict]] | None = None) -> str:
     lines = [
         f"# Held-out evaluation report: {cfg['run']}",
         "",
@@ -414,6 +431,8 @@ def render(run: dict, cfg: dict, groups: dict[str, list[dict]], perf: dict | Non
         f"Run {run['started_at']} to {run.get('finished_at', 'unfinished')}.",
         "",
     ]
+    if cfg.get("disclosures"):
+        lines += ["## Independence", "", *[f"- {d}" for d in cfg["disclosures"]], ""]
     for title, rows in groups.items():
         if not rows:
             continue
@@ -430,7 +449,13 @@ def render(run: dict, cfg: dict, groups: dict[str, list[dict]], perf: dict | Non
             if r.get("misses") or (r.get("fields", {}).get("wrong")):
                 lines.append(f"- {r['case']} misses: " + "; ".join(r.get("misses", []) +
                                                                    r.get("fields", {}).get("wrong", [])))
+        if cfg.get("show_key_mismatches"):
+            lines += ["Missed only by key (same code and line, another field; each still counts as a miss and an "
+                      "extra):", "", *key_mismatches(rows)]
         lines.append("")
+    for title, rows in (apart or {}).items():
+        lines += [f"## {title}", "", "Shown apart for reading; these cases are also counted in the totals above.",
+                  "", *case_rows(rows), "", *detail_table(totals(rows)), ""]
     lines += ["## Performance profiles: proposed vs measured", "", *perf_table(perf), "", notes.strip(), ""]
     return "\n".join(lines)
 
@@ -458,7 +483,8 @@ def main() -> int:
     out = args.run.parent / args.run.name.replace("run-", "score-")
     out.write_text(json.dumps({"run": cfg["run"], "scorer": SCORER_VERSION, "cases": scored,
                                "totals": {k: totals(v) for k, v in groups.items()}}, indent=2, default=str) + "\n")
-    args.out.write_text(render(run, cfg, groups, perf, notes))
+    apart = {title: [scored[n] for n in ids] for title, ids in cfg.get("shown_apart", {}).items()}
+    args.out.write_text(render(run, cfg, groups, perf, notes, apart))
     print(f"wrote {out} and {args.out}")
     return 0
 
