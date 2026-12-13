@@ -71,6 +71,14 @@ Reid took every recommendation:
 - **Q5:** cap $3.00.
 - **Q6:** `heldout-2` is not rerun and not pooled with R3.
 
+## Result: R3 (2026-12-13)
+R3 ran once on `heldout-3` (config `eval/heldout/config-rc1-809-r3-heldout-3.json`, code `a1df338`): 200 of 200
+recorded, $0.4314 of $3.00. Fields, SKU accuracy, SKU precision and the reference-size profile met their targets.
+**Blocking-exception recall is not established: 163 of 173 (94.2%), bounds 90.4% to 96.8%.** Under decision 4,
+ADR 0040's rule applies again: G4 is not passed and stays open, and recall is not rescored on `heldout-3`. No case
+that needed review was approvable; 4 of 46 clean cases were held. The misses, false blocks and one authoring defect
+(DG-251) are in `docs/heldout-3-report.md`.
+
 ## Consequences
 - G4 stays open until R3 is scored. The release claim cites R2 as "not established" until then.
 - Phase 2 touches only scripts, tests, fixtures and docs. It needs no model spend and does not change the app.

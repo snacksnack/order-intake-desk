@@ -248,3 +248,10 @@ uncertain prior outcome.
     questions, the 19 diagnostic disagreements and each decision are in `docs/rc1-809-annotation-pack.md`.
   - The firewall check found no used phrase in `harbor/`, `tests/`, `docs/adr/` or the `heldout-2` sources.
   - Every other manifest is unchanged. No model has run on `heldout-3`. R3 (RC1-809, cap $3.00) runs on it once.
+- 2026-12-13: R3 ran once on `heldout-3` (RC1-809; config committed in PR #79, code `a1df338`). 200 of 200 recorded,
+  $0.4314 of $3.00, 47 minutes. Fields (5397 of 5409), SKU accuracy (878 of 881), SKU precision (878 of 878) and
+  the reference-size profile met their targets. **Blocking-exception recall is not established** (163 of 173).
+  G4 is not passed and stays open (ADR 0040's rule, ADR 0041 decision 4). No blocked order was approvable; 4 clean
+  orders were held. The misses are email split requests without halves or counts (4), vague timing read as missing
+  (2), lines with no unit (1) or not a count (2), and one authoring defect (DG-251), counted as it stands.
+  `docs/heldout-3-report.md`.
