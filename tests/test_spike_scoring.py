@@ -17,3 +17,12 @@ def test_codes_keep_leading_zeros_and_addresses_match_by_fragment():
     gold = {"contains_all": ["200 Wharf Street, Suite 1400", "Port Calder, MA 01999"]}
     assert matches("ship_to", gold, "Whitlock & Marsh LLP, 200 Wharf Street, Suite 1400, Port Calder, MA 01999")
     assert not matches("ship_to", gold, "200 Wharf Street")
+
+
+def test_quantity_drops_one_multiplication_marker():
+    """ADR 0037: "x3" is read as quantity 3, the way "two" is read as 2 (R2: DG-114, 115, 116, 118, 120)."""
+    for written in ("x3", "X3", "x 3", "3x", "3 x", "×3", "x3.0"):
+        assert matches("quantity", "3", written), written
+    assert matches("quantity", "2.5", "x2.5")
+    for written in ("3x5", "x3x", "xx3", "x", "x4"):
+        assert not matches("quantity", "3", written), written

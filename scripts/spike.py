@@ -12,6 +12,7 @@ the application only fixture documents. Every paid call goes through the spend l
 import argparse
 import json
 import math
+import re
 import sys
 from dataclasses import asdict
 from decimal import Decimal, InvalidOperation
@@ -38,6 +39,9 @@ SUMMARY = RESULTS / "summary.json"
 
 MONEY_FIELDS = {"unit_price", "amount", "stated_subtotal"}
 EXACT_FIELDS = {"po_number", "item_code", "buyer_account", "po_date", "requested_date", "currency"}
+QTY_MARKER = (re.compile(r"[x×]\s*(\d+(?:\.\d+)?)"), re.compile(r"(\d+(?:\.\d+)?)\s*[x×]"))
+# Names the field-matching rules, so every figure says which rules produced it (ADR 0037).
+SCORER_VERSION = "score-fields-2"
 NUMBER_WORDS = {w: str(i) for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
 
@@ -130,7 +134,11 @@ def _money(s: str) -> Decimal | None:
 
 
 def _qty(s: str) -> str:
+    """A written quantity's number. One multiplication marker before or after it is dropped ("x3", "3 x", "×3"),
+    as number words are mapped: the gold scores the quantity the text denotes (ADR 0037). "3x5" is left alone."""
     t = _fold(s)
+    m = QTY_MARKER[0].fullmatch(t) or QTY_MARKER[1].fullmatch(t)
+    t = m.group(1) if m else t
     t = NUMBER_WORDS.get(t, t)
     m = _money(t)
     return str(m.normalize()) if m is not None else t

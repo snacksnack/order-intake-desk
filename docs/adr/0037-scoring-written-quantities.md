@@ -1,7 +1,9 @@
 # 37. Scoring written quantities: the number, not the text
 
-Status: Proposed (RC1-804). Open questions Q1-Q5 below wait on Reid. Phase 2 (matcher fix, test, R2 rescore)
-starts only after approval.
+Status: Accepted (RC1-804; Q1-Q5 decided as recommended, deferred to the builder by Reid, 2026-12-12).
+Implemented in `scripts/spike.py` (`_qty`, `SCORER_VERSION = "score-fields-2"`) and `scripts/heldout_score.py`
+(the score file names its scorer); test in `tests/test_spike_scoring.py`. The R2 rescore is in
+`docs/heldout-2-report.md` ("Rescore, 2026-12-12"). The product fault is RC1-806.
 
 ## Context
 R2 (`docs/heldout-2-report.md`, RC1-800) scored 1997 of 2003 fields. Five of the six misses are line quantities
@@ -47,13 +49,13 @@ lines all resolve, "PAP-1001 x3" would be a false blocker.
    No target verdict can change: field extraction was already met (>= 98%).
 
 ## Consequences
-- Expected R2 rescore: 2002 of 2003 (99.95%), the remaining miss LF-135 line 1 item_code. Phase 2 confirms it
-  from the stored record; this number is a prediction until then.
+- R2 rescored from its stored record: 2002 of 2003 (99.95%), the remaining miss LF-135 line 1 item_code. Only
+  the five quantity fields changed; every other total is identical.
 - R1 (`run-rc1-751-r1-seed`) has no non-numeric quantities, so its score cannot move.
 - The scorer becomes slightly more lenient than the app on quantity until the product ticket lands. Section 3 is
   the reason that is acceptable; Q2 is the alternative.
 
-## Open questions for Reid
+## Questions (decided as recommended)
 - **Q1. Decision 1: normalized quantity, not text as written?** Recommended: yes. The alternative (gold "x3")
   would mean editing closed held-out gold and would score an exact-character copy, which no other numeric field
   does.
@@ -62,7 +64,7 @@ lines all resolve, "PAP-1001 x3" would be a false blocker.
   app's parser under the extraction metric, which is the conflation this ADR is avoiding.
 - **Q3. Forms to accept.** Recommended: leading or trailing "x" or "×", optional space, integers and decimals.
   Only "x3" and "x2" occurred. Wider ("qty 3", "3 ea") is out unless you want it.
-- **Q4. Product ticket.** Recommended: open it now as a Story under the order-intake epic ("parse_quantity accepts
+- **Q4. Product ticket.** Done: RC1-806. Recommended: open it now as a Story under the order-intake epic ("parse_quantity accepts
   x3"), linked to RC1-804, with the replay above as its evidence. It changes `harbor/resolution.py` and so needs
   its own decision on the ruleset/resolver version bump.
 - **Q5. Scorer version label.** There is no scorer version today. Recommended: add one (`score-fields-2`) to the

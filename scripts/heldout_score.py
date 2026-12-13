@@ -26,6 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.gen_extraction_gold import pdf_gold, xlsx_gold  # noqa: E402
+from scripts.spike import SCORER_VERSION  # noqa: E402
 from scripts.spike import score as score_fields  # noqa: E402
 
 CANONICAL = ROOT / "eval" / "canonical"
@@ -455,7 +456,7 @@ def main() -> int:
     perf = json.loads(args.perf.read_text()) if args.perf else None
     notes = (ROOT / cfg["notes"]).read_text() if cfg.get("notes") and (ROOT / cfg["notes"]).exists() else ""
     out = args.run.parent / args.run.name.replace("run-", "score-")
-    out.write_text(json.dumps({"run": cfg["run"], "cases": scored,
+    out.write_text(json.dumps({"run": cfg["run"], "scorer": SCORER_VERSION, "cases": scored,
                                "totals": {k: totals(v) for k, v in groups.items()}}, indent=2, default=str) + "\n")
     args.out.write_text(render(run, cfg, groups, perf, notes))
     print(f"wrote {out} and {args.out}")
