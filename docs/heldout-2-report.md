@@ -192,7 +192,7 @@ Whether G4 passes is Reid's decision. RC1-801 below is the finding that bears on
 | Written-out dates ("January 17, 2027") raise REQUESTED_DATE_UNSUPPORTED | DG-101, 102, 103 | Yes (ADR 0034 rev 4 D8) | The only 3 wrong outcomes: clean orders held. 3 of 26 clean cases falsely blocked, 3 extra blockers | RC1-802 |
 | A vague date ("end of next week") was read as **missing**, so no blocker fired | DG-117, DG-132 (DG-129 carried the text and blocked) | **No**: predicted "blocked, carried as text" | 2 of the 3 recall misses. Both cases were held by other blockers, but on an otherwise clean order the customer's date would be dropped and the order approvable | RC1-801 |
 | "Send half to Westside, half to Harbor Street": ship-to returned ambiguous with both candidates, not contradictory | DG-140 | No | The third recall miss: ADDRESS_UNRESOLVED fired instead of SOURCE_CONFLICT. Still blocked, both candidates shown | RC1-803 |
-| Quantities written "x3" were copied verbatim; the scorer's quantity matcher does not drop the "x" | DG-114, 115, 116, 118, 120 | No | 5 of the 6 field misses. The app normalized every one correctly downstream | RC1-804 |
+| Quantities written "x3" were copied verbatim; the scorer's quantity matcher does not drop the "x" | DG-114, 115, 116, 118, 120 | No | 5 of the 6 field misses. ~~The app normalized every one correctly downstream~~ Corrected 2026-12-12 (ADR 0037): the app never parsed these; all five SKUs were ambiguous. With SKU and unit settled it raises INVALID_QUANTITY | RC1-804, RC1-806 |
 | LF-135 line 1 catalog number returned ambiguous | LF-135 | No | 1 field miss. The SKU and the outcome were still right | none: one abstention, not unsafe |
 
 No finding was rerun or tuned. If a prompt or parser change follows from RC1-801 or RC1-802, the cases it was
@@ -217,3 +217,21 @@ built from move to development and are replaced (PRD 17.1).
   exercised until RC1-755.
 - No source content went to any span, tag, metric or log. Run records are evaluation artifacts in
   `eval/results/heldout/`, outside the application image.
+
+## Rescore, 2026-12-12 (RC1-804, ADR 0037)
+
+The scorer's quantity rule changed: one multiplication marker before or after the number is dropped ("x3" scores
+as 3), the way number words already were. Rescored from the stored R2 run record with no model calls. The scorer
+is now `score-fields-2`; the first figure was produced by the unlabeled rule before it.
+
+| Measure | As first published | Rescored (`score-fields-2`) |
+|---|---|---|
+| Fields correct | 1997 of 2003 (99.7%) | 2002 of 2003 (99.95%) |
+| Field extraction target (>= 98%) | met | met |
+
+- Only DG-114, 115, 116, 118 and 120 changed, each by its one quantity field. Every other total is identical.
+  The rendered table above would round the new figure to 100.0%; it is 99.95%, with LF-135 line 1 the one miss.
+- No other verdict changes. Blocking-exception recall is still not established.
+- The first-published score is kept unchanged in `eval/results/heldout/score-rc1-800-r2-heldout-2.json`; the
+  rescore is in `score-rc1-800-r2-heldout-2-rescore-rc1-804.json`.
+- The app does not accept "x3": its fault is RC1-806, and the field figure above does not measure it.

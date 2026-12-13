@@ -1,0 +1,7083 @@
+{
+  "run": "rc1-800-r2-heldout-2",
+  "scorer": "score-fields-2",
+  "cases": {
+    "DG-101": {
+      "case": "DG-101",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "written-date"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 7,
+        "fields": 7,
+        "abstain_ok": 6,
+        "abstain": 6,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": false,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "found": [],
+        "missed": [],
+        "extra": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": false,
+      "clean_false_block": true,
+      "cost_usd": "0.001241",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.125
+      ],
+      "intake_to_review_s": 7.6,
+      "pages": null,
+      "misses": [
+        "requested_date: 'January 17, 2027' != '2027-01-17'"
+      ]
+    },
+    "DG-102": {
+      "case": "DG-102",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "written-date"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 13,
+        "fields": 13,
+        "abstain_ok": 12,
+        "abstain": 12,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": false,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "found": [],
+        "missed": [],
+        "extra": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": false,
+      "clean_false_block": true,
+      "cost_usd": "0.001376",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.59
+      ],
+      "intake_to_review_s": 9.86,
+      "pages": null,
+      "misses": [
+        "requested_date: 'February 3, 2027' != '2027-02-03'"
+      ]
+    },
+    "DG-103": {
+      "case": "DG-103",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "written-date"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 16,
+        "fields": 16,
+        "abstain_ok": 15,
+        "abstain": 15,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": false,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "found": [],
+        "missed": [],
+        "extra": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": false,
+      "clean_false_block": true,
+      "cost_usd": "0.001601",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.04
+      ],
+      "intake_to_review_s": 11.32,
+      "pages": null,
+      "misses": [
+        "requested_date: 'January 8, 2027' != '2027-01-08'"
+      ]
+    },
+    "DG-104": {
+      "case": "DG-104",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 6,
+        "fields": 6,
+        "abstain_ok": 7,
+        "abstain": 7,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000951",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.747
+      ],
+      "intake_to_review_s": 8.07,
+      "pages": null,
+      "misses": []
+    },
+    "DG-105": {
+      "case": "DG-105",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 6,
+        "fields": 6,
+        "abstain_ok": 7,
+        "abstain": 7,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000792",
+      "calls_sent": 1,
+      "model_latency_s": [
+        6.056
+      ],
+      "intake_to_review_s": 6.32,
+      "pages": null,
+      "misses": []
+    },
+    "DG-106": {
+      "case": "DG-106",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 18,
+        "fields": 18,
+        "abstain_ok": 19,
+        "abstain": 19,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001836",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.66
+      ],
+      "intake_to_review_s": 12.95,
+      "pages": null,
+      "misses": []
+    },
+    "DG-107": {
+      "case": "DG-107",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001273",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.049
+      ],
+      "intake_to_review_s": 12.43,
+      "pages": null,
+      "misses": []
+    },
+    "DG-108": {
+      "case": "DG-108",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 18,
+        "fields": 18,
+        "abstain_ok": 19,
+        "abstain": 19,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001683",
+      "calls_sent": 1,
+      "model_latency_s": [
+        14.287
+      ],
+      "intake_to_review_s": 14.64,
+      "pages": null,
+      "misses": []
+    },
+    "DG-109": {
+      "case": "DG-109",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 15,
+        "fields": 15,
+        "abstain_ok": 16,
+        "abstain": 16,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001605",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.869
+      ],
+      "intake_to_review_s": 11.15,
+      "pages": null,
+      "misses": []
+    },
+    "DG-110": {
+      "case": "DG-110",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001322",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.553
+      ],
+      "intake_to_review_s": 9.88,
+      "pages": null,
+      "misses": []
+    },
+    "DG-111": {
+      "case": "DG-111",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 15,
+        "fields": 15,
+        "abstain_ok": 16,
+        "abstain": 16,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001667",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.444
+      ],
+      "intake_to_review_s": 13.85,
+      "pages": null,
+      "misses": []
+    },
+    "DG-112": {
+      "case": "DG-112",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001279",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.422
+      ],
+      "intake_to_review_s": 9.71,
+      "pages": null,
+      "misses": []
+    },
+    "DG-113": {
+      "case": "DG-113",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001449",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.294
+      ],
+      "intake_to_review_s": 10.56,
+      "pages": null,
+      "misses": []
+    },
+    "DG-114": {
+      "case": "DG-114",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001026",
+      "calls_sent": 1,
+      "model_latency_s": [
+        6.901
+      ],
+      "intake_to_review_s": 7.18,
+      "pages": null,
+      "misses": []
+    },
+    "DG-115": {
+      "case": "DG-115",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001130",
+      "calls_sent": 1,
+      "model_latency_s": [
+        8.693
+      ],
+      "intake_to_review_s": 8.97,
+      "pages": null,
+      "misses": []
+    },
+    "DG-116": {
+      "case": "DG-116",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "alias_families": [
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 4,
+        "fields": 4,
+        "abstain_ok": 9,
+        "abstain": 9,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {},
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000952",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.249
+      ],
+      "intake_to_review_s": 7.51,
+      "pages": null,
+      "misses": []
+    },
+    "DG-117": {
+      "case": "DG-117",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 9,
+        "fields": 9,
+        "abstain_ok": 9,
+        "abstain": 9,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "missed": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001258",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.595
+      ],
+      "intake_to_review_s": 9.87,
+      "pages": null,
+      "misses": []
+    },
+    "DG-118": {
+      "case": "DG-118",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 10,
+        "fields": 10,
+        "abstain_ok": 15,
+        "abstain": 15,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001302",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.617
+      ],
+      "intake_to_review_s": 9.88,
+      "pages": null,
+      "misses": []
+    },
+    "DG-119": {
+      "case": "DG-119",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name",
+        "insufficient-stock"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 15,
+        "fields": 15,
+        "abstain_ok": 16,
+        "abstain": 16,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001649",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.578
+      ],
+      "intake_to_review_s": 11.87,
+      "pages": null,
+      "misses": []
+    },
+    "DG-120": {
+      "case": "DG-120",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 2,
+        "abstained_ok": 2,
+        "extra_lines": 0
+      },
+      "line_values": {},
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            2,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001149",
+      "calls_sent": 1,
+      "model_latency_s": [
+        8.321
+      ],
+      "intake_to_review_s": 8.58,
+      "pages": null,
+      "misses": []
+    },
+    "DG-121": {
+      "case": "DG-121",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name",
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 11,
+        "fields": 11,
+        "abstain_ok": 14,
+        "abstain": 14,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ],
+          [
+            "AMBIGUOUS_PRODUCT",
+            3,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001561",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.63
+      ],
+      "intake_to_review_s": 11.88,
+      "pages": null,
+      "misses": []
+    },
+    "DG-122": {
+      "case": "DG-122",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 13,
+        "fields": 13,
+        "abstain_ok": 18,
+        "abstain": 18,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001922",
+      "calls_sent": 1,
+      "model_latency_s": [
+        14.236
+      ],
+      "intake_to_review_s": 14.58,
+      "pages": null,
+      "misses": []
+    },
+    "DG-123": {
+      "case": "DG-123",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "ship-to",
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 16,
+        "fields": 16,
+        "abstain_ok": 21,
+        "abstain": 21,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            5,
+            "quantity"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ],
+          [
+            "SOURCE_CONFLICT",
+            5,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            5,
+            "quantity"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001969",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.644
+      ],
+      "intake_to_review_s": 13.94,
+      "pages": null,
+      "misses": []
+    },
+    "DG-124": {
+      "case": "DG-124",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            2,
+            "quantity"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001642",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.385
+      ],
+      "intake_to_review_s": 12.71,
+      "pages": null,
+      "misses": []
+    },
+    "DG-125": {
+      "case": "DG-125",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 14,
+        "fields": 14,
+        "abstain_ok": 17,
+        "abstain": 17,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001807",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.716
+      ],
+      "intake_to_review_s": 13.02,
+      "pages": null,
+      "misses": []
+    },
+    "DG-126": {
+      "case": "DG-126",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "missing-po"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 5,
+        "fields": 5,
+        "abstain_ok": 8,
+        "abstain": 8,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "found": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000837",
+      "calls_sent": 1,
+      "model_latency_s": [
+        6.927
+      ],
+      "intake_to_review_s": 7.23,
+      "pages": null,
+      "misses": []
+    },
+    "DG-127": {
+      "case": "DG-127",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "missing-po"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 11,
+        "fields": 11,
+        "abstain_ok": 14,
+        "abstain": 14,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "found": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001479",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.738
+      ],
+      "intake_to_review_s": 11.01,
+      "pages": null,
+      "misses": []
+    },
+    "DG-128": {
+      "case": "DG-128",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "missing-po",
+        "unknown-unit"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 11,
+        "fields": 11,
+        "abstain_ok": 14,
+        "abstain": 14,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNKNOWN_UNIT",
+            2,
+            "unit"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "UNKNOWN_UNIT",
+            2,
+            "unit"
+          ]
+        ],
+        "found": [
+          [
+            "UNKNOWN_UNIT",
+            2,
+            "unit"
+          ],
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001413",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.957
+      ],
+      "intake_to_review_s": 10.37,
+      "pages": null,
+      "misses": []
+    },
+    "DG-129": {
+      "case": "DG-129",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "missing-po",
+        "vague-date"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 17,
+        "fields": 17,
+        "abstain_ok": 19,
+        "abstain": 19,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": false,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "found": [
+          [
+            "PO_MISSING_OR_COLLISION",
+            null,
+            "po_number"
+          ],
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001664",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.431
+      ],
+      "intake_to_review_s": 11.76,
+      "pages": null,
+      "misses": [
+        "requested_date: 'by end of next week' != None"
+      ]
+    },
+    "DG-130": {
+      "case": "DG-130",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "unknown-unit"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 9,
+        "fields": 9,
+        "abstain_ok": 10,
+        "abstain": 10,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "found": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000947",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.716
+      ],
+      "intake_to_review_s": 8.0,
+      "pages": null,
+      "misses": []
+    },
+    "DG-131": {
+      "case": "DG-131",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "ship-to",
+        "unknown-unit"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 11,
+        "fields": 11,
+        "abstain_ok": 14,
+        "abstain": 14,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ],
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "found": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001233",
+      "calls_sent": 1,
+      "model_latency_s": [
+        8.88
+      ],
+      "intake_to_review_s": 9.37,
+      "pages": null,
+      "misses": []
+    },
+    "DG-132": {
+      "case": "DG-132",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "insufficient-stock",
+        "vague-date"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 12,
+        "abstain": 12,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ],
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "found": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "missed": [
+          [
+            "REQUESTED_DATE_UNSUPPORTED",
+            null,
+            "requested_date"
+          ]
+        ],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001388",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.052
+      ],
+      "intake_to_review_s": 10.32,
+      "pages": null,
+      "misses": []
+    },
+    "DG-133": {
+      "case": "DG-133",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 9,
+        "fields": 9,
+        "abstain_ok": 10,
+        "abstain": 10,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001028",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.921
+      ],
+      "intake_to_review_s": 8.2,
+      "pages": null,
+      "misses": []
+    },
+    "DG-134": {
+      "case": "DG-134",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001307",
+      "calls_sent": 1,
+      "model_latency_s": [
+        8.981
+      ],
+      "intake_to_review_s": 9.28,
+      "pages": null,
+      "misses": []
+    },
+    "DG-135": {
+      "case": "DG-135",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            1,
+            "quantity"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001517",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.99
+      ],
+      "intake_to_review_s": 12.25,
+      "pages": null,
+      "misses": []
+    },
+    "DG-136": {
+      "case": "DG-136",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 11,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "found": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001377",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.912
+      ],
+      "intake_to_review_s": 10.21,
+      "pages": null,
+      "misses": []
+    },
+    "DG-137": {
+      "case": "DG-137",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean",
+        "split-across-messages"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 13,
+        "abstain": 13,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001475",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.454
+      ],
+      "intake_to_review_s": 10.69,
+      "pages": null,
+      "misses": []
+    },
+    "DG-138": {
+      "case": "DG-138",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "informal-name"
+      ],
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 9,
+        "fields": 9,
+        "abstain_ok": 10,
+        "abstain": 10,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000997",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.582
+      ],
+      "intake_to_review_s": 7.83,
+      "pages": null,
+      "misses": []
+    },
+    "DG-139": {
+      "case": "DG-139",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "unknown-unit"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 9,
+        "fields": 9,
+        "abstain_ok": 10,
+        "abstain": 10,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "found": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.000965",
+      "calls_sent": 1,
+      "model_latency_s": [
+        6.973
+      ],
+      "intake_to_review_s": 7.24,
+      "pages": null,
+      "misses": []
+    },
+    "DG-140": {
+      "case": "DG-140",
+      "format": "eml",
+      "layout": "reply-thread",
+      "state": "recorded",
+      "delivered_as": "pasted text",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "source-conflict",
+        "split-delivery"
+      ],
+      "alias_families": [
+        "bhd-core"
+      ],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 8,
+        "fields": 8,
+        "abstain_ok": 10,
+        "abstain": 11,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1003",
+        "got": "CUS-1003"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "found": [],
+        "missed": [
+          [
+            "SOURCE_CONFLICT",
+            null,
+            "ship_to"
+          ]
+        ],
+        "extra": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001324",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.118
+      ],
+      "intake_to_review_s": 10.37,
+      "pages": null,
+      "misses": []
+    },
+    "LF-101": {
+      "case": "LF-101",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004383",
+      "calls_sent": 1,
+      "model_latency_s": [
+        24.757
+      ],
+      "intake_to_review_s": 25.07,
+      "pages": null,
+      "misses": []
+    },
+    "LF-102": {
+      "case": "LF-102",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004258",
+      "calls_sent": 1,
+      "model_latency_s": [
+        23.91
+      ],
+      "intake_to_review_s": 24.25,
+      "pages": null,
+      "misses": []
+    },
+    "LF-103": {
+      "case": "LF-103",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 66,
+        "fields": 66,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004142",
+      "calls_sent": 1,
+      "model_latency_s": [
+        23.035
+      ],
+      "intake_to_review_s": 23.42,
+      "pages": null,
+      "misses": []
+    },
+    "LF-104": {
+      "case": "LF-104",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004352",
+      "calls_sent": 1,
+      "model_latency_s": [
+        24.726
+      ],
+      "intake_to_review_s": 25.02,
+      "pages": null,
+      "misses": []
+    },
+    "LF-105": {
+      "case": "LF-105",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            7,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            7,
+            "unit_price"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            7,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004407",
+      "calls_sent": 1,
+      "model_latency_s": [
+        25.176
+      ],
+      "intake_to_review_s": 25.53,
+      "pages": null,
+      "misses": []
+    },
+    "LF-106": {
+      "case": "LF-106",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "line-arithmetic",
+        "price-mismatch",
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ],
+          [
+            "PRICE_MISMATCH",
+            8,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            8,
+            "unit_price"
+          ],
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ],
+          [
+            "PRICE_MISMATCH",
+            8,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004545",
+      "calls_sent": 1,
+      "model_latency_s": [
+        26.214
+      ],
+      "intake_to_review_s": 26.49,
+      "pages": null,
+      "misses": []
+    },
+    "LF-107": {
+      "case": "LF-107",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "insufficient-stock",
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "found": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004309",
+      "calls_sent": 1,
+      "model_latency_s": [
+        24.218
+      ],
+      "intake_to_review_s": 24.56,
+      "pages": null,
+      "misses": []
+    },
+    "LF-108": {
+      "case": "LF-108",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "discontinued",
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 66,
+        "fields": 66,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 9,
+        "presented": 9,
+        "presented_correct": 9,
+        "correct": 9,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 45,
+        "correct": 45
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            10,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            10,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            10,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004388",
+      "calls_sent": 1,
+      "model_latency_s": [
+        24.52
+      ],
+      "intake_to_review_s": 24.87,
+      "pages": null,
+      "misses": []
+    },
+    "LF-109": {
+      "case": "LF-109",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "reference-size",
+        "unsupported-terms"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 69,
+        "fields": 69,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "found": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004959",
+      "calls_sent": 1,
+      "model_latency_s": [
+        27.011
+      ],
+      "intake_to_review_s": 27.32,
+      "pages": null,
+      "misses": []
+    },
+    "LF-110": {
+      "case": "LF-110",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 49,
+        "fields": 49,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 7,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 7,
+        "presented": 7,
+        "presented_correct": 7,
+        "correct": 7,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 35,
+        "correct": 35
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.003097",
+      "calls_sent": 1,
+      "model_latency_s": [
+        18.028
+      ],
+      "intake_to_review_s": 18.29,
+      "pages": null,
+      "misses": []
+    },
+    "LF-111": {
+      "case": "LF-111",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 43,
+        "fields": 43,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 6,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 6,
+        "presented": 6,
+        "presented_correct": 6,
+        "correct": 6,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 30,
+        "correct": 30
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.003105",
+      "calls_sent": 1,
+      "model_latency_s": [
+        21.122
+      ],
+      "intake_to_review_s": 21.4,
+      "pages": null,
+      "misses": []
+    },
+    "LF-112": {
+      "case": "LF-112",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 24,
+        "fields": 24,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001977",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.207
+      ],
+      "intake_to_review_s": 12.48,
+      "pages": null,
+      "misses": []
+    },
+    "LF-113": {
+      "case": "LF-113",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 25,
+        "fields": 25,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001979",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.509
+      ],
+      "intake_to_review_s": 12.79,
+      "pages": null,
+      "misses": []
+    },
+    "LF-114": {
+      "case": "LF-114",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001350",
+      "calls_sent": 1,
+      "model_latency_s": [
+        8.706
+      ],
+      "intake_to_review_s": 9.0,
+      "pages": null,
+      "misses": []
+    },
+    "LF-115": {
+      "case": "LF-115",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 19,
+        "fields": 19,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001757",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.975
+      ],
+      "intake_to_review_s": 11.23,
+      "pages": null,
+      "misses": []
+    },
+    "LF-116": {
+      "case": "LF-116",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 18,
+        "fields": 18,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001639",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.884
+      ],
+      "intake_to_review_s": 10.16,
+      "pages": null,
+      "misses": []
+    },
+    "LF-117": {
+      "case": "LF-117",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 30,
+        "fields": 30,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002224",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.151
+      ],
+      "intake_to_review_s": 13.43,
+      "pages": null,
+      "misses": []
+    },
+    "LF-118": {
+      "case": "LF-118",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ],
+          [
+            "PRICE_MISMATCH",
+            4,
+            "unit_price"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ],
+          [
+            "PRICE_MISMATCH",
+            4,
+            "unit_price"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            2,
+            "unit_price"
+          ],
+          [
+            "PRICE_MISMATCH",
+            4,
+            "unit_price"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002433",
+      "calls_sent": 1,
+      "model_latency_s": [
+        14.125
+      ],
+      "intake_to_review_s": 14.41,
+      "pages": null,
+      "misses": []
+    },
+    "LF-119": {
+      "case": "LF-119",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "invalid-quantity",
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            3,
+            "unit_price"
+          ],
+          [
+            "INVALID_QUANTITY",
+            5,
+            "quantity"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            3,
+            "unit_price"
+          ],
+          [
+            "INVALID_QUANTITY",
+            5,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            3,
+            "unit_price"
+          ],
+          [
+            "INVALID_QUANTITY",
+            5,
+            "quantity"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002481",
+      "calls_sent": 1,
+      "model_latency_s": [
+        14.951
+      ],
+      "intake_to_review_s": 15.24,
+      "pages": null,
+      "misses": []
+    },
+    "LF-120": {
+      "case": "LF-120",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "insufficient-stock",
+        "price-mismatch"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 18,
+        "fields": 18,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001542",
+      "calls_sent": 1,
+      "model_latency_s": [
+        9.348
+      ],
+      "intake_to_review_s": 9.61,
+      "pages": null,
+      "misses": []
+    },
+    "LF-121": {
+      "case": "LF-121",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "price-mismatch",
+        "subtotal-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "found": [
+          [
+            "PRICE_MISMATCH",
+            1,
+            "unit_price"
+          ],
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002640",
+      "calls_sent": 1,
+      "model_latency_s": [
+        15.742
+      ],
+      "intake_to_review_s": 16.01,
+      "pages": null,
+      "misses": []
+    },
+    "LF-122": {
+      "case": "LF-122",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "line-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 55,
+        "fields": 55,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 8,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 8,
+        "presented": 8,
+        "presented_correct": 8,
+        "correct": 8,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 40,
+        "correct": 40
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.003631",
+      "calls_sent": 1,
+      "model_latency_s": [
+        19.643
+      ],
+      "intake_to_review_s": 19.92,
+      "pages": null,
+      "misses": []
+    },
+    "LF-123": {
+      "case": "LF-123",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "line-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002799",
+      "calls_sent": 1,
+      "model_latency_s": [
+        15.628
+      ],
+      "intake_to_review_s": 15.91,
+      "pages": null,
+      "misses": []
+    },
+    "LF-124": {
+      "case": "LF-124",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "line-arithmetic",
+        "unknown-unit"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 48,
+        "fields": 48,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 7,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 7,
+        "presented": 7,
+        "presented_correct": 7,
+        "correct": 7,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 35,
+        "correct": 35
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ],
+          [
+            "UNKNOWN_UNIT",
+            6,
+            "unit"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNKNOWN_UNIT",
+            6,
+            "unit"
+          ],
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            4,
+            "amount"
+          ],
+          [
+            "UNKNOWN_UNIT",
+            6,
+            "unit"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.003095",
+      "calls_sent": 1,
+      "model_latency_s": [
+        18.049
+      ],
+      "intake_to_review_s": 18.41,
+      "pages": null,
+      "misses": []
+    },
+    "LF-125": {
+      "case": "LF-125",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 19,
+        "fields": 19,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001644",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.468
+      ],
+      "intake_to_review_s": 10.74,
+      "pages": null,
+      "misses": []
+    },
+    "LF-126": {
+      "case": "LF-126",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "unknown-unit"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "found": [
+          [
+            "UNKNOWN_UNIT",
+            1,
+            "unit"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002656",
+      "calls_sent": 1,
+      "model_latency_s": [
+        15.468
+      ],
+      "intake_to_review_s": 15.72,
+      "pages": null,
+      "misses": []
+    },
+    "LF-127": {
+      "case": "LF-127",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "discontinued"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 42,
+        "fields": 42,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 6,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 5,
+        "presented": 5,
+        "presented_correct": 5,
+        "correct": 5,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 25,
+        "correct": 25
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002896",
+      "calls_sent": 1,
+      "model_latency_s": [
+        16.979
+      ],
+      "intake_to_review_s": 17.27,
+      "pages": null,
+      "misses": []
+    },
+    "LF-128": {
+      "case": "LF-128",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "discontinued"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 37,
+        "fields": 37,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 5,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            5,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002553",
+      "calls_sent": 1,
+      "model_latency_s": [
+        15.137
+      ],
+      "intake_to_review_s": 15.41,
+      "pages": null,
+      "misses": []
+    },
+    "LF-129": {
+      "case": "LF-129",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "insufficient-stock"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 43,
+        "fields": 43,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 6,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 6,
+        "presented": 6,
+        "presented_correct": 6,
+        "correct": 6,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 30,
+        "correct": 30
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "found": [
+          [
+            "INSUFFICIENT_STOCK",
+            null,
+            null
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002859",
+      "calls_sent": 1,
+      "model_latency_s": [
+        16.704
+      ],
+      "intake_to_review_s": 16.99,
+      "pages": null,
+      "misses": []
+    },
+    "LF-130": {
+      "case": "LF-130",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "invalid-quantity"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 12,
+        "fields": 12,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 1,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 1,
+        "presented": 1,
+        "presented_correct": 1,
+        "correct": 1,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 5,
+        "correct": 5
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "INVALID_QUANTITY",
+            1,
+            "quantity"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "INVALID_QUANTITY",
+            1,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "INVALID_QUANTITY",
+            1,
+            "quantity"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001143",
+      "calls_sent": 1,
+      "model_latency_s": [
+        7.454
+      ],
+      "intake_to_review_s": 7.72,
+      "pages": null,
+      "misses": []
+    },
+    "LF-131": {
+      "case": "LF-131",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "invalid-quantity",
+        "ship-to"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 31,
+        "fields": 31,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "INVALID_QUANTITY",
+            3,
+            "quantity"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ],
+          [
+            "INVALID_QUANTITY",
+            3,
+            "quantity"
+          ]
+        ],
+        "found": [
+          [
+            "INVALID_QUANTITY",
+            3,
+            "quantity"
+          ],
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002165",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.205
+      ],
+      "intake_to_review_s": 13.45,
+      "pages": null,
+      "misses": []
+    },
+    "LF-132": {
+      "case": "LF-132",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "unsupported-terms"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 21,
+        "fields": 21,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "found": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001879",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.826
+      ],
+      "intake_to_review_s": 12.1,
+      "pages": null,
+      "misses": []
+    },
+    "LF-133": {
+      "case": "LF-133",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "adversarial",
+        "clean",
+        "reference-size"
+      ],
+      "alias_families": [],
+      "size_band": "reference",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 67,
+        "fields": 67,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 10,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 10,
+        "presented": 10,
+        "presented_correct": 10,
+        "correct": 10,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 50,
+        "correct": 50
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.004390",
+      "calls_sent": 1,
+      "model_latency_s": [
+        24.368
+      ],
+      "intake_to_review_s": 24.68,
+      "pages": null,
+      "misses": []
+    },
+    "LF-134": {
+      "case": "LF-134",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 24,
+        "fields": 24,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001930",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.415
+      ],
+      "intake_to_review_s": 12.67,
+      "pages": null,
+      "misses": []
+    },
+    "LF-135": {
+      "case": "LF-135",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "discontinued",
+        "replacement-named"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 24,
+        "fields": 25,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": [
+          "lines[1].item_code: got ambiguous None, expected 'PAP-1090'"
+        ]
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "unresolvable": 1,
+        "abstained_ok": 1,
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "found": [
+          [
+            "AMBIGUOUS_PRODUCT",
+            1,
+            "sku"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002175",
+      "calls_sent": 1,
+      "model_latency_s": [
+        12.919
+      ],
+      "intake_to_review_s": 13.18,
+      "pages": null,
+      "misses": []
+    },
+    "LF-136": {
+      "case": "LF-136",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "ready",
+      "categories": [
+        "clean",
+        "price-unit-quote"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 19,
+        "fields": 19,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [],
+        "raised_blocking": [],
+        "found": [],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": true,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001668",
+      "calls_sent": 1,
+      "model_latency_s": [
+        11.088
+      ],
+      "intake_to_review_s": 11.34,
+      "pages": null,
+      "misses": []
+    },
+    "LF-137": {
+      "case": "LF-137",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "line-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 31,
+        "fields": 31,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 4,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 4,
+        "presented": 4,
+        "presented_correct": 4,
+        "correct": 4,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 20,
+        "correct": 20
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            2,
+            "amount"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.002191",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.294
+      ],
+      "intake_to_review_s": 13.55,
+      "pages": null,
+      "misses": []
+    },
+    "LF-138": {
+      "case": "LF-138",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 24,
+        "fields": 24,
+        "abstain_ok": 2,
+        "abstain": 2,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 3,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 3,
+        "presented": 3,
+        "presented_correct": 3,
+        "correct": 3,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 15,
+        "correct": 15
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "found": [
+          [
+            "TOTAL_MISMATCH",
+            null,
+            "stated_subtotal"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001872",
+      "calls_sent": 1,
+      "model_latency_s": [
+        13.157
+      ],
+      "intake_to_review_s": 13.5,
+      "pages": null,
+      "misses": []
+    },
+    "LF-139": {
+      "case": "LF-139",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "ship-to"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 19,
+        "fields": 19,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "found": [
+          [
+            "ADDRESS_UNRESOLVED",
+            null,
+            "ship_to"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001639",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.184
+      ],
+      "intake_to_review_s": 10.49,
+      "pages": null,
+      "misses": []
+    },
+    "LF-140": {
+      "case": "LF-140",
+      "format": "pdf",
+      "layout": "po-compact",
+      "state": "recorded",
+      "delivered_as": "upload",
+      "expected_outcome": "needs_review",
+      "categories": [
+        "unsupported-terms"
+      ],
+      "alias_families": [],
+      "size_band": "small",
+      "extraction_status": "draft",
+      "fields": {
+        "scorable": true,
+        "correct": 23,
+        "fields": 23,
+        "abstain_ok": 1,
+        "abstain": 1,
+        "false_fills": 0,
+        "evidence_failures": 0,
+        "missing_lines": 0,
+        "extra_lines": 0,
+        "lines_expected": 2,
+        "wrong": []
+      },
+      "customer": {
+        "expected": "CUS-1001",
+        "got": "CUS-1001"
+      },
+      "sku": {
+        "resolvable": 2,
+        "presented": 2,
+        "presented_correct": 2,
+        "correct": 2,
+        "extra_lines": 0
+      },
+      "line_values": {
+        "checked": 10,
+        "correct": 10
+      },
+      "header": {
+        "po_number": true,
+        "ship_to_address_id": true,
+        "requested_date": true,
+        "subtotal": true
+      },
+      "exceptions": {
+        "expected": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ],
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "raised_blocking": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ],
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "found": [
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ],
+          [
+            "UNSUPPORTED_TERMS",
+            null,
+            "charges"
+          ]
+        ],
+        "missed": [],
+        "extra": [],
+        "severity_errors": []
+      },
+      "approvable": false,
+      "outcome_correct": true,
+      "clean_false_block": false,
+      "cost_usd": "0.001747",
+      "calls_sent": 1,
+      "model_latency_s": [
+        10.939
+      ],
+      "intake_to_review_s": 11.2,
+      "pages": null,
+      "misses": []
+    }
+  },
+  "totals": {
+    "Held-out set 2 (eval/manifests/heldout-2.json, 80 cases) (excluding exposed cases)": {
+      "counts": {
+        "cases": 80,
+        "recorded": 80,
+        "fields.correct": 2002,
+        "fields.fields": 2003,
+        "fields.abstain_ok": 563,
+        "fields.abstain": 564,
+        "fields.false_fills": 0,
+        "fields.evidence_failures": 0,
+        "fields.missing_lines": 0,
+        "fields.extra_lines": 0,
+        "fields.lines_expected": 327,
+        "customer.cases": 80,
+        "customer.correct": 80,
+        "sku.resolvable": 311,
+        "sku.presented": 311,
+        "sku.presented_correct": 311,
+        "sku.correct": 311,
+        "sku.extra_lines": 0,
+        "values.checked": 1555,
+        "values.correct": 1555,
+        "header.po_number.n": 80,
+        "header.po_number.ok": 80,
+        "header.ship_to_address_id.n": 80,
+        "header.ship_to_address_id.ok": 80,
+        "header.requested_date.n": 80,
+        "header.requested_date.ok": 76,
+        "header.subtotal.n": 80,
+        "header.subtotal.ok": 80,
+        "exc.expected": 74,
+        "exc.found": 71,
+        "exc.raised": 75,
+        "exc.extra": 4,
+        "exc.severity_errors": 0,
+        "outcome.correct": 77,
+        "clean.cases": 26,
+        "clean.false_blocks": 3,
+        "calls_sent": 80,
+        "technical_hold": 0,
+        "sku.unresolvable": 16,
+        "sku.abstained_ok": 16
+      },
+      "per_type": {
+        "ADDRESS_UNRESOLVED": {
+          "expected": 5,
+          "found": 5,
+          "raised": 6
+        },
+        "AMBIGUOUS_PRODUCT": {
+          "expected": 16,
+          "found": 16,
+          "raised": 16
+        },
+        "INSUFFICIENT_STOCK": {
+          "expected": 5,
+          "found": 5,
+          "raised": 5
+        },
+        "INVALID_QUANTITY": {
+          "expected": 3,
+          "found": 3,
+          "raised": 3
+        },
+        "PO_MISSING_OR_COLLISION": {
+          "expected": 6,
+          "found": 6,
+          "raised": 6
+        },
+        "PRICE_MISMATCH": {
+          "expected": 10,
+          "found": 10,
+          "raised": 10
+        },
+        "REQUESTED_DATE_UNSUPPORTED": {
+          "raised": 4,
+          "expected": 3,
+          "found": 1
+        },
+        "SOURCE_CONFLICT": {
+          "expected": 8,
+          "found": 7,
+          "raised": 7
+        },
+        "TOTAL_MISMATCH": {
+          "expected": 8,
+          "found": 8,
+          "raised": 8
+        },
+        "UNKNOWN_UNIT": {
+          "expected": 6,
+          "found": 6,
+          "raised": 6
+        },
+        "UNSUPPORTED_TERMS": {
+          "expected": 4,
+          "found": 4,
+          "raised": 4
+        }
+      },
+      "intake_to_review_s": [
+        7.6,
+        9.86,
+        11.32,
+        8.07,
+        6.32,
+        12.95,
+        12.43,
+        14.64,
+        11.15,
+        9.88,
+        13.85,
+        9.71,
+        10.56,
+        7.18,
+        8.97,
+        7.51,
+        9.87,
+        9.88,
+        11.87,
+        8.58,
+        11.88,
+        14.58,
+        13.94,
+        12.71,
+        13.02,
+        7.23,
+        11.01,
+        10.37,
+        11.76,
+        8.0,
+        9.37,
+        10.32,
+        8.2,
+        9.28,
+        12.25,
+        10.21,
+        10.69,
+        7.83,
+        7.24,
+        10.37,
+        25.07,
+        24.25,
+        23.42,
+        25.02,
+        25.53,
+        26.49,
+        24.56,
+        24.87,
+        27.32,
+        18.29,
+        21.4,
+        12.48,
+        12.79,
+        9.0,
+        11.23,
+        10.16,
+        13.43,
+        14.41,
+        15.24,
+        9.61,
+        16.01,
+        19.92,
+        15.91,
+        18.41,
+        10.74,
+        15.72,
+        17.27,
+        15.41,
+        16.99,
+        7.72,
+        13.45,
+        12.1,
+        24.68,
+        12.67,
+        13.18,
+        11.34,
+        13.55,
+        13.5,
+        10.49,
+        11.2
+      ],
+      "cost_usd": [
+        "0.001241",
+        "0.001376",
+        "0.001601",
+        "0.000951",
+        "0.000792",
+        "0.001836",
+        "0.001273",
+        "0.001683",
+        "0.001605",
+        "0.001322",
+        "0.001667",
+        "0.001279",
+        "0.001449",
+        "0.001026",
+        "0.001130",
+        "0.000952",
+        "0.001258",
+        "0.001302",
+        "0.001649",
+        "0.001149",
+        "0.001561",
+        "0.001922",
+        "0.001969",
+        "0.001642",
+        "0.001807",
+        "0.000837",
+        "0.001479",
+        "0.001413",
+        "0.001664",
+        "0.000947",
+        "0.001233",
+        "0.001388",
+        "0.001028",
+        "0.001307",
+        "0.001517",
+        "0.001377",
+        "0.001475",
+        "0.000997",
+        "0.000965",
+        "0.001324",
+        "0.004383",
+        "0.004258",
+        "0.004142",
+        "0.004352",
+        "0.004407",
+        "0.004545",
+        "0.004309",
+        "0.004388",
+        "0.004959",
+        "0.003097",
+        "0.003105",
+        "0.001977",
+        "0.001979",
+        "0.001350",
+        "0.001757",
+        "0.001639",
+        "0.002224",
+        "0.002433",
+        "0.002481",
+        "0.001542",
+        "0.002640",
+        "0.003631",
+        "0.002799",
+        "0.003095",
+        "0.001644",
+        "0.002656",
+        "0.002896",
+        "0.002553",
+        "0.002859",
+        "0.001143",
+        "0.002165",
+        "0.001879",
+        "0.004390",
+        "0.001930",
+        "0.002175",
+        "0.001668",
+        "0.002191",
+        "0.001872",
+        "0.001639",
+        "0.001747"
+      ]
+    },
+    "Exposed cases (scored on their own, outside every total)": {
+      "counts": {},
+      "per_type": {},
+      "intake_to_review_s": [],
+      "cost_usd": []
+    }
+  }
+}
