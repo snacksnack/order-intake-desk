@@ -25,7 +25,11 @@ Revision 2 records what implementation settled:
   is NO_CHANGE. Only `requested_date` takes a null. The review screen shows it ("Not stated" plus the corrected
   badge). The screen action to create it is a follow-up story; until then it is API-only.
 - **Ruleset bump.** Readiness requires the current ruleset, so a draft case whose latest report is `validate-1.2`
-  is not approvable until it is revalidated, as with every earlier bump.
+  is not approvable until it is revalidated, as with every earlier bump. No bulk revalidation job or script ships
+  (decided 2026-12-12, deferred to the builder by Reid): there is no deployed install, readiness already refuses
+  approval with "Revalidate, then approve", and revalidating cannot add cues to an immutable revision, so a bulk run
+  would only change the ruleset label. A revalidated older draft gains the written-date reading; per Q9 its
+  missing-date check passes with `cues: not_computed`.
 - **Q1 exposure** is recorded in the Gate 0 change log.
 
 ## Context
