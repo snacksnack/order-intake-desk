@@ -4,6 +4,9 @@ Status: Accepted (RC1-801 + RC1-802, revision 2; Q1-Q9 approved by Reid as recom
 0015's requested-date rule. Implemented in `harbor/dates.py`, `harbor/validation.py` (`validate-1.3`),
 `harbor/identity.py` (`terms-3`), `harbor/corrections.py`, `harbor/revisions.py` and `harbor/worker.py`; tests in
 `tests/test_requested_dates.py` and `tests/integration/test_requested_dates.py`.
+Amended by ADR 0043 (RC1-811, 2026-12-13): the date reader also takes ordinal words ("June first, 2027"), cues are
+`date-cues-2` (timing without a delivery word, in strong and weak tiers; "deliver there" is place-only), and a
+`missing` date whose model note quotes timing blocks (`validate-1.7`).
 
 Revision 2 records what implementation settled:
 - **Where the cues live.** In the revision payload only (`payload["date_cues"]`), not in a new extraction-result

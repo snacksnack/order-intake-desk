@@ -512,7 +512,7 @@ def test_terms_of_an_unedited_payload_are_unchanged(ref):
     d = draft(line("PEN-2001", "3", "box", "$9.60"))
     plain = material_terms(payload_of(ref, d))
     assert plain["terms_sha256"] == material_terms(build(ref, copy.deepcopy(d), [], []).payload)["terms_sha256"]
-    assert plain["terms"]["version"] == "terms-3"
+    assert plain["terms"]["version"] == "terms-4"
 
 
 # --- review view and diff ---------------------------------------------------------------------------------------------

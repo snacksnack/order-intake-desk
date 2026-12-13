@@ -29,7 +29,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Protocol
 
-from harbor.dates import read_requested_date
+from harbor.dates import CUE_VERSION, note_timing, read_requested_date
 from harbor.draft_views import BASES, acceptance, effective_view, instructions_on, removal, source_view
 from harbor.draft_views import lines as draft_lines
 from harbor.hashing import sha256_json
@@ -50,7 +50,7 @@ from harbor.reference import Product, ReferenceSet
 from harbor.resolution import parse_quantity, quote_unit, resolve_product, resolve_unit
 from harbor.shipping import split_request
 
-RULESET_VERSION = "validate-1.6"
+RULESET_VERSION = "validate-1.7"
 BLOCKING, WARNING = "blocking", "warning"
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 _CURRENCY_USD = {"USD", "$", "US$", "USD$", "US DOLLARS", "DOLLARS"}
@@ -601,8 +601,9 @@ def _candidates(f: dict | None) -> list[str]:
 
 def _requested_date(f: dict | None, today: date, date_cues: dict | None) -> tuple[Check, date | None]:
     """The requested-date rule (validate-1.3, ADR 0036): a missing date is allowed only when the document states no
-    delivery timing, or a reviewer recorded that none was requested. A present date must read as a calendar date
-    (harbor.dates); the order carries that date, never the text. Returns the check and the date for the order."""
+    delivery timing, or a reviewer recorded that none was requested. validate-1.7 (ADR 0043): nor when the model's own
+    note on the field quotes timing (`note_timing`), a backstop behind the scan. A present date must read as a calendar
+    date (harbor.dates); the order carries that date, never the text. Returns the check and the date for the order."""
     rule, fld = "header.requested_date", "requested_date"
     status, text = _field(f)
     if status == "missing":
@@ -610,15 +611,21 @@ def _requested_date(f: dict | None, today: date, date_cues: dict | None) -> tupl
             return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
                          "A reviewer recorded that no delivery date was requested", field=fld, evidence=_evidence(f),
                          detail={"decided_by": f.get("actor"), "revision": f.get("revision")}), None
-        if date_cues is None:   # extracted before ADR 0036: there is no scan to consult
-            return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", "No requested date; it stays absent",
-                         field=fld, detail={"cues": "not_computed"}), None
-        if date_cues["cues"]:
+        if date_cues and date_cues["cues"]:
             return Check(rule, UNKNOWN, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
                          "The document mentions delivery timing, but no requested date was read: enter the date, or "
                          "record that none was requested", field=fld,
                          evidence=[ev for cue in date_cues["cues"] for ev in cue["evidence"]],
                          detail={"cue_version": date_cues["version"], "cues": len(date_cues["cues"])}), None
+        noted = note_timing(f.get("note") if f else None)
+        if noted:   # validate-1.7 (ADR 0043): the model quoted timing in its own note but read no date
+            return Check(rule, UNKNOWN, BLOCKING, "REQUESTED_DATE_UNSUPPORTED",
+                         f"The extraction noted delivery timing ({noted!r}) but read no requested date: enter the "
+                         "date, or record that none was requested", field=fld,
+                         detail={"cue_version": CUE_VERSION, "model_note": f["note"], "quoted": noted}), None
+        if date_cues is None:   # extracted before ADR 0036: there is no scan to consult
+            return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", "No requested date; it stays absent",
+                         field=fld, detail={"cues": "not_computed"}), None
         return Check(rule, PASS, BLOCKING, "REQUESTED_DATE_UNSUPPORTED", "No requested date; it stays absent",
                      field=fld, detail={"cue_version": date_cues["version"], "cues": 0}), None
     if status == "contradictory":

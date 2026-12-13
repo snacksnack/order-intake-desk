@@ -1,5 +1,7 @@
-"""Requested-date rules (RC1-801, RC1-802, ADR 0036): reading written dates, finding delivery timing in a document,
-and the validator's matrix. Synthetic drafts and documents, plus the 12 development fixtures; no held-out data."""
+"""Requested-date rules (RC1-801, RC1-802, ADR 0036; RC1-811, ADR 0043): reading written dates, finding delivery
+timing in a document, and the validator's matrix. Synthetic drafts and documents, plus the 12 development fixtures.
+The RC1-811 tests also use five phrases published in heldout-3's R3 report (A6, A7, B2, B5, D4), verbatim: those cases
+are exposed for the requested-date rule (Gate 0 change log)."""
 
 import copy
 from datetime import date
@@ -8,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from harbor.corrections import CorrectionRefused, apply_batch, order_batch, parse_batch
-from harbor.dates import CUE_VERSION, delivery_cues, read_requested_date
+from harbor.dates import CUE_VERSION, delivery_cues, note_timing, read_requested_date
 from harbor.identity import compare, material_terms
 from harbor.parsing import ParsedDocument, RejectedInput, Segment, parse_artifact, parse_text
 from harbor.reference import load_reference
@@ -238,4 +240,167 @@ def test_a_written_date_and_its_iso_form_are_the_same_terms(ref):
     assert material_terms(a)["terms"]["requested_date"] == ("present", "2027-01-17")
     assert compare(material_terms(a), material_terms(b))["repeat"]
     assert compare(material_terms(a), material_terms(c))["differs"] == ["requested_date"]
-    assert material_terms(copy.deepcopy(a))["terms"]["version"] == "terms-3"
+    assert material_terms(copy.deepcopy(a))["terms"]["version"] == "terms-4"
+
+
+# --- RC1-811 (ADR 0043): ordinal words ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text, want", [
+    ("June first, 2027", date(2027, 6, 1)),
+    ("June first 2027", date(2027, 6, 1)),
+    ("the fourteenth of January, 2027", date(2027, 1, 14)),
+    ("fourteenth of January 2027", date(2027, 1, 14)),
+    ("the 14th of January 2027", date(2027, 1, 14)),
+    ("14th of January, 2027", date(2027, 1, 14)),
+    ("January twenty-first, 2027", date(2027, 1, 21)),
+    ("January twenty first, 2027", date(2027, 1, 21)),
+    ("the thirty-first of March, 2027", date(2027, 3, 31)),
+    ("March second, 2027", date(2027, 3, 2)),
+    ("Thursday, the fourteenth of January, 2027", date(2027, 1, 14)),
+    ("Tuesday, June first, 2027", date(2027, 6, 1)),
+])
+def test_ordinal_words_read_as_dates(text, want):
+    assert read_requested_date(text).date == want
+
+
+@pytest.mark.parametrize("text, refused", [
+    ("June one, 2027", "not an unambiguous calendar date"),           # a spelled cardinal
+    ("the 14 of January 2027", "not an unambiguous calendar date"),   # "the" and "of" need an ordinal
+    ("on the fourteenth of January, 2027", "not an unambiguous calendar date"),
+    ("the fourteenth of January", "not an unambiguous calendar date"),
+    ("February thirtieth, 2027", "not a calendar date"),
+    ("June thirty-first, 2027", "not a calendar date"),
+    ("Friday, the fourteenth of January, 2027", "2027-01-14 is not a Friday"),
+])
+def test_ordinal_forms_still_refused(text, refused):
+    reading = read_requested_date(text)
+    assert reading.date is None and reading.refused == refused
+
+
+# --- RC1-811 (ADR 0043): timing without a delivery word (date-cues-2) -----------------------------------------------
+
+@pytest.mark.parametrize("text", [
+    # strong: a cue on its own
+    "Whenever is easiest for you.", "Sometime in the next two weeks.", "At your earliest convenience.",
+    "As soon as you can.", "Within 5 working days if you can.", "Within a few days would help.",
+    "By end of the week, please.", "End of next month is fine.", "First week of March.", "Next Tuesday works.",
+    "Next month is fine.", "Late January if possible.", "Mid-March is best for us.", "Before Thanksgiving please.",
+    "We'd love it after New Year's.", "Need it by Christmas.", "Until Memorial Day we are fine.",
+    # calendar words beside request wording
+    "Monday would be great.", "Friday is fine.", "Could we get it Wednesday?", "We need it in October.",
+    "May 3 works for us.", "Ideally the 4th of March.",
+    # arrival phrasings and the label
+    "Can it get to us before the weekend?", "Hoping it shows up before we open.", "Target date: end of Q1",
+    "Date needed: soon as possible",
+    # weak, beside a delivery or arrival word
+    "Please deliver it tomorrow.", "Deliver to Harbor Street this week.", "Delivery in the morning please.",
+    "Can it arrive today?",
+    # an obligation word does not hide delivery timing beside a delivery word
+    "Deliver within 10 days, invoice after.",
+])
+def test_timing_stated_without_a_delivery_term_is_a_cue(text):
+    assert quotes(parse_text(f"Hi,\n{text}\nThanks\n".encode())) == [text]
+
+
+# Written from the rule, not from held-out text: timing that is not about delivery, places, greetings and sign-offs.
+NOT_DELIVERY_TIMING = [
+    "Happy holidays from all of us!", "Happy Holidays,", "Merry Christmas!", "Have a happy New Year!",
+    "Best wishes for the new year.", "Season's greetings!", "Talk soon,", "See you Monday.", "Have a great weekend!",
+    "Thanks, and enjoy the rest of your week!", "Thanks for your help this week.",
+    "Thanks again for the help last month.", "Thank you for the quick turnaround last time.",
+    "We ordered the same thing last week.", "We spoke on Tuesday about pricing.", "Hope you had a nice Thanksgiving.",
+    "We'll be closed for the holidays.", "The office is closed for renovation that week.",
+    "Westside is closed on Fridays.", "I'm out Thursday and Friday.", "I'll be out of the office until January 4.",
+    "Office closed December 24 - January 1.", "The new hire starts in January.",
+    "Our office hours are Monday to Friday, 8 to 5.", "Mon-Fri 8am-5pm", "Hours: Monday-Friday 8:00-5:00",
+    "Our March invoice is attached.", "May we add one more box?", "This time please use the side door.",
+    "Please send the invoice to accounts payable.", "Please call me if anything is out of stock.",
+    "Please let me know if you need anything else.", "Please confirm the total.", "Same as our usual order.",
+    "Deliver it to the Westside office.", "Deliver everything to 18 Harbor Street.", "Please deliver there.",
+    "We get deliveries at the back door.", "Please ship it all to 18 Harbor Street.", "Could you send:",
+    # deadlines for something other than delivery (RC1-811 replay: a terms clause; the class, not the clause)
+    "Returns accepted within 30 days of receipt.", "Invoices are payable by the end of the month.",
+    "Payment within 15 days of invoice, please.", "Claims must be made within 5 business days.",
+    "Refunds are issued within two weeks.",
+]
+
+
+@pytest.mark.parametrize("text", NOT_DELIVERY_TIMING)
+def test_timing_not_about_delivery_is_not_a_cue(text):
+    assert quotes(parse_text(f"Hi,\n{text}\nThanks\n".encode())) == []
+
+
+# --- RC1-811: the ticket's five phrasings, verbatim (heldout-3 R3 report) -------------------------------------------
+
+A6 = "Any chance this can get here before the holidays?"            # DG-292, read as missing in R3
+A7 = "Just whenever your truck is next out our way is fine."        # DG-231, read as missing in R3
+D4 = "Westside placed the order but Harbor Street is receiving it, please deliver there."   # DG-206, clean
+
+
+def email(*body: str) -> bytes:
+    return ("Hi Harbor team,\n\nCould you send:\n\n- 2 cartons of copy paper\n\n"
+            + "\n".join(body) + "\n\nThanks,\nJules\n").encode()
+
+
+@pytest.mark.parametrize("phrase", [A6, A7])
+def test_rc1_811_exit_vague_timing_read_as_missing_is_not_approvable(ref, phrase):
+    cues = delivery_cues(parse_text(email("Please deliver to our Westside office.", phrase)))
+    assert [e["quote"] for c in cues["cues"] for e in c["evidence"]] == [phrase]
+    r = run(ref, clean(), cues=cues)
+    assert not r.approvable and blockers(r) == [("REQUESTED_DATE_UNSUPPORTED", None)]
+    assert check(r, "header.requested_date").detail == {"cue_version": "date-cues-2", "cues": 1}
+
+
+def test_rc1_811_exit_a_delivery_word_with_no_timing_is_not_a_cue(ref):
+    cues = delivery_cues(parse_text(email(D4)))
+    assert cues["cues"] == []
+    assert run(ref, clean(), cues=cues).approvable
+
+
+@pytest.mark.parametrize("written, iso", [("the fourteenth of January, 2027", "2027-01-14"),   # DG-249 (B2)
+                                          ("June first, 2027", "2027-06-01")])                 # DG-274 (B5)
+def test_rc1_811_exit_ordinal_dates_validate_and_the_order_carries_iso(ref, written, iso):
+    r = run(ref, clean(requested=written), cues=CUES)
+    assert r.approvable and blockers(r) == [] and r.order["requested_date"] == iso
+
+
+# --- RC1-811: the model-note backstop (validate-1.7) ----------------------------------------------------------------
+
+def noted(note):
+    return clean(requested_date={**F_MISSING, "note": note})
+
+
+F_MISSING = {"status": "missing", "value": None, "evidence": [], "candidates": [], "note": None}
+
+
+@pytest.mark.parametrize("cues", [NO_CUES, None])
+def test_a_note_quoting_timing_blocks_a_missing_date(ref, cues):
+    """The scan found nothing (or ran before cues existed), but the model quoted timing in its own note."""
+    note = "Only 'before the holidays' is stated, which is not a date."
+    r = run(ref, noted(note), cues=cues)
+    assert not r.approvable and blockers(r) == [("REQUESTED_DATE_UNSUPPORTED", None)]
+    c = check(r, "header.requested_date")
+    assert c.outcome == "unknown" and c.evidence == []
+    assert c.detail == {"cue_version": CUE_VERSION, "model_note": note, "quoted": "before the holidays"}
+
+
+@pytest.mark.parametrize("note", [
+    "No delivery date is specified.", "No requested date in the document.", "The week after Presidents' Day is",
+    "We're not told a date.", "'Harbor Street office' is the ship-to.",
+])
+def test_a_note_without_quoted_timing_does_not_block(ref, note):
+    assert note_timing(note) is None
+    assert run(ref, noted(note), cues=NO_CUES).approvable
+
+
+def test_a_reviewer_decision_still_clears_a_note_block(ref):
+    d = noted("Only 'before the holidays' is stated, which is not a date.")
+    _, ch = apply(ref, d, [none_requested()], cues=NO_CUES)
+    assert run(ref, d, cues=NO_CUES, corrections=ch.corrections).approvable
+
+
+def test_an_ordinal_date_and_its_iso_form_are_the_same_terms(ref):
+    a = build(ref, clean(requested="June first, 2027"), [], []).payload
+    b = build(ref, clean(requested="2027-06-01"), [], []).payload
+    assert material_terms(a)["terms"]["requested_date"] == ("present", "2027-06-01")
+    assert compare(material_terms(a), material_terms(b))["repeat"]

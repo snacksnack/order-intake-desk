@@ -45,8 +45,9 @@ RC1-810 already corrected in the R3 report; the ticket is corrected too. D1 is D
 
 - **Must stay clean (13 near misses R3 left clean):** written dates LF-224, LF-226, LF-245, DG-228 (B4), DG-241 (B1),
   DG-265 (B3), DG-282 (B6); past dates LF-231, LF-246, LF-257; single-site DG-260 (D1), DG-271 (D2), DG-254 (D3).
-- **Other clean cases:** 27 more (23 non-near-miss clean plus the 4 held near misses). The 13 clean emails all have a
-  `missing` date, so a wider scan could false-block any of them. Replayed per ADR 0043 decision 6.
+- **Other ready cases:** 33 more of the 46 with gold outcome `ready` (clean cases, the 4 held near misses and the
+  ready reference-size PDFs). The clean emails all have a `missing` date, so a wider scan could false-block any of
+  them. Replayed per ADR 0043 decision 8; result in `docs/rc1-811-replay.md`.
 - **Already exposed:** DG-206 for the split rule (RC1-810). This ticket adds the date rule.
 
 ## 4. Development data

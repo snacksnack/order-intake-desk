@@ -451,7 +451,7 @@ def test_an_accepted_price_decides_repeat_or_amendment_through_reconciliation(cl
     if kind == "possible_amendment":
         cmp = ident["detail"]["comparison"]
         assert ident["status"] == "draft_ready" and cmp["provable"] and cmp["differs"] == ["lines"]
-        assert ident["detail"]["terms_version"] == "terms-3"
+        assert ident["detail"]["terms_version"] == "terms-4"
 
 
 def test_a_settled_ship_to_conflict_stays_in_history(client, settings, store):

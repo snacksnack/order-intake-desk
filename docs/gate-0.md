@@ -265,3 +265,15 @@ uncertain prior outcome.
   it and are tested verbatim, so they are exposed for the split rule too. Any later reading of `heldout-3` reports
   these 12 apart for that rule. heldout-3 is not rescored, and G4 still needs a fresh held-out run. The R3 report's
   DG-206 row, which quoted D1, now quotes D4 (no count changes).
+- 2026-12-13: validation `validate-1.7`, date cues `date-cues-2` and identity `terms-4` (RC1-811, ADR 0043). Section
+  2's missing-date rule now also reads timing stated without a delivery word ("whenever your truck is next out",
+  "before the holidays", "Thursday or Friday, either one works"), with weak wording ("that week", "tomorrow") counted
+  only beside a delivery word; "deliver there" is place-only; a `missing` date whose model note quotes timing blocks.
+  A written-out date with ordinal words ("June first, 2027", "the fourteenth of January, 2027") is a date. The prompt,
+  schema, document parser, gold and every frozen manifest are unchanged; no model was called. **Exposure:** the rule
+  was written after reading heldout-3's phrase list and R3's report, and replayed against R3's drafts
+  (`docs/rc1-811-replay.md`), so 60 heldout-3 cases are exposed for the requested-date rule: the 46 with gold outcome
+  `ready` and the 14 vague-date cases (A1-A14), including DG-292, 231, 206, 249 and 274, which are tested verbatim.
+  The replay's one false-cue class (a returns clause on LF-210, 263, 275, 277 and 286) was fixed as a class, not a
+  phrase. Any later reading of `heldout-3` reports these 60 apart for that rule. heldout-3 is not rescored, and G4
+  still needs a fresh held-out run.

@@ -925,7 +925,7 @@
             "blocked_by": null,
             "code": "REQUESTED_DATE_UNSUPPORTED",
             "detail": {
-              "cue_version": "date-cues-1",
+              "cue_version": "date-cues-2",
               "cues": 0
             },
             "evidence": [],
@@ -1307,7 +1307,7 @@
         },
         "report_id": 3,
         "revision": 2,
-        "ruleset_version": "validate-1.6",
+        "ruleset_version": "validate-1.7",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }
