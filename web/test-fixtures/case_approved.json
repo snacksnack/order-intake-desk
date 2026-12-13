@@ -58,7 +58,7 @@
               "cause": "first_validation",
               "caused_by_revision": null,
               "detail": {
-                "message": "Quantity None is not a number"
+                "message": "No single quantity given"
               },
               "event": "opened",
               "reason": null,
@@ -813,7 +813,7 @@
             "price_list": "v1.1",
             "profile": "v1.1"
           },
-          "resolver_version": "resolve-0.3"
+          "resolver_version": "resolve-0.4"
         },
         "rule_versions": {
           "parser": "0.1.0",
@@ -825,7 +825,7 @@
           "reference_mapping": "v1.1",
           "reference_price_list": "v1.1",
           "reference_profile": "v1.1",
-          "resolver": "resolve-0.3",
+          "resolver": "resolve-0.4",
           "schema": "extraction-0.1"
         },
         "selections": []
@@ -1307,7 +1307,7 @@
         },
         "report_id": 3,
         "revision": 2,
-        "ruleset_version": "validate-1.7",
+        "ruleset_version": "validate-1.8",
         "validated_at": "2026-01-01T00:00:00+00:00",
         "warnings": []
       }

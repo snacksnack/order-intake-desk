@@ -110,7 +110,7 @@
           "price_list": "v1.1",
           "profile": "v1.1"
         },
-        "resolver_version": "resolve-0.3"
+        "resolver_version": "resolve-0.4"
       },
       "validation_job": 3
     }

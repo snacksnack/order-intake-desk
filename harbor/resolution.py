@@ -16,6 +16,8 @@ cannot, and it never picks for the reviewer:
   AMBIGUOUS_PRODUCT with the item and its replacement shown, so a revised customer request decides.
 - **Units (EX-06).** A unit means only what the selected product's packaging says. With the product unresolved,
   a unit some candidate lacks is UNKNOWN_UNIT: there is no universal "case".
+  With no unit written, only the customer's item mapping or a written pack count ("500 ct") supplies one; otherwise
+  UNKNOWN_UNIT (PRD 3.1). The quantity is checked first and on every line (ADR 0044).
 - **Selections (AT-08).** Any later choice, by a reviewer or a ranking call, must name an active SKU from the
   supplied candidates. Anything else is refused (`check_selection`).
 
@@ -30,7 +32,7 @@ from harbor.draft_views import lines as draft_lines
 from harbor.reference import Customer, Product, ReferenceSet, normalize_text
 from harbor.units import QuantityError, normalize
 
-RESOLVER_VERSION = "resolve-0.3"   # 0.3: a quantity may carry one multiplier, "x3" (ADR 0038)
+RESOLVER_VERSION = "resolve-0.4"   # 0.4: pack count names the unit, quantity checked first (ADR 0044)
 MAX_CANDIDATES = 8
 MIN_WORDS_FOR_TEXT_MATCH = 2
 
@@ -43,6 +45,8 @@ _NUMBER_WORDS["dozen"] = 12
 # One multiplication marker before or after a number: "x3", "3 x", "×3". Not "3x5". Same forms as the field
 # scorer (score-fields-2); tests/test_quantity_parity.py keeps the two in step (ADR 0038).
 _QTY_MARKER = (re.compile(r"[x×]\s*(\d+(?:\.\d+)?)"), re.compile(r"(\d+(?:\.\d+)?)\s*[x×]"))
+# A pack count written in a line's description, "500 ct", "500 count", "500-count" (ADR 0044 decision 1).
+_PACK_COUNT = re.compile(r"\b(\d{1,3}(?:,\d{3})*|\d+)(?:\s*|-)(?:ct|count)\b", re.IGNORECASE)
 
 
 def singular(word: str) -> str:
@@ -344,42 +348,84 @@ def pack_unit(product: Product, written: str) -> str | None:
     return None
 
 
+def check_quantity(line_no: int, field: dict | None) -> tuple[Decimal | None, ExceptionOut | None]:
+    """The product-independent part of a quantity (ADR 0044 decision 4): one positive number. Checked on every line,
+    resolved or not, before the unit. A contradictory quantity is the validator's SOURCE_CONFLICT, not this."""
+    status = (field or {}).get("status")
+    if status == "contradictory":
+        return None, None
+    text = _value(field)
+    if text is None:
+        return None, ExceptionOut("INVALID_QUANTITY", line_no, "quantity", "No single quantity given",
+                                  {"quantity": None, "status": status})
+    qty = parse_quantity(text)
+    if qty is None:
+        return None, ExceptionOut("INVALID_QUANTITY", line_no, "quantity", f"Quantity {text!r} is not a number",
+                                  {"quantity": text})
+    if qty <= 0:
+        return None, ExceptionOut("INVALID_QUANTITY", line_no, "quantity", f"quantity {qty} is not positive",
+                                  {"quantity": text})
+    return qty, None
+
+
+def pack_count_unit(product: Product, description: str | None) -> tuple[str | None, int | None]:
+    """The packaging unit a written pack count names ("500 ct", ADR 0044 decision 1), and the count. The unit is None
+    when there is no count, or when it matches no packaging row or more than one."""
+    m = _PACK_COUNT.search(description or "")
+    if not m:
+        return None, None
+    n = int(m.group(1).replace(",", ""))
+    rows = [p for p in product.packaging if p.base_units == n]
+    return (rows[0].unit if len(rows) == 1 else None), n
+
+
 def resolve_unit(ref: ReferenceSet, res: LineResolution, line: dict, customer_id: str | None) -> list[ExceptionOut]:
-    written, qty_text = _value(line.get("unit")), _value(line.get("quantity"))
+    """A line's unit and quantity (EX-06, ADR 0044). The quantity is checked first and on every line; both blockers
+    are raised when both fail, so one customer question can settle them."""
+    written = _value(line.get("unit"))
     unit_ev = _evidence(line.get("unit"))
+    qty, qty_exc = check_quantity(res.line, line.get("quantity"))
+    excs = [qty_exc] if qty_exc else []
     if res.sku is None:
-        # No product yet: a unit is only "known" if every candidate defines it.
+        # No product yet: a unit is only "known" if every candidate defines it (AT-07).
         lacking = [c.id for c in res.candidates if c.status == "active" and written
                    and pack_unit(ref.product(c.id), written) is None]
         if lacking:
-            return [ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
-                                 f"{written!r} is not a packaging unit of {', '.join(lacking)}",
-                                 {"unit": written, "lacking": lacking})]
-        return []
+            excs.append(ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
+                                     f"{written!r} is not a packaging unit of {', '.join(lacking)}",
+                                     {"unit": written, "lacking": lacking}))
+        return excs
     product = ref.product(res.sku)
     unit = pack_unit(product, written) if written else None
     if written and unit is None:
-        return [ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
-                             f"{product.sku} has no packaging unit {written!r}", {"unit": written})]
-    if unit is None:   # no unit written: only the customer's own item mapping may supply one
+        return excs + [ExceptionOut("UNKNOWN_UNIT", res.line, "unit",
+                                    f"{product.sku} has no packaging unit {written!r}", {"unit": written})]
+    if unit is None:   # no unit written: the customer's item mapping, or a written pack count, may supply one
         code = _value(line.get("item_code"))
         item = next((i for i in ref.customer_items if customer_id and i.customer_id == customer_id
                      and i.ref == code), None)
-        if item is None:
-            return [ExceptionOut("UNKNOWN_UNIT", res.line, "unit", "No unit given", {"unit": None})]
-        unit = item.unit
-        res.reasons.append(Reason("customer_item_unit", f"Unit {unit} from this customer's item {code}"))
+        desc = _value(line.get("description"))
+        if item is not None:
+            unit = item.unit
+            res.reasons.append(Reason("customer_item_unit", f"Unit {unit} from this customer's item {code}"))
+        else:
+            unit, count = pack_count_unit(product, desc)
+            if unit is None:
+                why = (f"No unit given, and {count} ct is not one packaging of {product.sku}" if count
+                       else "No unit given")
+                return excs + [ExceptionOut("UNKNOWN_UNIT", res.line, "unit", why,
+                                            {"unit": None, **({"count": count} if count else {})})]
+            res.reasons.append(Reason("pack_count", f"{count} ct is {product.sku}'s {unit} of {count}",
+                                      _evidence(line.get("description"))))
     else:
         res.reasons.append(Reason("packaging", f"{written!r} is {product.sku}'s {unit}", unit_ev))
     res.order_unit = unit
-    qty = parse_quantity(qty_text)
     if qty is None:
-        return [ExceptionOut("INVALID_QUANTITY", res.line, "quantity", f"Quantity {qty_text!r} is not a number",
-                             {"quantity": qty_text})]
+        return excs
     try:
         n = normalize(product, unit, qty, ref.profile.quantity.max_base_units_per_line)
     except QuantityError as err:
-        return [ExceptionOut(err.code, res.line, "quantity", str(err), {"quantity": qty_text})]
+        return [ExceptionOut(err.code, res.line, "quantity", str(err), {"quantity": _value(line.get("quantity"))})]
     res.order_qty, res.base_unit, res.base_qty = str(n.order_qty), n.base_unit, n.base_qty
     return []
 
