@@ -9,3 +9,6 @@ __pycache__/
 web/node_modules/
 web/dist/
 web/test-results/
+
+# Demo recordings: the signed-in browser session and the sandbox admin token (scripts/demo)
+.demo/

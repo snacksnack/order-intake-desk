@@ -509,3 +509,28 @@ def test_reset_retires_the_dataset_so_old_requests_cannot_create(erp, http):
     fresh = make_payload(erp, [("BND-4002", "binder", 1)])
     assert erp.create_order(fresh, key()).kind == "CREATED"
     assert available(erp, "BND-4002") == REF.on_hand("BND-4002") - 1
+
+
+# --- the read-only destination page (RC1-757, ADR 0046 Q4) ----------------------------------------------------------
+
+def test_the_destination_page_shows_one_order_its_hash_key_and_every_request_and_needs_the_admin_token(erp, http):
+    payload, k = make_payload(erp, [("BND-4002", "binder", 2)]), key()
+    first = erp.create_order(payload, k)
+    erp.create_order(payload, k)                                     # a resend under the same key: still one order
+    path = f"/admin/orders/view?external_ref={payload['external_ref']}"
+    assert http.get(path).status_code == 401
+    assert http.get(path, headers={"Authorization": f"Bearer {API}"}).status_code == 401
+    r = http.get(path, headers={"Authorization": f"Bearer {ADMIN}"})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert r.headers["content-security-policy"] == "default-src 'none'; style-src 'unsafe-inline'"
+    page = r.text
+    assert "Orders with this external reference: 1" in page and "Create requests received: 2" in page
+    assert first.body["order_id"] in page and first.body["payload_sha256"] in page and k in page
+    assert "BND-4002" in page and "Synthetic" in page
+
+
+def test_the_destination_page_escapes_what_it_shows(http):
+    r = http.get("/admin/orders/view", params={"external_ref": "<script>x</script>"},
+                 headers={"Authorization": f"Bearer {ADMIN}"})
+    assert r.status_code == 200 and "<script>" not in r.text and "&lt;script&gt;" in r.text
+    assert "Orders with this external reference: 0" in r.text
