@@ -544,3 +544,23 @@ export interface StaleRevisionError {
   since?: { number: number; created_by: string; created_at: string; kind: string; reason: string | null }[];
   diff?: { path: string; field: string; line: number | null; before: unknown; after: unknown; changed_by: { actor: string; reason: string | null; revision: number } | null }[];
 }
+
+/** One row of the review inbox (RC1-818, ADR 0047). */
+export interface InboxRow {
+  case_id: string;
+  status: string;
+  channel: string;
+  received_at: string;
+  last_activity_at: string;
+  revision: number | null;
+  customer: { id: string; name: string | null } | null;
+  po: string | null;
+  blockers: number;
+  dataset: { epoch: number; status: string };
+}
+
+export interface InboxPage {
+  cases: InboxRow[];
+  current_epoch: number;
+  next_cursor: string | null;
+}

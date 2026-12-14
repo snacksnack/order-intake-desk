@@ -31,6 +31,7 @@ from harbor.dispatch_control import DispatchControlRefused
 from harbor.dispatch_control import control as dispatch_control
 from harbor.dispatch_control import state as dispatch_state
 from harbor.evidence import EvidenceRefused, case_evidence
+from harbor.inbox import InboxRefused, list_cases
 from harbor.intake.service import (
     PDF_MEDIA_TYPE,
     TEXT_MEDIA_TYPE,
@@ -244,6 +245,10 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         return JSONResponse(status_code=exc.status, headers=headers,
                             content={"error": {"code": exc.code, "message": exc.message}})
 
+    @app.exception_handler(InboxRefused)
+    async def inbox_refused(request: Request, exc: InboxRefused):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
     @app.exception_handler(EvidenceRefused)
     async def evidence_refused(request: Request, exc: EvidenceRefused):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
@@ -307,6 +312,17 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
                         data=data, media_type=TEXT_MEDIA_TYPE, pages=None, filename=None,
                         declared_type="text/plain", request_id=request.state.request_id, hook=app.state.hook)
         return _respond(request, result)
+
+    @app.get("/api/cases")
+    def inbox(who: Reader, state: Annotated[str | None, Query(max_length=40)] = None,
+              q: Annotated[str | None, Query(max_length=200)] = None,
+              sort: Annotated[str, Query(max_length=10)] = "oldest", include_retired: bool = False,
+              limit: Annotated[int | None, Query()] = None,
+              cursor: Annotated[str | None, Query(max_length=500)] = None):
+        """The review inbox (RC1-818, ADR 0047): this scope's cases, oldest first by default, with customer or
+        Unresolved, PO or Missing, state, blocker count and last activity. Read-only; keyset paged."""
+        return list_cases(settings.database_url, who.scope, state=state, query=q, sort=sort,
+                          include_retired=include_retired, limit=limit, cursor=cursor)
 
     @app.get("/api/cases/{case_id}")
     def read_case(case_id: uuid.UUID, who: Reader):
