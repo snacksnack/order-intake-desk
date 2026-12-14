@@ -290,3 +290,19 @@ uncertain prior outcome.
   all 200 heldout-3 drafts were replayed against it (`docs/rc1-812-replay.md`), so all 200 are exposed for the unit
   and quantity rule; DG-212, 239, 264, 286, 293, 207, 215, 221, 268 and 277 are tested verbatim. Any later reading of
   `heldout-3` reports them apart for that rule. heldout-3 is not rescored, and G4 still needs a fresh held-out run.
+- 2026-12-13: `heldout-4` frozen (RC1-815, ADR 0045). `eval/manifests/heldout-4.json` is pinned in
+  `tests/test_freeze.py` (`32021721…`), at the annotation-decision commit a56c1a33d66504bcc4728551482ffccb913f52e9.
+  - 300 cases: 150 `po-compact` PDF (LF-401..550) and 150 `reply-thread` email delivered as pasted text
+    (DG-401..550), from seed 815. 300 expected blockers across all 11 types, each at least 20 (floor 260); 60 clean
+    (30 near misses), 9 adversarial, 1271 lines and 30 reference-size cases.
+  - **The case cap.** At most 2 blockers per case, except LF-515, which carries 3. The pack's X6 decision added
+    an unverifiable-subtotal TOTAL_MISMATCH to that case's two line blockers. The case was kept and not reworded.
+  - **Independence.** The 132 edge phrasings were written by a separate agent with no tools and no repository
+    access, and are used verbatim. Ten were rejected and none was reworded: eight had firewall hits, "batteries" is
+    a catalog word, and "the yellow paper" names one product. Reid deferred the pack, so a separate agent decided
+    its 12 items. That agent's only input was one brief (`eval/heldout/decision-brief-heldout-4.md`) and its answer
+    is kept verbatim (`eval/heldout/decisions-heldout-4.md`). It kept 11 annotations and changed X6. All of this is
+    independent of the builder session but not of Claude, and none of it is human-reviewed. The pack is
+    `docs/rc1-815-annotation-pack.md`.
+  - Every other manifest is unchanged. No model has run on `heldout-4`. R4 (RC1-815, cap $4.50) runs on it once.
+    It is G4's last attempt.

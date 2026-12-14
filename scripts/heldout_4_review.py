@@ -96,7 +96,7 @@ DISAGREEMENTS = [
 # Reid deferred the pack (2026-12-13), so per ADR 0045 Q6 a separate no-repo agent decided every item from the
 # rules and case text alone (eval/heldout/decisions-heldout-4.md). Decisions are quoted in short form.
 DECIDED = ("2026-12-13 by a separate agent (Reid deferred; ADR 0045 Q6): 11 items keep the annotation, X6 changes "
-           "it. Not frozen until the hash pin lands")
+           "it. Frozen: the manifest is pinned in tests/test_freeze.py at a56c1a3")
 DECISIONS: dict[str, str] = {
     "Q-A": "keep. A split is UNSUPPORTED_TERMS on (order, ship_to); an address pick does not clear it, and the "
            "second site gets no address blocker of its own.",
