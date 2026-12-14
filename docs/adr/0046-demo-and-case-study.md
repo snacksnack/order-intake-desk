@@ -1,7 +1,8 @@
 # 46. The demo and the case study
 
-Status: Proposed (RC1-757 Phase 1, 2026-12-13). Nothing is built, deployed, recorded or spent until Reid answers the
-questions below. Evidence: `docs/rc1-757-inventory.md`.
+Status: Accepted (RC1-757, 2026-12-13). Reid deferred Q1-Q8 to the recommendations; see "Decisions" below. Two steps
+still need his explicit OK when they come up: the deploy's cost, and making the repo public after the history scan.
+Evidence: `docs/rc1-757-inventory.md`.
 
 ## Context
 RC1-757 closes the epic: a developer or portfolio reviewer can reproduce the workflow from the repo and watch it
@@ -23,7 +24,7 @@ Settled and not reopened: G4 is closed as not met (ADR 0045, quoted exactly wher
 fault injection; model quality is a limitation and a supporting figure; no other held-out run is proposed. Everything
 is synthetic. Nothing deploys or spends without Reid's OK.
 
-## Decision (proposed)
+## Decision
 Phase 2 builds what the answers below choose, in this order: the docs and runbook, the recorded fault run, the demo
 scripts and recordings, the case study, then the portfolio card in `reid_basic` as its own PR. A deploy, if chosen,
 comes after the docs and before the recordings, and only after Reid approves its cost.
@@ -129,6 +130,24 @@ Alternative: a shorter list of 1-5 on the card's page, with the full list in the
 item 2); R4's other four targets met; 4 orders that would have reached approval without a hold; 7 of 69 clean
 cases held; cost per intake $0.0019 p50 (P1) and $0.6293 for R4's 300 cases; 13 of 13 must-pass scenarios. The card
 carries the headline only.
+
+## Decisions (2026-12-13)
+Reid took every recommendation:
+- **Q1:** both. Local compose is the reproduction path; a Fly + Neon + AWS S3 + Okta deploy for the recordings and
+  RC1-795, scaled to zero afterwards. The deploy waits for Reid's OK on a priced estimate.
+- **Q2:** the repo goes public at the end of Phase 2, after a full-history secret scan that Reid reads and approves.
+  `ANTHROPIC_API_KEY` is documented as the one credential a clean order needs. No keyless replay extractor.
+- **Q3:** RC1-794 folds into this story and closes with it. RC1-795 stays separate and runs after the deploy.
+  RC1-791, 792 and 793 stay separate and are listed as limitations.
+- **Q4:** scripted Python Playwright recordings, MP4 under `docs/demo/` with a transcript each (release assets if
+  large); the full approval hash on screen; a read-only destination page in the sandbox ERP; four paths: clean,
+  exception, lost response, declining.
+- **Q5:** a recorder writes `eval/results/faults/run-<id>.json` from one run at a pinned commit on `main`, 10 repeats.
+  N is what that file records. CI keeps 3 repeats.
+- **Q6:** `docs/case-study.md` in the repo, then the portfolio card in `reid_basic` as its own PR. The card lead is
+  drafted for Reid's approval; nothing is used verbatim until he approves it.
+- **Q7:** the ten limitations as worded above, G4 quoted exactly from ADR 0045.
+- **Q8:** the supporting figures above, below the headline; the card carries the headline only.
 
 ## Consequences
 - Phase 2 changes docs, scripts, tests and two small screens (full hash, destination page). Model judgment, approval

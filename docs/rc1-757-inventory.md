@@ -1,7 +1,7 @@
 # RC1-757 Phase 1: inventory for the demo and case study
 
-Status: Phase 1 (2026-12-13). Inventory and plan only: nothing built, deployed, recorded or spent. The decisions are
-ADR 0046's questions (Proposed).
+Status: Phase 1 (2026-12-13), decided with ADR 0046 (Accepted; Reid deferred Q1-Q8 to the recommendations). Nothing
+built, deployed, recorded or spent yet.
 
 RC1-757's goal: a developer or portfolio reviewer can reproduce the workflow from the repo and watch it survive a lost
 response. This file checks each acceptance criterion against what exists on `main` at `51db75d`, and names the
