@@ -4,6 +4,8 @@ Turns a messy customer purchase order into a confirmed order in a sandbox ERP: e
 to the source, ambiguity becomes a reviewable exception, a human approves the exact payload, and submission
 survives lost responses without duplicate orders. Epic RC1-738.
 
+Case study: [docs/case-study.md](docs/case-study.md). Demo recordings: [docs/demo/](docs/demo/).
+
 **Everything here is synthetic.** Harbor Office Supply, its customers, people, addresses, catalog, prices and
 stock are fictional, and no real orders are accepted.
 
