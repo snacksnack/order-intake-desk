@@ -156,3 +156,12 @@ Reid took every recommendation:
   OK on cost first.
 - Making the repo public is outward-facing and needs your OK after the history scan.
 - RC1-794 closes with this story if Q3 is accepted; RC1-795 follows the deploy.
+
+## Implementation notes
+- **Q5, what counts as a lost response.** The measurement used to count losses from its own scenario design (each
+  loss scenario added 1). It now also reads them from evidence: the destination holds the order and Harbor never
+  recorded a first-hand CREATED answer for it. The headline counts an injected loss only when the evidence confirms
+  it, and the test asserts every injected loss is confirmed. The first recorded try found one more such case outside
+  the loss scenarios: with `replay_concurrently`, the sandbox sometimes answers with the replayed copy, so Harbor's
+  only answer is a replay. That is a race, not an injected loss. It is reported apart as `replayed_answer_only` and
+  is never added to N.

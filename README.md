@@ -163,3 +163,53 @@ uv run python scripts/measure_validation.py  # ... through resolution and valida
 uv run python scripts/bucket_cors.py check   # bucket CORS vs config/bucket-cors.json: exit 1 on drift, never writes
 uv run python scripts/bucket_cors.py apply   # operator only, by hand: write the rules, then check (ADR 0025)
 ```
+
+## Configuration names
+
+Names only: values live in `.env` locally (`.env.example` holds the local throwaway values) and as Fly secrets when
+deployed. "Secret" means it is never committed, logged or pasted anywhere but the secret store.
+
+| Name | Read by | Secret | What it is |
+|---|---|---|---|
+| `HARBOR_DATABASE_URL` | API, worker, migrations, restore, cost flush | yes | Harbor's Postgres |
+| `HARBOR_S3_ENDPOINT_URL` | API, worker | no | S3 endpoint; unset for AWS S3, the VersityGW URL locally |
+| `HARBOR_S3_REGION` | API, worker | no | bucket region |
+| `HARBOR_S3_BUCKET` | API, worker | no | originals bucket (private; ADR 0003, 0025) |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | API, worker (boto3) | yes | credentials scoped to that one bucket |
+| `HARBOR_AUTH_MODE` | API | no | `okta` deployed; `dev-local` only on loopback, refused on Fly (ADR 0013) |
+| `HARBOR_DEV_ROLES` | API | no | roles of the local user in `dev-local` |
+| `HARBOR_PUBLIC_ORIGIN` | API | no | the site's origin; Okta redirect and write `Origin` check |
+| `HARBOR_OIDC_ISSUER`, `HARBOR_OIDC_CLIENT_ID` | API | no | Okta org URL and app client ID |
+| `HARBOR_OIDC_CLIENT_SECRET` | API | yes | Okta app client secret |
+| `HARBOR_SESSION_SECRET` | API | yes | session signing key, 32+ characters |
+| `HARBOR_SESSION_HOURS` | API | no | session length (default 8) |
+| `HARBOR_OKTA_GROUP_*` | API | no | optional group-name overrides |
+| `HARBOR_SCOPE` | API, worker | no | scope name (default `harbor`) |
+| `HARBOR_WEB_DIR` | API | no | built screen directory (default `web/dist`) |
+| `HARBOR_LINE_EDITS` | API | no | adding and removing lines; unset (off) in every deployment |
+| `HARBOR_ERP_URL` | worker, API (dataset admin), restore | no | sandbox ERP base URL |
+| `HARBOR_ERP_TOKEN` | worker, API, restore | yes | Harbor's ERP service token |
+| `HARBOR_ERP_RESET_TOKEN` | API, restore | yes | the reset-only credential (ADR 0031) |
+| `ANTHROPIC_API_KEY` | worker | yes | model calls for extraction (about $0.002 per order, `docs/cost-report.md`) |
+| `DD_API_KEY` | worker, cost flush | yes | Datadog; unset means no cost telemetry is sent |
+| `DD_SITE`, `DD_ENV`, `DD_SERVICE`, `DD_VERSION` | worker, cost flush | no | Datadog site and tags |
+| `SANDBOX_DATABASE_URL` | sandbox ERP, its seed | yes | the sandbox's own Postgres (ADR 0005) |
+| `SANDBOX_API_TOKEN` | sandbox ERP | yes | accepts Harbor's service calls; same value as `HARBOR_ERP_TOKEN` |
+| `SANDBOX_ADMIN_TOKEN` | sandbox ERP | yes | admin routes: faults, facts, fault events |
+| `SANDBOX_FAULTS_ENABLED` | sandbox ERP | no | `1` turns fault injection on; absent means the routes do not exist |
+| `SANDBOX_RESET_OWNER` | sandbox ERP, its seed | no | the one Harbor scope allowed to reset the dataset |
+| `SANDBOX_RESET_TOKEN` | sandbox ERP | yes | reset-only credential; same value as `HARBOR_ERP_RESET_TOKEN` |
+
+## Fault-injection record
+
+The case study's headline quotes a recorded run, never a number typed into a doc (ADR 0046 Q5):
+
+```sh
+docker compose up -d --wait
+uv run python scripts/record_fault_run.py --repeats 10    # on main, clean tree; writes eval/results/faults/run-<id>.json
+```
+
+It runs `tests/integration/test_recovery_measurement.py` with more repeats (CI runs 3) and records each case's
+scenario and counts, read from the sandbox's tables and Harbor's evidence rows. No model spend. A lost response
+counts only when the evidence confirms it: the destination holds the order and Harbor never recorded a first-hand
+answer for it.

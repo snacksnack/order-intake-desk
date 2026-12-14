@@ -3,12 +3,251 @@
 PRD v1.0 section 16: for each failure, what is known, which actions are safe and which are prohibited. "Create a new
 key and retry" is prohibited for an uncertain prior outcome, everywhere in this document.
 
-Entries so far: Harbor's database restored from a backup (RC1-784). The other section 16 entries (provider outage,
-object storage failure, database outage, queue and lease problems, ERP rate limiting, remote response loss, mismatched
-receipt, stale catalog, failed deployment) are RC1-794.
+Entries: provider outage, object storage failure, database outage, queue and lease problems, ERP rate limiting,
+remote response loss, mismatched receipt, stale catalog, failed deployment (RC1-794, delivered in RC1-757), and
+Harbor's database restored from a backup (RC1-784).
+
+Roles: `case.resume` is reviewer or administrator; `case.revalidate` reviewer or approver; `submission.resume` and
+`admin.operate` (pause, dataset, conflict verify and resolve) administrator only; every read needs only `case.read`.
+What an operator can see: `/healthz` (process up), `/readyz` (200 only if `SELECT 1` and the bucket's `head_bucket`
+both pass; else 503 with `{"database", "object_store"}`), a case's timeline (`GET /api/cases/{id}/timeline`),
+`GET /api/admin/dispatch` and `GET /api/admin/dataset`. There is no queue-depth or oldest-job view: that is SQL on
+`jobs` for now.
 
 Audit caveat: Harbor's audit record is application-enforced and not complete (RC1-778 role separation, RC1-779 retry
 events). A restore makes it less complete, as below.
+
+## Model provider outage
+
+### What is known
+- The worker's client makes no retries of its own (`max_retries=0`, 120 s timeout). The first connection or status
+  error from `count_tokens` or `messages.create` holds the case: case `technical_hold`, job `held`,
+  `PROVIDER_ERROR`.
+- Spend is never understated. A reservation is committed before each paid call. A connection error after sending is
+  charged at the worst case (`billing_unknown`, ADR 0011).
+- The parse is stored. A resume sends the model the same input, inside the same case budget.
+- Nothing resumes on its own (ADR 0011): held cases wait for a person.
+
+### Safe
+- Wait for the provider to recover, then `POST /api/cases/{id}/resume` (reviewer or administrator). It requeues the
+  same job and moves the case back to `received`.
+- `RESUME_LIMIT` after 3 resumes: the case needs technical attention, not another resume.
+
+### Prohibited
+- Resuming in a loop while the provider is still failing: each resume spends one of three.
+- Re-uploading the order as a new intake to get round a hold: it is the same document and becomes a repeat delivery.
+- Raising the case budget to get past `BUDGET_EXHAUSTED`. That cap is the $0.25 per-case maximum (Gate 0).
+
+## Object storage failure
+
+### What is known
+- Intake stores the original first (create-only, SHA-256 checksum, three botocore attempts), then writes the case in
+  one Postgres transaction (ADR 0010). If the store fails, nothing is written. The client gets a 500, with no named
+  error code yet.
+- A retry with the same `Idempotency-Key` is safe: the same content returns the case, different content 409.
+- A crash between the put and the commit leaves at most an unreferenced object. It is harmless.
+- The worker reads each original once and keeps the parse. If that read fails, the worker process exits. The job
+  waits out its 300 s lease, is reclaimed, and after 3 claims is held as `WORKER_LOST` (resumable).
+- Presigned links are signed locally. An outage does not stop a link being issued, and the browser shows the store's
+  error. `/readyz` checks the bucket, not any one object.
+
+### Safe
+- Watch `/readyz` until `object_store` is true, then restart any worker that exited.
+- Retry an intake with the same `Idempotency-Key`.
+- Resume `WORKER_LOST` extraction holds (`POST /api/cases/{id}/resume`).
+
+### Prohibited
+- Writing, overwriting or deleting objects by hand. Objects are keyed by content hash and never rewritten.
+- Pointing Harbor at a different bucket that lacks the originals.
+- Making the bucket public to work round a signing problem.
+
+## Database outage
+
+### What is known
+- `/readyz` returns 503 with `database: false`. Other API calls fail with a 500.
+- A worker that loses its connection exits. Nothing in the repo restarts it: locally, restart it by hand; deployed, the
+  process manager's restart policy must (set in the deploy config).
+- Committed state survives a restart: cases, originals, approvals, intents (NF-01, `tests/integration/test_restart.py`).
+  An intake that did not commit wrote nothing, and a retry with the same key creates it.
+- Work in flight is recovered by lease expiry and reclaim with a new fencing token: extract 300 s, submit 120 s,
+  validate 60 s. Writes from the old claim are refused.
+- A submit attempt is committed before any byte is sent. If the database drops after the POST and before the outcome
+  is written, the answer is lost. The reclaim looks it up first, with no second POST (AT-21).
+- A lost or corrupt database is not an outage: see "Harbor's database restored from a backup".
+
+### Safe
+- Wait for the database, confirm `/readyz`, then restart the API and workers.
+- Let leases expire and reclaims run. Resume anything held `WORKER_LOST`.
+
+### Prohibited
+- Restoring from a backup to "fix" an outage.
+- Editing `jobs`, `submission_*` or case status rows by hand to unstick work.
+- Creating a new key or approval for a submission whose answer the outage swallowed.
+
+## Queue and lease problems
+
+### What is known
+- One `jobs` table, claimed `FOR UPDATE SKIP LOCKED`. Each claim increments a fencing token, and a result from an
+  older token is discarded.
+- Kinds: `extract`, `validate`, `submit`, `conflict_verify`. States: `queued`, `running`, `done`, `held`,
+  `retry_scheduled`, `exhausted`, `cancelled`. Each worker takes submit work first, then conflict verification, then
+  extraction, then validation.
+- After more than 3 claims, a job is held instead of retried:
+  - extraction: `WORKER_LOST`, resumable with `case.resume`;
+  - validation: `WORKER_LOST`; request a new validation (`POST /api/cases/{id}/revalidate`);
+  - submission before dispatch: `WORKER_LOST_BEFORE_DISPATCH`, case `submission_hold`, resumable by an administrator.
+- Not built: queue depth, oldest job, and the PRD's five-minute warning for an approved intent waiting. Query `jobs`
+  read-only for now.
+- Pause dispatch (ADR 0030): `POST /api/admin/dispatch/pause` and `.../resume` (administrator, `{reason,
+  client_request_id}`).
+  - It stops new POST authorizations in the scope. Pending submissions are parked (`DISPATCH_PAUSED`), and uncertain
+    ones keep reconciling by lookup only.
+  - A request already authorized may still reach the ERP. Budget windows keep running while paused.
+
+### Safe
+- Read `jobs` (state, `lease_until`, `hold_reason`, `attempts`) and the case timeline.
+- Pause dispatch while you investigate submissions, then resume.
+- Restart workers: a reclaim is fenced.
+
+### Prohibited
+- Setting `lease_until`, `fencing_token`, `state` or `attempts` by hand.
+- Running a second copy of a job, or a script that sends to the ERP outside the worker.
+- Treating a pause as a stop for requests already authorized.
+
+## ERP rate limiting
+
+### What is known
+- A create answered 429 with `no_order_created: true` is `THROTTLED`, a proven no-create. A 429 without it is
+  `UNKNOWN` and handled as a lost response (below).
+- The wait is the longer of the backoff (5 s doubling, at most 300 s, plus jitter) and the Retry-After. The destination's
+  wait is kept as `remote_not_before` and only grows.
+- Budgets per 30-minute window: 8 POSTs (the ninth is never sent) and 9 lookups (ADR 0021).
+- While within budget: job `retry_scheduled` (`THROTTLED`), and the case stays `submitting`.
+- Out of budget, or a Retry-After that will not fit the window or is over a day: job `exhausted`, case
+  `submission_hold` (`SUBMISSION_BUDGET_EXHAUSTED` or `THROTTLE_EXCEEDS_WINDOW`). The intent is untouched, and the
+  event records `remote_outcome`.
+- A wait that cannot be represented sets `remote_wait_unresolved`. There is no override yet.
+- Validation's price and stock reads retry 3 times. They then report unknown checks, `complete=false`, never
+  approvable.
+
+### Safe
+- Wait out the destination's limit. Then `POST /api/submissions/{intent}/resume` (administrator, `{reason,
+  client_request_id}`). It continues the same job, key and bytes in a new window, never before `remote_not_before`.
+- Pause dispatch if the destination asks for quiet.
+- Revalidate a case whose facts came back incomplete.
+
+### Prohibited
+- Resuming before the destination's wait. The resume refuses it anyway (`REMOTE_WAIT_UNRESOLVED` for an unresolved
+  wait).
+- A new key, approval or intent to "start fresh" after exhaustion, whatever the recorded `remote_outcome`.
+- Raising the budgets in code to push a stuck submission through.
+
+## Remote response loss
+
+### What is known
+- A timeout (10 s), a lost connection, a 5xx, or a malformed success is `UNKNOWN`: the order may or may not exist.
+  Job `retry_scheduled` (`OUTCOME_UNKNOWN`); case and intent `outcome_unknown`.
+- The next claim looks the order up before any POST. The lookup is authorized and committed before the request is
+  sent.
+  - A verified `FOUND` confirms the intent.
+  - `NOT_VISIBLE` proves nothing, and the same key and stored bytes follow. The destination's idempotency returns
+    the original order if it exists (AT-20, AT-21, AT-24).
+- Terminal intent states must point at verified evidence. The database refuses them otherwise.
+- Measured: see the recorded fault run under `eval/results/faults/`. "Exactly once" is not claimed: the claim is one
+  order per approved intent, read at the destination.
+
+### Safe
+- Let the worker reconcile. Watch the case timeline.
+- If it exhausts, resume it (administrator). The resume looks up first.
+
+### Prohibited
+- Creating a new key, a new approval or a new intent for it. This is the case "create a new key and retry" is
+  prohibited for.
+- Treating a lookup that found nothing, or an `outcome_unknown` status, as proof that no order exists.
+- Marking the case submitted or failed by hand.
+
+## Mismatched receipt
+
+### What is known
+- A created answer whose receipt does not match the approved command is held:
+  - intent `outcome_unknown`, case `submission_hold`, job `held` (`RECEIPT_MISMATCH`);
+  - the log has an `ALERT receipt mismatch` line with value-free codes, such as `MISMATCH:subtotal`.
+- Contradicting evidence is held as `RECEIPT_CONFLICT`, with a `submission_conflicts` row: `CREATED_AND_REJECTED`,
+  `ORDER_IDS_DIFFER` or `RECEIPTS_DISAGREE`. An open conflict blocks approval of that PO and any dispatch for it.
+- Not resumable: `RECEIPT_MISMATCH`, `RECEIPT_CONFLICT`, `COMMAND_HASH_MISMATCH`, `CONFLICT:*`, `INVALID:*`.
+- Conflicts (ADR 0028):
+  - `GET /api/submissions/{intent}/conflicts`;
+  - `POST .../conflicts/verify`: lookup only, at most 9 lookups per 30-minute episode;
+  - `.../verify/renew` after the window closes;
+  - `.../conflicts/resolve`: to "created" only, from a fresh verified lookup.
+- A plain `RECEIPT_MISMATCH` with no conflict row has no repair path yet. Verify and resolve need an open conflict,
+  and resume refuses it.
+
+### Safe
+- Read the conflict and the case timeline. Run verification. Resolve to "created" when a verified lookup supports it.
+- Leave a plain mismatch held and escalate it: it is a defect in the destination or in Harbor's payload, not
+  something to retry.
+
+### Prohibited
+- Choosing the outcome, editing the command, entering a receipt, or minting a key (ADR 0028).
+- Treating absence as proof that no order exists.
+- Expecting a resolution to resume dispatch, reopen, carry forward, release the PO or lift a pause: it does none of
+  these.
+
+## Stale catalog
+
+### What is known
+- Approval needs facts at most 300 s old (`VALIDATION_STALE` otherwise). The approval preview shows
+  `facts_expire_at`.
+- A price or stock change after review shows as `PRICE_MISMATCH` or `INSUFFICIENT_STOCK` on revalidation. An ERP that
+  cannot be read gives an incomplete report, which is never approvable.
+- If the destination rejects a create with a no-create answer (`PRICE_CHANGED`, `INSUFFICIENT_STOCK`,
+  `DISCONTINUED_SKU`, ...), one transaction does all of this:
+  - the intent becomes `rejected_no_create` with its proof;
+  - the approval is invalidated;
+  - the case reopens to `draft_ready` (AT-25, ADR 0022).
+- An open conflict keeps the case `submission_rejected` (`REOPEN_BLOCKED_BY_CONFLICT`).
+- The dataset gate refuses facts from another dataset: `DATASET_MISMATCH`, `DATASET_RETIRED`, `DATASET_UNBOUND`.
+  A change made to the sandbox outside Harbor shows as `SANDBOX_DIVERGED` in `GET /api/admin/dataset` (ADR 0031).
+
+### Safe
+- `POST /api/cases/{id}/revalidate {revision}` (reviewer or approver), then review the new report.
+- After a no-create rejection: `POST /api/cases/{id}/carry-forward {revision, reason}`, review, and approve again.
+- Reset the dataset through `POST /api/admin/dataset-reset` (administrator), acknowledging a divergence explicitly.
+
+### Prohibited
+- Approving on facts older than the limit. The server refuses it.
+- Marking an intent rejected, or a case reopened, without a REJECTED answer that carries all three guarantees.
+- Changing sandbox prices or stock directly to make a held case pass.
+
+## Failed deployment
+
+### What is known
+- Migrations are forward-only: `python -m harbor.db` applies pending files in order, each in its own transaction,
+  recorded in `schema_migrations`. The image does not run them at start, and there are no down migrations.
+- Jobs carry no schema version (RC1-791, NF-09). A worker from older code does not refuse newer work. It may fail on
+  it, or misread it.
+- Startup refusals that catch bad configuration:
+  - the worker exits without `HARBOR_ERP_URL` or `HARBOR_ERP_TOKEN`, or if the destination lacks the four required
+    capabilities;
+  - the API refuses `dev-local` on Fly, incomplete Okta settings, a session secret under 32 characters, and
+    non-https origins.
+- Known defect: the migrator's advisory lock is released before the migrations run, so two migrators at once are not
+  serialized. Run exactly one.
+- A rollback cannot undo an ERP order. A restore is never a rollback tool.
+
+### Safe
+- Before a deploy that changes job or submission data, pause dispatch. Lookups keep reconciling.
+- Run migrations once, from one process, before starting the new code.
+- Roll back only to code that reads the current schema, which is any release at or after the last migration. Then
+  resume dispatch.
+- Check the image before deploying (`scripts/check_image.py`).
+
+### Prohibited
+- Rolling the schema back by hand, or restoring a backup to undo a deploy.
+- Rolling back to code older than the applied migrations while workers run.
+- Running two migrators at once.
+- Expecting a rollback to cancel or change an order already created at the destination.
 
 ## Harbor's database restored from a backup
 

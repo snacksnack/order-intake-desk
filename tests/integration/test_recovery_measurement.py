@@ -16,8 +16,12 @@ Counted from the destination's tables (orders, reservations, received requests) 
 
 # ruff: noqa: F811  (pytest fixtures imported from other test modules are parameters here by design)
 
+import json
+import os
 import uuid
 from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
 
 from harbor.db import connect
 from harbor.worker import work_one
@@ -39,10 +43,14 @@ from tests.integration.test_submit_worker import _kill, approve, destination, ex
 from tests.integration.test_worker import BUDGET, SNAPSHOT, empty_queue, paste, stub  # noqa: F401  (autouse)
 from tests.test_extraction import response
 
-REPEATS = 3
-# Measured 2026-12-10 on local Postgres and the sandbox (ADR 0021). Pinned so the test cannot pass with zero.
-EXPECTED = {"cases": 21, "lost_responses_injected": 9, "orders": 21, "duplicate_orders": 0,
-            "submitted": 21, "submitted_without_own_verified_receipt": 0, "keys_per_intent_max": 1}
+# CI runs 3 repeats. scripts/record_fault_run.py runs more and asks for a record (RC1-757, ADR 0046 Q5).
+REPEATS = int(os.environ.get("HARBOR_FAULT_RUN_REPEATS", "3"))
+RECORD = os.environ.get("HARBOR_FAULT_RUN_RECORD")   # path of the JSON record to write; unset in CI
+# Measured 2026-12-10 on local Postgres and the sandbox (ADR 0021), per repeat of the seven scenarios. Pinned so the
+# test cannot pass with zero.
+PER_REPEAT = {"cases": 7, "lost_responses_injected": 3, "lost_responses_confirmed": 3, "orders": 7,
+              "duplicate_orders": 0, "submitted": 7, "submitted_without_own_verified_receipt": 0}
+EXPECTED = {**{k: v * REPEATS for k, v in PER_REPEAT.items()}, "keys_per_intent_max": 1}
 
 
 def _new_case(client, settings, store) -> str:
@@ -115,13 +123,16 @@ def test_measured_recovery_under_injected_faults_makes_one_verified_order_per_ap
                                                                                       sandbox, http):
     counts = Counter()
     per_scenario = Counter()
+    cases: list[dict] = []
+    started = datetime.now(UTC).isoformat(timespec="seconds")
     for scenario in SCENARIOS:
         for _ in range(REPEATS):
             harbor_reset(settings, sandbox)
             erp = fresh(sandbox)
             case_id = _new_case(client, settings, store)
             intent = approve(client, settings, case_id, erp)
-            counts["lost_responses_injected"] += scenario(settings, sandbox, http, case_id, intent)
+            injected = scenario(settings, sandbox, http, case_id, intent)
+            counts["lost_responses_injected"] += injected
             truth = destination(sandbox, intent["external_ref"])
             base = sum(ln["base_quantity"] for ln in intent["command"]["lines"])
             assert truth["reserved"] == base * len(truth["orders"])
@@ -141,10 +152,61 @@ def test_measured_recovery_under_injected_faults_makes_one_verified_order_per_ap
                     "            WHERE o.lookup_id = i.confirmed_lookup_id), false) AS own_verified "
                     "FROM cases c JOIN submission_intents i ON i.case_id = c.id WHERE c.id = %s",
                     (case_id,)).fetchone()
+                # From evidence, not by design: the destination holds the order and Harbor never recorded a
+                # first-hand CREATED answer (a replayed one does not count). An injected loss counts only if this
+                # holds. The concurrent-replay scenario can also end this way when the sandbox happens to answer
+                # with the replay; that is a race, not an injected loss, so it is reported apart and not asserted.
+                first_hand = conn.execute(
+                    "SELECT count(*) AS n FROM submission_attempt_outcomes o JOIN submission_attempts a "
+                    "ON a.id = o.attempt_id JOIN submission_intents i ON i.id = a.intent_id "
+                    "WHERE i.case_id = %s AND o.classification = 'CREATED' AND NOT o.replayed",
+                    (case_id,)).fetchone()["n"]
+            measured_lost = 1 if truth["orders"] and first_hand == 0 else 0
+            counts["lost_responses_confirmed"] += injected and measured_lost
+            replay_only = 0 if injected else measured_lost
             if row["status"] == "submitted":
                 counts["submitted"] += 1
                 counts["submitted_without_own_verified_receipt"] += 0 if row["own_verified"] else 1
             per_scenario[scenario.__name__] += 1
+            cases.append({"scenario": scenario.__name__.lstrip("_"), "lost_injected": injected,
+                          "lost_confirmed": injected and measured_lost, "replayed_answer_only": replay_only,
+                          "orders": len(truth["orders"]),
+                          "status": row["status"], "own_verified_receipt": bool(row["own_verified"]),
+                          "keys": len({r["idempotency_key"] for r in truth["received"]}),
+                          "requests": len(truth["received"])})
     measured = {k: counts[k] for k in EXPECTED}   # zero counts included explicitly
+    if RECORD:
+        _write_record(Path(RECORD), measured, cases, started)
+    assert measured["lost_responses_confirmed"] == measured["lost_responses_injected"], measured
     assert measured == EXPECTED, measured
     assert set(per_scenario.values()) == {REPEATS}
+
+
+def _write_record(path: Path, measured: dict, cases: list[dict], started: str) -> None:
+    """The run's record, written before the assertion so a failing run is kept too."""
+    by_scenario: dict[str, Counter] = {}
+    for c in cases:
+        agg = by_scenario.setdefault(c["scenario"], Counter())
+        agg["cases"] += 1
+        for k in ("lost_injected", "lost_confirmed", "replayed_answer_only", "orders", "requests"):
+            agg[k] += c[k]
+        agg["submitted"] += c["status"] == "submitted"
+    record = {
+        "run_id": path.stem.removeprefix("run-"),
+        "commit": os.environ.get("HARBOR_FAULT_RUN_COMMIT"),
+        "started_at": started,
+        "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "environment": os.environ.get("HARBOR_FAULT_RUN_ENVIRONMENT", "local"),
+        "repeats": REPEATS,
+        "model": "stubbed extraction, no model spend",
+        "counted_from": "sandbox orders, reservations and received_requests; Harbor attempts, outcomes and lookups",
+        "headline": {"lost_responses_injected": measured["lost_responses_confirmed"],
+                     "duplicate_orders": measured["duplicate_orders"],
+                     "unconfirmed_orders_shown_as_done": measured["submitted_without_own_verified_receipt"]},
+        "totals": measured,
+        "replayed_answer_only": sum(c["replayed_answer_only"] for c in cases),
+        "matches_expected": measured == EXPECTED,
+        "by_scenario": {k: dict(v) for k, v in by_scenario.items()},
+        "cases": cases,
+    }
+    path.write_text(json.dumps(record, indent=2) + "\n")
