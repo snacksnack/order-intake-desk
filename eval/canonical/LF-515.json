@@ -7,7 +7,8 @@
   "alias_families": [],
   "categories": [
     "missing-unit",
-    "not-a-count"
+    "not-a-count",
+    "subtotal-arithmetic"
   ],
   "synthetic": true,
   "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
@@ -101,6 +102,13 @@
         "why": "No unit and no pack count is written; FIL-3001 comes by the folder, box",
         "raw": null,
         "phrase": "F5"
+      },
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "A line with no stated or calculable amount leaves the stated subtotal unverifiable",
+        "stated": "0.00"
       }
     ]
   }

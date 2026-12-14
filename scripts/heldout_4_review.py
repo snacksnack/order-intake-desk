@@ -3,7 +3,8 @@
 For each heldout-4 case it runs the deterministic resolver and validator on the extraction a perfect reader would
 return (scripts/heldout_2_review.check, unchanged) and lists every disagreement with the canonical answer. A
 disagreement is a question for the annotation review, never a correction: this script changes no answer, and no
-case is reworded to agree. ADR 0045 Q6: Reid decides the disagreements (`DECISIONS`).
+case is reworded to agree. ADR 0045 Q6: Reid decides the disagreements, or a separate no-repo agent if he
+defers (`DECISIONS`).
 
 It writes docs/rc1-815-annotation-pack.md.
 
@@ -92,8 +93,29 @@ DISAGREEMENTS = [
      "with no amount whose amount cannot be calculated leaves the subtotal unverifiable."),
 ]
 
-DECIDED = None   # set when Reid decides; until then the set is not frozen
-DECISIONS: dict[str, str] = {}
+# Reid deferred the pack (2026-12-13), so per ADR 0045 Q6 a separate no-repo agent decided every item from the
+# rules and case text alone (eval/heldout/decisions-heldout-4.md). Decisions are quoted in short form.
+DECIDED = ("2026-12-13 by a separate agent (Reid deferred; ADR 0045 Q6): 11 items keep the annotation, X6 changes "
+           "it. Not frozen until the hash pin lands")
+DECISIONS: dict[str, str] = {
+    "Q-A": "keep. A split is UNSUPPORTED_TERMS on (order, ship_to); an address pick does not clear it, and the "
+           "second site gets no address blocker of its own.",
+    "Q-B": "accept. The line is scored on its cells (quantity, unit, catalog number), not on the authored phrase.",
+    "Q-C": "keep all six: E4 INSUFFICIENT_STOCK (30 boxes against 4); I6 UNKNOWN_UNIT (no 144 row on PEN-2004); "
+           "F14 AMBIGUOUS_PRODUCT and INVALID_QUANTITY; H5 AMBIGUOUS_PRODUCT and UNKNOWN_UNIT; F5 and F10 "
+           "INVALID_QUANTITY and UNKNOWN_UNIT.",
+    "Q-D": "accept. Vague timing in the notes blocks with the field missing; B3 carries 2027-11-09.",
+    "Q-E": "keep. One candidate of each pair (MKR-2202, MKR-2205) has no box, so AT-07 gives UNKNOWN_UNIT.",
+    "Q-F": "keep all rejections. The rule rejects a phrase with a hit and never rewords it.",
+    "X1": "the answer stands: both are exact dates (2027-03-15, 2027-04-01), no date blocker.",
+    "X2": "the answer stands: ADR-1003-02, matched by street line; Harbor Street is named only as the past mistake.",
+    "X3": "the answer stands: AMBIGUOUS_PRODUCT and UNKNOWN_UNIT (no mapping, no pack count, no default).",
+    "X4": "the answer stands: I4 5 cases of BRK-7005, I5 2 boxes of MKR-2201, I6 UNKNOWN_UNIT.",
+    "X5": "the answer stands: every candidate comes in the written unit, so AMBIGUOUS_PRODUCT only.",
+    "X6": "**the answer changes**: TOTAL_MISMATCH on the stated subtotal is added to LF-513 and LF-515, because an "
+          "amount that cannot be calculated leaves the subtotal unverifiable. LF-515 now carries 3 blockers, the "
+          "one case over ADR 0045's cap of 2; it is kept, not reworded, and disclosed.",
+}
 
 
 def main() -> int:
@@ -138,11 +160,17 @@ def write_pack(cases: list[dict], differ: dict, fw: dict) -> None:
            "examples from RC1-810/811) and R3's miss counts by kind (`docs/rc1-815-inventory.md` section 5). It did "
            "not open the date, split, quantity or resolution code, their tests, ADRs 0036-0039 or 0042-0044, the "
            "RC1-811/812 replays, R3's miss details, or any closed split's case or gold file.",
+           "- **Decisions.** Reid deferred the pack, so a separate agent decided every item (ADR 0045 Q6). Its only "
+           "tool use was reading one brief outside the repository (`eval/heldout/decision-brief-heldout-4.md`: the "
+           "Gate 0 rules, reference/v1 tables and the parsed case text, with the two readings of each disagreement "
+           "unattributed). Its answer is kept verbatim in `eval/heldout/decisions-heldout-4.md`. **Independent of the "
+           "builder session, not of Claude.**",
            f"- **Details** are drawn with `random.Random({SEED})`. Every case passes `assert_distinct_products`.", "",
            "## Composition", "",
            f"{len(cases)} cases; {sum(blockers.values())} expected blockers (floor 260); "
            f"{sum(1 for c in cases if c['expected']['exceptions'])} blocked, "
-           f"{sum(1 for c in cases if len(c['expected']['exceptions']) == 2)} with two; "
+           f"{sum(1 for c in cases if len(c['expected']['exceptions']) == 2)} with two, "
+           f"{sum(1 for c in cases if len(c['expected']['exceptions']) == 3)} with three (X6); "
            f"{sum(1 for c in cases if not c['expected']['exceptions'])} clean; "
            f"{sum(1 for c in cases if c['size_band'] == 'reference')} reference size.", "",
            "| Type | PDF | Email | Total |", "|---|---|---|---|"]

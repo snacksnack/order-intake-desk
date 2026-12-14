@@ -72,7 +72,9 @@ def test_composition():
     assert {c["layout"] for c in PDFS} == {"po-compact"} and {c["layout"] for c in EMAILS} == {"reply-thread"}
     assert {c["customer_id"] for c in PDFS} == {"CUS-1001"} and {c["customer_id"] for c in EMAILS} == {"CUS-1003"}
     assert len(exceptions) >= 260 and set(types) == TYPES and min(types.values()) >= 20, types
-    assert max(len(c["expected"]["exceptions"]) for c in CASES) == 2
+    # At most 2 per case (ADR 0045), except LF-515: pack decision X6 adds the unverifiable subtotal to F5's two.
+    over = {c["case_id"]: len(c["expected"]["exceptions"]) for c in CASES if len(c["expected"]["exceptions"]) > 2}
+    assert over == {"LF-515": 3}, over
     assert len(clean) == 60 and sum("near-miss" in c["categories"] for c in clean) >= 24
     assert len(adversarial) == 9
     assert all(c["expected"]["outcome"] == "ready" for c in adversarial), "adversarial cases are otherwise clean"

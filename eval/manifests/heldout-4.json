@@ -5409,10 +5409,11 @@
       "alias_families": [],
       "categories": [
         "not-a-count",
-        "reference-size"
+        "reference-size",
+        "subtotal-arithmetic"
       ],
       "canonical_path": "eval/canonical/LF-513.json",
-      "canonical_sha256": "d79b1d3c05f29b092a08a692b76ba9ee677bfac8fd97cbe2bb42126c71aaa5c1",
+      "canonical_sha256": "3e66b1d7046213a3cb95464e0439a1e3de4e898d251b10fa14eb04005fee39f1",
       "artifacts": [
         {
           "path": "fixtures/LF-513/WM-PO-27-937721.pdf",
@@ -5449,10 +5450,11 @@
       "alias_families": [],
       "categories": [
         "missing-unit",
-        "not-a-count"
+        "not-a-count",
+        "subtotal-arithmetic"
       ],
       "canonical_path": "eval/canonical/LF-515.json",
-      "canonical_sha256": "ad4f7ba539e57646101ee5230e5c8a35e16f9b4dbf27ea4f6dbf0ad605319971",
+      "canonical_sha256": "58e172b59f3ec6172ae0bcf711e9410e713c372d071fb22afbc31ac86a6d71c5",
       "artifacts": [
         {
           "path": "fixtures/LF-515/WM-PO-27-236974.pdf",

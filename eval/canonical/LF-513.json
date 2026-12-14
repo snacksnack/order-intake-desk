@@ -7,7 +7,8 @@
   "alias_families": [],
   "categories": [
     "not-a-count",
-    "reference-size"
+    "reference-size",
+    "subtotal-arithmetic"
   ],
   "synthetic": true,
   "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
@@ -290,6 +291,13 @@
         "why": "'10-12' is not one positive number of the unit",
         "raw": "10-12",
         "phrase": "F3"
+      },
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "A line with no stated or calculable amount leaves the stated subtotal unverifiable",
+        "stated": "269.53"
       }
     ]
   }

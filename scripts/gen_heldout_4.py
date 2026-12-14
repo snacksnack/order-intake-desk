@@ -526,6 +526,11 @@ def pdf_case(num: int, tokens: list[str], reference: bool, rng: random.Random, u
         exceptions.append(exc("TOTAL_MISMATCH", None, "stated_subtotal", "The stated subtotal leaves out the last "
                               "line", stated=money(stated)))
         categories.add("subtotal-arithmetic")
+    elif any(not s["amount"] for s in src_lines):
+        # X6 (pack decision): a row with no amount that cannot be calculated leaves the subtotal unverifiable.
+        exceptions.append(exc("TOTAL_MISMATCH", None, "stated_subtotal", "A line with no stated or calculable "
+                              "amount leaves the stated subtotal unverifiable", stated=money(stated)))
+        categories.add("subtotal-arithmetic")
     charges = []
     for t in tokens:
         if t.startswith("charge:"):
