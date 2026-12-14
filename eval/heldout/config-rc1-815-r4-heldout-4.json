@@ -1,0 +1,46 @@
+{
+  "run": "rc1-815-r4-heldout-4",
+  "set_title": "Held-out set 4 (eval/manifests/heldout-4.json, 300 cases)",
+  "story": "RC1-815",
+  "adr": "docs/adr/0045-heldout-4-and-r4-final-g4.md",
+  "code_commit": "64342b3d0b7d0262eb6e780f2c12ec23721a17be",
+  "manifest": {
+    "path": "eval/manifests/heldout-4.json",
+    "sha256": "3202172195b73939e6772bc098cec11696a7589a36c26f959b3e12b4bf94cef9",
+    "frozen": "2026-12-13"
+  },
+  "versions": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "prompt_version": "5f32fbfab9b662cf",
+    "schema_version": "extraction-0.1",
+    "parser_version": "0.1.0",
+    "resolver_version": "resolve-0.4",
+    "ruleset_version": "validate-1.8",
+    "budget_version": "0.2-spike",
+    "price_table_version": "2026-12-08",
+    "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457"
+  },
+  "spend_cap_usd": "4.50",
+  "cap_approved": "ADR 0045 Q7, accepted 2026-12-13 (Reid deferred Q1-Q9 to the recommendations); the run itself waits on Reid's OK",
+  "worst_case_usd": "3.77 (300 cases x 2 attempts x $0.006275; every case is at or under reference size, 10 lines and 5 pages)",
+  "facts": "the sandbox ERP's live prices and stock through ErpFacts, on a freshly seeded dataset",
+  "delivery": "PDF uploaded; .eml pasted as text (From, Subject, text body), the only email path before RC1-755",
+  "stops_at": "review readiness (revision 1 validated); no approval, no submission",
+  "exposed": [],
+  "final_attempt": "R4 is G4's last attempt (ADR 0045). Both verdict texts were fixed in the ADR before the run. A case sent but not recorded, or stopped by the cap, is never resent; its expected blockers count as misses.",
+  "disclosures": [
+    "The 132 edge phrasings were written by a separate agent with no tools and no repository access, from a rules-only brief. They are used verbatim (10 rejected, none reworded), but they are not an independent human source. Every near miss comes from that list; the builder wrote none.",
+    "The same session wrote the generator and the expected answers, and runs and scores this run. Reid deferred the annotation pack, so a separate agent decided its 12 items from a brief of rules, reference tables and case text (eval/heldout/decisions-heldout-4.md): 11 annotations kept, X6 changed. That review is independent of the builder session, not of Claude, and not human.",
+    "Before the freeze, the authoring session had read the Gate 0 change log's G4 cue examples and R3's miss counts by kind, and did not open the date, split, quantity or resolution code, their tests, ADRs 0036-0039 or 0042-0044, the RC1-811/812 replays, R3's miss details or any closed split's case or gold file. No used phrase has a verbatim hit in those sources (scripts/heldout_4_firewall.py). After the freeze, while preparing this config, it read R3's notes, which carry R3's miss details; the frozen set could not change.",
+    "LF-515 carries 3 expected blockers, the one case over ADR 0045's cap of 2 (pack decision X6)."
+  ],
+  "show_key_mismatches": true,
+  "shown_apart": {
+    "Near misses from the phrase list (PDF)": ["LF-424", "LF-441", "LF-458", "LF-466", "LF-473", "LF-491", "LF-493", "LF-499", "LF-514", "LF-517", "LF-518", "LF-528", "LF-542"],
+    "Near misses from the phrase list (email)": ["DG-406", "DG-413", "DG-427", "DG-444", "DG-445", "DG-459", "DG-461", "DG-464", "DG-469", "DG-474", "DG-486", "DG-496", "DG-499", "DG-513", "DG-518", "DG-520", "DG-547"]
+  },
+  "known_gaps": "Recorded before the run, from the annotation pack's diagnostic (perfect reading, no model; 271 of 300 agree). Expected recall misses: DG-418 (UNKNOWN_UNIT not raised, X3) and DG-536 (AMBIGUOUS_PRODUCT in place of UNKNOWN_UNIT, X4). Expected false blocks: LF-424 and DG-474 (written dates, X1), DG-499 (street-named ship-to, X2), DG-406 and DG-459 (pack counts, X4). Expected extra UNKNOWN_UNIT on an informal line: DG-438, 443, 490 and 538 (X5). Not predicted, because the diagnostic cannot see document text: the split and PDF-notes cases LF-409, 416, 423, 449, 453, 479, 543 and DG-409, 411, 446, 447, 454, 465, 478, 492, 534, 546, 550. Recall is established at up to 8 misses of 300 (292 of 300). DOCUMENT_INSTRUCTION is not scored (RC1-788); .xlsx and uploaded .eml are not exercised (RC1-755); bill_to stays missing for po-compact.",
+  "notes": "eval/heldout/notes-rc1-815-r4-heldout-4.md",
+  "report": "docs/heldout-4-report.md"
+}
