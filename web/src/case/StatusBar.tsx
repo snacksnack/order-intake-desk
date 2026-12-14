@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api } from "../api/endpoints";
 import { ApiError } from "../api/http";
+import { caseStatus, shortTime } from "../format";
 import { type CaseState, type CaseStore, pending } from "../state/caseStore";
 
 interface Props {
@@ -35,10 +36,12 @@ export function StatusBar({ caseId, state, store, canRevalidate }: Props) {
 
   return (
     <div className="status-bar">
-      <span>Case <code>{view.case_id.slice(0, 8)}</code></span>
-      <span className="badge info">Status: {view.status}</span>
+      <span className="case-id">Case <code>{view.case_id.slice(0, 8)}</code></span>
+      <span className="badge info status-chip" data-status={view.status}>Status: {caseStatus(view.status)}</span>
       <span>Revision {view.revision?.number ?? "none"}</span>
-      <span>{report ? `Report ${report.report_id}, validated ${new Date(report.validated_at).toLocaleString()}` : "No report for this revision yet"}</span>
+      <span>{report
+        ? <>Report {report.report_id}, validated <time dateTime={report.validated_at}>{shortTime(report.validated_at)}</time></>
+        : "No report for this revision yet"}</span>
       <span role="status" aria-live="polite" className={busy ? "badge warn" : "sr-only"}>{busy ? "Revalidating" : "Checks complete"}</span>
       {state.refreshing && <span className="muted">Refreshing...</span>}
       {canRevalidate && (

@@ -9,7 +9,7 @@ describe("present", () => {
   it("says Missing for a blocked missing field and Not stated otherwise", () => {
     const missing = { status: "missing", value: null, evidence: [], candidates: [], note: null };
     expect(present(missing as never, true)).toMatchObject({ label: "Missing", tone: "block" });
-    expect(present(missing as never, false)).toMatchObject({ label: "Not stated", tone: "info" });
+    expect(present(missing as never, false)).toMatchObject({ label: "Not stated", tone: "plain" });
   });
 
   it("keeps unknown statuses visible instead of guessing", () => {

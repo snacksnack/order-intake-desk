@@ -38,7 +38,7 @@ export function present(field: DraftField | undefined, blocking: boolean): Prese
   const status = field?.status ?? "missing";
   if (status === "present") return { text: field?.value ?? "", label: null, tone: "plain" };
   if (status === "missing") {
-    return blocking ? { text: "", label: "Missing", tone: "block" } : { text: "", label: "Not stated", tone: "info" };
+    return blocking ? { text: "", label: "Missing", tone: "block" } : { text: "", label: "Not stated", tone: "plain" };
   }
   const label = STATUS_LABELS[status] ?? `Status: ${status}`;
   return { text: field?.value ?? "", label, tone: blocking || status === "unverified" ? "block" : "warn" };

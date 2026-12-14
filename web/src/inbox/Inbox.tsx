@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/endpoints";
 import { ApiError } from "../api/http";
 import type { InboxRow } from "../api/types";
+import { caseStatus, shortTime } from "../format";
 
 export const STATES = [
   "received", "extracting", "draft_ready", "technical_hold", "needs_manual", "approved", "submitting",
@@ -22,7 +23,7 @@ export function age(fromIso: string, now: number = Date.now()): string {
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => <time dateTime={iso} title={new Date(iso).toLocaleString()}>{shortTime(iso)}</time>;
 
 function Customer({ row }: { row: InboxRow }) {
   if (row.customer) return <>{row.customer.name ?? row.customer.id}</>;
@@ -97,7 +98,7 @@ export function Inbox({ onOpen }: { onOpen: (id: string) => void }) {
         <label>State{" "}
           <select value={state} onChange={(e) => setState(e.target.value)}>
             <option value="">All</option>
-            {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {STATES.map((s) => <option key={s} value={s}>{caseStatus(s)}</option>)}
           </select>
         </label>
         <label>Sort{" "}
@@ -118,7 +119,7 @@ export function Inbox({ onOpen }: { onOpen: (id: string) => void }) {
           <thead>
             <tr>
               <th scope="col">Case</th><th scope="col">Customer</th><th scope="col">PO</th>
-              <th scope="col">Received</th><th scope="col">Age</th><th scope="col">State</th>
+              <th scope="col">Received</th><th scope="col" className="num">Age</th><th scope="col">State</th>
               <th scope="col">Blockers</th><th scope="col">Last activity</th>
             </tr>
           </thead>
@@ -138,10 +139,10 @@ export function Inbox({ onOpen }: { onOpen: (id: string) => void }) {
                 <td><Customer row={r} /></td>
                 <td><Po row={r} /></td>
                 <td>{when(r.received_at)}</td>
-                <td>{age(r.received_at)}</td>
-                <td><span className="badge info">{r.status}</span></td>
+                <td className="num">{age(r.received_at)}</td>
+                <td><span className="badge info status-chip" data-status={r.status}>{caseStatus(r.status)}</span></td>
                 <td>{r.blockers > 0 ? <span className="badge block">{r.blockers}</span>
-                  : <span className="badge ok">0</span>}</td>
+                  : <span className="none">0</span>}</td>
                 <td>{when(r.last_activity_at)}</td>
               </tr>
             ))}
