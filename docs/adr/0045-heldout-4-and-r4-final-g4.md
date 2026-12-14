@@ -1,7 +1,7 @@
 # 45. `heldout-4` and run R4: the final G4 verdict
 
-Status: Accepted (RC1-815, 2026-12-13). Reid deferred Q1-Q9 to the recommendations; see "Decisions" below. No
-case has been authored and no model has been called. Evidence and the full plan: `docs/rc1-815-inventory.md`.
+Status: Accepted (RC1-815, 2026-12-13). Reid deferred Q1-Q9 to the recommendations; see "Decisions" below. R4 ran
+on 2026-12-14; G4 closes as not met (see "Result"). Evidence and the full plan: `docs/rc1-815-inventory.md`.
 
 ## Context
 R3 left blocking-exception recall not established: 163 of 173 (94.2%), lower bound 90.4% (ADR 0041). G4 stays open
@@ -92,6 +92,25 @@ Reid took every recommendation:
   be built for G4, and no earlier set is rescored. [Independence disclosures.]"
 
 `config/targets.yaml` does not change in either case.
+
+## Result: R4 (2026-12-14)
+"G4 closes as not met. On R4 (`heldout-4`, run once), blocking-exception recall was 289 of 300 (96.3%), bounds
+94.0% to 97.9%; 95% was not established. This was the last attempt (ADR 0045); no further held-out set will be built
+for G4, and no earlier set is rescored. The edge phrasings came from a separate agent, not a person. The builder
+wrote the answers and ran and scored R4. A separate agent decided the annotation pack, independent of the builder
+session but not of Claude. Reid has not reviewed the results independently."
+
+The run: config `eval/heldout/config-rc1-815-r4-heldout-4.json` (code `64342b3`). 300 of 300 cases were recorded,
+for $0.6293 of $4.50.
+- **Other targets.** Field extraction, SKU top candidate, SKU precision and the reference-size profile met their
+  targets again.
+- **Misses.** The 11 misses were 5 vague timing phrases read as no date, 4 split requests not held, and the 2 unit
+  misses predicted before the run.
+- **Approvable when they needed review.** 4 orders (DG-404, DG-507, LF-449, LF-543) would have reached approval
+  without a hold.
+- **Clean cases held.** 7 of 69.
+
+Details: `docs/heldout-4-report.md`.
 
 ## Consequences
 - Phase 2 touches only scripts, tests, fixtures and docs. It needs no model spend and does not change the app.

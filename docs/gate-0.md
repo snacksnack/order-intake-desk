@@ -306,3 +306,14 @@ uncertain prior outcome.
     `docs/rc1-815-annotation-pack.md`.
   - Every other manifest is unchanged. No model has run on `heldout-4`. R4 (RC1-815, cap $4.50) runs on it once.
     It is G4's last attempt.
+- 2026-12-14: R4 ran once on `heldout-4` (RC1-815; config committed in PR #90, code `64342b3`). 300 of 300 recorded,
+  $0.6293 of $4.50. **G4 closes as not met:** blocking-exception recall was 289 of 300 (96.3%), bounds 94.0% to
+  97.9%, so 95% was not established. This was the last attempt (ADR 0045). No further held-out set will be built
+  for G4, and `heldout-2` and `heldout-3` are not rescored.
+  - Field extraction (7694 of 7708), SKU top candidate (1231 of 1234), SKU precision (1231 of 1231) and the
+    reference-size profile (30 of 30) met their targets.
+  - The 11 misses were 5 vague timing phrases read as no date, 4 split requests not held, and 2 predicted unit
+    misses.
+  - 4 orders that needed review came out approvable.
+  - Independence limits as in the freeze entry. Details: `docs/heldout-4-report.md`.
+  - No rule changed. A later change built from these cases is development and does not reopen G4.
