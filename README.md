@@ -213,3 +213,32 @@ It runs `tests/integration/test_recovery_measurement.py` with more repeats (CI r
 scenario and counts, read from the sandbox's tables and Harbor's evidence rows. No model spend. A lost response
 counts only when the evidence confirms it: the destination holds the order and Harbor never recorded a first-hand
 answer for it.
+
+## Deployment
+
+The demo runs on Fly with Neon Postgres, AWS S3 and Okta (ADR 0046 Q1). Everything in it is synthetic. Two Fly apps,
+each with its own Neon database (ADR 0005):
+
+| App | Config | Image | Processes |
+|---|---|---|---|
+| `order-intake-desk` | `fly.toml` | `Dockerfile` | `app` (API and screen, port 8080), `worker` |
+| `order-intake-sandbox-erp` | `sandbox.fly.toml` | `sandbox.Dockerfile` (allow-list in `sandbox.Dockerfile.dockerignore`) | `app` |
+
+Non-secret settings are in each `fly.toml` `[env]`; secrets are set once with `fly secrets set` (names in the table
+above). Harbor's `HARBOR_DATABASE_URL` uses Neon's direct endpoint, not the `-pooler` one: advisory locks and the
+restore drill need a session. The app's AWS key can put and get objects and list the one bucket, nothing else.
+
+```sh
+fly deploy -c sandbox.fly.toml --local-only --ha=false   # release step: migrate the sandbox, seed if none current
+fly deploy --local-only --ha=false                       # release step: python -m harbor.db, once (RC1-816)
+uv run python scripts/bucket_cors.py apply --origin https://order-intake-desk.fly.dev   # operator, once
+uv run python scripts/check_s3_links.py                  # operator: ADR 0025 checks against the real bucket
+```
+
+`--local-only` builds with the local Docker, which honors the per-Dockerfile ignore file. Migrations run in Fly's
+release step, on one machine, before any new process starts: never run a second migrator by hand while it runs.
+Then, signed in as a `harbor-administrator`, bind the dataset once (`POST /api/admin/dataset-bind`, as in Commands).
+
+The `app` machines stop when idle and start on the next request. The worker has no HTTP service and runs until
+scaled down. To stop spending: `fly scale count 0 -a order-intake-desk --process-group worker -y` and
+`fly scale count 0 -a order-intake-sandbox-erp -y`; scale back to 1 to resume.

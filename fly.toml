@@ -1,0 +1,49 @@
+# Harbor on Fly (ADR 0046 Q1): the API and the worker from one image, Neon Postgres, AWS S3, Okta.
+# Secrets are set with `fly secrets set`, never here; README "Configuration names" lists them.
+app = "order-intake-desk"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Exactly one migrator (RC1-816: the migration lock does not hold): Fly runs this once, on one machine,
+  # before any new process starts. A failed migration stops the deploy.
+  release_command = "/app/.venv/bin/python -m harbor.db"
+  strategy = "rolling"
+
+[env]
+  HARBOR_AUTH_MODE = "okta"
+  HARBOR_PUBLIC_ORIGIN = "https://order-intake-desk.fly.dev"
+  HARBOR_S3_BUCKET = "order-intake-desk-originals-6dd62b"
+  HARBOR_S3_REGION = "us-east-1"
+  HARBOR_ERP_URL = "https://order-intake-sandbox-erp.fly.dev"
+
+[processes]
+  app = "/app/.venv/bin/uvicorn --factory harbor.api.app:create_app --host 0.0.0.0 --port 8080"
+  worker = "/app/.venv/bin/python -m harbor.worker"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/readyz"
+    timeout = "5s"
+
+# The worker exits on a database or object-storage error (docs/runbook.md); Fly restarts it.
+[[restart]]
+  policy = "always"
+  processes = ["worker"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["app", "worker"]

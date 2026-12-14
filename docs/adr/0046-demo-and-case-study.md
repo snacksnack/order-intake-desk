@@ -165,3 +165,11 @@ Reid took every recommendation:
   the loss scenarios: with `replay_concurrently`, the sandbox sometimes answers with the replayed copy, so Harbor's
   only answer is a replay. That is a race, not an injected loss. It is reported apart as `replayed_answer_only` and
   is never added to N.
+- **Q1, deploy checks (2026-12-14).** Bind and reset ran on the deployed apps, signed in through Okta as an
+  administrator: bind returned 201 (epoch 1 bound to the sandbox's seeded dataset). Reset returned 201: the reset was
+  recorded as epoch 2, the sandbox seeded on the first call, and the epoch opened. The same request sent again
+  returned 200 as an exact replay, with no second call to the sandbox. ADR 0025's link checks passed on the real
+  bucket (recorded there).
+- **Q1, cold start.** An idle API machine takes about 10 s to start, longer than Fly's proxy waits, so the first
+  request after idle can fail once. During recordings the API machine is kept running; it stops when idle after.
+- **Found at deploy:** the default access log prints the Okta callback's query string (code and state): RC1-817.

@@ -1,0 +1,33 @@
+# The sandbox ERP on Fly (ADR 0005, 0046): a separate app with its own Neon database. Fictional data only.
+# Every route needs a token; secrets are set with `fly secrets set`, never here.
+app = "order-intake-sandbox-erp"
+primary_region = "iad"
+
+[build]
+  dockerfile = "sandbox.Dockerfile"
+
+[deploy]
+  # Migrate, and seed a dataset if none is current. With an owner set it never resets (ADR 0031).
+  release_command = "/app/.venv/bin/python -m sandbox_erp.seed"
+
+[env]
+  SANDBOX_FAULTS_ENABLED = "1"
+  SANDBOX_RESET_OWNER = "harbor:harbor"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
