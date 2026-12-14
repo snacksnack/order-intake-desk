@@ -173,3 +173,9 @@ Reid took every recommendation:
 - **Q1, cold start.** An idle API machine takes about 10 s to start, longer than Fly's proxy waits, so the first
   request after idle can fail once. During recordings the API machine is kept running; it stops when idle after.
 - **Found at deploy:** the default access log prints the Okta callback's query string (code and state): RC1-817.
+- **Q7, limitation 5 narrowed.** RC1-818 added a review inbox list (ADR 0047), so the case study's limitation 5 reads
+  "There is a review inbox, but no clarification workflow and no keyboard-only review (RC1-756)." The other nine are
+  as decided. The case study also adds two notes: line edits are off in every deployment, and RC1-795 (the Neon
+  restore rehearsal) has not run.
+- **Q4, re-recording.** Reid (2026-12-14): the recordings will be redone after the screens are restyled. The case
+  study points at `docs/demo/` and is updated with the new set.
