@@ -1,0 +1,7 @@
+# Allow-list for the sandbox ERP image.
+*
+!pyproject.toml
+!uv.lock
+!sandbox_erp/
+!reference/
+**/__pycache__

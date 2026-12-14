@@ -84,9 +84,11 @@ Records below WARNING from `botocore.auth` are dropped; higher ones have signing
   dated 600 s ahead was accepted, so a URL could stay usable up to 720 s after issue; 3600 s ahead was refused
   ("not yet valid"). Assumption: the app hosts and the store keep synchronized clocks (NTP on Fly and in AWS). The
   120 s bounds availability only while that holds.
-- AWS S3 honors both overrides on signed requests and enforces expiry and a future-date tolerance per its
-  documentation. Not verified here: the RC1-757 deploy checks it against the real bucket (expired, tampered, and a
-  ranged GET from the public origin), and records the result in this ADR.
+- AWS S3, verified against the real bucket at the RC1-757 deploy (2026-12-14, `scripts/check_s3_links.py`, 14/14):
+  a fresh link serves the bytes with the forced type and attachment; unsigned, expired, HEAD and tampered (key, type,
+  disposition) requests get 403; a ranged GET from the public origin gets 206 with the CORS grant, and another origin
+  gets none. A signature dated 600 s ahead was accepted and 3600 s ahead refused ("Request is not yet valid"), the
+  same as VersityGW, so the 720 s worst case above holds on AWS too.
 
 ### 5. Untrusted text is data
 Document text leaves only as JSON strings. Every response carries `X-Content-Type-Options: nosniff`, and every
@@ -171,5 +173,5 @@ the tests set up through the S3 API.
   which the clock-sync assumption covers.
 - Legacy references written before RC1-762 resolve today (one parse version exists). After a parser upgrade, they
   become `PROVENANCE_AMBIGUOUS` rather than silently resolving against the wrong parse.
-- Open: AWS verification at the RC1-757 deploy; reference-counted deletion of shared originals for IN-08 retention;
+- Open: reference-counted deletion of shared originals for IN-08 retention;
   multi-attachment extraction (RC1-755) relies on the `a<n>` prefix mapping to position n.
