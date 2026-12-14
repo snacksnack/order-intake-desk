@@ -13,10 +13,10 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from sandbox_erp import faults
+from sandbox_erp import destination, faults
 from sandbox_erp.contract import CAPABILITIES, OrderPayload
 from sandbox_erp.db import connect
 from sandbox_erp.orders import Result, create_order, lookup_by_external_ref, lookup_by_key
@@ -235,6 +235,15 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
             except LookupError as exc:
                 raise HTTPException(404, {"code": "NOT_FOUND", "message": str(exc)}) from exc
         return truth
+
+    @app.get("/admin/orders/view")
+    def order_view(external_ref: str, _: Annotated[None, Depends(admin)], dataset: str | None = None):
+        """A read-only page of what the ERP holds for one external reference (RC1-757): orders, lines, reservations,
+        idempotency keys and every create request received. For people watching a demo; not part of the contract."""
+        with connect(db) as conn:
+            page = destination.render(conn, dataset or current_dataset(conn), external_ref)
+        return HTMLResponse(page, headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+                                           "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
 
     @app.get("/admin/fault-events")
     def fault_events(_: Annotated[None, Depends(faults_admin)]):

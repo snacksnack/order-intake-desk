@@ -11,7 +11,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.9em; }
 .muted { color: #5b6573; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1rem; background: #1b2b45; color: #fff; }
 .top h1 { font-size: 1.1rem; margin: 0; }
-.top .who button { margin-left: 0.75rem; }
+.top .who button { margin-left: 0.75rem; background: transparent; border-color: #c5cfdf; }
 main { padding: 0.75rem 1rem; }
 
 .badge { display: inline-block; padding: 0 0.4rem; margin: 0 0.25rem; border-radius: 3px; font-size: 0.82rem; border: 1px solid; }
@@ -69,6 +69,7 @@ th, td { border-bottom: 1px solid #e3e7ec; padding: 0.25rem 0.35rem; text-align:
 .tray-item fieldset { border: none; padding: 0; margin: 0; display: grid; }
 .conflict { border: 2px solid #a35f00; background: #fff6e5; padding: 0.5rem; border-radius: 4px; margin: 0.5rem 0; }
 .diff code { white-space: pre-wrap; word-break: break-word; }
+.hash { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 .approved { border: 2px solid #217a3c; background: #edf8f0; padding: 0.5rem; border-radius: 4px; }
 .payload dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.6rem; margin: 0.3rem 0; }
 .payload dt { font-weight: 600; }

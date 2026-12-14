@@ -37,6 +37,21 @@ describe("ApprovalPanel", () => {
     expect(ids).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the full payload hash before confirming and after approval, with the command hash and idempotency key", async () => {
+    const replay = fx.approveReplay();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json(200, replay)));
+    render(<ApprovalPanel caseId="c1" state={state()} store={store()} capabilities={CAPS} reference={fx.reference()}
+                          newRequestId={() => "req-1"} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    const p = fx.approvalReady();
+    expect(p.payload_sha256).toHaveLength(64);
+    expect(screen.getByTestId("confirm-hash").textContent).toBe(p.payload_sha256);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm approval" }));
+    expect((await screen.findByTestId("approved-hash")).textContent).toBe(replay.approval.payload_sha256);
+    expect(screen.getByTestId("command-hash").textContent).toBe(replay.approval.command_sha256);
+    expect(screen.getByText(replay.intent.idempotency_key)).toBeTruthy();
+  });
+
   it("says why when the report was superseded, and writes nothing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json(409, superseded.body)));
     render(<ApprovalPanel caseId="c1" state={state()} store={store()} capabilities={CAPS} reference={fx.reference()} />);

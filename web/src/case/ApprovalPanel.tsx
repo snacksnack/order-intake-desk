@@ -157,6 +157,10 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
             {existing.replayed ? " (this request was already recorded)" : ""}.</p>
           <p>Submission intent {existing.intent.external_ref}: <span className="badge info">{existing.intent.status}</span>
             {existing.job ? ` · job ${existing.job.state}` : ""}</p>
+          <p>Payload SHA-256 <code className="hash" data-testid="approved-hash">{existing.approval.payload_sha256}</code></p>
+          <p>Command SHA-256, as sent to the ERP with traceability{" "}
+            <code className="hash" data-testid="command-hash">{existing.approval.command_sha256}</code></p>
+          <p>Idempotency key <code className="hash">{existing.intent.idempotency_key}</code></p>
         </div>
       )}
 
@@ -178,8 +182,8 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
       {!existing && capabilities.includes("case.approve") && (
         confirming ? (
           <div className="confirm">
-            <p>This exact order will be sent to the ERP: revision {preview.revision?.number}, report {preview.report?.id},
-              payload {preview.payload_sha256?.slice(0, 12)}.</p>
+            <p>This exact order will be sent to the ERP: revision {preview.revision?.number}, report {preview.report?.id}.</p>
+            <p>Payload SHA-256 <code className="hash" data-testid="confirm-hash">{preview.payload_sha256}</code></p>
             <button type="button" className="primary" disabled={!gate.enabled || sending} onClick={approve}>
               {sending ? "Approving..." : "Confirm approval"}
             </button>
