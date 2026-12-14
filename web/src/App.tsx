@@ -5,6 +5,7 @@ import { api } from "./api/endpoints";
 import { ApiError, onAuthLost } from "./api/http";
 import type { Me } from "./api/types";
 import { CaseScreen } from "./case/CaseScreen";
+import { Inbox } from "./inbox/Inbox";
 import { sourceCache } from "./source/cache";
 
 const CASE_PATH = /^\/cases\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
@@ -53,7 +54,7 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1>Harbor review desk</h1>
+        <h1><a href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>Harbor review desk</a></h1>
         {session.state === "in" && (
           <span className="who">
             {session.me.name ?? session.me.actor} · {session.me.roles.join(", ")}
@@ -71,23 +72,7 @@ export function App() {
       )}
       {session.state === "in" && (caseId
         ? <CaseScreen key={caseId} caseId={caseId} me={session.me} />
-        : <Home onOpen={(id) => go(`/cases/${id}`)} />)}
+        : <Inbox onOpen={(id) => go(`/cases/${id}`)} />)}
     </div>
-  );
-}
-
-function Home({ onOpen }: { onOpen: (id: string) => void }) {
-  const [value, setValue] = useState("");
-  const id = value.trim().toLowerCase();
-  const ok = CASE_PATH.test(`/cases/${id}`);
-  return (
-    <main>
-      <form onSubmit={(e) => { e.preventDefault(); if (ok) onOpen(id); }}>
-        <label htmlFor="case-id">Open a case by ID</label>
-        <input id="case-id" value={value} onChange={(e) => setValue(e.target.value)} aria-describedby="case-id-help" />
-        <button type="submit" disabled={!ok}>Open</button>
-        <p id="case-id-help" className="muted">The inbox arrives with RC1-756.</p>
-      </form>
-    </main>
   );
 }
