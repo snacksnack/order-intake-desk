@@ -1,0 +1,244 @@
+{
+  "case_id": "LF-414",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-802512",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-02-08",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "17.33"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "6",
+        "unit": "bag",
+        "unit_price": "5.02",
+        "amount": "30.12"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4007",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "86.40"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3001",
+        "description": "File folder, letter, manila, 1/3-cut tab",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "13.05",
+        "amount": "65.25"
+      },
+      {
+        "ref": "6",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "6",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "10.02"
+      },
+      {
+        "ref": "7",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "105.30"
+      },
+      {
+        "ref": "8",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "37.26"
+      }
+    ],
+    "stated_subtotal": "360.03",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      8
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-802512",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-08"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "folder",
+        "base_qty": 25,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "17.33",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "6",
+        "base_unit": "bag",
+        "base_qty": 6,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "33.48",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4007",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "set",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pocket",
+        "base_qty": 30,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "86.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 500,
+        "unit_price": "13.05",
+        "price_unit": "box",
+        "line_amount": "65.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "6",
+        "base_unit": "notebook",
+        "base_qty": 6,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "10.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 9,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "105.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "bottle",
+        "base_qty": 144,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "37.26",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "363.39",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 5.02 per bag; the customer's price is 5.58 per bag",
+        "quoted": "5.02",
+        "authoritative": "5.58"
+      }
+    ]
+  }
+}

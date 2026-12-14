@@ -1,0 +1,107 @@
+{
+  "case_id": "LF-420",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-338366",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-14",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5005",
+        "description": "Shipping labels, 2x4 in, white, 10 per sheet, 100 sheets",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "17.46",
+        "amount": "69.84"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1006",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel blue",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      }
+    ],
+    "stated_subtotal": "354.24",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-338366",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-14"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5005",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "17.46",
+        "price_unit": "pack",
+        "line_amount": "69.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1006",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "354.24",
+    "exceptions": []
+  }
+}

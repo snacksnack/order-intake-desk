@@ -1,0 +1,213 @@
+{
+  "case_id": "LF-536",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-710210",
+    "po_date": "2026-12-18",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "6",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "34.56"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1010",
+        "description": "Laser paper, letter 8.5x11, 28 lb, 98 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "86.40",
+        "amount": "172.80"
+      },
+      {
+        "ref": "3",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "44.10"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "6.21"
+      },
+      {
+        "ref": "5",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "378.00"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "3",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "16.74"
+      },
+      {
+        "ref": "7",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "30.24"
+      }
+    ],
+    "stated_subtotal": "682.65",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-710210",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "6",
+        "base_unit": "binder",
+        "base_qty": 6,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "34.56",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1010",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "86.40",
+        "price_unit": "carton",
+        "line_amount": "172.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "44.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "bottle",
+        "base_qty": 24,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "6.21",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "378.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "3",
+        "base_unit": "bag",
+        "base_qty": 3,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "16.74",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pod",
+        "base_qty": 48,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "682.65",
+    "exceptions": []
+  }
+}

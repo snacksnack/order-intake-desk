@@ -1,0 +1,223 @@
+{
+  "case_id": "LF-459",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-607930",
+    "po_date": "2026-12-18",
+    "requested_date": "2027-01-18",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "25.92"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2303",
+        "description": "Sticky notes, 4x6 in, lined, yellow",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "9.72",
+        "amount": "19.44"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "34.02"
+      },
+      {
+        "ref": "4",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "5",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "28.80"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "4.68"
+      },
+      {
+        "ref": "7",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "5",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "125.20"
+      }
+    ],
+    "stated_subtotal": "255.70",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-607930",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-18"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pencil",
+        "base_qty": 36,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2303",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "9.72",
+        "price_unit": "pack",
+        "line_amount": "19.44",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "clip",
+        "base_qty": 24,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "4.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "5",
+        "base_unit": "pair",
+        "base_qty": 5,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "25.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "155.70",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 7,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "125.20"
+      }
+    ]
+  }
+}

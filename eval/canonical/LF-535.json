@@ -1,0 +1,295 @@
+{
+  "case_id": "LF-535",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-862706",
+    "po_date": "2026-12-09",
+    "requested_date": "2027-01-07",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "3",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "13.23"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "79.92"
+      },
+      {
+        "ref": "3",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "8.10"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "30.16"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "3",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "2.58"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3007",
+        "description": "Binder clip, small 3/4 in",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "1.62",
+        "amount": "1.62"
+      },
+      {
+        "ref": "7",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "4",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "60.48"
+      },
+      {
+        "ref": "8",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "64.80"
+      },
+      {
+        "ref": "9",
+        "item": "DSK-8005",
+        "description": "Scissors, 8 in, straight handle",
+        "qty": "3",
+        "unit": "pair",
+        "unit_price": "5.04",
+        "amount": "15.12"
+      },
+      {
+        "ref": "10",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "1",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "3.96"
+      }
+    ],
+    "stated_subtotal": "279.97",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-862706",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-07"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "3",
+        "base_unit": "binder",
+        "base_qty": 3,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "13.23",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "roll",
+        "base_qty": 48,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "79.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "highlighter",
+        "base_qty": 12,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "8.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "20.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "3",
+        "base_unit": "ruler",
+        "base_qty": 3,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "2.58",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3007",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "clip",
+        "base_qty": 12,
+        "unit_price": "1.62",
+        "price_unit": "box",
+        "line_amount": "1.62",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 48,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "marker",
+        "base_qty": 60,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "DSK-8005",
+        "order_unit": "pair",
+        "order_qty": "3",
+        "base_unit": "pair",
+        "base_qty": 3,
+        "unit_price": "5.04",
+        "price_unit": "pair",
+        "line_amount": "15.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "1",
+        "base_unit": "cup",
+        "base_qty": 50,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "3.96",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "269.97",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 4,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "30.16"
+      }
+    ]
+  }
+}

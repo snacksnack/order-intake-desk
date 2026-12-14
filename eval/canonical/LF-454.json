@@ -1,0 +1,165 @@
+{
+  "case_id": "LF-454",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Handling fee"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-936309",
+    "po_date": "2026-12-04",
+    "requested_date": "2027-01-09",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "51.84"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "79.20"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3002",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "16.38",
+        "amount": "65.52"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "4",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "20.88"
+      }
+    ],
+    "stated_subtotal": "217.44",
+    "charges": [
+      {
+        "label": "Handling fee",
+        "amount": "17.48"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-936309",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-09"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pencil",
+        "base_qty": 72,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "79.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3002",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "folder",
+        "base_qty": 400,
+        "unit_price": "16.38",
+        "price_unit": "box",
+        "line_amount": "65.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "4",
+        "base_unit": "set",
+        "base_qty": 4,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "20.88",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "217.44",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Handling fee 17.48: only the merchandise subtotal is supported",
+        "charge": "Handling fee",
+        "amount": "17.48"
+      }
+    ]
+  }
+}

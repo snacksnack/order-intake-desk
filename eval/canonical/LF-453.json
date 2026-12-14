@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-453",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "C3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-919528",
+    "po_date": "2026-12-08",
+    "requested_date": "2027-02-11",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "205.20"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "34.02"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.30"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2201",
+        "description": "Dry-erase marker, chisel tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "25.92"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      }
+    ],
+    "stated_subtotal": "522.54",
+    "charges": [],
+    "notes": "Please divide this order between the Main office and the Litigation Support floor at 9 Ferry Road.",
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-919528",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-11"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 96,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "205.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2201",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "522.54",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two or more delivery sites; v1 delivers an order to one address",
+        "phrase": "C3"
+      }
+    ]
+  }
+}

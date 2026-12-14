@@ -1,0 +1,63 @@
+{
+  "case_id": "DG-521",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "address_none"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-8660@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 16:31:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Lena's list below.\nOur PO number is BHD-PO-42636.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 11:05, Lena Morrow <lena.morrow@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 1 box of medium gloves\n>\n> Thanks!\n> Lena Morrow\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-42636",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "9.31",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "9.31",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Neither office is named, and the group has two"
+      }
+    ]
+  }
+}

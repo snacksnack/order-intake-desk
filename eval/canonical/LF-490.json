@@ -1,0 +1,201 @@
+{
+  "case_id": "LF-490",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-542485",
+    "po_date": "2026-12-21",
+    "requested_date": "2027-01-12",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Training Suite",
+      "61 Chandler Court",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "60.48"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "4",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "77.40"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "4",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "82.08"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "151.20"
+      },
+      {
+        "ref": "5",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "32.40"
+      },
+      {
+        "ref": "6",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "6.21",
+        "amount": "31.05"
+      }
+    ],
+    "stated_subtotal": "434.61",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-542485",
+      "ship_to_address_id": null,
+      "requested_date": "2027-01-12"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "4",
+        "base_unit": "pad",
+        "base_qty": 4,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "77.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 4,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "82.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "151.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "bib",
+        "base_qty": 500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "32.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bottle",
+        "base_qty": 120,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "31.05",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "434.61",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "61 Chandler Court, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "case_id": "LF-502",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "missing-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "H4"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-207599",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-01-19",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "9.36"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9201",
+        "description": "Exam table paper, smooth, 21 in x 225 ft",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "52.20",
+        "amount": "104.40"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9003",
+        "description": "Glue sticks",
+        "qty": "3",
+        "unit": "",
+        "unit_price": "0.3825",
+        "amount": "1.15"
+      },
+      {
+        "ref": "4",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "1",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "1.49"
+      },
+      {
+        "ref": "5",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "1",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "32.40"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "345.60"
+      }
+    ],
+    "stated_subtotal": "494.40",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-207599",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-19"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "clip",
+        "base_qty": 48,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "9.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "roll",
+        "base_qty": 24,
+        "unit_price": "52.20",
+        "price_unit": "case",
+        "line_amount": "104.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9003",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 4,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "1",
+        "base_unit": "notebook",
+        "base_qty": 1,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "1.49",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "1",
+        "base_unit": "cartridge",
+        "base_qty": 1,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "32.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "345.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 3,
+        "field": "unit",
+        "why": "No unit and no pack count is written; SCH-9003 comes by the stick, pack, classpack",
+        "raw": null,
+        "phrase": "H4"
+      }
+    ]
+  }
+}

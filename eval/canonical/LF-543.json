@@ -1,0 +1,223 @@
+{
+  "case_id": "LF-543",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "C5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-339665",
+    "po_date": "2026-12-15",
+    "requested_date": "2027-01-24",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "60.48"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "22.68"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "62.10"
+      },
+      {
+        "ref": "5",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "4",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "5.96"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "18.63"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      }
+    ],
+    "stated_subtotal": "291.98",
+    "charges": [],
+    "notes": "Exhibit tab dividers go to the trial team war room, 3 Granite Way; everything else to Main office.",
+    "pages": [
+      7
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-339665",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-24"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "60.48",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "22.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "62.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "4",
+        "base_unit": "notebook",
+        "base_qty": 4,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "5.96",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "18.63",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "291.98",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two or more delivery sites; v1 delivers an order to one address",
+        "phrase": "C5"
+      }
+    ]
+  }
+}

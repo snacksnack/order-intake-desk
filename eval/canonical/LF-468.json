@@ -1,0 +1,165 @@
+{
+  "case_id": "LF-468",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "unit"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-450367",
+    "po_date": "2026-12-07",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "1",
+        "unit": "pallet",
+        "unit_price": "201.60",
+        "amount": "201.60"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "4",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "17.64"
+      },
+      {
+        "ref": "3",
+        "item": "SCH-9004",
+        "description": "Crayons, 24-color box",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "1.31",
+        "amount": "5.24"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "226.80"
+      }
+    ],
+    "stated_subtotal": "451.28",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-450367",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2005",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "4",
+        "base_unit": "binder",
+        "base_qty": 4,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "SCH-9004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "1.31",
+        "price_unit": "box",
+        "line_amount": "5.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "226.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "PEN-2005 does not come by the pallet",
+        "raw": "pallet"
+      }
+    ]
+  }
+}

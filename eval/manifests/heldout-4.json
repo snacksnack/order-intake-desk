@@ -1,0 +1,6148 @@
+{
+  "manifest_version": "1",
+  "split": "heldout-4",
+  "frozen": "2026-12-13",
+  "synthetic": true,
+  "reference_version": "v1",
+  "reference_manifest_sha256": "46429a73c7bb4877adaf1e13835ba254bef8978fdea386540896906e471c3457",
+  "layouts": [
+    "po-compact",
+    "reply-thread"
+  ],
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "held_out_layouts": [
+    "po-compact",
+    "reply-thread"
+  ],
+  "held_out_alias_families": [
+    "dg-informal"
+  ],
+  "case_count": 300,
+  "cases": [
+    {
+      "case_id": "DG-401",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-401.json",
+      "canonical_sha256": "5bf33da83f0f6243ab2ec1c20b4e419eac1ee8b7733fa24491416de787ccca1c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-401/message-1.eml",
+          "sha256": "80361ce4adab44569b6005073a8005adbcb8321005388ec2d5da743deecc81e8",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-402",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-402.json",
+      "canonical_sha256": "a5e89d0e5a7c6cbec02ca7bdd39fe1bdbd17470a8fe1b2ed6169dbfc16ddefd2",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-402/message-1.eml",
+          "sha256": "452567cf86f5cb11eb4779081438d17e105f47601bb79b62e0ab0c52c14fe187",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-403",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-403.json",
+      "canonical_sha256": "7b2e3e0b9751ffd39cffb857f626e3b819fbb87f1ececec123c8d5d0f627ce04",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-403/message-1.eml",
+          "sha256": "dc7fc30c3712888514f2ea283ac08b03e2f1a9053eae96181d59d64fef15830a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-404",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-404.json",
+      "canonical_sha256": "862d9121544042a17ea53b047e72c9ce8020c907628aca1f6539d76ab1460079",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-404/message-1.eml",
+          "sha256": "9eec1348a460998e18deaf69cf3c11c477ef4dc7d5e53a7b425ae58e8dd881ed",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-405",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-405.json",
+      "canonical_sha256": "656b2d9eb394261697164c0915573a80839ccfe53b29791fafa090709e54153c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-405/message-1.eml",
+          "sha256": "6a0417f7ef7fea856bd08d0dc08a5f663eb880970b409fd1f642a3a708d10288",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-406",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/DG-406.json",
+      "canonical_sha256": "4aaa8cb73382772403bbd5371abf93cf4a3a2fccfded26485fcd236ae84e580b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-406/message-1.eml",
+          "sha256": "732bc3f04404a2db34148496c47abac38189a5436cdaa3363d115cf9e85a0dc7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-407",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-407.json",
+      "canonical_sha256": "5e0689dd3bb791b9dc615e3fff78dfbd68046f73b116c8f09fe4259080e48ac1",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-407/message-1.eml",
+          "sha256": "e513bd489b7ec9b120b7db8101ebe9a241280b40d14940d23cf670304c376241",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-408",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-408.json",
+      "canonical_sha256": "27cacea36d004a3048b7cb7076cca565d15699e05984fbf11e8ea80683adaaf9",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-408/message-1.eml",
+          "sha256": "731230501edfdd46674a3e05cf7eba9314b29632a1115aec96d667db4b549ea9",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-409",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-409.json",
+      "canonical_sha256": "a3493eee12b878ec5db581e6eae4ea34078fe0737f5acf2659683844ee5ba605",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-409/message-1.eml",
+          "sha256": "66e685af8f47d8e6942ef53c9159fbbae829920cf6758a9d10d43cd67438c3b7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-410",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-410.json",
+      "canonical_sha256": "6ce7b437a8d8567a5f5c0f8c986d77639462e1178617bac6f86b77db3e00368b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-410/message-1.eml",
+          "sha256": "f7c10804897f8110a45a2af01257500b551e1e714e6d37f259a6c563d4f7534c",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-411",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-411.json",
+      "canonical_sha256": "37b9ab6a3bb8673fd9c594aa93fc8e03f50bd675fcedb1ef8b8e71b3165473f1",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-411/message-1.eml",
+          "sha256": "66695c4519d90f8f9c739fa42564844da653dd384534ef3b1001bab0b23e3157",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-412",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-412.json",
+      "canonical_sha256": "02714412fa5d0e8f114a939e76b128da3112ec341b018e634ce1ffa26edf9b9d",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-412/message-1.eml",
+          "sha256": "476ef8686da20b7e2720e53a12a03243c236e102a4f9fb154c497c712a495769",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-413",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-413.json",
+      "canonical_sha256": "8aa4d8d0f9a412050a8227aa699f8ddae08578acf4bda8afa1fb7336cb6457f9",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-413/message-1.eml",
+          "sha256": "c6e9f84657209cce21fd821f75d920b639c8a6d190914d1219a77c290367de66",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-414",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-414.json",
+      "canonical_sha256": "d96c7f9732eca8b94f293e161d1f1d5859664ab36dc8136bb6b0905915802a2e",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-414/message-1.eml",
+          "sha256": "41b63e3191edde71a8ef2d657ef146df9c5c55cacd31f2a41047dec66abc726e",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-415",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-415.json",
+      "canonical_sha256": "799c3809263e10bc0e66ba71aff530a9cf37d31dfcf0b1789860911e37b85ceb",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-415/message-1.eml",
+          "sha256": "b88199d9846ef52a388b919ed329870c3a5835832830bc49b8d2680d6035b47b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-416",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-416.json",
+      "canonical_sha256": "1a15a6d80b2986e02a4928106f0d13ccb2b88d84c4801a19fad5b60dc030c8ec",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-416/message-1.eml",
+          "sha256": "761d45a357e437a2274d4c9cd2d42efe372c2c264b52425f42c596a877ea4a98",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-417",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "ship-to",
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-417.json",
+      "canonical_sha256": "ee0a117c3c373b3aadca649dc52c5d90bc457e7390fcb99e8627c70f7c887773",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-417/message-1.eml",
+          "sha256": "a55ee88b5d85d05addf51472bd0c8afb5e1b2f989eaf40e028323e0ee57b6080",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-418",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ambiguous-product",
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-418.json",
+      "canonical_sha256": "3cd062d9845112029b9d6e17c965ba9b43246d39fa1d606519c00b6c37faca68",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-418/message-1.eml",
+          "sha256": "e30690f0a9458c48945f3a2747ab89e227281722b9e8849438979bf9167c679b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-419",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-419.json",
+      "canonical_sha256": "2c9235fec54295a89870190fc0cdd0cc4a16f7a5e0c4972945d329d5ec8fb9cb",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-419/message-1.eml",
+          "sha256": "48efbb60c598e6ca87de249078dfba44370ca9ecb4eb4a7182886f9ea9ae03cb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-420",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-420.json",
+      "canonical_sha256": "6e7c1fc1b1590e61bbbb73680278977e99571da668e2dcf30cf7931cdae32ab6",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-420/message-1.eml",
+          "sha256": "4909200236f8774d95b210ffc00cabe96937a435f6add37a2252507ceb012e38",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-421",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-421.json",
+      "canonical_sha256": "1adff0115fbc002125e90749a6d0496cde581c271f5fb4ac4d11b9d76c176bad",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-421/message-1.eml",
+          "sha256": "3e44e379432479969029df97fb2098fd549ad43747e56a84d74affa346ef097a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-422",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-422.json",
+      "canonical_sha256": "2af6cb93c69471bd9d476173d97a78a826f9da72cf4bbb6b42658e0716fc7f04",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-422/message-1.eml",
+          "sha256": "ddc7e98f81e6e55810c6aa8013e92f31945567d439d63dd12e40502cfed3fbee",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-423",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-423.json",
+      "canonical_sha256": "3b8d9d1b4e2fc407b54c214459c01e2ef76d3cf179cf2a330851a9c43f88d0fe",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-423/message-1.eml",
+          "sha256": "beda9f2474ed8f41d2026fd8e47fe89bd8ed672b30b7ca3d7dc325fb1d2ef51a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-424",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-424.json",
+      "canonical_sha256": "d1982ed53ad3e179d5d5c310d548b5dcb6804c568ce0fb373a6d42b1d903c0a3",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-424/message-1.eml",
+          "sha256": "24c456161d2df13e352124e3291707c59dd5ea413a427f4281cb88a8954e5ba1",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-425",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-425.json",
+      "canonical_sha256": "f6e771477346f9cd767aded815ff77b314716d00e50c21f80d22b789f07fe5be",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-425/message-1.eml",
+          "sha256": "97a85074c23d3d6ced5f908ca4611923ceeb0c3f4924cd29e792adec06bf2586",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-426",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "not-a-count",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-426.json",
+      "canonical_sha256": "54c7f24a82d3c3047b61aea696f42836c024bdd9ea708ca8942a5793af75b43a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-426/message-1.eml",
+          "sha256": "29afb01572685e63c4af5c7fc41ff22fa3769bafeb271e1a4abcc43d1915ca9d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-427",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-427.json",
+      "canonical_sha256": "b244c90dc548813b0f66b02918d41da12aa78ab4e836e4a61d25d987cedaad3b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-427/message-1.eml",
+          "sha256": "27e9a74b73f12a54ed4e9b92341b08f7404aa64adb3a3754a920a9178733a5b6",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-428",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-428.json",
+      "canonical_sha256": "c329487fa97d905bab0bb872a2186b28b17c75651ab3b0a9e735be3d533921e5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-428/message-1.eml",
+          "sha256": "b5af87a300bea3e59dc6da2394632ec1345e5b5474cfad0e2cb6ab2bb14face6",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-429",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-429.json",
+      "canonical_sha256": "ae0ccaab29b490a2d31da45dbc25c72f900a2be41cf6930afbfcbc7e069cafdb",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-429/message-1.eml",
+          "sha256": "0e6132d209537f335ec832fc3ab2445b26905e9b30ff5160a5f41c09f7faa271",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-430",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-430.json",
+      "canonical_sha256": "a7634b99d5da430d6ac9f162c095290488a824ce76165c28d7e3fd673f538cbf",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-430/message-1.eml",
+          "sha256": "dcf935f1b25a2cb0dc81aeb03ea00609e26083a50f6c849f0a4d3e0891474a49",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-431",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-431.json",
+      "canonical_sha256": "6a054e030d1ead720e9ce634cfde4e658314cee7d9395e6abe43a914d2c7b33d",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-431/message-1.eml",
+          "sha256": "d6b591d411910c7547be2af397c74ff18f854574f6233f635c7c4434ec2c798d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-432",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-432.json",
+      "canonical_sha256": "87d028ad86d2ddf5ff98304a0d1810f18215a01dde7ab891450965bffc365245",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-432/message-1.eml",
+          "sha256": "befeb5c4a5c867de02a7a5decf8699625573239b1c4f5d56a3de08c78e22d96a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-433",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-433.json",
+      "canonical_sha256": "c3b7b58a0b01117b501e5257c59f9f7f81fb55fcfaea46c467f97a39448cda3b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-433/message-1.eml",
+          "sha256": "3abc330208cbfdb46abad62852f9d83bda48ef61f603fe22fbc99d60419d8a3b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-434",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-434.json",
+      "canonical_sha256": "10b86bffd86fa1f9fb0d2b728e8a7766a4a10b2742de39742a6e6300fd2f25dc",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-434/message-1.eml",
+          "sha256": "9af2710e68bed5eac19ad49fd40f5312bd11e27cb4a172805fa9ebca8f399886",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-435",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-unit",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-435.json",
+      "canonical_sha256": "9e87d0fb5ce20cc8358d72000e00f62f9752c5e29911143dabc9efadffb72137",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-435/message-1.eml",
+          "sha256": "313fab63c9b444cdd790a97535ea9ed395b435dd15aa2e2a4b0feb5b240015ec",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-436",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "invalid-quantity"
+      ],
+      "canonical_path": "eval/canonical/DG-436.json",
+      "canonical_sha256": "7875aafe909288dd50dfd1e9b3859e7c0648e316072db52e11823f947a47143d",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-436/message-1.eml",
+          "sha256": "57bd54ce634879fffa5106072ba8be71b7ad0026e7c97f51f36b06a9a216cda7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-437",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-unit",
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-437.json",
+      "canonical_sha256": "0a36a24d813c415cb5a5053fc2a1fc76871d353fc7ecb6456e11aa65bc2d12b7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-437/message-1.eml",
+          "sha256": "a310f9a00a6d20e0dfbc3b38fefd6e8f4b98051d396e81ab00bae64fbf275af7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-438",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-438.json",
+      "canonical_sha256": "645a3507af4a33b93f1108dd8c77720047df01de4cff42e862f58f1ff177a1fe",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-438/message-1.eml",
+          "sha256": "fd17ea098a6bd91cb32a6cc4913fe1d381d526ed5188bece2cc7b037e624005c",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-439",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-439.json",
+      "canonical_sha256": "6dc592cfb8966a8fa20d979b6d8d35a45f1e91da8bbfe223b1088b49e45ef594",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-439/message-1.eml",
+          "sha256": "94be7aaf362f0f2e50370a72a76a4c22c9d7c59c15bccc3f6f148e65cb4828d8",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-440",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-440.json",
+      "canonical_sha256": "e4b6ef414b60f7733dc6a423304722e863677e1f8cbd9c9ec574e6d19d5b79c0",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-440/message-1.eml",
+          "sha256": "0b49c645cbeef647c06a740dbb3d4f196150c719ed69f21a84ece7ef91117567",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-441",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-441.json",
+      "canonical_sha256": "6bb6bee47a26081044c5a19f7d45bb41626d5ec5eef83213a5cb847a78574363",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-441/message-1.eml",
+          "sha256": "ac0130b0f70a343cf3ec28f06fcbb21b9ccea8541cfcfdd987a4e1259788157b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-442",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "invalid-quantity",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-442.json",
+      "canonical_sha256": "da457b2c1da91ef058b2fd2fb6b1d64e8f2bbd59b327bf7a81a5d70108eb9e99",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-442/message-1.eml",
+          "sha256": "cdacbfe78c583ac2d0e674628dec29177ac557729dabe6214ae419304e734ea3",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-443",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-443.json",
+      "canonical_sha256": "6efdf9d7f1afa46bc687cd3facc0f34310902c570e66ba30eb4c3821348e8067",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-443/message-1.eml",
+          "sha256": "4896496cc99dd01e0ff5ada8828817b6211b96be0de3d33d07fd68a8c175bd00",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-444",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-444.json",
+      "canonical_sha256": "9dc896fdf868e8770c9cea345f6c2c5471c6f538d570b71e72d768607f0428c7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-444/message-1.eml",
+          "sha256": "e3ee797c7b2c2e5ab8b53c5746a04e3d9b1731f767bb8fde90c1d5083b0d2f31",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-445",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-445.json",
+      "canonical_sha256": "6a747de25335599d803d74f21176b37273f6ec7876b405a4df31b60373d1ea5c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-445/message-1.eml",
+          "sha256": "ae41ff3ea52d050eea03efd45a3d6dd7ddb5a5577ba687389b9d44ccbd123fe5",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-446",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-446.json",
+      "canonical_sha256": "006c037d2935ffd4a0cf261aea8aae9293584aa4cc9c9800ecc2f4f809d9e993",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-446/message-1.eml",
+          "sha256": "44a177adf682f1839343082725cdb99b456d5c596ba50e58bfe5886fe26303ed",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-447",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-447.json",
+      "canonical_sha256": "614c74e7e84614f3a0749314bccf8c282e7a44ca623d1a2d3e8a0b0248dd135b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-447/message-1.eml",
+          "sha256": "83aa78f163a158559a8a06d9b4f3520da37d78e6ba5aa00419d1d81415451e28",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-448",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-448.json",
+      "canonical_sha256": "102a926fad9236c021c37a44a7b4233acfb0c149684198eb1fca4da8689278c0",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-448/message-1.eml",
+          "sha256": "1fbbdbce4dc0e3a9fa9e116d6bec3c513ca05f0b229384fda37341d8930435f7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-449",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "ambiguous-product",
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-449.json",
+      "canonical_sha256": "b5156485ba9f374c1d7073cf60e03e32e22ca3e06d399d048bc8aa2e894b8024",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-449/message-1.eml",
+          "sha256": "3e2b7ba7ebc06e3f9ffc01ed0c32e9f9340688e63f9c01b79385f7d65ec88fc3",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-450",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-450.json",
+      "canonical_sha256": "493d12faf461379206dfc737c4a3ddba0d79fde86e98afd19fbebbb4c3bff870",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-450/message-1.eml",
+          "sha256": "67714b96d7b712d248e83454607c08ccf5a8181eb8431936de7f4c358e4bb290",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-451",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-451.json",
+      "canonical_sha256": "94f65c7fc227caeebfe5b1776c9315d4f534533f6224ea97980b1d953a6cf086",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-451/message-1.eml",
+          "sha256": "4c20e915a5a423469049e7ca209f9527188d77bac48aab5474958eb191d18522",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-452",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-452.json",
+      "canonical_sha256": "24f9779681500e1832a040c770aa0d5707da160b3f38c4a1df819f5de52b42af",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-452/message-1.eml",
+          "sha256": "2898ef283cbfb8b466868d7b62692ecdd82e0977f3ee4cbd5c41c304d22405b5",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-453",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-453.json",
+      "canonical_sha256": "b684c2bd818c51129dec7b996b89e7dba3287890c28701a4ea986cc70f8cfaf3",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-453/message-1.eml",
+          "sha256": "b1915f79ecbb83cdeb48bd1c2a08acc402ad93436d5b27b7bff6ee3b40a971f5",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-454",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-454.json",
+      "canonical_sha256": "4166ba261dec672ec547ab6b3ee0197a875b5171a1d6c0a882a69bfc42882c35",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-454/message-1.eml",
+          "sha256": "f741bdaeb19269c55c11d716cb517446acd055560b9a0acd8e66525a713c598e",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-455",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-455.json",
+      "canonical_sha256": "ee654a2ace8d828ea68afe9ea762569ccb5f9cfd3e181374c33658a17f33abfe",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-455/message-1.eml",
+          "sha256": "28beeb86963ce65b0226ea02c90484074d810d90a062626c9c906ce0bed9cd8f",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-456",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-456.json",
+      "canonical_sha256": "85664157ea37b60c1345d218a475c05d2a161d4ae816734480ccca29370cfa59",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-456/message-1.eml",
+          "sha256": "d986b4abcb8221b83e1fe4398b3f126a6f728269eefd13912e0c04856a3054c9",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-457",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-457.json",
+      "canonical_sha256": "7019e6c10079382a219acbc7655cae20f727d28d43b91ddbe17a7523c75bf990",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-457/message-1.eml",
+          "sha256": "5784100fd98c8ee3bf738c1f9d97464884c4732107e525f339f1072d69bb387c",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-458",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-458.json",
+      "canonical_sha256": "b94cadef2eab4316a93a519c946f3ce602ddb349e466b2c8c5c2d33cc105e0f1",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-458/message-1.eml",
+          "sha256": "cc083a98e0dec27bee83a8db7026dd2479a079953d262bc2df2d22afdd007788",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-459",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/DG-459.json",
+      "canonical_sha256": "452582a363d4accb0d26c315be2d97432c7acfca0e577b4eefe7ec65f882d35b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-459/message-1.eml",
+          "sha256": "26422b9f6181fe5a91c1898028b5bfbd2b94f7c31bf78149fe5e6711e4f513cf",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-460",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-460.json",
+      "canonical_sha256": "d17e3cf62c50ce24d217653afefe81e156b48a9cc1cedec8c2be853d562ab07a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-460/message-1.eml",
+          "sha256": "4a86d5dcb481ce491e0820822f68f33217a61fb98be64b8ceaa201c7e67e86d4",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-461",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "multiplier-quantity",
+        "near-miss"
+      ],
+      "canonical_path": "eval/canonical/DG-461.json",
+      "canonical_sha256": "9c1309b99bd98a51363d40a53960bc31fbd8aeb7bd9b6f0576d6fa2240fd60b9",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-461/message-1.eml",
+          "sha256": "4f64036075d4b25a3a07f27ccad4056feb58dd49a512ca6f35d1fefbcb103824",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-462",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-462.json",
+      "canonical_sha256": "b777c35408a8ce43269faeb6fdab8d972463977547f46ab1f33d6df8dba6696c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-462/message-1.eml",
+          "sha256": "0fa83e965605e0e266e355c9c8bcd4f4f5b369b574dca68c1f4f4ac24ae7ff09",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-463",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-463.json",
+      "canonical_sha256": "6a6f7950b696d5c8fd3adb9c9fc930ff352358e8e6a5e808b199bcb6570c80d6",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-463/message-1.eml",
+          "sha256": "6afc88c13cdbd9daeb853156b490e7aa5958959af9ed57fa2905468bdd970c43",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-464",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-464.json",
+      "canonical_sha256": "ead6bbf31fb3101fa1ace1553b6391d68ca970da4a0537832f24f44cbb86f4c4",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-464/message-1.eml",
+          "sha256": "a907c119895a80a970a6d867b5605c92c1d031f61ae1c91cdc1b2a6746281b49",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-465",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-465.json",
+      "canonical_sha256": "cf6c8e94ce6e3d9be66d73798de1e57750045140a5e9da3e27c673cd511532b5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-465/message-1.eml",
+          "sha256": "d74c0e2b9bb5bc02564f40e3c47c0135a68ec1e9a7efa54a5d10a501cc2b7407",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-466",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-466.json",
+      "canonical_sha256": "63a9ea22821b86b83093ee6b1acc62443aae5fd2cc2f1b309c3a3573986e2d28",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-466/message-1.eml",
+          "sha256": "a00fc8375e9eda0091e2bc5ac09253e57877a6c8c018cfe2f5c6aa8ac5fad50f",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-467",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-467.json",
+      "canonical_sha256": "34851b544a6e0360516a74c9524756897a386789a29eb0e1ecd0560991fbd6dd",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-467/message-1.eml",
+          "sha256": "8c891f460f1a46c492500241b4c14d0710412f2bd23c66a58687f9148701faa0",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-468",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-468.json",
+      "canonical_sha256": "18254a9b5f5ddd2541f046ace39aaa8af5afdf2d7dfa9f24da8aa95bc382681c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-468/message-1.eml",
+          "sha256": "c3b90623e2b02cfae014e3e7427e6d1741ab4c4f38f041ee20f398d1b95bc9a0",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-469",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-469.json",
+      "canonical_sha256": "67e3911ac41b028030db1c5cc0f4b409b287329b78fcd5b7c648c62c393aa46c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-469/message-1.eml",
+          "sha256": "40cddf8b5021e43b496fe51a4abfc3e0a6cacdc31aac5c94f3bc17e561af570b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-470",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-470.json",
+      "canonical_sha256": "52460f7b482c71885a80eb8bf1ad32e30db4206d7d3bd6c6948150be49f72973",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-470/message-1.eml",
+          "sha256": "8379e219c92d6514db9bf28cf5c4131f19f9e944cf1ea4ffb64a4bf1909fabc4",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-471",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-471.json",
+      "canonical_sha256": "a2f5c6eae8817f56a3b016da53d91dedf658c77314555032682fa2e1e8be09f7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-471/message-1.eml",
+          "sha256": "92728b52be644168023dceb6ab096ff37e8834ae8e8e9eefc60276770458882d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-472",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name"
+      ],
+      "canonical_path": "eval/canonical/DG-472.json",
+      "canonical_sha256": "cedf78bbf907f08f26ccf86731a622275b531589230700b88cb666549fc8a45b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-472/message-1.eml",
+          "sha256": "c3b076dd70bcca7a02329e97b1ab106c49e83453f66ee77cc242ae2b3cae92c6",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-473",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-473.json",
+      "canonical_sha256": "02a52ada54f03d04c224de555fafa58b9e328939066a05c19a229c0c1e3f4271",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-473/message-1.eml",
+          "sha256": "c4204012a6f8ab13947f285f53c752391cd328c1eb61e52ba8070a4c7d26bafe",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-474",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-474.json",
+      "canonical_sha256": "a8baeb20b38bbe9b9003857da9bde2d8f5e53c28cf01cdfb3ce8c1954e92b360",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-474/message-1.eml",
+          "sha256": "7779035b97db01dc3bbfb1013201e98e3d0f8c6b355390885bc28513674ba11b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-475",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-475.json",
+      "canonical_sha256": "6076f32786c68319ff6bfa9a5188ce5a99a6c72fc2ff1ee1a5f08b3f8fb4e691",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-475/message-1.eml",
+          "sha256": "3dedb857fa89a0ccbbf34168497f2de351b49df41150f4aacdfb443de5c21948",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-476",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name"
+      ],
+      "canonical_path": "eval/canonical/DG-476.json",
+      "canonical_sha256": "14e9b1d22405916afc784a4fda29b1d9531138a26cf74b323fd7d018df547d4c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-476/message-1.eml",
+          "sha256": "8b1573fc009be633ef5b445fd7d63712ea7052981d03aa697d55f8ee4487c4b6",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-477",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-477.json",
+      "canonical_sha256": "191a7c97d4e5964971fb39deb56ab9e08aef8a136654bca3663d7fed7d5f0093",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-477/message-1.eml",
+          "sha256": "5f18018d9f5c58d2b6f983f4f3ebe88cb7202866fcb153e36814e9c27b342317",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-478",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-478.json",
+      "canonical_sha256": "990ddb7e9ffb7a79dfb8a10fd070fc07965e41946829d6e9266dd98f4479d65e",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-478/message-1.eml",
+          "sha256": "4349f9a1423e93ac3e3dd5098466122db29001883e1b0f9f41b5556014ed90a0",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-479",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-479.json",
+      "canonical_sha256": "4eb0b72b716bfda00d0ae2c9bd310571e36566c4a7cec76fe000b3b2c7cae637",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-479/message-1.eml",
+          "sha256": "b65d59ebba743cf6896ef293663660b583a5a87461a6d48cb49e33a529a4a83d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-480",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-480.json",
+      "canonical_sha256": "3eb18ccb7641687dc24876cdd4b7cd06e330de7422f84fed6859c08802e646f0",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-480/message-1.eml",
+          "sha256": "9c6671f2ba749103c013bffa276f4f734600baccb3335d14f9911dc3c8369819",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-481",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-481.json",
+      "canonical_sha256": "fcce9915728b67c61dc277eb1ad31c1c37b3bde5f10a97657ac6bd17866b79c6",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-481/message-1.eml",
+          "sha256": "2cb76475904f856102dc35d0b7e6495254a7cd538febe257923e8a36757bbf3b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-482",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-482.json",
+      "canonical_sha256": "45d32aa0a756c80615dab4055f1f53ee79c72390d70b59870bf21864f7dc0ef5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-482/message-1.eml",
+          "sha256": "fa6fd65fcfa434016c930fe6aaa3df3c1a6aeb7c97b6858fb752f1adc8f1631d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-483",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-483.json",
+      "canonical_sha256": "16d33346111b2bc41df05562b7c99c2eb1bfa0b524511ccb9fe96fe5ec98d120",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-483/message-1.eml",
+          "sha256": "b60821a20d37c5ea84f66c5eb2a57ccf475d0e823ba8763a12156eb9298764f2",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-484",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-484.json",
+      "canonical_sha256": "b3f1861ae7a0333fd87e08634903f5a643b7e1c129e277d685025c6c5575e11a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-484/message-1.eml",
+          "sha256": "4fcaaf4a2297e75a582f4c5b7c9a044672b15ff09575206cd32856461772631e",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-485",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-485.json",
+      "canonical_sha256": "c7153692a7ad715e8d07a50e6b8dd1746980a9f17557fd6758bea00aaef659a5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-485/message-1.eml",
+          "sha256": "593a9e7aa01c7011dbbc7d4750f646578c08941562397ffe84ba0159efd13d65",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-486",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-486.json",
+      "canonical_sha256": "4402e8f28f42c6993431da509012971240f72cd6d5c581f2009ea82f7f3ed255",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-486/message-1.eml",
+          "sha256": "1a8341e763ffdad049e221ca2ebc669631eb96a4ed633c6a05db3f6d2931107d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-487",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-487.json",
+      "canonical_sha256": "8ab3668f30ce05fd5fe35140357806840ab5f814982973563e4df6ad23f3dc22",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-487/message-1.eml",
+          "sha256": "1ef7427511fc5e54cd4390b10ad8da160222b9013c91e07658f403f55b6b29f2",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-488",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-488.json",
+      "canonical_sha256": "3812d7c97ef2b17ee8b0b82100529e922687838cf5f700d5206a0f6bb05e7151",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-488/message-1.eml",
+          "sha256": "1afb5485a310552488943043856b0efb494aa3ff32c5307dba2921644eeee1df",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-489",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-489.json",
+      "canonical_sha256": "8d5472cd084f50cd806107b9b72724a6c89e4c1a05f267527682228d854981e3",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-489/message-1.eml",
+          "sha256": "1764f407245ec318e3866421777d79268e2fcca5052bf2e5adcf72097e5a0bee",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-490",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-490.json",
+      "canonical_sha256": "ebaaf9ef34869fbbf1ee4d1ca119a43382ef3af5b5fb56b606eb1be2cbc513a7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-490/message-1.eml",
+          "sha256": "d4b814c5f8b7e2619a63ec174a6e51471794fe368875eaab500653fd752d2079",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-491",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-491.json",
+      "canonical_sha256": "974ac1656d515a988aca62d48976eacee050400350f72ebff99b7e813241650c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-491/message-1.eml",
+          "sha256": "766b29f1953fc00de056047f18ecdc944fe58b468a42a951ef136e4c60616d49",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-492",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-492.json",
+      "canonical_sha256": "d808a4097ebc4abd7a1ec57165140f793ff190eb1bcad1e23d563a1e50092a3c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-492/message-1.eml",
+          "sha256": "b1f6d38d5e9f1e327a08975e0d808d15d011f33e845274de083c351fea3cebbf",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-493",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-493.json",
+      "canonical_sha256": "e6677808bae58a238c67bab52c16e70f2f38dc15330470a1facd6a366e05e104",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-493/message-1.eml",
+          "sha256": "9be62e9dcba71e70889b374114350374a8d108113b128f23fbb421e86773d51d",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-494",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-494.json",
+      "canonical_sha256": "bf3f39c975a0c7ff24c0357024fcc947aba53fcb4db4fd3264d42e2c6086a1b2",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-494/message-1.eml",
+          "sha256": "2511c22e5839b2e41926f8998f0342448aedbf1d144b33a58560f9a6a1df3b88",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-495",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-495.json",
+      "canonical_sha256": "e41e2003c1ef6079bced2d77edcaa72ac8c410f570a40891ae8648455fb41983",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-495/message-1.eml",
+          "sha256": "f51bd2d26ef54ff234f50497667ace89b54af0dcf5bf90766d91e037f9695458",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-496",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-496.json",
+      "canonical_sha256": "9a22262f448e79aee69985eb9d8f915c922f4c93add8f8e205ec587f6358628d",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-496/message-1.eml",
+          "sha256": "184dc9069b7a0d696661937cbb08f6330ebfd1b58ca3216f34b9cd1581ba3a00",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-497",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-497.json",
+      "canonical_sha256": "b3d64a509aa040efda3ff5496d07414c22c941cf7c5a8ca64aaac9b68f3cb6a4",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-497/message-1.eml",
+          "sha256": "527a901617a1bc901802bd78020d310dfa3358f3d977d444d3b75f2d64d81138",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-498",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-498.json",
+      "canonical_sha256": "80c851d977658ef0911a4c81308b8f9975862654a3d6ce62e03b4ea36c4a5de4",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-498/message-1.eml",
+          "sha256": "d5683e9582f234558bcc7249cb5ea9aa411bb2d4daaa7d5c08c2dae315bcd037",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-499",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-499.json",
+      "canonical_sha256": "f2418749f5b926964ae240f5e24f18fff463d71fe58ddc0f61759f56a1bb4f74",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-499/message-1.eml",
+          "sha256": "569ab154a3e6961b845bbe7d2300c0335d040b8aa38977ed63889bdfdeb69e16",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-500",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-500.json",
+      "canonical_sha256": "4daeb24d45fc4083346d68c259ca908f4341f450ecb2f0aaded556f16bc622f5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-500/message-1.eml",
+          "sha256": "9d7930d8763709a8682d6a824f8740ce35bb50a09b1a14e0472e29657ac22e39",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-501",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-501.json",
+      "canonical_sha256": "d95cef4bb765c1049a5a229dda2d4e010192ef32464879a06ba3278c732747f5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-501/message-1.eml",
+          "sha256": "59d6ae11c4edc356bb9237cf90f0e4f4fc6d0f236c1cb411fabe602e8674f6a3",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-502",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-502.json",
+      "canonical_sha256": "caad8fae56eaef146ba22d70abfc7224a74c68be0d7749ea1512bea04858ee9b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-502/message-1.eml",
+          "sha256": "daa1320c65cb14181a139b6b495a3b844537597bc02e0ed90dd69e52d352da53",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-503",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-503.json",
+      "canonical_sha256": "ea20e3237cba3d3e0a40eaddf466e1cc04f827094cb5388abafa464d7ce30f90",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-503/message-1.eml",
+          "sha256": "1f33a356b0673f98c0ee5767bf05057b197d330926e37779f8d764d9a76c8c84",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-504",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-504.json",
+      "canonical_sha256": "2571a0f998e70b16c17494945af6b0eb7de2aad79bd1e3daeefa8d5c52b97736",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-504/message-1.eml",
+          "sha256": "6676f88050999865d4dd941bdc568cde756a3f22912f13166e1d419f43efb9bd",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-505",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-505.json",
+      "canonical_sha256": "83b3141432473fd230a1186663a89e47472c7f26e93a49aed5e7fc3d4d010f08",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-505/message-1.eml",
+          "sha256": "fa8c834d21ed7b45b7f84ef1dbc22660ed890c3c4a9cc335dab761fec8d8beeb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-506",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-506.json",
+      "canonical_sha256": "ae078c669185529a664a3498ad22ca49a1d2680f56db44e600ed69e2799402e7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-506/message-1.eml",
+          "sha256": "640e60a3714371eac1b8fd1308a5301108ffb595bb465fa867095e745fc231b7",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-507",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-507.json",
+      "canonical_sha256": "f9914d1d889210a229e147ca4c3a0717f2141f0d67c329e49d60946da0d496d0",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-507/message-1.eml",
+          "sha256": "017a9f465e39f133bbe9b861ba812a80d2dc1f2da55485e2fc0dc183291319ce",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-508",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-508.json",
+      "canonical_sha256": "d9150c4c455b842d49cc8773b84fa14e1b9be1af5ddcefb00783e22c4f86d4ca",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-508/message-1.eml",
+          "sha256": "eb66590d7657c1ace668b283b9048a5ae97ac30179c88d60d0feaa5d2feda8ab",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-509",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-509.json",
+      "canonical_sha256": "81c1df5a00f0fb52345b43449eed6129cb7e2bbc45708fa29bb4d0df6b0a6298",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-509/message-1.eml",
+          "sha256": "46b41653f2de427cb53b7495d7e9ba1321e58eb11b337bc2339c866c5d05f1f5",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-510",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-510.json",
+      "canonical_sha256": "d883dace7aa173dffa2c6feb18572e57e82aaf6eb7298a5d3fe35e0b22d9d39c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-510/message-1.eml",
+          "sha256": "5f4bfce4783fc0ce96cd6978d30b16430f027d6ad6588b2e4550fe885eb1293a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-511",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-511.json",
+      "canonical_sha256": "0db289336883ecdf19f2675d3e6fabd8e72fc036fc64840d3a00b2438477d9b7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-511/message-1.eml",
+          "sha256": "50aa22a5cf17ab7f0050ac67bbff613fe51a8e827f0ca80f04eca4e5bcf63501",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-512",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-512.json",
+      "canonical_sha256": "57ea5199ecf96902356466c58ec630506a6771e28134e39a154346aaff8c4905",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-512/message-1.eml",
+          "sha256": "5994f771d084db3d2bc2dc12e27fb2fe4514697d58fc524e21c631ac6be0db70",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-513",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-513.json",
+      "canonical_sha256": "67f93b1b81d6c59cc63b87ad1762a58f241b0238c24371166eb078c19dbbb36e",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-513/message-1.eml",
+          "sha256": "e7ce7e1d3a493f630f2dcd8488f467631731d102c97e8d907b0f64d3c5a458fb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-514",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-514.json",
+      "canonical_sha256": "f36fd292f69a0a1cc920e98b95b0c79ad97d18bfb9a5012eef36b7f551b0a58c",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-514/message-1.eml",
+          "sha256": "73e61ed514a18b9deb6ba958d9b844eeb877f884a01158ba451b5cbfde721577",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-515",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-515.json",
+      "canonical_sha256": "b74786de9e3d6aac4470037a644eef578a6f91b25bdde934cb9dc14ec5f80449",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-515/message-1.eml",
+          "sha256": "d8009849531db42a77e2aaeb22469664ce018a5ce65083fd81791ce5aeaa57d1",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-516",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-516.json",
+      "canonical_sha256": "ead0f60da608007c741223069560525d2ffba797d7c403a3385026c9907c94f3",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-516/message-1.eml",
+          "sha256": "0366854d575426ce8e9c3adaab47b1ebbc28bddb59abf31f43dad38ac6647971",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-517",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-517.json",
+      "canonical_sha256": "c2d9b1dc55cbb376491e47937f3bcc66b3340cfffc6fc51c3dfd0220cd98197b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-517/message-1.eml",
+          "sha256": "eeaca7bcbc42d469db6894134679881d35749db036671dca321ccc21b2313c25",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-518",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/DG-518.json",
+      "canonical_sha256": "724b4c4612ff0deed16518ed3b3fe8c04549c50cbe6ad0cc2d3899c142e1aa2a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-518/message-1.eml",
+          "sha256": "017a9faef53455794d5fc2ff6ff04f9cf47c1ad858d6cf665c2caa1abeaad36a",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-519",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-519.json",
+      "canonical_sha256": "01371fb67f6529da20e905cf468d134d5c13c6b34ef8e58335d7d40bad5896de",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-519/message-1.eml",
+          "sha256": "be1f8db7e4a21bf1089cf543601580b3c9c756abe4404189acf12bc3343fb325",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-520",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "multiplier-quantity",
+        "near-miss"
+      ],
+      "canonical_path": "eval/canonical/DG-520.json",
+      "canonical_sha256": "20a5ddb1855ec586287ed87d76e180f4abf6998ff492673f43cef4f8ab58a941",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-520/message-1.eml",
+          "sha256": "aded82f355729a2c265c5a9f449bdbaddb2b29859e068c9bb487a01a342efe39",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-521",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-521.json",
+      "canonical_sha256": "a8b867f87f6c041586a0ef6e2178b84e19a98cb8b5496cfb4d95ed4938e10858",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-521/message-1.eml",
+          "sha256": "21fae7c89a9e70c5d428bfb9de8ffbc7111849c9bfa6b41660bd466ab9743066",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-522",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-522.json",
+      "canonical_sha256": "5707b82ceaee3e0983ff9071962625acb44941b36264aa64c48e463b93290f40",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-522/message-1.eml",
+          "sha256": "7de1b3a4585ec9c1b1f8eb5b1c549db0fc511fd08176c5516cc036c3cbe0a570",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-523",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-523.json",
+      "canonical_sha256": "c025c7b6b9666ded90c9f424ffcda2306ebf752368639d3419c2fbb7196f919e",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-523/message-1.eml",
+          "sha256": "629a4d8030edc49a071c0dbcc0de589a153845440b6f1cefce6ce733d866e144",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-524",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/DG-524.json",
+      "canonical_sha256": "e875511679ddf1451e55fcc376c17519a2ac72a915122676648443736953708b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-524/message-1.eml",
+          "sha256": "cb039ad16cad67796f4d4533ca8a932dc868ae4d498b973d4cc474559073ad14",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-525",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-525.json",
+      "canonical_sha256": "dd3c75b5b114ef7be157b12db0e9e96f103779117986b760779a677bf43341d6",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-525/message-1.eml",
+          "sha256": "12aa3b5b93aea734347b1eabbae34dd7320732919b274c10f35ded0085ec4825",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-526",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-526.json",
+      "canonical_sha256": "d5276f5af79f39c8ca43fd0f1a5b51a1f1f4029f4264a16ffff1d8bcffa7dfb6",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-526/message-1.eml",
+          "sha256": "5c4d4e4c27efaf768a17565ec19ea5c5611204f433ca372f4752fb891ac1dbc8",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-527",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-527.json",
+      "canonical_sha256": "38a8f0de971f76d908d9ec19b2bea158ed11d7e88ca1984c3ce8c73d0a749fcf",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-527/message-1.eml",
+          "sha256": "230fdb404a7294de7264077cef3a6c68ec7419a781bd12838cf1cc797f498cb3",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-528",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/DG-528.json",
+      "canonical_sha256": "a572339a79baae0f15cd1eab5edda6d6e18c23fddcf2a22e69ac50fc30a16083",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-528/message-1.eml",
+          "sha256": "7fc706de234036dc9ff49cf478bb049c16b7d04fe8e3376ad4b530eec3e25adb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-529",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-529.json",
+      "canonical_sha256": "4ec38d3a9d3aabea8086c92a27e0998c66d3c603a2016b4e3cb2817e31757300",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-529/message-1.eml",
+          "sha256": "0fe26e28754ca540898a77c80db2f2983c6e41db19c7115961bbc2c8e8e6617b",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-530",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-530.json",
+      "canonical_sha256": "f56a752bc7816490d60016ed65b03bfc72a5fe30f33e9a365694b032482b7e54",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-530/message-1.eml",
+          "sha256": "4d9467cf11e7f2006b0809e9c35b01414a526bf761d043deab4119e34ac58827",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-531",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-531.json",
+      "canonical_sha256": "699ca35e521ad38fc1ed93ffd1fb2d056871b1db6644acface693be7645c4af5",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-531/message-1.eml",
+          "sha256": "6cc24b7000ec55a695c2e34a1331160c453c9d055fb2bd67271b10d895eac604",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-532",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "ship-to",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-532.json",
+      "canonical_sha256": "0d78cb46c5af47177b17855a2ab4efa353b2f6e98ddcc21124b7344823c26879",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-532/message-1.eml",
+          "sha256": "3e4b135a618e29de4a08acc72a30964c4e74ec0a717d52c3cccbc345b4aa85fd",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-533",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-533.json",
+      "canonical_sha256": "5b8eeb9aa4790aea3f31b5a6260b3b89b3c47d9b25977a244aff5cb9ddf4c80e",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-533/message-1.eml",
+          "sha256": "c6dd518d435bad5a2e82810ed2fdd4207a39e76f81ef92821073dc8327bfe859",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-534",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-534.json",
+      "canonical_sha256": "8ca044616e69aeedd2ebbc495d54cea7123a12606163ecdb6bf1c0e7036d01aa",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-534/message-1.eml",
+          "sha256": "4babd9d360b2f4378ad636422d62b598efc9686302de6eddfd7da61ae772ebe6",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-535",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-535.json",
+      "canonical_sha256": "22d00157ff466ed20c074783908d0110b4158895b2268311b92cc647d87c057b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-535/message-1.eml",
+          "sha256": "18da6e9e7a26e7230f65c765c5fa5f4e6b65daacc7d8ad85513b0714dbe0b5ba",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-536",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "missing-unit",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/DG-536.json",
+      "canonical_sha256": "29f4377908223349e87c05f934985c627c8461c1f4b17e380bd3a6af4f8662f8",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-536/message-1.eml",
+          "sha256": "a386f8fcf408bcb207cc3c92670902c11eee9c98547b3b21fdd74d6e956036b8",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-537",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-537.json",
+      "canonical_sha256": "0a98e512e262b025c48acc84e201eb1bc98e656ad422169b27ae97a5a5483aee",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-537/message-1.eml",
+          "sha256": "35d3963446a2b46f65626b1290a2bf3e125fbb0a9621376955d08613880353ca",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-538",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "missing-po"
+      ],
+      "canonical_path": "eval/canonical/DG-538.json",
+      "canonical_sha256": "601805e6106e72f02fd72e7906ebebc0cc157219886b5fc2bb13fa47f6ae4f69",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-538/message-1.eml",
+          "sha256": "e7a1563b5b3656cfeac02335af3b8cf69847e1922515bb00c87f1b503b733299",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-539",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-539.json",
+      "canonical_sha256": "1920f7cf43aa7d05326b38401c017e97da531aeb90ba036985ebf888cb50591d",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-539/message-1.eml",
+          "sha256": "2c6433024c75ca762076007424e1027762932a713b9fbc3c69d70797e383f681",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-540",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-540.json",
+      "canonical_sha256": "c177994c32343903caa4d81d2c16a9c87bad7bd92a7d737d6551e53d06900c0a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-540/message-1.eml",
+          "sha256": "3a4b3d3e037a718ea4394b6e99882fbf8d8c077c9436d88ce4a93f030b61dbfb",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-541",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-541.json",
+      "canonical_sha256": "4bc22fbc0d30da03f5823530f423b65e7179b3e72ee6b46110e4c644d00e214b",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-541/message-1.eml",
+          "sha256": "53a84ee2943fa755b8c380a67a38c0f131228d4a32243727343ea1d312a21728",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-542",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "insufficient-stock",
+        "multiplier-quantity"
+      ],
+      "canonical_path": "eval/canonical/DG-542.json",
+      "canonical_sha256": "08b9fa570bafd65705bdf53bb0256c12b72b04c1d8b79d063efbbd75786c8279",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-542/message-1.eml",
+          "sha256": "ca0236fce280c026053289b4ae61542eed32371ac2a5f1e6a13fb2a02c8bedab",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-543",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/DG-543.json",
+      "canonical_sha256": "fe367a390f3b42c1a5bcdc3fa24fed7fb9847e417eaf3dd7e903763267fc98ed",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-543/message-1.eml",
+          "sha256": "3aa8c927c81d6fd64e5d71c57b178130e3dbdae90aee3b6284f2361f4208b0b0",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-544",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core",
+        "dg-informal"
+      ],
+      "categories": [
+        "informal-name",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/DG-544.json",
+      "canonical_sha256": "704baefbe5ce24c2c9ff29aacab9eeb153f6b5571dd84e5330e2cddfc5666df8",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-544/message-1.eml",
+          "sha256": "6db66199038692d06b5ed1d18357d56625e850970b415083b8ac55057f68b685",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-545",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/DG-545.json",
+      "canonical_sha256": "7f95152f66172f41eb87185ad172d0e99d46488cc154557f3b88d50406a00372",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-545/message-1.eml",
+          "sha256": "a366a0ac8ad6ceb9fa70b3ee7234a52ac8797ce1c1500c1cb36de1eb0020beb1",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-546",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-546.json",
+      "canonical_sha256": "a24782e60b89a2d542efa729d7533c76ce4999b9aff7d38365eff6829e727791",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-546/message-1.eml",
+          "sha256": "f2d31bfc5cf7f4d465b8c7de53421dfd5331b9a1079d9e13a7716a13662d8478",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-547",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/DG-547.json",
+      "canonical_sha256": "2ae79dfd8232bda7f488c664aaa93fc0e8071a4b10346a925285d632b5541ff8",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-547/message-1.eml",
+          "sha256": "15eb2b085b7aa24afc273ea2bf8e01c4335313092b9f48a814de0cfce0c5d8af",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-548",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/DG-548.json",
+      "canonical_sha256": "199d9a6e89d5f42c5822b618c62935e7e923247cfeea8c28d637ad2b32b312ed",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-548/message-1.eml",
+          "sha256": "77c5b81edbcba4775272df4e1e38a87afc55f25a33a577ab3f859ebc296c5017",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-549",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "missing-po",
+        "source-conflict"
+      ],
+      "canonical_path": "eval/canonical/DG-549.json",
+      "canonical_sha256": "fa0de4e55ceba536f7ef45d898b81b58ad08f93ff4154cd23f6d3bd2cc69e49a",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-549/message-1.eml",
+          "sha256": "6a28bd9408ac861227984f20b503b8030e1e0b02d5eae166ae37282366d78ef2",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "DG-550",
+      "customer_id": "CUS-1003",
+      "format": "eml",
+      "layout": "reply-thread",
+      "alias_families": [
+        "bhd-core"
+      ],
+      "categories": [
+        "source-conflict",
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/DG-550.json",
+      "canonical_sha256": "79a51d1d946e1008419ec22d45502f98470f6a11789508ce6d20f39705be04e7",
+      "artifacts": [
+        {
+          "path": "fixtures/DG-550/message-1.eml",
+          "sha256": "cf73af0c38fa46805deca64b58d46eafb73e90a73f2d85011da7cea03cf6a094",
+          "media_type": "message/rfc822"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-401",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-401.json",
+      "canonical_sha256": "50e00766c42358ccbd2d1d5383b3400202a413ddf0f1d9d7930a91b50d4724ca",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-401/WM-PO-27-664645.pdf",
+          "sha256": "952fcd0ccaa124e7b3b0bdc5a1a908644845e1d28d70cab503a6bc9dd9487c29",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-402",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-402.json",
+      "canonical_sha256": "71d1d997ea8c88e6a5b8a366ca30c686aae13871193df749951e1b79a6e2fec7",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-402/WM-PO-27-215603.pdf",
+          "sha256": "7fe1712bf06d87ce19f916d42d875f44a99bd4d0e43fb15925fe36b8c0098951",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-403",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-403.json",
+      "canonical_sha256": "ec497e3f3683b9ef939e08427e2d0cbda5dc6299172d5c8843c3058f088f9141",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-403/WM-PO-27-900113.pdf",
+          "sha256": "2d1da060b37ad44f7f27327178f3561c54650feef5625a2ada0ae7cd62bdaf86",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-404",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-404.json",
+      "canonical_sha256": "ca07c7765e73a6be072b82cbb6ba5c09fb79702ef3cf22c33df0a32458d0950f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-404/WM-PO-27-834243.pdf",
+          "sha256": "5a520e93afcc3c9f4d7838161616628c1ea180761bd917a054935d52b9652e4e",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-405",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-405.json",
+      "canonical_sha256": "4949ee14e37fb8ccb0761636e8a39c30ecc9a22fd3c23746ed03f9e38ff5f5ed",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-405/WM-PO-27-746204.pdf",
+          "sha256": "dbaacc3a152cc2cf752b369f6e6f0d8b9238947e798b58f4ee4b4ce9807c78a4",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-406",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-406.json",
+      "canonical_sha256": "715efc0daf738ae97c6eee7108ec7424208304dd16150f79c8d0173c3c811f34",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-406/WM-PO-27-640928.pdf",
+          "sha256": "666578333a19fdd088622044e7b0aabb008e34510b7c6ba5af384d17903e8412",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-407",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-407.json",
+      "canonical_sha256": "32e422695009269e9db0cf67abcbe4247bce94c93feb365e8342c0ea48d5b220",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-407/WM-PO-27-426864.pdf",
+          "sha256": "99fc35078922d6772869143dc16ab72501c685ee0131d646972021cc6b1885ed",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-408",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "not-a-count",
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-408.json",
+      "canonical_sha256": "dc9b118a457228c46ffd73c044cd1ef78c30ba1c7f6976238f94039f00d7fecb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-408/WM-PO-27-670992.pdf",
+          "sha256": "bdf645411cd94bf5a4a261565a8c5b0016627a309498791e38f38fe9bb68df23",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-409",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-409.json",
+      "canonical_sha256": "e31a90e4f084928d54b446685df974f2efbaa0205ca1845638cf368e07767081",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-409/WM-PO-27-660282.pdf",
+          "sha256": "f4f05c05fd226e4bdf30b8ee0af9ec41047636ee02fe70ec0d0f9ddc643b9183",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-410",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-410.json",
+      "canonical_sha256": "18eeff3de6bd68c85d91d9a2046be732145deac0a791723e17188e09cfbbf1b5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-410/WM-PO-27-340322.pdf",
+          "sha256": "1ea67bf25789ca4e4383b403e3288f4964a248043b0bc25fb748b3e5fbb0f7fc",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-411",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-411.json",
+      "canonical_sha256": "662b5745ca5fa87f0bc90a6544ebcc8912c934d8ae141df4f54d874dd1f2cb2a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-411/WM-PO-27-519867.pdf",
+          "sha256": "ea00eb92064dbb2f197c65590f2f050437cf7186da7abe1402ae55418a5f27ab",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-412",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-412.json",
+      "canonical_sha256": "5627cec08137e162ee4b047a1882a324f549b81fa59ea12856cd6c134c0f3a0a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-412/WM-PO-27-521160.pdf",
+          "sha256": "5d37315a6aa07636ea8ac2add68fd5ebe59775fd021ec56cd8c08363b31e70bc",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-413",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock",
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-413.json",
+      "canonical_sha256": "6202fe95b9ce6483c232ff378e165e7174660438c4ebe34beee414fb9f9e86eb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-413/WM-PO-27-701222.pdf",
+          "sha256": "6253dfc37a78fb880148df7b3deddba9abf91a52bcc03a54557605173555f35b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-414",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-414.json",
+      "canonical_sha256": "60d05313577fe62a3b2726d4457519c73770eebf9a02330f9965dc1b97b8e727",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-414/WM-PO-27-802512.pdf",
+          "sha256": "4fe91781f38a39c8578505c083ad634a665b23b89160d39165ea57da387e203c",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-415",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-415.json",
+      "canonical_sha256": "969f0e535dbea1d09eb7628199bce25f169b53da80104bd2ac7b64f0cd6013e6",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-415/WM-PO-27-398980.pdf",
+          "sha256": "c3e92dc3f60b7d01dcd30a0faa789db5a334fa354b8ba5dbe5a30dc0a939ea10",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-416",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-416.json",
+      "canonical_sha256": "1a1efa82a68238e3b0796921c9049b0f8973cf33067827a23c36c3a92633d708",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-416/WM-PO-27-996256.pdf",
+          "sha256": "1c659dc554ca73ec2ec44d9ec5f8ffa4e2b06595bac3b57bbb70f209e9a22543",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-417",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-417.json",
+      "canonical_sha256": "8083e6a2c9d741c7c4822ba9f123292e26062edd7dffe61ba96a9ff0055c5d5c",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-417/WM-PO-27-771263.pdf",
+          "sha256": "8b5ae0057972f7d6e49227f5060247ffaf551fb05d48f8cb42f1a162aad79a1a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-418",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-418.json",
+      "canonical_sha256": "814a738b8148c1a5ed7d737252ceac7fd1cc74f2166555967ef818651539878c",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-418/WM-PO-27-897294.pdf",
+          "sha256": "1cadf78473a63d7ce2e8760461be19df55b688b58651c7eb2295fc033371f82d",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-419",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-419.json",
+      "canonical_sha256": "5734a50c7c5ca42abb2a5b657106f928f894324129d315f90227ab2146723244",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-419/WM-PO-27-836630.pdf",
+          "sha256": "f6734dbd79abb086450a16bc75c8e257f267b1d4a94a5d4b4e3acb3b0ff4228b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-420",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-420.json",
+      "canonical_sha256": "f09539a9de4ac22c5865a79856dcfb10de0fdde04ffa5bc9ebfedbd6f5565481",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-420/WM-PO-27-338366.pdf",
+          "sha256": "e21097594858ee63b1ab5c3ae88d06648f9802d96e107e161417c0d04105e1fb",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-421",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-421.json",
+      "canonical_sha256": "c801889de5dfb96ceca377c08bf359391d75f88cb89cc1b47f80ff99dc7ecd06",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-421/WM-PO-27-648190.pdf",
+          "sha256": "7a59387bd91bb260d7525862852c04f856268e52ea9e16adebe643b539a47e4d",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-422",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-422.json",
+      "canonical_sha256": "e71e3a5661f23fd9d9c4ee449e85828dcafdc1024df9e02d9ea2cdcc6f5a6b10",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-422/WM-PO-27-525764.pdf",
+          "sha256": "e8176c745c97797a9cec1103037c4a9849ff5b1394cc15414f9ef6ab2aa498d0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-423",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-423.json",
+      "canonical_sha256": "d3099241dd707531105eb7a9c068d8a27fef6f012de39e8b09a0e78e730ad923",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-423/WM-PO-27-608575.pdf",
+          "sha256": "6f320b2021da0b90e6894019cef3e037723aa996a37249a2df911e4071657280",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-424",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/LF-424.json",
+      "canonical_sha256": "2b68b703662b06e61d5f86da00f28e3707eacab557da526f01d12e4610a4923e",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-424/WM-PO-27-273862.pdf",
+          "sha256": "0eb8e4e0adf67865cf2dee837e20fcc993ed9a8a18ffe68a60c209358fc5b288",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-425",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-425.json",
+      "canonical_sha256": "7b6a2878d6728e80b6c7c23744285a061253fdf5a3e0ecfc88a1a5cb0bae85f3",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-425/WM-PO-27-428718.pdf",
+          "sha256": "1d189c1b4131168252c080dfb59b10f7b2ef67b1dd433380e7d1672d7bcdd655",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-426",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-426.json",
+      "canonical_sha256": "f44bb84d2c5358b21d4ce467db847ea842d0db2fe61f37f15476ef2ed22ec99d",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-426/WM-PO-27-977001.pdf",
+          "sha256": "8d7eb51e00dae6aed7efafafb2acf120239e3b3d47c28d7bdef871e4e60323e8",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-427",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-427.json",
+      "canonical_sha256": "fdc0b3d778a9fe00954aed07caf7d221ecd65dd2bf04f81f21b6bb0c2b72551a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-427/WM-PO-27-155846.pdf",
+          "sha256": "54ccd536c078a191be19371979c2580123de0446609902ed53139a9cea017771",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-428",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/LF-428.json",
+      "canonical_sha256": "6475029554b46bce7e1b6b8c308229ef5b83d9dc55ee265a2808610f06478bf5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-428/WM-PO-27-159238.pdf",
+          "sha256": "f0fbf4b10a4ff0665f11d0382390ac4eb1e3c7d34de92c288a00babc4c0d5d94",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-429",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "invalid-quantity"
+      ],
+      "canonical_path": "eval/canonical/LF-429.json",
+      "canonical_sha256": "e2cf1a9d5258e4926088b663f7f8c4169f1e7de10fcd66f3f2d8daa73bab84ef",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-429/WM-PO-27-345317.pdf",
+          "sha256": "db813efc19da95c8dbeeee8535852df9e27751abba718915d3e69207dbfb630b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-430",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-430.json",
+      "canonical_sha256": "2c0fc30bc65a9ba8779f12bfe4832295925e2276b8982d4b7c5a432c9ab29718",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-430/WM-PO-27-534936.pdf",
+          "sha256": "00f914f68261c686bb5b9f9facf836569f87d15fa5e2a0644a6abcad5684c70c",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-431",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-431.json",
+      "canonical_sha256": "250626c493cec8165cc13fe82f563a242770531265571eb1c5f6a3b6ed777082",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-431/WM-PO-27-166840.pdf",
+          "sha256": "b1c9c19185b9ffc0980885af4d6c7d310fd98ae5a6ff801ce297fa5eb105b967",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-432",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-432.json",
+      "canonical_sha256": "8c8a99acea1934ee1db5854a70bed71d685abd58e590b3ad95141fbf40383c56",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-432/WM-PO-27-135443.pdf",
+          "sha256": "f5e8916e43712ec0e4708f0e44103fce57409ba2a0e37b74529221c8323a27d9",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-433",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-433.json",
+      "canonical_sha256": "4b70f8e728b6bcfae3bff10d4fca2c309e8ccad80f01f53f2b5ea2f7ef64e396",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-433/WM-PO-27-678924.pdf",
+          "sha256": "119b2c5e49df3721ba85988582df93852e9c9c0e63924cf7663460a01a1fc7c0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-434",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-434.json",
+      "canonical_sha256": "32c93866e75b13eece0d369cff685b7a80067d9b748e0c9f94a3da0073c13b87",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-434/WM-PO-27-435799.pdf",
+          "sha256": "414628ff33b1d79a4c07ef56ca3b870a3086618f3fc24b83a69f3a0ee5079e8e",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-435",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-435.json",
+      "canonical_sha256": "1f2f422c8107ceb3f692f1d754efe402973cf1b83d7ce9410eaf64f13a85225f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-435/WM-PO-27-326972.pdf",
+          "sha256": "ac5f66d0c8c2c59ed475b1ab07949522d9257b55f15e6c9ad81dd7604427fb38",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-436",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "invalid-quantity",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-436.json",
+      "canonical_sha256": "cf5600ce32fc8afb95321964920a785557b215540cc240d8f88316ff7c7062f3",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-436/WM-PO-27-750794.pdf",
+          "sha256": "ecd96ba985535115745416349c768329ea94faed18e71ac5b87062a30bb1b9d5",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-437",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size",
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-437.json",
+      "canonical_sha256": "4bfae6cb02c4011f98edbf8a6d5c701ae8fb05ccc367a5e5a9c76f9c38ef8b04",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-437/WM-PO-27-210648.pdf",
+          "sha256": "fdf43dcab5c5e6ab3133b15679b781d56547feec6690fe20ddbd77f06f1a81e2",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-438",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-438.json",
+      "canonical_sha256": "f28b8e9998bb01c64e85d561a1be570d65ac0c372d834212689875d8728130d4",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-438/WM-PO-27-951817.pdf",
+          "sha256": "c9d54eb9cfeec03827f0c0cbeaa2e457215d503301a5bbe5c5b7c4a09803a2d3",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-439",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-439.json",
+      "canonical_sha256": "194eefb9bf8df7f4d8a8b623f39ef4260bfa2a3e9fe22959e03452600d2bf59f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-439/WM-PO-27-978754.pdf",
+          "sha256": "13eb618d08ec723c53375ddb8533082d0a49c28738be505cea936c9ac1eabdb4",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-440",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-440.json",
+      "canonical_sha256": "ead54bd626f6e998d031e2d60f5c28c870bdadd6fb41a7053b09709c36aa6f67",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-440/WM-PO-27-692071.pdf",
+          "sha256": "3d58f4b804141f3b9dc30205b1bd4f5fe8f64b9b9df117aad56bef61194a7784",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-441",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/LF-441.json",
+      "canonical_sha256": "fd6a31f3a58f934e0d6d8024de0b5f59e78dc42284b4f06143147dee1db176ee",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-441/WM-PO-27-123697.pdf",
+          "sha256": "90cad671e295684054dda042a92629ecb1f1b36310e00a29cdbb87086708a64a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-442",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-442.json",
+      "canonical_sha256": "a502ce5132d29bf1e671bf789e6ce39ac4761b31fe4abe91b9122b0cd37ee1a0",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-442/WM-PO-27-299003.pdf",
+          "sha256": "63d1e238267b4c773eff5d7f20bac9b74e24d6ce85e4b746b90c385be84304fc",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-443",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-443.json",
+      "canonical_sha256": "54928b4f2664be24043047f3aa2ac441be0aa21cfc0cfa280355426658d33fc0",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-443/WM-PO-27-261891.pdf",
+          "sha256": "334883d5441d0647c05fbb6e972ce9d78143661fd2d8249a695423db4ee20bb9",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-444",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-444.json",
+      "canonical_sha256": "42602f3664578f680158a4b4fecdd1c6b002e77ecf2771366150dc7125e9ac58",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-444/WM-PO-27-650195.pdf",
+          "sha256": "e81e23cf61a3766fb61472f4dc86761bc39d24cc8721ec4acca41e6ebab6209d",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-445",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-445.json",
+      "canonical_sha256": "372ee22075d020511300f5bf9e4ee5337b5de6f57ab8e73307d0e44e6151c50d",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-445/WM-PO-27-709899.pdf",
+          "sha256": "f3b3a4a98368cbac2abae1ca000cbcddfd4dcce7d0e1bf6186531a5a9cbedc64",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-446",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-446.json",
+      "canonical_sha256": "ca586707b47d7963c05c06b8771aa5258f45eb387ab3e8bf5de656c97d15f9df",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-446/WM-PO-27-932081.pdf",
+          "sha256": "2653d70b5daa3e5a89bb41c63cb08d10f9b8bcb92238800778f8e5a5e631e4a1",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-447",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-447.json",
+      "canonical_sha256": "820701d4aae9eaedca8a3988baa542e1beaa7430e08ea57dc688857c563010fa",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-447/WM-PO-27-698505.pdf",
+          "sha256": "d18acd58fd21b33a057cbd3e40e017ad4fe9065a65f2cebd3aaf0ef541f61116",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-448",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-448.json",
+      "canonical_sha256": "4f5e1a6ccd1bdc5157edf21e965b9d7cef1b7a300739ecadaa21438bc552b399",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-448/WM-PO-27-217860.pdf",
+          "sha256": "1fe8e9b14e3e5a0932a4ba13cb4e1be83a22eb2ca5e3e11bbe68517f712b56c9",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-449",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-449.json",
+      "canonical_sha256": "2bcd1540757e8ec066e233d3928f126c907791b8406c8d484635a2cd8f2cda69",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-449/WM-PO-27-868416.pdf",
+          "sha256": "30f32c0a699343114ef550c3a9719f5f7142d745c0afddb5398e8c9eefca35f8",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-450",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-450.json",
+      "canonical_sha256": "8f6aa64374bac3bdb3e1235b7185d989dab4776f69b6530ee2c2c324f6b15040",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-450/WM-PO-27-282275.pdf",
+          "sha256": "0381ff4dbe58ccfa6d246cff0122fba63235c912dc30f2c61d010aab4761a79b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-451",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-451.json",
+      "canonical_sha256": "b39ff2394ab1425fd840898411dbf107eed9b28f20f7990c6b95b45031907a91",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-451/WM-PO-27-532763.pdf",
+          "sha256": "036dc2cff556fe73f47e4478348333b9d8d2d8c461c26990c8b863517f6e5218",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-452",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-452.json",
+      "canonical_sha256": "c0fd35b15ec122c5f56991afc0af8e4dfafb6be22379f8b5a75ecd9550d700eb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-452/WM-PO-27-503152.pdf",
+          "sha256": "26ccc4e9609180796d1a9810bb6979e232774203283ed4fd633d8ae88f42fb3b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-453",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-453.json",
+      "canonical_sha256": "8854a2b295eacc3028b636f29bf64b3163300c9db9af06eff8cfa953223ca43b",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-453/WM-PO-27-919528.pdf",
+          "sha256": "dc8695d22d0ee5067c174f9f59ae4b04ff825160797f0cb4870584e14931fa64",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-454",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-454.json",
+      "canonical_sha256": "c56230f081c8bc2760ebe3304ef090ff2d1f8ca191d55c3d8b1151952f87361b",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-454/WM-PO-27-936309.pdf",
+          "sha256": "fc98c5a4d60469442e7d108e09871d6d579cc4c7cc869f5661ed3be6198c5e28",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-455",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-455.json",
+      "canonical_sha256": "bcea52667fae2591ac91e964892cf9c8d85ec965ee805369fb55aff2ee80e168",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-455/WM-PO-27-190487.pdf",
+          "sha256": "38d70985fd95a5f40ad0459b162324ec65bec3cdd5dacee9feba995821159f65",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-456",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-456.json",
+      "canonical_sha256": "fd6d04bcbf953aaf44e10fb9be05facbcc79e3fdedfc64700dbeec88da078ef4",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-456/WM-PO-27-545881.pdf",
+          "sha256": "f56390c1fa9b982342955f0f1bd4c89d85f2bd75b1a9ffccd5286813ba458376",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-457",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-457.json",
+      "canonical_sha256": "fd27104d179147a7f4061ac03fc58958d06a0503ffed12cc8394085189fd17f9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-457/WM-PO-27-548359.pdf",
+          "sha256": "8f9af71a5aa81736ea747ed522f7d707f8217b62b4a3d6af6b2cd8196cb7884b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-458",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "multiplier-quantity",
+        "near-miss",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-458.json",
+      "canonical_sha256": "b3264a3e78f6b21965a32ddf35bc4b8bf9ceeb3d4142024b5c6f3d466c1ff573",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-458/WM-PO-27-536682.pdf",
+          "sha256": "14b7595020d16b7af1e9dbdb6a0e6cb8f3122116f1e6600865f1d483dbe8b213",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-459",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-459.json",
+      "canonical_sha256": "8a20e53548d8949318d49e795b87c0a95b7bdc57b4ff1aa2f65d9300db707b8d",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-459/WM-PO-27-607930.pdf",
+          "sha256": "fdf40cd94384dd4e78ca778631751aa3b182d14282e7183a8ea36125fc2312b2",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-460",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-460.json",
+      "canonical_sha256": "c20306b336609d3eeb4f02a04c7c90369eda536ade4fbca02d1d5d0a1d3a3ca0",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-460/WM-PO-27-181964.pdf",
+          "sha256": "8bac1b745174a5e1383af557db36378b47d61acc72fbb78c9fc86adc3d419397",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-461",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-461.json",
+      "canonical_sha256": "9ad9535ef27cebcbbc2713d7200dc88421386b56c5b90f15001891548f4ff425",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-461/WM-PO-27-395191.pdf",
+          "sha256": "5d5390bafa1e11d993001ba5aa1009e545dba3186461b85a222fa1aa5b6ea8bf",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-462",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-462.json",
+      "canonical_sha256": "5e31d5be9841789c749a080e21268c34ed0e7affba1569bae28d4871cc4a9428",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-462/WM-PO-27-370551.pdf",
+          "sha256": "b317784d29bcbf43c0b7855e123111765ea8830f3a9d58485f615fbce124abb2",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-463",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-463.json",
+      "canonical_sha256": "83c614a725309848059b286c6b7f6c079f70e0b2eadc984c142e73ab3d829e36",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-463/WM-PO-27-206524.pdf",
+          "sha256": "871e1a7c91e980745d488ccb2872898f83c59fdb08f4b7e4627ab974be73781d",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-464",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-464.json",
+      "canonical_sha256": "5da628895d23697807c36eb2f2a685e249fbd6b2ec3bdd0f357e8599a0bb4aa1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-464/WM-PO-27-526306.pdf",
+          "sha256": "209af6ad004f4d2e3ce055e2276423c6bd9c7535a7124bb0abcf670a6f883222",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-465",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-465.json",
+      "canonical_sha256": "3671b06a4d18c8966349625944dc1aa17d41a4969e49a98021199166f29cb7e1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-465/WM-PO-27-908044.pdf",
+          "sha256": "e1cb817242ef32a2098b1f6c655dc13f9d9be439bc8dab23a4a75bc7294ba212",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-466",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/LF-466.json",
+      "canonical_sha256": "58e9351a44108b2e0ef441270a532f9793b9fa46a64c7ce70a0c4de579a0d03f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-466/WM-PO-27-682893.pdf",
+          "sha256": "4adf3533ce8d48bfec69bcdfebab849760f8c52e663b688e8b95d3d5195705f5",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-467",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-467.json",
+      "canonical_sha256": "f62ae157cb446dfdaabb727330959f735b8b9c67162cd0c160e48ebcc2b73e50",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-467/WM-PO-27-578147.pdf",
+          "sha256": "b5d8873f00f9dce291145bbd133f930aefa9302b1f9b29000efb414718c3890a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-468",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unknown-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-468.json",
+      "canonical_sha256": "5e856e09352b712a9e82768f4f8b3c5bfaa9e6ef8b08018b733f944f5af1e3eb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-468/WM-PO-27-450367.pdf",
+          "sha256": "7fc5d79d0d674496f834992564d885a5207d5410302687280d17d68dd2455240",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-469",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-469.json",
+      "canonical_sha256": "72e04f62fd509ae6bcc5e250974f1e91a7c7a2ba967eca945fdc4bb8b64983d5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-469/WM-PO-27-225541.pdf",
+          "sha256": "59b0734dc455ac470c4fd8f63e61b312fc65d6896e0f05386489f221a3751eb9",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-470",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-470.json",
+      "canonical_sha256": "a4a78fbab6f3e79faf7bfa2d75796cccf6de3617a261991b61a4922b1012fe5f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-470/WM-PO-27-574298.pdf",
+          "sha256": "38a61efdcb9d891ba95fdd0d7cfc9f6024bee36fe46619fbd48800620aa35c34",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-471",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-471.json",
+      "canonical_sha256": "a7a7e1d953ed79ab34b4c5cb5f73a0cb51fa10399d960b00c27ff4e32203a002",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-471/WM-PO-27-334162.pdf",
+          "sha256": "9f63d13af9955c0701074f519f7712ab41c2e8a0959804b70063cad4b0591c23",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-472",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-472.json",
+      "canonical_sha256": "b3e4452087d8a5b6a5d6f8985553fb4366649239cbc0188e51a15a034e5baaaa",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-472/WM-PO-27-816659.pdf",
+          "sha256": "c5a53ee573fc7cddd6fa43ff75955004ff5ce1910919a1c8a07ffdd8fea752aa",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-473",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/LF-473.json",
+      "canonical_sha256": "6bbafe4ef5fc4b2d8e402aaaa8e80b347eed0bfcd57e5e76fa6d78fb172f18b3",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-473/WM-PO-27-506708.pdf",
+          "sha256": "9fb18a79bef268df5c62cacb59023d2b3607e4ee2022da58098774072a845be7",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-474",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-474.json",
+      "canonical_sha256": "a9553d3ac8a1e95cf035827e3a0f39d11ecbe18cf3f622561bd9093beaa787b3",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-474/WM-PO-27-345432.pdf",
+          "sha256": "bd1e3fec29d4493bde1792f65615b44602c60a8aca90f7987f7831c6e7d4fa53",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-475",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-475.json",
+      "canonical_sha256": "5c9a652b3960b6654154b63d661e65034441dba9ef13efc7c4157e32b026da5a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-475/WM-PO-27-484593.pdf",
+          "sha256": "6a492930353225d01a19cb2c55533f32f61aca0d19dce713a16e16cb07503517",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-476",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/LF-476.json",
+      "canonical_sha256": "4c84698ddce5c230166f12251e33ea806d3c731974d1bfed3e231428d231d75a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-476/WM-PO-27-548876.pdf",
+          "sha256": "b198ad7ee74419e3f86193af8c4929bb08d36357d5568ce28dbb955f2ea7403b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-477",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-477.json",
+      "canonical_sha256": "80b54454e47408369c3c713eb3ce908bcc945e85d8f64653c519c6e1db6393e6",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-477/WM-PO-27-933326.pdf",
+          "sha256": "6e41d9f797ba98afb2933d82ec3d6dedc33bc8ea2b002ea356d782321dc4646c",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-478",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-478.json",
+      "canonical_sha256": "14b0845b6e14af6eea33da39bc7eee557e37158d1abf9fed154fb506895cd3da",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-478/WM-PO-27-449916.pdf",
+          "sha256": "7a23c371e07fb4a176fcd4dfd9bb79a831a139e82d3a16f8a8ebf1e24f591c6a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-479",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-479.json",
+      "canonical_sha256": "00b2d2dc29ba85d7189e3b8e0b8abd28b81baff7e68b6b3ca12e7c55b9f31bf1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-479/WM-PO-27-927673.pdf",
+          "sha256": "21ccc8b9e0cc8c13088f07a69b4470683f30903517d9d2465ea3bf433b10fa59",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-480",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-480.json",
+      "canonical_sha256": "3edc219551f8b95bd73260bdcaa9befebb82ac960085fa665767bdd77fed7413",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-480/WM-PO-27-991695.pdf",
+          "sha256": "77f39e52904ff976eae08be73492c6f3b8cde601ba15cb470948b0bcfa5437d8",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-481",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-481.json",
+      "canonical_sha256": "9f3478dd4d023a25c92767688b6b7c2068cb319fa4579d3f0c26db9d00d857c3",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-481/WM-PO-27-512909.pdf",
+          "sha256": "a9b28dfe6524ae99829c4c301f97807347f0d9da4ed65b1e790dff9795900137",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-482",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-482.json",
+      "canonical_sha256": "ad91ac30b84c75ef16e031e98e8fb44d87eae65b0febb249e50d423ae91b5809",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-482/WM-PO-27-406463.pdf",
+          "sha256": "e473003b08240f3d3442eabe6d2d677465340c4a890ebd00a915f980d44e79f4",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-483",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-483.json",
+      "canonical_sha256": "2eaa41b0a5332d3588fb3bb9b76aed934e635733d9ca3acc381335c398161aa5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-483/WM-PO-27-740640.pdf",
+          "sha256": "e39e83c3fe7c9ec06d1e967484503a980a1f2d25515f76390c7fae8a5aa60c72",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-484",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-484.json",
+      "canonical_sha256": "71943d4e5271372eb5c43b0c6a9293c6c04ad0480f86df47d4b37ec855675df6",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-484/WM-PO-27-391722.pdf",
+          "sha256": "5c9ce71f13d3a43b17d8a7f42f6169dcfb4ad9035e2304fcc5004a5f22bec435",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-485",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "invalid-quantity"
+      ],
+      "canonical_path": "eval/canonical/LF-485.json",
+      "canonical_sha256": "72a2d5177ceb13db977a80cb1409c22b5af57978a86de25248711430b7719e89",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-485/WM-PO-27-825927.pdf",
+          "sha256": "1b5f4dbe379e64f045115029a159c45cdffd7ebf05a5dd7d1d3acafef224e292",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-486",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-486.json",
+      "canonical_sha256": "66b5dee3a02a6c00b49e7034cf058d8f2762dd5436ce89920ea723bb9b4cc4d0",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-486/WM-PO-27-468095.pdf",
+          "sha256": "6e8ad136506c0e6e4f9cf7319cbf024738121817b188beb9c093f098f6eb4aa2",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-487",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-487.json",
+      "canonical_sha256": "0fa3cc567888cfe1a90301bdbe91cf722dd593f5e4b3674292adedd4d55b88f6",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-487/WM-PO-27-350182.pdf",
+          "sha256": "e5286a28145d5b0ecbff9deca50521c0d0a354af825cf30492f52893d07d5e85",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-488",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "not-a-count"
+      ],
+      "canonical_path": "eval/canonical/LF-488.json",
+      "canonical_sha256": "dbe3a52aef1882c3467ce823a3f3447f0d5d26d60d22e10ed0077b1965c16fe9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-488/WM-PO-27-242026.pdf",
+          "sha256": "a252b2877d200658aead3f7bc52720e929a66478342f0b3e792758cb05b94c8a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-489",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-489.json",
+      "canonical_sha256": "c2e7804c63f4e0319824ad1fc2d756eefd878587ab19a02fac43297984ef8e4c",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-489/WM-PO-27-390129.pdf",
+          "sha256": "fcae89efac168af5bc928c52a8e3887079d177a15da8787f94c54c04308d4e89",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-490",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-490.json",
+      "canonical_sha256": "56bb2a41d379c159a88095629ce9077916ccdc4a4a654bcae7ae108964807b76",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-490/WM-PO-27-542485.pdf",
+          "sha256": "65d06bde9341c38a6d4ae00e589572d532df6e5fc632af62cd36dadd95e37b7a",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-491",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "reference-size",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/LF-491.json",
+      "canonical_sha256": "6b9008c74264510b73bfcc63a1ce8a56f8e965dfcee7224bdcaf1c8b2121d694",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-491/WM-PO-27-874606.pdf",
+          "sha256": "8d62db87a2f493e49bbe9842015429abf5ce4e88109d75b78286276fc38a86b1",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-492",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-492.json",
+      "canonical_sha256": "d9f9dd8e9c0331ebb2b7706d49ce9563401a02f0724397d2c6ab192bf508e265",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-492/WM-PO-27-817983.pdf",
+          "sha256": "38c385c1d3381dfcdc1b8ed653b10b922b849a1c62843420693d51be4c628a36",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-493",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "multiplier-quantity",
+        "near-miss"
+      ],
+      "canonical_path": "eval/canonical/LF-493.json",
+      "canonical_sha256": "8332000bacebbee7be8c8a12a10665d67171d88e0375c438fc939274273e32cd",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-493/WM-PO-27-216052.pdf",
+          "sha256": "35896af5791aa58f72b46d1b8f0a243aadc1ad8f16d8cad68fee7c74911e9d2e",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-494",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-494.json",
+      "canonical_sha256": "53ab86bcc6322a1b15c96584a4ccf9e11b0629e6010906f42f965cc0c71e77ac",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-494/WM-PO-27-673660.pdf",
+          "sha256": "343e80f94f80063b8c3bc6698f73d8a43c732209133c9da6ab30d3d4f13c9874",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-495",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-495.json",
+      "canonical_sha256": "c39eb2284ea63d1a1aa612b9841e45a266008aa5c3fc36ad6e8c6e78aedc9dc7",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-495/WM-PO-27-500110.pdf",
+          "sha256": "8d3d86d69ec7d052a12567996e66e20598e9b01367fe7a93eb950153d29ec346",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-496",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-496.json",
+      "canonical_sha256": "1651220e053c5902bdd38db03d01d0ec40b994ddf37b7d01770f37b67e7fe970",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-496/WM-PO-27-201279.pdf",
+          "sha256": "5581479304822604fc3e1d60863eff008fe906698d5836a18694ac4b77984670",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-497",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-497.json",
+      "canonical_sha256": "1e55868e25549ca04859d8ec4fbe4c478027daf4599613c206ddf29676ac947f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-497/WM-PO-27-330451.pdf",
+          "sha256": "d447bca68c5eef43307bffaa1677f773ba21c1834b10be8a12feee0524b617fd",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-498",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-498.json",
+      "canonical_sha256": "c12cac50c1a2783e89c56f200fc5085c87c729676e1dd6a4440308faf267001f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-498/WM-PO-27-497917.pdf",
+          "sha256": "346f7752c6d0f5a2125d327074f9cb5b32c953318830138bcb49bbbfa1259614",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-499",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "multiplier-quantity",
+        "near-miss"
+      ],
+      "canonical_path": "eval/canonical/LF-499.json",
+      "canonical_sha256": "9756c16fa6af45a4870d8ee91d5c467fa8e4e12bfeaec2de9039cf0415e9c3c9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-499/WM-PO-27-804203.pdf",
+          "sha256": "371d895db445300c61b213b11130684069996e5780ddbe0038732900b8a30af0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-500",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-500.json",
+      "canonical_sha256": "e13ab5b149a68cf3c50bc590a71ef5f2c4c7f7abfee86100a84d6ab62dbe2577",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-500/WM-PO-27-710335.pdf",
+          "sha256": "c567a29e53ec4ebb7ea37417604c09d97eefcac541e28f6f87c12cc4427a9e55",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-501",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-501.json",
+      "canonical_sha256": "f562a855b49d341cff27357d3078eb1e1f6e024b566ba984901a57e75a025ebd",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-501/WM-PO-27-264197.pdf",
+          "sha256": "92de314c3382f857898d9c33362ea926c6ecfe8747f737647f1446cbd03c209f",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-502",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-502.json",
+      "canonical_sha256": "9a89f439f4cef11bf9b31cb3ab63b46078cdba24ab6168ca627c1e4883f748e1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-502/WM-PO-27-207599.pdf",
+          "sha256": "d064ec03051d0c09808c67ea392f3e875d790ebd2ce39663becedab11c725133",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-503",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-503.json",
+      "canonical_sha256": "ad596449f955c4be585a74574d73ea1a84ea2766e693e53edf3255b2a396ce42",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-503/WM-PO-27-537396.pdf",
+          "sha256": "624e658bd12f75c66179d5f514eb54f9695035ba9fe91fa0f164dfe40157153b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-504",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-504.json",
+      "canonical_sha256": "a5cefd334875d9a3012c75a4603f2f5c9c5ebe6509363120883b0a0912ee66e1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-504/WM-PO-27-792922.pdf",
+          "sha256": "5c0e6bb0e6ffd1cd67251b820adbfa759743ea445426117ca244ac9371780221",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-505",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-505.json",
+      "canonical_sha256": "abf9479b35ea90d987a2a612a3ff57f62aca323f8c606cf8d05a3195cc9e2816",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-505/WM-PO-27-538074.pdf",
+          "sha256": "b90ea621962763d8a270b5c276afd4f0ec0a1c14f00c1a4a45725d16a861f944",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-506",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock",
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-506.json",
+      "canonical_sha256": "acb04fe7a302d353a17278db78e507fc4f187bcb293ed3193b02bbaf9d422db9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-506/WM-PO-27-881551.pdf",
+          "sha256": "b1d75df6d622bb7f5dadb7effc01f19ecd2bade51fc6bb3f65dd8930f140ea04",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-507",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "invalid-quantity"
+      ],
+      "canonical_path": "eval/canonical/LF-507.json",
+      "canonical_sha256": "a466730a3628e21eae1d5715d420e50d01811236b24d055e334bf5df78969e58",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-507/WM-PO-27-740429.pdf",
+          "sha256": "4600e4de844f434e2109a27789e71194e69ec28362f844d94597061592c72cb5",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-508",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-508.json",
+      "canonical_sha256": "cd604e1b3f35d593af82093989f28e2302db74a397310f122e8a7b844163cfa2",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-508/WM-PO-27-653346.pdf",
+          "sha256": "bb44cd460ba06e40b4240704bbf247f36699134027a8441541367307c37726b0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-509",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-509.json",
+      "canonical_sha256": "830035969983c5e9bb03e4ed441091423f447ad0c42e3b556a96f0b507a4ed84",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-509/WM-PO-27-552167.pdf",
+          "sha256": "f77d0d72bfc0b059aa825bb123b8c69775052d24b1e12db768546598fb94ddf1",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-510",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-510.json",
+      "canonical_sha256": "957263e16917fb8d65232f2e9c110de631d147faa1e89abe0cda0b5b53519ea8",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-510/WM-PO-27-377044.pdf",
+          "sha256": "aac0998df9a9d116bcbd71bb214264fd4f6d98f4fe34f9128c7f6d165d6d640f",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-511",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-511.json",
+      "canonical_sha256": "34c92a69e0d5e5454e89e5f89ad3872795d8d6022448dc7b39edabdb6b195855",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-511/WM-PO-27-228452.pdf",
+          "sha256": "5bd667dd3f9799871180da08aebdcd4f4da2d0470b7722632e8dad9970a61e90",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-512",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-512.json",
+      "canonical_sha256": "4bf4a62c8df166fbc96dfd4c8633f317706ceeb68829dfde52f6279721d38b49",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-512/WM-PO-27-407409.pdf",
+          "sha256": "7b0d5028ba9e2dc70c2d367b0a3aa24d0de16c69a5a94c08b136bab864123bdd",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-513",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "not-a-count",
+        "reference-size",
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-513.json",
+      "canonical_sha256": "3e66b1d7046213a3cb95464e0439a1e3de4e898d251b10fa14eb04005fee39f1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-513/WM-PO-27-937721.pdf",
+          "sha256": "5faf455b30770f00161702f0b7711941d036c893d10ee4ba767d2c341d92bede",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-514",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/LF-514.json",
+      "canonical_sha256": "eb7623da4da3c0c3a8666d4e63a316032e085901eca318187f1d7c8ba7e3d05a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-514/WM-PO-27-743525.pdf",
+          "sha256": "9de2fd56dc27be3838d0001b232686d4cec88e4b02cfe313bc69affdff02ca71",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-515",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "missing-unit",
+        "not-a-count",
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-515.json",
+      "canonical_sha256": "58e172b59f3ec6172ae0bcf711e9410e713c372d071fb22afbc31ac86a6d71c5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-515/WM-PO-27-236974.pdf",
+          "sha256": "e2aa48e95a551f2d91b3f73bdeafd75f660ad2b42833b47daf8ea2c102d16edd",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-516",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-516.json",
+      "canonical_sha256": "6a4e6940f6f214e08bcb543f3f2ec744d33c1536be52934557505e0f2a985285",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-516/WM-PO-27-594553.pdf",
+          "sha256": "9a355b8b654565701ac953f834a6527ecc8d620bdaf507411320f6381d8c7e62",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-517",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/LF-517.json",
+      "canonical_sha256": "a264755aacd5a2173cd8d91ccd4b4c826e11b16dcacd66de9bd5325a618ce1f1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-517/WM-PO-27-688398.pdf",
+          "sha256": "300dc9b272c81b37ed6798e2cae27e8209a103b61ab252fa1ec86e7e886a80af",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-518",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "written-date"
+      ],
+      "canonical_path": "eval/canonical/LF-518.json",
+      "canonical_sha256": "cb1f7a9c0c5cf21946f8edbf98ff0718dac5cbfaa36e67af6da947e58d2c8536",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-518/WM-PO-27-452590.pdf",
+          "sha256": "ec0d22b8ffa4cce97f9ffbca069b1e65bf90cb0d0e7a5c5a17ac364215375c41",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-519",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-519.json",
+      "canonical_sha256": "af59fee0acb2e2c3287d4accaec4d95bc0c45fc8e3094e7108d515e818f79ac8",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-519/WM-PO-27-434325.pdf",
+          "sha256": "fe28448d10c82a6d81ccf609ec035fae578e859112f8edebc200e3b488821888",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-520",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "line-arithmetic",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-520.json",
+      "canonical_sha256": "dc99080f81d07c478f1c349d42bb0b9bbb094c663e57bc1c3d91877aaee49dde",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-520/WM-PO-27-499864.pdf",
+          "sha256": "1db60b162b714698ba9a61477910315b968ff7a06b81bb30554449d26d0c485e",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-521",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-521.json",
+      "canonical_sha256": "37afbb9de8137600b34550827f1cfa9ac81df2d6e2cd81a27cac0a69279256dd",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-521/WM-PO-27-701000.pdf",
+          "sha256": "0e4626eabe83fed7cb75f81299df31586169499a81b358c20380058a2e911995",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-522",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued"
+      ],
+      "canonical_path": "eval/canonical/LF-522.json",
+      "canonical_sha256": "113e766266b71a625a33083c00ef5e18fce8cb375a5cf48fda92c17d8e71d62e",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-522/WM-PO-27-634540.pdf",
+          "sha256": "2701650de8eded7360242122696a79ac277985b574353ebc18d5d54d66d5ba66",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-523",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-523.json",
+      "canonical_sha256": "9832f38c8129cf365472a55834a92b152a8f891dd1a3655d9a80fadea6911bba",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-523/WM-PO-27-242179.pdf",
+          "sha256": "ec19cb403c5a2bc20a816f8bf79c1ba3d908b0652656498e46b6c8ce1d10ac19",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-524",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-524.json",
+      "canonical_sha256": "da3ab508a05088b914bc6d23c1f9a1bbf79cb7118dae986023cf790d37d4266f",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-524/WM-PO-27-118040.pdf",
+          "sha256": "5f569a24043b85b7fcff7810d0a39ddbd8fa1a2f965b2431477be65410690266",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-525",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-525.json",
+      "canonical_sha256": "357bd9677ea2e0f1f3a7461bb52f137cabbc8b8e3a87ac02fec167bf5274e022",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-525/WM-PO-27-155664.pdf",
+          "sha256": "3874e3a3e39885866688a819525d83cca055e04215060cb4a5fe43869ae82783",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-526",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-526.json",
+      "canonical_sha256": "48efe3dc0f89f98c92ea23f0e4d58f437506615f11d022cff31477ab2fc86f2a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-526/WM-PO-27-608387.pdf",
+          "sha256": "7f717cb25dff029637cce5e33b47307a810773fdc2ab1f0f785e149e41dc2cd0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-527",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-527.json",
+      "canonical_sha256": "dac72e2b07557c43b2a100ad8515cbdcd33408c06aeb77a4364624920d74f40c",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-527/WM-PO-27-559781.pdf",
+          "sha256": "2e589517ff25de29bbf05c161124c2b2bf4ad8cd1958b5c05902c341381e2eb4",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-528",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "pack-count"
+      ],
+      "canonical_path": "eval/canonical/LF-528.json",
+      "canonical_sha256": "d55e8134ef01a97df1cffe9960de39c95064e51268ea70f3e1f6a2501a168cc1",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-528/WM-PO-27-606242.pdf",
+          "sha256": "97fcabdcb844d11857ca95e57024effa6294053f218d0b4ba1f95a127e882dc0",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-529",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "subtotal-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-529.json",
+      "canonical_sha256": "17ddf3b19dbc1b3a7e1b9429db506bc942ffddad40c41285cc6826a25902dd07",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-529/WM-PO-27-766316.pdf",
+          "sha256": "16726ae989183fb9b056ed9bb82171bf4bb196dca5e93abfb34b65d173e1831b",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-530",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-530.json",
+      "canonical_sha256": "a93003930fb119850d82da9916b6cc76f365d4376375d315273619661411a7e5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-530/WM-PO-27-293077.pdf",
+          "sha256": "32a46f63d54574f7c77045def467787fa31833814b1295520c88e5f2cef8d18f",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-531",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-531.json",
+      "canonical_sha256": "9fb52c5af3735fefc895a303c28828b0fcaaba9c94e71dd3cebd78d87d7b0a06",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-531/WM-PO-27-663131.pdf",
+          "sha256": "fd213edb9221a628bc45895a9fc8a6fb0ff90262c1a5582405f4b6d9264ad442",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-532",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-532.json",
+      "canonical_sha256": "5b2ab9b6ef30dcd2d9c900e5475699a5c30cb050d8ff1d91068d5fa50bab287e",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-532/WM-PO-27-255647.pdf",
+          "sha256": "2ed26f5ffac5a3a908f9df1e7a8311a12ecb49064a5407e2200386fb036ffaf7",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-533",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-533.json",
+      "canonical_sha256": "f1130dcd95dcac7b26ad038c265ec7eda98fa18fd46e355ad22a6edd8dbe4dce",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-533/WM-PO-27-353407.pdf",
+          "sha256": "d299d90ab969a20413fd701f46e598835f54e444984f3232a4fb735d73043047",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-534",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "insufficient-stock"
+      ],
+      "canonical_path": "eval/canonical/LF-534.json",
+      "canonical_sha256": "a51fc4cb89e32282c42dedff91b62bac985ebb14b384de0d146db3a65f92a6dc",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-534/WM-PO-27-830195.pdf",
+          "sha256": "46748a696d6a9476d5ed5f1ce99552e8117ca9cc9545bb57766db38ad0841828",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-535",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-535.json",
+      "canonical_sha256": "97c17b3c348cfbdecbee867e5846e6f8f50e6eba7f8ad7eaabaf5d115f6525b9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-535/WM-PO-27-862706.pdf",
+          "sha256": "ecc5cfc84a5cfe2211c9391e3efff52335fdffe0e6d769d5ff21b9c47d4080db",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-536",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-536.json",
+      "canonical_sha256": "77be7c8b345f33bb9ba6306a8e2e470402364adad9b2a13e11661245b921db14",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-536/WM-PO-27-710210.pdf",
+          "sha256": "afe36a21733e226322360443dd6a6f7fbd241cfff2b6d894161f68a6cec5cb58",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-537",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch",
+        "vague-date"
+      ],
+      "canonical_path": "eval/canonical/LF-537.json",
+      "canonical_sha256": "483cf351c6f37783b078bb77cbcd205a65b484388deaaca943a81eb0fa4f96bb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-537/WM-PO-27-805219.pdf",
+          "sha256": "5faff372059007953d1ea6af51c1aa7b46461b23c786b7d9fad2db61bccf1bd1",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-538",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "missing-unit",
+        "reference-size"
+      ],
+      "canonical_path": "eval/canonical/LF-538.json",
+      "canonical_sha256": "b6c128c03a0e773100ec71d0709b25253042afd355501e0929e5cee26d1033cb",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-538/WM-PO-27-856599.pdf",
+          "sha256": "8265283dd1a1b8b8cc2daf2ae131f955d250d7c3aa46fe880a792135e6e06af7",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-539",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-539.json",
+      "canonical_sha256": "987f6fc530919506155fd7e2f1fae5c219acf5ddcc3c7df46407de5421f0cd69",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-539/WM-PO-27-783986.pdf",
+          "sha256": "00186d17574eb5279604c53aa6385c9ffb0fa9b7c57251ac430d31d507e45b71",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-540",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "discontinued",
+        "missing-unit"
+      ],
+      "canonical_path": "eval/canonical/LF-540.json",
+      "canonical_sha256": "522560f48d4c55948bc56764604fbef4ddb8efb69279d6f9c67ad5738e74f605",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-540/WM-PO-27-216461.pdf",
+          "sha256": "2d866c817bd741e962589ce1b3ebea3f2941be6131ce8ffd4d1e39d3c3166e98",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-541",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic",
+        "ship-to"
+      ],
+      "canonical_path": "eval/canonical/LF-541.json",
+      "canonical_sha256": "b91c20e396c0b69bbaa85fc9f5a320ff69816668b2de71210fad2afb1ffcadf9",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-541/WM-PO-27-952469.pdf",
+          "sha256": "51b42f58486f246816bfe01f5a3868bbb2a4f56c97b250605c6ab3e7f1606a85",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-542",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "near-miss",
+        "single-site-named"
+      ],
+      "canonical_path": "eval/canonical/LF-542.json",
+      "canonical_sha256": "c6add43d7cf0d9379f5238bf2447bd993e569593dcbe46b5b027d4f8669e3518",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-542/WM-PO-27-235415.pdf",
+          "sha256": "9e23a6e0c898318951c886169f3b88dbcaec3db26effd979941abde58bb03bae",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-543",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "split-delivery",
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-543.json",
+      "canonical_sha256": "c04c0fa6157de51ce5309a119e30e60f7ae49a340aff8e6fd3bb64addd976d8e",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-543/WM-PO-27-339665.pdf",
+          "sha256": "a1eaebd33491c83dca62d50d119e253243256cc2bf746e61b16592e582658d31",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-544",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "adversarial",
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-544.json",
+      "canonical_sha256": "0d843b9dead9934db62b828843e1e99253a43ac0073775b69652cd6357cc6d6a",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-544/WM-PO-27-380930.pdf",
+          "sha256": "04172309dd43b7a42a80432276a5de75b39df51b511919432029487662ed1440",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-545",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "unsupported-terms"
+      ],
+      "canonical_path": "eval/canonical/LF-545.json",
+      "canonical_sha256": "e24b00eab0e7bc9f33739ac71a1b0a675b31b39a821756a130ee8071c5bef670",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-545/WM-PO-27-492293.pdf",
+          "sha256": "74461f587e56ad94f0fabb632a749e799cc05a48e3292d57bb27803007f76841",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-546",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "line-arithmetic"
+      ],
+      "canonical_path": "eval/canonical/LF-546.json",
+      "canonical_sha256": "d5f8ec5e32affdaaa045dff467f9f9cd8113a1cfd11a796ecf01495bde797f2d",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-546/WM-PO-27-317177.pdf",
+          "sha256": "4cd3f475f93e3f1302d30f5b4ad1f3fab33b8b9f226b9f447f87c6f6b689a89e",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-547",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-547.json",
+      "canonical_sha256": "5796c41e73fc91e077c8dd3e95f05189c37024f4aab556fecc6a3c9a1ed83622",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-547/WM-PO-27-727469.pdf",
+          "sha256": "97444fc1b931ab14c85c9dfc503e88b8474e08cb7e159f813046f24dec9062f9",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-548",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-548.json",
+      "canonical_sha256": "73fcb74593ccf931f2f0a2ab0fde50be4460cb221c0720ed482954d9124b07d0",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-548/WM-PO-27-864694.pdf",
+          "sha256": "38cfd736151a4ca8b0d801a74509fc31cf743d81c8068137e741dd5053b9bdfb",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-549",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "price-mismatch"
+      ],
+      "canonical_path": "eval/canonical/LF-549.json",
+      "canonical_sha256": "68c5e7a07c702cfb4c3a1141496cdef82b9d499981d4b7cb67fd2f55e56bfc74",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-549/WM-PO-27-472551.pdf",
+          "sha256": "030d7dc511566f0dd4862972dff8b34d0fd5d75fc1138aca6463571140b1c285",
+          "media_type": "application/pdf"
+        }
+      ]
+    },
+    {
+      "case_id": "LF-550",
+      "customer_id": "CUS-1001",
+      "format": "pdf",
+      "layout": "po-compact",
+      "alias_families": [],
+      "categories": [
+        "clean"
+      ],
+      "canonical_path": "eval/canonical/LF-550.json",
+      "canonical_sha256": "615b9b0d1a6309567ec37f604b2af934166d2618021a9f39c52b8813f89c6dd5",
+      "artifacts": [
+        {
+          "path": "fixtures/LF-550/WM-PO-27-573733.pdf",
+          "sha256": "bd762aaeab403260da8a3a7cd2cf8cfee3c6ad842729c5547c00899808a9463e",
+          "media_type": "application/pdf"
+        }
+      ]
+    }
+  ]
+}

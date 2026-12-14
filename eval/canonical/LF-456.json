@@ -1,0 +1,117 @@
+{
+  "case_id": "LF-456",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-545881",
+    "po_date": "2026-12-19",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "54.00"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2303",
+        "description": "Sticky notes, 4x6 in, lined, yellow",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "9.72",
+        "amount": "58.42"
+      }
+    ],
+    "stated_subtotal": "112.42",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-545881",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "54.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2303",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "9.72",
+        "price_unit": "pack",
+        "line_amount": "58.32",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "112.32",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 2,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "58.42"
+      }
+    ]
+  }
+}

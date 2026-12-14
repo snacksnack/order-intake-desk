@@ -1,0 +1,139 @@
+{
+  "case_id": "LF-521",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-701000",
+    "po_date": "2026-12-10",
+    "requested_date": "2027-02-02",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "13.61",
+        "amount": "54.44"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "41.04"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "106.20"
+      }
+    ],
+    "stated_subtotal": "201.68",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-701000",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-02"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "51.84",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 48,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "106.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "199.08",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 13.61 per box; the customer's price is 12.96 per box",
+        "quoted": "13.61",
+        "authoritative": "12.96"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "case_id": "DG-485",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "G24",
+    "address_none"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261220-6166@brightharbordental.example>",
+        "date": "Sun, 20 Dec 2026 17:02:00 -0500",
+        "from": "Anika Shah <anika.shah@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Jules's list below.\nOur PO number is BHD-PO-43639.\n\nThanks,\nAnika Shah\nOffice Manager, Bright Harbor Dental Group\n\nOn Sat, 19 Dec 2026 at 9:20, Jules Bennett <jules.bennett@brightharbordental.example> wrote:\n> Hi Anika, can we put in an order for these?\n>\n> - 4 pads of notepads\n>\n> Thanks!\n> Jules Bennett\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-43639",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": null,
+        "candidates": [
+          "NTE-2303",
+          "NTE-2304",
+          "NTE-2305"
+        ],
+        "raw_qty": "4"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 1,
+        "field": "sku",
+        "why": "'notepads' names no one product in the reference tables; a person must choose",
+        "name": "notepads",
+        "phrase": "G24"
+      },
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "Neither office is named, and the group has two"
+      }
+    ]
+  }
+}

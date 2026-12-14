@@ -1,0 +1,303 @@
+{
+  "case_id": "LF-445",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued",
+    "price-mismatch",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "price",
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-709899",
+    "po_date": "2026-12-10",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9006",
+        "description": "Pocket folder, letter, two-pocket, assorted colors",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "7.88",
+        "amount": "47.28"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "4",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "32.04"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "74.25"
+      },
+      {
+        "ref": "4",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "86.65"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "280.80"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4090",
+        "description": "View binder, 1 in, slant ring, white",
+        "qty": "3",
+        "unit": "binder",
+        "unit_price": "3.95",
+        "amount": "11.85"
+      },
+      {
+        "ref": "8",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "50.40"
+      },
+      {
+        "ref": "9",
+        "item": "BRK-7008",
+        "description": "Hand soap refill, foaming, 1000 mL",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "36.90",
+        "amount": "147.60"
+      },
+      {
+        "ref": "10",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      }
+    ],
+    "stated_subtotal": "866.95",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-709899",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9006",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "7.88",
+        "price_unit": "box",
+        "line_amount": "47.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "4",
+        "base_unit": "dispenser",
+        "base_qty": 4,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "32.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "74.25",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "folder",
+        "base_qty": 125,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "86.65",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "280.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": null,
+        "candidates": [
+          "BND-4090",
+          "BND-4001"
+        ]
+      },
+      {
+        "line": 8,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "50.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "BRK-7008",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "refill",
+        "base_qty": 16,
+        "unit_price": "36.90",
+        "price_unit": "case",
+        "line_amount": "147.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "75.60",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 7,
+        "field": "sku",
+        "why": "BND-4090 is discontinued; v1 never substitutes BND-4001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "BND-4090",
+        "replaced_by": "BND-4001"
+      },
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 10,
+        "field": "unit_price",
+        "why": "Quoted 17.01 per box; the customer's price is 18.90 per box",
+        "quoted": "17.01",
+        "authoritative": "18.90"
+      }
+    ]
+  }
+}

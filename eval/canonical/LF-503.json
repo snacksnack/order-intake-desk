@@ -1,0 +1,213 @@
+{
+  "case_id": "LF-503",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-537396",
+    "po_date": "2026-12-08",
+    "requested_date": "2027-01-13",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "77.76"
+      },
+      {
+        "ref": "3",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "2",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "64.80"
+      },
+      {
+        "ref": "4",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "105.30"
+      },
+      {
+        "ref": "5",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "51.30"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "4",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "41.40"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "6",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "34.56"
+      }
+    ],
+    "stated_subtotal": "401.58",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-537396",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-13"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "77.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "bib",
+        "base_qty": 1000,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 9,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "105.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 60,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "51.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 4,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "41.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "6",
+        "base_unit": "binder",
+        "base_qty": 6,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "34.56",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "401.58",
+    "exceptions": []
+  }
+}

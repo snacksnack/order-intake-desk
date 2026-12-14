@@ -1,0 +1,198 @@
+{
+  "case_id": "LF-447",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-698505",
+    "po_date": "2026-12-09",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "34.02"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4007",
+        "description": "Index dividers, 8-tab, clear tabs",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "1.67",
+        "amount": "5.01"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "178.20"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2206",
+        "description": "Washable marker, broad, 8-color set",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "3.51",
+        "amount": "21.06"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      }
+    ],
+    "stated_subtotal": "327.03",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-698505",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4007",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "1.67",
+        "price_unit": "set",
+        "line_amount": "5.01",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "178.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2206",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "3.51",
+        "price_unit": "set",
+        "line_amount": "21.06",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "327.03",
+    "exceptions": []
+  }
+}

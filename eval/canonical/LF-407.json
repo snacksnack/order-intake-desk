@@ -1,0 +1,249 @@
+{
+  "case_id": "LF-407",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Handling fee"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-426864",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "SCH-9003",
+        "description": "Glue stick, 0.21 oz, washable",
+        "qty": "3",
+        "unit": "stick",
+        "unit_price": "0.3825",
+        "amount": "1.15"
+      },
+      {
+        "ref": "2",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "60.32"
+      },
+      {
+        "ref": "3",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "105.30"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "123.12"
+      },
+      {
+        "ref": "5",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "18.45"
+      },
+      {
+        "ref": "6",
+        "item": "NTE-2302",
+        "description": "Sticky notes, 3x3 in, assorted pastels, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "11.34",
+        "amount": "34.02"
+      },
+      {
+        "ref": "7",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "16.20"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1010",
+        "description": "Laser paper, letter 8.5x11, 28 lb, 98 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "86.40",
+        "amount": "345.60"
+      }
+    ],
+    "stated_subtotal": "704.16",
+    "charges": [
+      {
+        "label": "Handling fee",
+        "amount": "9.90"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      8
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-426864",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SCH-9003",
+        "order_unit": "stick",
+        "order_qty": "3",
+        "base_unit": "stick",
+        "base_qty": 3,
+        "unit_price": "0.3825",
+        "price_unit": "stick",
+        "line_amount": "1.15",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "folder",
+        "base_qty": 100,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "60.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 9,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "105.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "123.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "18.45",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "NTE-2302",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "11.34",
+        "price_unit": "pack",
+        "line_amount": "34.02",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "highlighter",
+        "base_qty": 24,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "16.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1010",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "86.40",
+        "price_unit": "carton",
+        "line_amount": "345.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "704.16",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Handling fee 9.90: only the merchandise subtotal is supported",
+        "charge": "Handling fee",
+        "amount": "9.90"
+      }
+    ]
+  }
+}

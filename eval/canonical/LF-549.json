@@ -1,0 +1,224 @@
+{
+  "case_id": "LF-549",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-472551",
+    "po_date": "2026-12-17",
+    "requested_date": "2027-02-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4006",
+        "description": "Index dividers, 5-tab, clear tabs",
+        "qty": "3",
+        "unit": "set",
+        "unit_price": "1.28",
+        "amount": "3.84"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "21.60"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "97.20"
+      },
+      {
+        "ref": "4",
+        "item": "NTE-2301",
+        "description": "Sticky notes, 3x3 in, canary yellow, 100 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "10.26",
+        "amount": "30.78"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "50.40"
+      },
+      {
+        "ref": "6",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "79.20"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "212.40"
+      }
+    ],
+    "stated_subtotal": "495.42",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-472551",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4006",
+        "order_unit": "set",
+        "order_qty": "3",
+        "base_unit": "set",
+        "base_qty": 3,
+        "unit_price": "1.22",
+        "price_unit": "set",
+        "line_amount": "3.66",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "marker",
+        "base_qty": 24,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "21.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "3",
+        "base_unit": "cartridge",
+        "base_qty": 3,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "97.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "NTE-2301",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 36,
+        "unit_price": "10.26",
+        "price_unit": "pack",
+        "line_amount": "30.78",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "50.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "79.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 16,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "212.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "495.24",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 1.28 per set; the customer's price is 1.22 per set",
+        "quoted": "1.28",
+        "authoritative": "1.22"
+      }
+    ]
+  }
+}

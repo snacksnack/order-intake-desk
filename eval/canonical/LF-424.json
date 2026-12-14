@@ -1,0 +1,174 @@
+{
+  "case_id": "LF-424",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "written-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "B1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-273862",
+    "po_date": "2026-12-06",
+    "requested_date": "March fifteenth, two thousand twenty-seven",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "2",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "11.16"
+      },
+      {
+        "ref": "2",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "17.64"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "14.31"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2002",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "9.60"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "4.30"
+      }
+    ],
+    "stated_subtotal": "57.01",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": [],
+    "requested_line": "Requested delivery date: March fifteenth, two thousand twenty-seven"
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-273862",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-03-15"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "2",
+        "base_unit": "bag",
+        "base_qty": 2,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "11.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "17.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "14.31",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2002",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "9.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "5",
+        "base_unit": "ruler",
+        "base_qty": 5,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "4.30",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "57.01",
+    "exceptions": []
+  }
+}

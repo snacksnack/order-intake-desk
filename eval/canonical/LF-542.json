@@ -1,0 +1,174 @@
+{
+  "case_id": "LF-542",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "single-site-named"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "D1"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-235415",
+    "po_date": "2026-12-17",
+    "requested_date": "2027-01-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "637.20"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "2",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "30.24"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6003",
+        "description": "Harbor laser toner HT-76, black, standard yield",
+        "qty": "4",
+        "unit": "cartridge",
+        "unit_price": "61.20",
+        "amount": "244.80"
+      },
+      {
+        "ref": "4",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "68.04"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "1",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "8.01"
+      }
+    ],
+    "stated_subtotal": "988.29",
+    "charges": [],
+    "notes": "Deliver entire order to Main office. Do not send to our former address at 12 Dock Street.",
+    "pages": [
+      3,
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-235415",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 48,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "637.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 24,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "30.24",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "TON-6003",
+        "order_unit": "cartridge",
+        "order_qty": "4",
+        "base_unit": "cartridge",
+        "base_qty": 4,
+        "unit_price": "61.20",
+        "price_unit": "cartridge",
+        "line_amount": "244.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "1",
+        "base_unit": "dispenser",
+        "base_qty": 1,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "8.01",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "988.29",
+    "exceptions": []
+  }
+}

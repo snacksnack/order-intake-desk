@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-409",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "A7"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-660282",
+    "po_date": "2026-12-10",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "1",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "0.86"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "210.60"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "355.50"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "270.00"
+      }
+    ],
+    "stated_subtotal": "1283.36",
+    "charges": [],
+    "notes": "Needed sometime in early April 2027.",
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-660282",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "1",
+        "base_unit": "ruler",
+        "base_qty": 1,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "0.86",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bib",
+        "base_qty": 2500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "210.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "355.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "270.00",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1283.36",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Notes: Needed sometime in early April 2027.' gives no one delivery date",
+        "raw": "Notes: Needed sometime in early April 2027.",
+        "phrase": "A7"
+      }
+    ]
+  }
+}

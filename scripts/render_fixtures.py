@@ -37,7 +37,8 @@ MANIFESTS = ROOT / "eval" / "manifests"
 FIXTURES = ROOT / "fixtures"
 FROZEN = "2026-12-08"
 FROZEN_BY_SPLIT = {"dev": FROZEN, "heldout": FROZEN, "heldout-2": "2026-12-12",   # heldout-2: RC1-783, ADR 0034 rev 4
-                   "heldout-3": "2026-12-13"}   # RC1-809, ADR 0041; frozen at the annotation review d0ac1be
+                   "heldout-3": "2026-12-13",   # RC1-809, ADR 0041; frozen at the annotation review d0ac1be
+                   "heldout-4": "2026-12-13"}   # RC1-815, ADR 0045
 TEMPLATE_COLUMNS = [
     ("customer_reference", "Customer Reference", 20),
     ("po_number", "PO Number", 14),
@@ -217,7 +218,7 @@ def render_po_compact_paged(src: dict) -> bytes:
                                   f"(acct {src['buyer']['account_number']})")
             if src.get("requested_line"):   # heldout-3: the delivery line as the customer wrote it
                 c.drawString(54, 718, src["requested_line"])
-            elif src.get("requested_date"):
+            elif src.get("requested_date") and not src.get("requested_in_notes"):   # heldout-4: a date in the notes
                 c.drawString(54, 718, f"Please deliver by {src['requested_date']}")
             _block(c, 330, 744, "Deliver to:", src["ship_to"])
             _block(c, 54, 690, "Supplier:", src["vendor"])

@@ -1,0 +1,297 @@
+{
+  "case_id": "LF-538",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "missing-unit",
+    "reference-size"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "H2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-856599",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-01-12",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "280.80"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "288.00"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9007",
+        "description": "Index cards, 3x5 in, ruled, white, pack of 100",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "0.99",
+        "amount": "2.97"
+      },
+      {
+        "ref": "5",
+        "item": "SCH-9008",
+        "description": "Composition notebook, wide ruled, 100 sheets",
+        "qty": "5",
+        "unit": "notebook",
+        "unit_price": "1.67",
+        "amount": "8.35"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4003",
+        "description": "View binder, 2 in, D-ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "5.76",
+        "amount": "28.80"
+      },
+      {
+        "ref": "7",
+        "item": "BRK-7001",
+        "description": "Coffee pods",
+        "qty": "4",
+        "unit": "",
+        "unit_price": "15.12",
+        "amount": "60.48"
+      },
+      {
+        "ref": "8",
+        "item": "FIL-3010",
+        "description": "Paper clips, #1 standard, box of 100",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "5.85",
+        "amount": "11.70"
+      },
+      {
+        "ref": "9",
+        "item": "NTE-2305",
+        "description": "Junior legal pad, 5x8 in, white, ruled, 50 sheets",
+        "qty": "2",
+        "unit": "dozen",
+        "unit_price": "9.18",
+        "amount": "18.36"
+      },
+      {
+        "ref": "10",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "7.38"
+      }
+    ],
+    "stated_subtotal": "1133.44",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-856599",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-12"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "280.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 25,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "288.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9007",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "0.99",
+        "price_unit": "pack",
+        "line_amount": "2.97",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "SCH-9008",
+        "order_unit": "notebook",
+        "order_qty": "5",
+        "base_unit": "notebook",
+        "base_qty": 5,
+        "unit_price": "1.67",
+        "price_unit": "notebook",
+        "line_amount": "8.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4003",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "5.76",
+        "price_unit": "binder",
+        "line_amount": "28.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BRK-7001",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 8,
+        "sku": "FIL-3010",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "5.85",
+        "price_unit": "pack",
+        "line_amount": "11.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "NTE-2305",
+        "order_unit": "dozen",
+        "order_qty": "2",
+        "base_unit": "pad",
+        "base_qty": 24,
+        "unit_price": "9.18",
+        "price_unit": "dozen",
+        "line_amount": "18.36",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "7.38",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 7,
+        "field": "unit",
+        "why": "No unit and no pack count is written; BRK-7001 comes by the pod, box, case",
+        "raw": null,
+        "phrase": "H2"
+      }
+    ]
+  }
+}

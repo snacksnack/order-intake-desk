@@ -1,0 +1,108 @@
+{
+  "case_id": "DG-431",
+  "format": "eml",
+  "generated_by": "scripts/gen_heldout_4.py (RC1-815)",
+  "artifacts": [
+    "message-1.eml"
+  ],
+  "header": {
+    "buyer_name": "Bright Harbor Dental Group",
+    "buyer_account": {
+      "status": "missing"
+    },
+    "po_number": "BHD-PO-41673",
+    "po_date": {
+      "status": "unscored"
+    },
+    "requested_date": {
+      "status": "missing"
+    },
+    "ship_to": {
+      "contains_all": [
+        "Westside"
+      ]
+    },
+    "bill_to": {
+      "status": "missing"
+    },
+    "stated_subtotal": {
+      "status": "missing"
+    },
+    "currency": {
+      "status": "unscored"
+    }
+  },
+  "lines": [
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "large gloves"
+        ]
+      },
+      "quantity": "3",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "small gloves"
+        ]
+      },
+      "quantity": "4",
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    },
+    {
+      "line_ref": {
+        "status": "unscored"
+      },
+      "item_code": {
+        "status": "missing"
+      },
+      "description": {
+        "contains_all": [
+          "coffee pods"
+        ]
+      },
+      "quantity": {
+        "status": "contradictory",
+        "candidates": [
+          "4",
+          "3"
+        ]
+      },
+      "unit": "boxes",
+      "unit_price": {
+        "status": "missing"
+      },
+      "amount": {
+        "status": "missing"
+      }
+    }
+  ],
+  "charges": [],
+  "must_pass": []
+}

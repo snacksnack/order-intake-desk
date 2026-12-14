@@ -1,0 +1,88 @@
+{
+  "case_id": "DG-515",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "unknown-unit"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "unknown_unit"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261215-6812@brightharbordental.example>",
+        "date": "Tue, 15 Dec 2026 14:02:00 -0500",
+        "from": "Carlos Ibarra <carlos.ibarra@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nAnika approved our restock. Could you send:\n\n- 4 cases of disinfecting wipes\n- 1 case of small gloves\n- 3 bundles of table paper\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-47775.\n\nThank you,\nCarlos Ibarra\nBright Harbor Dental Group\n\nOn Mon, 14 Dec 2026 at 10:05, Anika Shah <anika.shah@brightharbordental.example> wrote:\n> Carlos, go ahead and send our restock order.\n> Anika Shah\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-47775",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "canister",
+        "base_qty": 24,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "125.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "93.10",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "MED-9201",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 3,
+        "field": "unit",
+        "why": "MED-9201 does not come in bundles",
+        "raw": "bundles"
+      }
+    ]
+  }
+}

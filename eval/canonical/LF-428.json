@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-428",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F4"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-159238",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-01-07",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7001",
+        "description": "Coffee pods",
+        "qty": "approx. 4",
+        "unit": "boxes",
+        "unit_price": "15.12",
+        "amount": "60.48"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2001",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, stick",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "19.20"
+      },
+      {
+        "ref": "3",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "103.98"
+      },
+      {
+        "ref": "4",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "4",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "82.08"
+      },
+      {
+        "ref": "5",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "44.10"
+      },
+      {
+        "ref": "6",
+        "item": "PEN-2009",
+        "description": "Ballpoint pen, medium 1.0 mm, blue ink, retractable",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "25.92"
+      }
+    ],
+    "stated_subtotal": "335.76",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      6
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-159238",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-07"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7001",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "19.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "103.98",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 4,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "82.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "44.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PEN-2009",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 1,
+        "field": "quantity",
+        "why": "'approx. 4' is not one positive number of the unit",
+        "raw": "approx. 4",
+        "phrase": "F4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "case_id": "LF-504",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-792922",
+    "po_date": "2026-12-02",
+    "requested_date": "2027-02-22",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2007",
+        "description": "Gel pen, 0.7 mm, black ink, retractable",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "85.05"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "34.02",
+        "amount": "204.12"
+      },
+      {
+        "ref": "3",
+        "item": "BRK-7002",
+        "description": "Hot cup, 12 oz, paper, white",
+        "qty": "5",
+        "unit": "sleeve",
+        "unit_price": "3.96",
+        "amount": "19.80"
+      },
+      {
+        "ref": "4",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "6.21"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1009",
+        "description": "Cardstock, letter 8.5x11, 65 lb, white",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "10.35",
+        "amount": "31.05"
+      },
+      {
+        "ref": "6",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "2",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "31.68"
+      },
+      {
+        "ref": "7",
+        "item": "NTE-2303",
+        "description": "Sticky notes, 4x6 in, lined, yellow",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "9.72",
+        "amount": "29.16"
+      }
+    ],
+    "stated_subtotal": "407.07",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-792922",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-22"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2007",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "85.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "bib",
+        "base_qty": 3000,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "194.40",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7002",
+        "order_unit": "sleeve",
+        "order_qty": "5",
+        "base_unit": "cup",
+        "base_qty": 250,
+        "unit_price": "3.96",
+        "price_unit": "sleeve",
+        "line_amount": "19.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "6.21",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1009",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "10.35",
+        "price_unit": "pack",
+        "line_amount": "31.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "2",
+        "base_unit": "pack",
+        "base_qty": 2,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "31.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "NTE-2303",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 18,
+        "unit_price": "9.72",
+        "price_unit": "pack",
+        "line_amount": "29.16",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "397.35",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 2,
+        "field": "unit_price",
+        "why": "Quoted 34.02 per case; the customer's price is 32.40 per case",
+        "quoted": "34.02",
+        "authoritative": "32.40"
+      }
+    ]
+  }
+}

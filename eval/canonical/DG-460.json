@@ -1,0 +1,79 @@
+{
+  "case_id": "DG-460",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "source-conflict"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "conflict_qty"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261216-4787@brightharbordental.example>",
+        "date": "Wed, 16 Dec 2026 13:02:00 -0500",
+        "from": "Maya Ostrowski <maya.ostrowski@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Westside office.\nOne change: make the sign-in sheets 2 packs instead of 3.\nOur PO number is BHD-PO-44559.\n\nThanks,\nMaya Ostrowski\nOffice Manager, Bright Harbor Dental Group\n\nOn Tue, 15 Dec 2026 at 11:05, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Maya, can we put in an order for these?\n>\n> - 2 boxes of large gloves\n> - 3 packs of sign-in sheets\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-44559",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "18.62",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "SOURCE_CONFLICT",
+        "line": 2,
+        "field": "quantity",
+        "why": "The list says 3, the reply says 2; a person decides",
+        "values": [
+          "3",
+          "2"
+        ]
+      }
+    ]
+  }
+}

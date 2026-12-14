@@ -1,0 +1,101 @@
+{
+  "case_id": "DG-512",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F11"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261215-4717@brightharbordental.example>",
+        "date": "Tue, 15 Dec 2026 13:02:00 -0500",
+        "from": "Jules Bennett <jules.bennett@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nRob approved our restock. Could you send:\n\n- 3 boxes of trash bags\n- 3 rolls of table paper\n- Ballpoint pens, fine black, a dozen or so boxes\n- 4 cases of disinfecting wipes\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-42208.\n\nThank you,\nJules Bennett\nBright Harbor Dental Group\n\nOn Mon, 14 Dec 2026 at 10:05, Rob Tanaka <rob.tanaka@brightharbordental.example> wrote:\n> Jules, go ahead and send our restock order.\n> Rob Tanaka\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-42208",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "70.68",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "roll",
+        "order_qty": "3",
+        "base_unit": "roll",
+        "base_qty": 3,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "13.78",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2005",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7007",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "canister",
+        "base_qty": 24,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "125.40",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 3,
+        "field": "quantity",
+        "why": "'a dozen or so' is not one positive number of the unit",
+        "raw": "a dozen or so",
+        "phrase": "F11"
+      }
+    ]
+  }
+}

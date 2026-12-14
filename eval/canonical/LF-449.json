@@ -1,0 +1,188 @@
+{
+  "case_id": "LF-449",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "A9"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-868416",
+    "po_date": "2026-12-11",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "82.08"
+      },
+      {
+        "ref": "2",
+        "item": "MKR-2202",
+        "description": "Dry-erase marker, chisel tip, assorted 4-color set",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "5.22",
+        "amount": "31.32"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "355.50"
+      },
+      {
+        "ref": "4",
+        "item": "TON-6001",
+        "description": "Harbor laser toner HT-26, black, standard yield",
+        "qty": "2",
+        "unit": "cartridge",
+        "unit_price": "75.60",
+        "amount": "151.20"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1010",
+        "description": "Laser paper, letter 8.5x11, 28 lb, 98 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "86.40",
+        "amount": "518.40"
+      }
+    ],
+    "stated_subtotal": "1138.50",
+    "charges": [],
+    "notes": "Please hold until our office move is complete, then send.",
+    "pages": [
+      3,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-868416",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "82.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MKR-2202",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "5.22",
+        "price_unit": "set",
+        "line_amount": "31.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "355.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "TON-6001",
+        "order_unit": "cartridge",
+        "order_qty": "2",
+        "base_unit": "cartridge",
+        "base_qty": 2,
+        "unit_price": "75.60",
+        "price_unit": "cartridge",
+        "line_amount": "151.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1010",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "86.40",
+        "price_unit": "carton",
+        "line_amount": "518.40",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1138.50",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Notes: Please hold until our office move is complete, then send.' gives no one delivery date",
+        "raw": "Notes: Please hold until our office move is complete, then send.",
+        "phrase": "A9"
+      }
+    ]
+  }
+}

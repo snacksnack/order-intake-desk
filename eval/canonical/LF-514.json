@@ -1,0 +1,110 @@
+{
+  "case_id": "LF-514",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "single-site-named"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "D3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-743525",
+    "po_date": "2026-12-17",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "284.40"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8003",
+        "description": "Tape dispenser, desktop, weighted",
+        "qty": "2",
+        "unit": "dispenser",
+        "unit_price": "8.01",
+        "amount": "16.02"
+      }
+    ],
+    "stated_subtotal": "300.42",
+    "charges": [],
+    "notes": "These supplies are for the Kestrel Point satellite office, but our staff will carry them over. Ship everything to Main office.",
+    "pages": [
+      2
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-743525",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "284.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8003",
+        "order_unit": "dispenser",
+        "order_qty": "2",
+        "base_unit": "dispenser",
+        "base_qty": 2,
+        "unit_price": "8.01",
+        "price_unit": "dispenser",
+        "line_amount": "16.02",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "300.42",
+    "exceptions": []
+  }
+}

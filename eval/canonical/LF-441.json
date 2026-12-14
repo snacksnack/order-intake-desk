@@ -1,0 +1,196 @@
+{
+  "case_id": "LF-441",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "near-miss",
+    "pack-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "I3"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-123697",
+    "po_date": "2026-12-15",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3006",
+        "description": "Storage box, letter/legal, lift-off lid",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "43.20",
+        "amount": "216.00"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "3",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "1",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "4.41"
+      },
+      {
+        "ref": "4",
+        "item": "SCH-9003",
+        "description": "Glue sticks, 30 ct",
+        "qty": "2",
+        "unit": "",
+        "unit_price": "11.475",
+        "amount": "22.95"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "40.32"
+      },
+      {
+        "ref": "6",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "3",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "105.30"
+      }
+    ],
+    "stated_subtotal": "479.70",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": [],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-123697",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3006",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 60,
+        "unit_price": "43.20",
+        "price_unit": "carton",
+        "line_amount": "216.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "1",
+        "base_unit": "binder",
+        "base_qty": 1,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "4.41",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "SCH-9003",
+        "order_unit": "classpack",
+        "order_qty": "2",
+        "base_unit": "stick",
+        "base_qty": 60,
+        "unit_price": "0.3825",
+        "price_unit": "stick",
+        "line_amount": "22.95",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "40.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pad",
+        "base_qty": 9,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "105.30",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "479.70",
+    "exceptions": []
+  }
+}

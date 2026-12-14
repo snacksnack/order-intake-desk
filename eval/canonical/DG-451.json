@@ -1,0 +1,109 @@
+{
+  "case_id": "DG-451",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core",
+    "dg-informal"
+  ],
+  "categories": [
+    "informal-name",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "G18",
+    "A15"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261218-3777@brightharbordental.example>",
+        "date": "Fri, 18 Dec 2026 13:18:00 -0500",
+        "from": "Jules Bennett <jules.bennett@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 1 refill of foaming hand soap\n- 4 cases of table paper\n- 5 canisters of disinfecting wipes\n- 4 boxes of big envelopes\n\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-41010.\nThursday or Friday works for drop-off, whichever is easier on your end.\n\nThank you,\nJules Bennett\nBright Harbor Dental Group\n\nOn Thu, 17 Dec 2026 at 10:05, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Jules, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-41010",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7008",
+        "order_unit": "refill",
+        "order_qty": "1",
+        "base_unit": "refill",
+        "base_qty": 1,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "9.74",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "roll",
+        "base_qty": 48,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "220.40",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7007",
+        "order_unit": "canister",
+        "order_qty": "5",
+        "base_unit": "canister",
+        "base_qty": 5,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "26.13",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": null,
+        "candidates": [
+          "ENV-5002",
+          "ENV-5003"
+        ],
+        "raw_qty": "4"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 4,
+        "field": "sku",
+        "why": "'big envelopes' names no one product in the reference tables; a person must choose",
+        "name": "big envelopes",
+        "phrase": "G18"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Thursday or Friday works for drop-off, whichever is easier on your end.' gives no one delivery date",
+        "raw": "Thursday or Friday works for drop-off, whichever is easier on your end.",
+        "phrase": "A15"
+      }
+    ]
+  }
+}

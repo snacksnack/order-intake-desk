@@ -1,0 +1,238 @@
+{
+  "case_id": "LF-474",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock",
+    "charge:Sales tax"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-345432",
+    "po_date": "2026-12-11",
+    "requested_date": "2027-02-07",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8008",
+        "description": "Calculator, desktop, 12-digit",
+        "qty": "34",
+        "unit": "calculator",
+        "unit_price": "12.15",
+        "amount": "413.10"
+      },
+      {
+        "ref": "2",
+        "item": "PAP-1011",
+        "description": "Laser paper, letter 8.5x11, 32 lb, 98 bright, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "106.20",
+        "amount": "212.40"
+      },
+      {
+        "ref": "3",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "52.92"
+      },
+      {
+        "ref": "4",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "1",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "15.12"
+      },
+      {
+        "ref": "5",
+        "item": "ENV-5004",
+        "description": "Address labels, 1x2-5/8 in, white, 30 per sheet, 100 sheets",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "15.84",
+        "amount": "95.04"
+      },
+      {
+        "ref": "6",
+        "item": "PCL-2102",
+        "description": "Mechanical pencil, 0.5 mm",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "25.92"
+      },
+      {
+        "ref": "7",
+        "item": "PEN-2006",
+        "description": "Gel pen, 0.7 mm, blue ink, retractable",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "68.04"
+      }
+    ],
+    "stated_subtotal": "882.54",
+    "charges": [
+      {
+        "label": "Sales tax",
+        "amount": "55.16"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-345432",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-07"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8008",
+        "order_unit": "calculator",
+        "order_qty": "34",
+        "base_unit": "calculator",
+        "base_qty": 34,
+        "unit_price": "12.15",
+        "price_unit": "calculator",
+        "line_amount": "413.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PAP-1011",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 16,
+        "unit_price": "106.20",
+        "price_unit": "carton",
+        "line_amount": "212.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "52.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 12,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "15.12",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "ENV-5004",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "15.84",
+        "price_unit": "pack",
+        "line_amount": "95.04",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PCL-2102",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pencil",
+        "base_qty": 36,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "25.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PEN-2006",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "68.04",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "882.54",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "34 calculator of DSK-8008 ordered; 32 on hand",
+        "sku": "DSK-8008"
+      },
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Sales tax 55.16: only the merchandise subtotal is supported",
+        "charge": "Sales tax",
+        "amount": "55.16"
+      }
+    ]
+  }
+}

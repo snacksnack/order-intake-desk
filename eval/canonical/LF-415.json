@@ -1,0 +1,95 @@
+{
+  "case_id": "LF-415",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-398980",
+    "po_date": "2026-12-13",
+    "requested_date": "2027-02-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Docketing",
+      "200 Wharf Street, Suite 1600",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "172.80"
+      }
+    ],
+    "stated_subtotal": "172.80",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-398980",
+      "ship_to_address_id": null,
+      "requested_date": "2027-02-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 15,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "172.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "172.80",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "200 Wharf Street, Suite 1600, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

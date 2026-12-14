@@ -1,0 +1,97 @@
+{
+  "case_id": "LF-489",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-390129",
+    "po_date": "2026-12-05",
+    "requested_date": "2027-02-21",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BRK-7005",
+        "description": "Bottled water, 16.9 oz",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "5.59",
+        "amount": "27.95"
+      }
+    ],
+    "stated_subtotal": "27.95",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-390129",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-21"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bottle",
+        "base_qty": 120,
+        "unit_price": "6.21",
+        "price_unit": "case",
+        "line_amount": "31.05",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "31.05",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 5.59 per case; the customer's price is 6.21 per case",
+        "quoted": "5.59",
+        "authoritative": "6.21"
+      }
+    ]
+  }
+}

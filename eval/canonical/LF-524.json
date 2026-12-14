@@ -1,0 +1,180 @@
+{
+  "case_id": "LF-524",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_sub"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-118040",
+    "po_date": "2026-12-14",
+    "requested_date": "2027-02-07",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8011",
+        "description": "Appointment cards, blank, box of 500",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "18.90",
+        "amount": "75.60"
+      },
+      {
+        "ref": "2",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "6",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "37.26"
+      },
+      {
+        "ref": "3",
+        "item": "ART-9104",
+        "description": "Drawing paper, 9x12 in, 60 lb, 500 sheets",
+        "qty": "1",
+        "unit": "ream",
+        "unit_price": "20.52",
+        "amount": "20.52"
+      },
+      {
+        "ref": "4",
+        "item": "MED-9203",
+        "description": "Sign-in sheet pad, HIPAA-style peel-off labels, 50 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "35.10",
+        "amount": "175.50"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1003",
+        "description": "Copy paper, legal 8.5x14, 20 lb, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "70.20",
+        "amount": "280.80"
+      }
+    ],
+    "stated_subtotal": "308.88",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-118040",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-07"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "18.90",
+        "price_unit": "box",
+        "line_amount": "75.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "6",
+        "base_unit": "set",
+        "base_qty": 6,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "37.26",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ART-9104",
+        "order_unit": "ream",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 1,
+        "unit_price": "20.52",
+        "price_unit": "ream",
+        "line_amount": "20.52",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MED-9203",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pad",
+        "base_qty": 15,
+        "unit_price": "35.10",
+        "price_unit": "pack",
+        "line_amount": "175.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1003",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "70.20",
+        "price_unit": "carton",
+        "line_amount": "280.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "589.68",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "308.88"
+      }
+    ]
+  }
+}

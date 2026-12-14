@@ -1,0 +1,144 @@
+{
+  "case_id": "LF-505",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Sales tax"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-538074",
+    "po_date": "2026-12-02",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "DSK-8002",
+        "description": "Staples, standard 1/4 in, box of 5000",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "3.06",
+        "amount": "3.06"
+      },
+      {
+        "ref": "2",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "8.64"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      }
+    ],
+    "stated_subtotal": "173.70",
+    "charges": [
+      {
+        "label": "Sales tax",
+        "amount": "10.86"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-538074",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "DSK-8002",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 1,
+        "unit_price": "3.06",
+        "price_unit": "box",
+        "line_amount": "3.06",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "173.70",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Sales tax 10.86: only the merchandise subtotal is supported",
+        "charge": "Sales tax",
+        "amount": "10.86"
+      }
+    ]
+  }
+}

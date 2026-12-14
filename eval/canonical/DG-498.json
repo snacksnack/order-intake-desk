@@ -1,0 +1,110 @@
+{
+  "case_id": "DG-498",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "insufficient-stock",
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock",
+    "A19"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261216-4075@brightharbordental.example>",
+        "date": "Wed, 16 Dec 2026 14:47:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Dana's list below.\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-42881.\nTomorrow morning if at all possible!\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Tue, 15 Dec 2026 at 11:42, Dana Whitfield <dana.whitfield@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 1 case of medium gloves\n> - 3 boxes of small gloves\n> - 5 boxes of trash bags\n> - 5 boxes of appointment cards\n>\n> Thanks!\n> Dana Whitfield\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-42881",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "GLV-7102",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "93.10",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "27.93",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "23.56",
+        "price_unit": "box",
+        "line_amount": "117.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "99.75",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "338.58",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "10 boxes of GLV-7102 ordered; 4 on hand",
+        "sku": "GLV-7102"
+      },
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Tomorrow morning if at all possible!' gives no one delivery date",
+        "raw": "Tomorrow morning if at all possible!",
+        "phrase": "A19"
+      }
+    ]
+  }
+}

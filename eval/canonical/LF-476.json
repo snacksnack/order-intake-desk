@@ -1,0 +1,97 @@
+{
+  "case_id": "LF-476",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F6"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Sam Whitcombe"
+    },
+    "po_number": "WM-PO-27-548876",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-17",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger, 24 lb",
+        "qty": "half",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "28.80"
+      }
+    ],
+    "stated_subtotal": "28.80",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-548876",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-17"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1004",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 1,
+        "field": "quantity",
+        "why": "'half' is not one positive number of the unit",
+        "raw": "half",
+        "phrase": "F6"
+      }
+    ]
+  }
+}

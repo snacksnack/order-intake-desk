@@ -1,0 +1,74 @@
+{
+  "case_id": "DG-437",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "missing-unit",
+    "not-a-count"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F10"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261214-9826@brightharbordental.example>",
+        "date": "Mon, 14 Dec 2026 14:31:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Lena's list below.\nPlease deliver to our Harbor Street office.\nOur PO number is BHD-PO-48123.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Sun, 13 Dec 2026 at 10:42, Lena Morrow <lena.morrow@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - Exam table paper: 21 inch\n>\n> Thanks!\n> Lena Morrow\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-48123",
+      "ship_to_address_id": "ADR-1003-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MED-9201",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 1,
+        "field": "quantity",
+        "why": "'21 inch' is not one positive number of the unit",
+        "raw": "21 inch",
+        "phrase": "F10"
+      },
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "No unit is written and no pack count names exactly one packaging row",
+        "raw": null,
+        "phrase": "F10"
+      }
+    ]
+  }
+}

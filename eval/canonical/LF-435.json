@@ -1,0 +1,202 @@
+{
+  "case_id": "LF-435",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "insufficient-stock"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "stock"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-326972",
+    "po_date": "2026-12-13",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2104",
+        "description": "Colored pencils, 12-color set",
+        "qty": "72",
+        "unit": "set",
+        "unit_price": "3.83",
+        "amount": "275.76"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6003",
+        "description": "Harbor laser toner HT-76, black, standard yield",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "61.20",
+        "amount": "306.00"
+      },
+      {
+        "ref": "3",
+        "item": "ENV-5003",
+        "description": "Envelope, 10x13 catalog, kraft, box of 100",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "20.16",
+        "amount": "100.80"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "5",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "4",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "216.00"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1002",
+        "description": "Copy paper, letter 8.5x11, 24 lb, 96 bright, white",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "64.80",
+        "amount": "64.80"
+      }
+    ],
+    "stated_subtotal": "1054.08",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-326972",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2104",
+        "order_unit": "set",
+        "order_qty": "72",
+        "base_unit": "set",
+        "base_qty": 72,
+        "unit_price": "3.83",
+        "price_unit": "set",
+        "line_amount": "275.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "TON-6003",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "61.20",
+        "price_unit": "cartridge",
+        "line_amount": "306.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ENV-5003",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "20.16",
+        "price_unit": "box",
+        "line_amount": "100.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pod",
+        "base_qty": 144,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "4",
+        "base_unit": "ream",
+        "base_qty": 40,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "216.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1002",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "64.80",
+        "price_unit": "carton",
+        "line_amount": "64.80",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1054.08",
+    "exceptions": [
+      {
+        "code": "INSUFFICIENT_STOCK",
+        "line": null,
+        "field": null,
+        "why": "72 set of PCL-2104 ordered; 71 on hand",
+        "sku": "PCL-2104"
+      }
+    ]
+  }
+}

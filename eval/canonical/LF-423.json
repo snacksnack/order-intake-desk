@@ -1,0 +1,223 @@
+{
+  "case_id": "LF-423",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "C4"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-608575",
+    "po_date": "2026-12-06",
+    "requested_date": "2027-02-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "2",
+        "unit": "set",
+        "unit_price": "11.34",
+        "amount": "22.68"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7006",
+        "description": "Trash bags, 33 gal, black, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "22.32",
+        "amount": "44.64"
+      },
+      {
+        "ref": "3",
+        "item": "NTE-2306",
+        "description": "Spiral notebook, college ruled, 70 sheets",
+        "qty": "6",
+        "unit": "notebook",
+        "unit_price": "1.49",
+        "amount": "8.94"
+      },
+      {
+        "ref": "4",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "136.80"
+      },
+      {
+        "ref": "5",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "6",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "194.40"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "6",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "5.16"
+      },
+      {
+        "ref": "7",
+        "item": "SCH-9001",
+        "description": "Construction paper, 9x12 in, assorted colors, 50 sheets",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "2.88",
+        "amount": "2.88"
+      }
+    ],
+    "stated_subtotal": "415.50",
+    "charges": [],
+    "notes": "Ship-to: Main office and North Point satellite office (split evenly)",
+    "pages": [
+      7
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-608575",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "2",
+        "base_unit": "set",
+        "base_qty": 2,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "22.68",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7006",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "22.32",
+        "price_unit": "box",
+        "line_amount": "44.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "NTE-2306",
+        "order_unit": "notebook",
+        "order_qty": "6",
+        "base_unit": "notebook",
+        "base_qty": 6,
+        "unit_price": "1.49",
+        "price_unit": "notebook",
+        "line_amount": "8.94",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 64,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "136.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "6",
+        "base_unit": "cartridge",
+        "base_qty": 6,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "194.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "6",
+        "base_unit": "ruler",
+        "base_qty": 6,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "5.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "SCH-9001",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "2.88",
+        "price_unit": "pack",
+        "line_amount": "2.88",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "415.50",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two or more delivery sites; v1 delivers an order to one address",
+        "phrase": "C4"
+      }
+    ]
+  }
+}

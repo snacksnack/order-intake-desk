@@ -1,0 +1,113 @@
+{
+  "case_id": "DG-447",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "C10"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261217-9615@brightharbordental.example>",
+        "date": "Thu, 17 Dec 2026 13:31:00 -0500",
+        "from": "Rob Tanaka <rob.tanaka@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nPlease see Lena's list below.\nActually can the coffee pods go to Westside? The rest can stay on the Harbor Street delivery.\nOur PO number is BHD-PO-46795.\n\nThanks,\nRob Tanaka\nOffice Manager, Bright Harbor Dental Group\n\nOn Wed, 16 Dec 2026 at 8:05, Lena Morrow <lena.morrow@brightharbordental.example> wrote:\n> Hi Rob, can we put in an order for these?\n>\n> - 4 boxes of coffee pods\n> - 3 canisters of disinfecting wipes\n> - 2 cases of small gloves\n> - 5 cases of table paper\n> - 5 boxes of appointment cards\n>\n> Thanks!\n> Lena Morrow\n> Front desk, Bright Harbor Dental Group\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-46795",
+      "ship_to_address_id": null,
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pod",
+        "base_qty": 96,
+        "unit_price": "15.96",
+        "price_unit": "box",
+        "line_amount": "63.84",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7007",
+        "order_unit": "canister",
+        "order_qty": "3",
+        "base_unit": "canister",
+        "base_qty": 3,
+        "unit_price": "31.35",
+        "price_unit": "case",
+        "line_amount": "15.68",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "case",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 20,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "186.20",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "MED-9201",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "roll",
+        "base_qty": 60,
+        "unit_price": "55.10",
+        "price_unit": "case",
+        "line_amount": "275.50",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "box",
+        "base_qty": 5,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "99.75",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "640.97",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across sites; v1 delivers an order to one address",
+        "phrase": "C10"
+      }
+    ]
+  }
+}

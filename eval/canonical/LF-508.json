@@ -1,0 +1,192 @@
+{
+  "case_id": "LF-508",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Morgan Ellery"
+    },
+    "po_number": "WM-PO-27-653346",
+    "po_date": "2026-12-01",
+    "requested_date": "2027-01-10",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "475.20"
+      },
+      {
+        "ref": "2",
+        "item": "NTE-2304",
+        "description": "Legal pad, 8.5x11.75 in, yellow, ruled, 50 sheets",
+        "qty": "6",
+        "unit": "dozen",
+        "unit_price": "15.12",
+        "amount": "90.72"
+      },
+      {
+        "ref": "3",
+        "item": "ENV-5006",
+        "description": "File folder labels, 1/3-cut, assorted colors",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "7.47",
+        "amount": "7.47"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2004",
+        "description": "Ballpoint pen, fine 0.7 mm, blue ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "10.08"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "57.60"
+      },
+      {
+        "ref": "6",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "1",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "19.35"
+      }
+    ],
+    "stated_subtotal": "660.42",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-653346",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-10"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "475.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "NTE-2304",
+        "order_unit": "dozen",
+        "order_qty": "6",
+        "base_unit": "pad",
+        "base_qty": 72,
+        "unit_price": "15.12",
+        "price_unit": "dozen",
+        "line_amount": "90.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "ENV-5006",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 1,
+        "unit_price": "7.47",
+        "price_unit": "pack",
+        "line_amount": "7.47",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2004",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "57.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 1,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "19.35",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "660.42",
+    "exceptions": []
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "case_id": "LF-495",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "disc"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-500110",
+    "po_date": "2026-12-04",
+    "requested_date": "2027-01-09",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "BND-4002",
+        "description": "View binder, 1.5 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "4.41",
+        "amount": "22.05"
+      },
+      {
+        "ref": "2",
+        "item": "DSK-8009",
+        "description": "Batteries, AA alkaline, pack of 24",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "16.11",
+        "amount": "96.66"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1090",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 88 bright, white",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "56.00",
+        "amount": "168.00"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "2",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "11.16"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3003",
+        "description": "Hanging file folder, letter, green, 1/5-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "15.08",
+        "amount": "90.48"
+      }
+    ],
+    "stated_subtotal": "388.35",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-500110",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-09"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BND-4002",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "4.41",
+        "price_unit": "binder",
+        "line_amount": "22.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "DSK-8009",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "16.11",
+        "price_unit": "pack",
+        "line_amount": "96.66",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": null,
+        "candidates": [
+          "PAP-1090",
+          "PAP-1001"
+        ]
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "2",
+        "base_unit": "bag",
+        "base_qty": 2,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "11.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3003",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 150,
+        "unit_price": "15.08",
+        "price_unit": "box",
+        "line_amount": "90.48",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 3,
+        "field": "sku",
+        "why": "PAP-1090 is discontinued; v1 never substitutes PAP-1001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "PAP-1090",
+        "replaced_by": "PAP-1001"
+      }
+    ]
+  }
+}

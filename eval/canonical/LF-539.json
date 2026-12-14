@@ -1,0 +1,97 @@
+{
+  "case_id": "LF-539",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "price"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-783986",
+    "po_date": "2026-12-16",
+    "requested_date": "2027-01-12",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "4.24",
+        "amount": "21.20"
+      }
+    ],
+    "stated_subtotal": "21.20",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-783986",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-01-12"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "22.30",
+        "price_source": "authoritative"
+      }
+    ],
+    "subtotal": "22.30",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 1,
+        "field": "unit_price",
+        "why": "Quoted 4.24 per pack; the customer's price is 4.46 per pack",
+        "quoted": "4.24",
+        "authoritative": "4.46"
+      }
+    ]
+  }
+}

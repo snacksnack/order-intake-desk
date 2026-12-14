@@ -1,0 +1,294 @@
+{
+  "case_id": "LF-480",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "reference-size",
+    "ship-to"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "address"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-991695",
+    "po_date": "2026-12-20",
+    "requested_date": "2027-02-06",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Library",
+      "200 Wharf Street, Suite 900",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1004",
+        "description": "Copy paper, ledger 11x17, 20 lb, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "57.60",
+        "amount": "288.00"
+      },
+      {
+        "ref": "2",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "35.28"
+      },
+      {
+        "ref": "3",
+        "item": "PEN-2010",
+        "description": "Ballpoint pen, medium 1.0 mm, black ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "12.96",
+        "amount": "38.88"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1014",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel orchid",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "426.60"
+      },
+      {
+        "ref": "5",
+        "item": "MKR-2205",
+        "description": "Highlighter, chisel tip, assorted 5-pack",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "4.46",
+        "amount": "26.76"
+      },
+      {
+        "ref": "6",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "2",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "1.72"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4005",
+        "description": "Sheet protector, letter, clear, heavyweight, box of 100",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "14.31",
+        "amount": "28.62"
+      },
+      {
+        "ref": "8",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "159.30"
+      },
+      {
+        "ref": "9",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "1",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "34.20"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "102.60"
+      }
+    ],
+    "stated_subtotal": "1141.96",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-991695",
+      "ship_to_address_id": null,
+      "requested_date": "2027-02-06"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1004",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 25,
+        "unit_price": "57.60",
+        "price_unit": "carton",
+        "line_amount": "288.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "35.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PEN-2010",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "12.96",
+        "price_unit": "box",
+        "line_amount": "38.88",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1014",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "426.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "MKR-2205",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "4.46",
+        "price_unit": "pack",
+        "line_amount": "26.76",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "2",
+        "base_unit": "ruler",
+        "base_qty": 2,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "1.72",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4005",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "14.31",
+        "price_unit": "box",
+        "line_amount": "28.62",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 72,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "159.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "pack",
+        "base_qty": 16,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "34.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pen",
+        "base_qty": 60,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "102.60",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1141.96",
+    "exceptions": [
+      {
+        "code": "ADDRESS_UNRESOLVED",
+        "line": null,
+        "field": "ship_to",
+        "why": "200 Wharf Street, Suite 900, Port Calder, MA 01999 is not the firm's approved address (200 Wharf Street, Suite 1400)"
+      }
+    ]
+  }
+}

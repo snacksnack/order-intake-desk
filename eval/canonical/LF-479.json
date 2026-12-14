@@ -1,0 +1,160 @@
+{
+  "case_id": "LF-479",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "split-delivery",
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "C2"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-927673",
+    "po_date": "2026-12-21",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "17.28"
+      },
+      {
+        "ref": "2",
+        "item": "PEN-2012",
+        "description": "Felt-tip pen, fine, black ink",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "14.85",
+        "amount": "89.10"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "1",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "19.98"
+      },
+      {
+        "ref": "4",
+        "item": "MKR-2203",
+        "description": "Permanent marker, fine tip, black",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "10.80",
+        "amount": "43.20"
+      }
+    ],
+    "stated_subtotal": "169.56",
+    "charges": [],
+    "notes": "Deliver half to 200 Wharf St and half to our records storage at 45 Pier Lane.",
+    "pages": [
+      4
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-927673",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pencil",
+        "base_qty": 24,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "17.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "PEN-2012",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "pen",
+        "base_qty": 72,
+        "unit_price": "14.85",
+        "price_unit": "box",
+        "line_amount": "89.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "1",
+        "base_unit": "roll",
+        "base_qty": 12,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "19.98",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "MKR-2203",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "marker",
+        "base_qty": 48,
+        "unit_price": "10.80",
+        "price_unit": "box",
+        "line_amount": "43.20",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "169.56",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "ship_to",
+        "why": "A request to split one order across two or more delivery sites; v1 delivers an order to one address",
+        "phrase": "C2"
+      }
+    ]
+  }
+}

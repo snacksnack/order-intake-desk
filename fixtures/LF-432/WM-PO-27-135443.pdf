@@ -1,0 +1,191 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 612 792 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Contents 11 0 R /MediaBox [ 0 0 612 792 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+>>
+endobj
+8 0 obj
+<<
+/Author (Synthetic fixture) /CreationDate (D:20000101000000+00'00') /Creator (order-intake-desk scripts/render_fixtures.py) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (PO WM-PO-27-135443) /Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Count 2 /Kids [ 5 0 R 6 0 R ] /Type /Pages
+>>
+endobj
+10 0 obj
+<<
+/Length 2439
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 744 Tm (Purchase Order No. WM-PO-27-135443) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 730 Tm (Issued 2026-12-01 by Whitlock & Marsh LLP \(acct WM-20417\)) Tj T* ET
+BT 1 0 0 1 54 718 Tm (Please deliver by 2027-01-19) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 330 744 Tm (Deliver to:) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 330 732 Tm (Whitlock & Marsh LLP) Tj T* ET
+BT 1 0 0 1 330 720 Tm (Attn: Office Services) Tj T* ET
+BT 1 0 0 1 330 708 Tm (200 Wharf Street, Suite 1400) Tj T* ET
+BT 1 0 0 1 330 696 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 690 Tm (Supplier:) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 678 Tm (Harbor Office Supply) Tj T* ET
+BT 1 0 0 1 54 666 Tm (Order Desk) Tj T* ET
+BT 1 0 0 1 54 654 Tm (9 Quarry Road) Tj T* ET
+BT 1 0 0 1 54 642 Tm (Port Calder, MA 01999) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 600 Tm (Ln) Tj T* ET
+BT 1 0 0 1 78 600 Tm (Qty) Tj T* ET
+BT 1 0 0 1 112 600 Tm (UOM) Tj T* ET
+BT 1 0 0 1 160 600 Tm (Catalog No.) Tj T* ET
+BT 1 0 0 1 230 600 Tm (Item) Tj T* ET
+BT 1 0 0 1 470 600 Tm (Price) Tj T* ET
+BT 1 0 0 1 520 600 Tm (Ext.) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 586 Tm (1) Tj T* ET
+BT 1 0 0 1 95.552 586 Tm (4) Tj T* ET
+BT 1 0 0 1 112 586 Tm (carton) Tj T* ET
+BT 1 0 0 1 160 586 Tm (PAP-1008) Tj T* ET
+BT 1 0 0 1 230 586 Tm (Copy paper, letter 8.5x11, 20 lb, pink) Tj T* ET
+BT 1 0 0 1 484.984 586 Tm (71.10) Tj T* ET
+BT 1 0 0 1 533.536 586 Tm (284.40) Tj T* ET
+BT 1 0 0 1 54 572 Tm (2) Tj T* ET
+BT 1 0 0 1 95.552 572 Tm (4) Tj T* ET
+BT 1 0 0 1 112 572 Tm (box) Tj T* ET
+BT 1 0 0 1 160 572 Tm (PEN-2090) Tj T* ET
+BT 1 0 0 1 230 572 Tm (Ballpoint pen, medium, blue ink, stick, classic barrel) Tj T* ET
+BT 1 0 0 1 489.432 572 Tm (9.90) Tj T* ET
+BT 1 0 0 1 537.984 572 Tm (39.60) Tj T* ET
+BT 1 0 0 1 54 558 Tm (3) Tj T* ET
+BT 1 0 0 1 95.552 558 Tm (3) Tj T* ET
+BT 1 0 0 1 112 558 Tm (box) Tj T* ET
+BT 1 0 0 1 160 558 Tm (PEN-2006) Tj T* ET
+BT 1 0 0 1 230 558 Tm (Gel pen, 0.7 mm, blue ink, retractable) Tj T* ET
+BT 1 0 0 1 484.984 558 Tm (17.01) Tj T* ET
+BT 1 0 0 1 537.984 558 Tm (51.03) Tj T* ET
+BT 1 0 0 1 54 540 Tm (Continued on next page) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 444.005 40 Tm (PO WM-PO-27-135443 - page 1 of 2) Tj T* ET
+BT /F3 7 Tf 8.4 TL ET
+BT 1 0 0 1 54 60 Tm (SYNTHETIC DEMO DOCUMENT - fictional organizations, products and prices.) Tj T* ET
+ 
+endstream
+endobj
+11 0 obj
+<<
+/Length 1517
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 54 744 Tm (Purchase Order No. WM-PO-27-135443 \(continued\)) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 712 Tm (Ln) Tj T* ET
+BT 1 0 0 1 78 712 Tm (Qty) Tj T* ET
+BT 1 0 0 1 112 712 Tm (UOM) Tj T* ET
+BT 1 0 0 1 160 712 Tm (Catalog No.) Tj T* ET
+BT 1 0 0 1 230 712 Tm (Item) Tj T* ET
+BT 1 0 0 1 470 712 Tm (Price) Tj T* ET
+BT 1 0 0 1 520 712 Tm (Ext.) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 698 Tm (4) Tj T* ET
+BT 1 0 0 1 95.552 698 Tm (3) Tj T* ET
+BT 1 0 0 1 112 698 Tm (carton) Tj T* ET
+BT 1 0 0 1 160 698 Tm (PAP-1010) Tj T* ET
+BT 1 0 0 1 230 698 Tm (Laser paper, letter 8.5x11, 28 lb, 98 bright, white) Tj T* ET
+BT 1 0 0 1 484.984 698 Tm (86.40) Tj T* ET
+BT 1 0 0 1 533.536 698 Tm (259.20) Tj T* ET
+BT 1 0 0 1 54 684 Tm (5) Tj T* ET
+BT 1 0 0 1 95.552 684 Tm (5) Tj T* ET
+BT 1 0 0 1 112 684 Tm (box) Tj T* ET
+BT 1 0 0 1 160 684 Tm (FIL-3002) Tj T* ET
+BT 1 0 0 1 230 684 Tm (File folder, legal, manila, 1/3-cut tab) Tj T* ET
+BT 1 0 0 1 484.984 684 Tm (16.38) Tj T* ET
+BT 1 0 0 1 537.984 684 Tm (81.90) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 380 660 Tm (Merchandise total \(USD\)) Tj T* ET
+BT 1 0 0 1 533.536 660 Tm (716.13) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 54 120 Tm (Requisitioner: Morgan Ellery) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 444.005 40 Tm (PO WM-PO-27-135443 - page 2 of 2) Tj T* ET
+BT /F3 7 Tf 8.4 TL ET
+BT 1 0 0 1 54 60 Tm (SYNTHETIC DEMO DOCUMENT - fictional organizations, products and prices.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000446 00000 n 
+0000000640 00000 n 
+0000000834 00000 n 
+0000000902 00000 n 
+0000001216 00000 n 
+0000001281 00000 n 
+0000003772 00000 n 
+trailer
+<<
+/ID 
+[<81283d01e4824f6b0d52771897619acb><81283d01e4824f6b0d52771897619acb>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 8 0 R
+/Root 7 0 R
+/Size 12
+>>
+startxref
+5341
+%%EOF

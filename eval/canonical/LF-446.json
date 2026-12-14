@@ -1,0 +1,249 @@
+{
+  "case_id": "LF-446",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "unsupported-terms"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "charge:Discount"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-932081",
+    "po_date": "2026-12-09",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3004",
+        "description": "Hanging file folder, legal, green, 1/5-cut tab",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "17.33",
+        "amount": "69.32"
+      },
+      {
+        "ref": "2",
+        "item": "BRK-7003",
+        "description": "Paper towel, multifold, white",
+        "qty": "6",
+        "unit": "case",
+        "unit_price": "34.20",
+        "amount": "205.20"
+      },
+      {
+        "ref": "3",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "6",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "80.46"
+      },
+      {
+        "ref": "4",
+        "item": "PAP-1008",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pink",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "355.50"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7004",
+        "description": "Napkins, 1-ply, white, pack of 250",
+        "qty": "4",
+        "unit": "case",
+        "unit_price": "26.55",
+        "amount": "106.20"
+      },
+      {
+        "ref": "6",
+        "item": "FIL-3005",
+        "description": "Expanding file pocket, letter, 3.5 in expansion, redrope",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "28.80",
+        "amount": "115.20"
+      },
+      {
+        "ref": "7",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "5",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "18.45"
+      },
+      {
+        "ref": "8",
+        "item": "ENV-5001",
+        "description": "Envelope, #10 business, white, gummed, box of 500",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "19.35",
+        "amount": "38.70"
+      }
+    ],
+    "stated_subtotal": "989.03",
+    "charges": [
+      {
+        "label": "Discount",
+        "amount": "-39.36"
+      }
+    ],
+    "notes": null,
+    "pages": [
+      8
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-932081",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3004",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "folder",
+        "base_qty": 100,
+        "unit_price": "17.33",
+        "price_unit": "box",
+        "line_amount": "69.32",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "BRK-7003",
+        "order_unit": "case",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 96,
+        "unit_price": "34.20",
+        "price_unit": "case",
+        "line_amount": "205.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "6",
+        "base_unit": "stapler",
+        "base_qty": 6,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "80.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PAP-1008",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "355.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7004",
+        "order_unit": "case",
+        "order_qty": "4",
+        "base_unit": "pack",
+        "base_qty": 48,
+        "unit_price": "26.55",
+        "price_unit": "case",
+        "line_amount": "106.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "FIL-3005",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pocket",
+        "base_qty": 40,
+        "unit_price": "28.80",
+        "price_unit": "box",
+        "line_amount": "115.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "5",
+        "base_unit": "binder",
+        "base_qty": 5,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "18.45",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "ENV-5001",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "box",
+        "base_qty": 2,
+        "unit_price": "19.35",
+        "price_unit": "box",
+        "line_amount": "38.70",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "989.03",
+    "exceptions": [
+      {
+        "code": "UNSUPPORTED_TERMS",
+        "line": null,
+        "field": "charges",
+        "why": "Discount -39.36: only the merchandise subtotal is supported",
+        "charge": "Discount",
+        "amount": "-39.36"
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "case_id": "LF-515",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "missing-unit",
+    "not-a-count",
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "F5"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-236974",
+    "po_date": "2026-12-04",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3001",
+        "description": "Manila folders, letter",
+        "qty": "8.5 x 11",
+        "unit": "",
+        "unit_price": "13.05",
+        "amount": ""
+      }
+    ],
+    "stated_subtotal": "0.00",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      1
+    ],
+    "terms": [],
+    "unit_may_be_blank": true
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-236974",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3001",
+        "order_unit": null,
+        "order_qty": null,
+        "base_unit": null,
+        "base_qty": null,
+        "unit_price": null,
+        "price_unit": null,
+        "line_amount": null,
+        "price_source": null
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "INVALID_QUANTITY",
+        "line": 1,
+        "field": "quantity",
+        "why": "'8.5 x 11' is not one positive number of the unit",
+        "raw": "8.5 x 11",
+        "phrase": "F5"
+      },
+      {
+        "code": "UNKNOWN_UNIT",
+        "line": 1,
+        "field": "unit",
+        "why": "No unit and no pack count is written; FIL-3001 comes by the folder, box",
+        "raw": null,
+        "phrase": "F5"
+      },
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "A line with no stated or calculable amount leaves the stated subtotal unverifiable",
+        "stated": "0.00"
+      }
+    ]
+  }
+}

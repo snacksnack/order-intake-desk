@@ -1,0 +1,305 @@
+{
+  "case_id": "LF-437",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "price-mismatch",
+    "reference-size",
+    "subtotal-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "reference",
+  "recipe": [
+    "price",
+    "total_sub"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-210648",
+    "po_date": "2026-12-08",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "MKR-2204",
+        "description": "Highlighter, chisel tip, yellow",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "8.10",
+        "amount": "16.20"
+      },
+      {
+        "ref": "2",
+        "item": "MED-9202",
+        "description": "Patient bib, 2-ply tissue + poly, blue, 13x18 in",
+        "qty": "5",
+        "unit": "case",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      },
+      {
+        "ref": "3",
+        "item": "GLV-7101",
+        "description": "Nitrile exam gloves, powder-free, small, box of 100",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "26.46"
+      },
+      {
+        "ref": "4",
+        "item": "ART-9103",
+        "description": "Paint brush set, round, assorted sizes, 24 brushes",
+        "qty": "1",
+        "unit": "set",
+        "unit_price": "11.91",
+        "amount": "11.91"
+      },
+      {
+        "ref": "5",
+        "item": "DSK-8007",
+        "description": "Rubber bands, #33, 1 lb bag",
+        "qty": "2",
+        "unit": "bag",
+        "unit_price": "5.58",
+        "amount": "11.16"
+      },
+      {
+        "ref": "6",
+        "item": "BND-4008",
+        "description": "Exhibit tab dividers, letter, 1-25 set",
+        "qty": "5",
+        "unit": "set",
+        "unit_price": "6.21",
+        "amount": "31.05"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1012",
+        "description": "Laser paper, legal 8.5x14, 24 lb, 98 bright, white",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "79.20",
+        "amount": "396.00"
+      },
+      {
+        "ref": "8",
+        "item": "PAP-1015",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel salmon",
+        "qty": "5",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "355.50"
+      },
+      {
+        "ref": "9",
+        "item": "BND-4001",
+        "description": "View binder, 1 in, round ring, white",
+        "qty": "2",
+        "unit": "binder",
+        "unit_price": "3.69",
+        "amount": "7.38"
+      },
+      {
+        "ref": "10",
+        "item": "PEN-2011",
+        "description": "Rollerball pen, 0.5 mm, blue ink, capped",
+        "qty": "2",
+        "unit": "box",
+        "unit_price": "20.52",
+        "amount": "41.04"
+      }
+    ],
+    "stated_subtotal": "1017.66",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      3,
+      3,
+      2,
+      2
+    ],
+    "terms": [
+      "Prices are those agreed in the current supply agreement between the parties.",
+      "Deliver to the address shown, Monday to Friday, 8:00 to 16:00, at the rear loading dock.",
+      "Partial deliveries are accepted only with the requisitioner's written consent.",
+      "Invoices must quote this purchase order number and be sent to Accounts Payable.",
+      "Goods remain subject to inspection and may be returned within 30 days if defective."
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-210648",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "MKR-2204",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "highlighter",
+        "base_qty": 24,
+        "unit_price": "8.10",
+        "price_unit": "box",
+        "line_amount": "16.20",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "MED-9202",
+        "order_unit": "case",
+        "order_qty": "5",
+        "base_unit": "bib",
+        "base_qty": 2500,
+        "unit_price": "32.40",
+        "price_unit": "case",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "GLV-7101",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "box",
+        "base_qty": 3,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "26.46",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "ART-9103",
+        "order_unit": "set",
+        "order_qty": "1",
+        "base_unit": "set",
+        "base_qty": 1,
+        "unit_price": "11.34",
+        "price_unit": "set",
+        "line_amount": "11.34",
+        "price_source": "authoritative"
+      },
+      {
+        "line": 5,
+        "sku": "DSK-8007",
+        "order_unit": "bag",
+        "order_qty": "2",
+        "base_unit": "bag",
+        "base_qty": 2,
+        "unit_price": "5.58",
+        "price_unit": "bag",
+        "line_amount": "11.16",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "BND-4008",
+        "order_unit": "set",
+        "order_qty": "5",
+        "base_unit": "set",
+        "base_qty": 5,
+        "unit_price": "6.21",
+        "price_unit": "set",
+        "line_amount": "31.05",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1012",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "79.20",
+        "price_unit": "carton",
+        "line_amount": "396.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "PAP-1015",
+        "order_unit": "carton",
+        "order_qty": "5",
+        "base_unit": "ream",
+        "base_qty": 50,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "355.50",
+        "price_source": "quoted"
+      },
+      {
+        "line": 9,
+        "sku": "BND-4001",
+        "order_unit": "binder",
+        "order_qty": "2",
+        "base_unit": "binder",
+        "base_qty": 2,
+        "unit_price": "3.69",
+        "price_unit": "binder",
+        "line_amount": "7.38",
+        "price_source": "quoted"
+      },
+      {
+        "line": 10,
+        "sku": "PEN-2011",
+        "order_unit": "box",
+        "order_qty": "2",
+        "base_unit": "pen",
+        "base_qty": 24,
+        "unit_price": "20.52",
+        "price_unit": "box",
+        "line_amount": "41.04",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "1058.13",
+    "exceptions": [
+      {
+        "code": "PRICE_MISMATCH",
+        "line": 4,
+        "field": "unit_price",
+        "why": "Quoted 11.91 per set; the customer's price is 11.34 per set",
+        "quoted": "11.91",
+        "authoritative": "11.34"
+      },
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": null,
+        "field": "stated_subtotal",
+        "why": "The stated subtotal leaves out the last line",
+        "stated": "1017.66"
+      }
+    ]
+  }
+}

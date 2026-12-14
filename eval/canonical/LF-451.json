@@ -1,0 +1,243 @@
+{
+  "case_id": "LF-451",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Priya Nandakumar"
+    },
+    "po_number": "WM-PO-27-532763",
+    "po_date": "2026-12-01",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "ENV-5005",
+        "description": "Shipping labels, 2x4 in, white, 10 per sheet, 100 sheets",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "17.46",
+        "amount": "87.30"
+      },
+      {
+        "ref": "2",
+        "item": "SCH-9005",
+        "description": "Chart paper pad, 24x32 in, ruled, 25 sheets",
+        "qty": "1",
+        "unit": "pad",
+        "unit_price": "19.35",
+        "amount": "19.35"
+      },
+      {
+        "ref": "3",
+        "item": "PAP-1005",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 30% recycled, white",
+        "qty": "2",
+        "unit": "carton",
+        "unit_price": "59.40",
+        "amount": "118.80"
+      },
+      {
+        "ref": "4",
+        "item": "DSK-8006",
+        "description": "Ruler, 12 in, plastic, clear",
+        "qty": "5",
+        "unit": "ruler",
+        "unit_price": "0.86",
+        "amount": "4.30"
+      },
+      {
+        "ref": "5",
+        "item": "BRK-7001",
+        "description": "Coffee pods, medium roast, single-serve",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "15.12",
+        "amount": "75.60"
+      },
+      {
+        "ref": "6",
+        "item": "GLV-7103",
+        "description": "Nitrile exam gloves, powder-free, large, box of 100",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "8.82",
+        "amount": "53.92"
+      },
+      {
+        "ref": "7",
+        "item": "DSK-8004",
+        "description": "Invisible tape, 3/4 x 1000 in",
+        "qty": "5",
+        "unit": "pack",
+        "unit_price": "19.98",
+        "amount": "99.90"
+      },
+      {
+        "ref": "8",
+        "item": "DSK-8001",
+        "description": "Stapler, full strip, desktop, black",
+        "qty": "4",
+        "unit": "stapler",
+        "unit_price": "13.41",
+        "amount": "53.64"
+      }
+    ],
+    "stated_subtotal": "512.81",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      8
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-532763",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ENV-5005",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "pack",
+        "base_qty": 5,
+        "unit_price": "17.46",
+        "price_unit": "pack",
+        "line_amount": "87.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "SCH-9005",
+        "order_unit": "pad",
+        "order_qty": "1",
+        "base_unit": "pad",
+        "base_qty": 1,
+        "unit_price": "19.35",
+        "price_unit": "pad",
+        "line_amount": "19.35",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PAP-1005",
+        "order_unit": "carton",
+        "order_qty": "2",
+        "base_unit": "ream",
+        "base_qty": 20,
+        "unit_price": "59.40",
+        "price_unit": "carton",
+        "line_amount": "118.80",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8006",
+        "order_unit": "ruler",
+        "order_qty": "5",
+        "base_unit": "ruler",
+        "base_qty": 5,
+        "unit_price": "0.86",
+        "price_unit": "ruler",
+        "line_amount": "4.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7001",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "pod",
+        "base_qty": 120,
+        "unit_price": "15.12",
+        "price_unit": "box",
+        "line_amount": "75.60",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "GLV-7103",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "box",
+        "base_qty": 6,
+        "unit_price": "8.82",
+        "price_unit": "box",
+        "line_amount": "52.92",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "DSK-8004",
+        "order_unit": "pack",
+        "order_qty": "5",
+        "base_unit": "roll",
+        "base_qty": 60,
+        "unit_price": "19.98",
+        "price_unit": "pack",
+        "line_amount": "99.90",
+        "price_source": "quoted"
+      },
+      {
+        "line": 8,
+        "sku": "DSK-8001",
+        "order_unit": "stapler",
+        "order_qty": "4",
+        "base_unit": "stapler",
+        "base_qty": 4,
+        "unit_price": "13.41",
+        "price_unit": "stapler",
+        "line_amount": "53.64",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "511.81",
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 6,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "53.92"
+      }
+    ]
+  }
+}

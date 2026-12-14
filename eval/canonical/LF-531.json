@@ -1,0 +1,187 @@
+{
+  "case_id": "LF-531",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "discontinued",
+    "line-arithmetic"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "disc",
+    "total_line"
+  ],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Theo Laskaris"
+    },
+    "po_number": "WM-PO-27-663131",
+    "po_date": "2026-12-12",
+    "requested_date": null,
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "FIL-3008",
+        "description": "Binder clip, medium 1-1/4 in",
+        "qty": "5",
+        "unit": "box",
+        "unit_price": "2.34",
+        "amount": "12.60"
+      },
+      {
+        "ref": "2",
+        "item": "TON-6090",
+        "description": "Harbor laser toner HT-25, black, standard yield",
+        "qty": "3",
+        "unit": "cartridge",
+        "unit_price": "79.00",
+        "amount": "237.00"
+      },
+      {
+        "ref": "3",
+        "item": "TON-6005",
+        "description": "Harbor inkjet cartridge HI-64, tri-color",
+        "qty": "5",
+        "unit": "cartridge",
+        "unit_price": "32.40",
+        "amount": "162.00"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2005",
+        "description": "Ballpoint pen, fine 0.7 mm, black ink, stick",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "10.08",
+        "amount": "10.08"
+      },
+      {
+        "ref": "5",
+        "item": "PEN-2008",
+        "description": "Gel pen, 0.7 mm, red ink, retractable",
+        "qty": "3",
+        "unit": "box",
+        "unit_price": "17.01",
+        "amount": "51.03"
+      }
+    ],
+    "stated_subtotal": "472.71",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      5
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-663131",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FIL-3008",
+        "order_unit": "box",
+        "order_qty": "5",
+        "base_unit": "clip",
+        "base_qty": 60,
+        "unit_price": "2.34",
+        "price_unit": "box",
+        "line_amount": "11.70",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": null,
+        "candidates": [
+          "TON-6090",
+          "TON-6001"
+        ]
+      },
+      {
+        "line": 3,
+        "sku": "TON-6005",
+        "order_unit": "cartridge",
+        "order_qty": "5",
+        "base_unit": "cartridge",
+        "base_qty": 5,
+        "unit_price": "32.40",
+        "price_unit": "cartridge",
+        "line_amount": "162.00",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2005",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pen",
+        "base_qty": 12,
+        "unit_price": "10.08",
+        "price_unit": "box",
+        "line_amount": "10.08",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "PEN-2008",
+        "order_unit": "box",
+        "order_qty": "3",
+        "base_unit": "pen",
+        "base_qty": 36,
+        "unit_price": "17.01",
+        "price_unit": "box",
+        "line_amount": "51.03",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": null,
+    "exceptions": [
+      {
+        "code": "TOTAL_MISMATCH",
+        "line": 1,
+        "field": "amount",
+        "why": "The stated line amount is not quantity x quoted price",
+        "stated": "12.60"
+      },
+      {
+        "code": "AMBIGUOUS_PRODUCT",
+        "line": 2,
+        "field": "sku",
+        "why": "TON-6090 is discontinued; v1 never substitutes TON-6001 without a revised request",
+        "reason": "discontinued",
+        "discontinued_sku": "TON-6090",
+        "replaced_by": "TON-6001"
+      }
+    ]
+  }
+}

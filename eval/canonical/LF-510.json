@@ -1,0 +1,213 @@
+{
+  "case_id": "LF-510",
+  "split": "heldout-4",
+  "customer_id": "CUS-1001",
+  "format": "pdf",
+  "layout": "po-compact",
+  "alias_families": [],
+  "categories": [
+    "clean"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [],
+  "source": {
+    "vendor": [
+      "Harbor Office Supply",
+      "Order Desk",
+      "9 Quarry Road",
+      "Port Calder, MA 01999"
+    ],
+    "buyer": {
+      "name": "Whitlock & Marsh LLP",
+      "account_number": "WM-20417",
+      "contact": "Ruth Okafor"
+    },
+    "po_number": "WM-PO-27-377044",
+    "po_date": "2026-12-10",
+    "requested_date": "2027-02-16",
+    "ship_to": [
+      "Whitlock & Marsh LLP",
+      "Attn: Office Services",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "bill_to": [
+      "Whitlock & Marsh LLP",
+      "Accounts Payable",
+      "200 Wharf Street, Suite 1400",
+      "Port Calder, MA 01999"
+    ],
+    "lines": [
+      {
+        "ref": "1",
+        "item": "PAP-1007",
+        "description": "Copy paper, letter 8.5x11, 20 lb, canary yellow",
+        "qty": "1",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "71.10"
+      },
+      {
+        "ref": "2",
+        "item": "ENV-5006",
+        "description": "File folder labels, 1/3-cut, assorted colors",
+        "qty": "6",
+        "unit": "pack",
+        "unit_price": "7.47",
+        "amount": "44.82"
+      },
+      {
+        "ref": "3",
+        "item": "PCL-2103",
+        "description": "Mechanical pencil, 0.7 mm",
+        "qty": "1",
+        "unit": "box",
+        "unit_price": "8.64",
+        "amount": "8.64"
+      },
+      {
+        "ref": "4",
+        "item": "PEN-2003",
+        "description": "Ballpoint pen, medium 1.0 mm, red ink, stick",
+        "qty": "4",
+        "unit": "box",
+        "unit_price": "9.60",
+        "amount": "38.40"
+      },
+      {
+        "ref": "5",
+        "item": "FIL-3002",
+        "description": "File folder, legal, manila, 1/3-cut tab",
+        "qty": "6",
+        "unit": "box",
+        "unit_price": "16.38",
+        "amount": "98.28"
+      },
+      {
+        "ref": "6",
+        "item": "PAP-1013",
+        "description": "Copy paper, letter 8.5x11, 20 lb, pastel green",
+        "qty": "3",
+        "unit": "carton",
+        "unit_price": "71.10",
+        "amount": "213.30"
+      },
+      {
+        "ref": "7",
+        "item": "PAP-1001",
+        "description": "Copy paper, letter 8.5x11, 20 lb, 92 bright, white",
+        "qty": "6",
+        "unit": "carton",
+        "unit_price": "54.00",
+        "amount": "324.00"
+      }
+    ],
+    "stated_subtotal": "798.54",
+    "charges": [],
+    "notes": null,
+    "pages": [
+      4,
+      3
+    ],
+    "terms": []
+  },
+  "expected": {
+    "outcome": "ready",
+    "header": {
+      "customer_id": "CUS-1001",
+      "po_number": "WM-PO-27-377044",
+      "ship_to_address_id": "ADR-1001-01",
+      "requested_date": "2027-02-16"
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PAP-1007",
+        "order_unit": "carton",
+        "order_qty": "1",
+        "base_unit": "ream",
+        "base_qty": 10,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "71.10",
+        "price_source": "quoted"
+      },
+      {
+        "line": 2,
+        "sku": "ENV-5006",
+        "order_unit": "pack",
+        "order_qty": "6",
+        "base_unit": "pack",
+        "base_qty": 6,
+        "unit_price": "7.47",
+        "price_unit": "pack",
+        "line_amount": "44.82",
+        "price_source": "quoted"
+      },
+      {
+        "line": 3,
+        "sku": "PCL-2103",
+        "order_unit": "box",
+        "order_qty": "1",
+        "base_unit": "pencil",
+        "base_qty": 12,
+        "unit_price": "8.64",
+        "price_unit": "box",
+        "line_amount": "8.64",
+        "price_source": "quoted"
+      },
+      {
+        "line": 4,
+        "sku": "PEN-2003",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "pen",
+        "base_qty": 48,
+        "unit_price": "9.60",
+        "price_unit": "box",
+        "line_amount": "38.40",
+        "price_source": "quoted"
+      },
+      {
+        "line": 5,
+        "sku": "FIL-3002",
+        "order_unit": "box",
+        "order_qty": "6",
+        "base_unit": "folder",
+        "base_qty": 600,
+        "unit_price": "16.38",
+        "price_unit": "box",
+        "line_amount": "98.28",
+        "price_source": "quoted"
+      },
+      {
+        "line": 6,
+        "sku": "PAP-1013",
+        "order_unit": "carton",
+        "order_qty": "3",
+        "base_unit": "ream",
+        "base_qty": 30,
+        "unit_price": "71.10",
+        "price_unit": "carton",
+        "line_amount": "213.30",
+        "price_source": "quoted"
+      },
+      {
+        "line": 7,
+        "sku": "PAP-1001",
+        "order_unit": "carton",
+        "order_qty": "6",
+        "base_unit": "ream",
+        "base_qty": 60,
+        "unit_price": "54.00",
+        "price_unit": "carton",
+        "line_amount": "324.00",
+        "price_source": "quoted"
+      }
+    ],
+    "subtotal": "798.54",
+    "exceptions": []
+  }
+}

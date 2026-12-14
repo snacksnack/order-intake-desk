@@ -1,0 +1,113 @@
+{
+  "case_id": "DG-528",
+  "split": "heldout-4",
+  "customer_id": "CUS-1003",
+  "format": "eml",
+  "layout": "reply-thread",
+  "alias_families": [
+    "bhd-core"
+  ],
+  "categories": [
+    "vague-date"
+  ],
+  "synthetic": true,
+  "authored": "generated (seed 815); edge phrases from eval/heldout/phrases-heldout-4.md",
+  "size_band": "small",
+  "recipe": [
+    "A21"
+  ],
+  "source": {
+    "messages": [
+      {
+        "message_id": "<bhd-20261214-4875@brightharbordental.example>",
+        "date": "Mon, 14 Dec 2026 16:47:00 -0500",
+        "from": "Dana Whitfield <dana.whitfield@brightharbordental.example>",
+        "to": "orders@harborofficesupply.example",
+        "subject": "Re: supply order",
+        "body": "Hi Harbor team,\n\nMaya approved our restock. Could you send:\n\n- 3 cases of bottled water\n- 1 case of large gloves\n- 2 refills of foaming hand soap\n- 4 boxes of appointment cards\n- 3 packs of paper towels\n\nPlease deliver to our Westside office.\nOur PO number is BHD-PO-48374.\nCan it come after the holidays? Nobody will be here to sign for it until then.\n\nThank you,\nDana Whitfield\nBright Harbor Dental Group\n\nOn Sun, 13 Dec 2026 at 11:05, Maya Ostrowski <maya.ostrowski@brightharbordental.example> wrote:\n> Dana, go ahead and send our restock order.\n> Maya Ostrowski\n"
+      }
+    ]
+  },
+  "expected": {
+    "outcome": "needs_review",
+    "header": {
+      "customer_id": "CUS-1003",
+      "po_number": "BHD-PO-48374",
+      "ship_to_address_id": "ADR-1003-02",
+      "requested_date": null
+    },
+    "lines": [
+      {
+        "line": 1,
+        "sku": "BRK-7005",
+        "order_unit": "case",
+        "order_qty": "3",
+        "base_unit": "bottle",
+        "base_qty": 72,
+        "unit_price": "6.56",
+        "price_unit": "case",
+        "line_amount": "19.68",
+        "price_source": "derived"
+      },
+      {
+        "line": 2,
+        "sku": "GLV-7103",
+        "order_unit": "case",
+        "order_qty": "1",
+        "base_unit": "box",
+        "base_qty": 10,
+        "unit_price": "9.31",
+        "price_unit": "box",
+        "line_amount": "93.10",
+        "price_source": "derived"
+      },
+      {
+        "line": 3,
+        "sku": "BRK-7008",
+        "order_unit": "refill",
+        "order_qty": "2",
+        "base_unit": "refill",
+        "base_qty": 2,
+        "unit_price": "38.95",
+        "price_unit": "case",
+        "line_amount": "19.48",
+        "price_source": "derived"
+      },
+      {
+        "line": 4,
+        "sku": "DSK-8011",
+        "order_unit": "box",
+        "order_qty": "4",
+        "base_unit": "box",
+        "base_qty": 4,
+        "unit_price": "19.95",
+        "price_unit": "box",
+        "line_amount": "79.80",
+        "price_source": "derived"
+      },
+      {
+        "line": 5,
+        "sku": "BRK-7003",
+        "order_unit": "pack",
+        "order_qty": "3",
+        "base_unit": "pack",
+        "base_qty": 3,
+        "unit_price": "36.10",
+        "price_unit": "case",
+        "line_amount": "6.77",
+        "price_source": "derived"
+      }
+    ],
+    "subtotal": "218.83",
+    "exceptions": [
+      {
+        "code": "REQUESTED_DATE_UNSUPPORTED",
+        "line": null,
+        "field": "requested_date",
+        "why": "'Can it come after the holidays? Nobody will be here to sign for it until then.' gives no one delivery date",
+        "raw": "Can it come after the holidays? Nobody will be here to sign for it until then.",
+        "phrase": "A21"
+      }
+    ]
+  }
+}
