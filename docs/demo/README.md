@@ -5,6 +5,10 @@ by `scripts/demo/seed_cases.py`. Each has a transcript with its captions and the
 recording (revisions, statuses, timeline entries, hashes, counts). Synthetic data only: Harbor Office Supply and its
 customers are fictional.
 
+Captions appear three ways: drawn on screen in the desk's style (so they show with subtitles off), as a WebVTT file
+next to each video (`NN-scene.vtt`, for a web player's captions track), and as an English subtitle track inside each
+mp4. All three come from the same timed captions as the transcript.
+
 | # | Video | Transcript | Shows |
 |---|---|---|---|
 | 1 | [01-clean.mp4](01-clean.mp4) | [01-clean.md](01-clean.md) | A PDF order with evidence, approved, created once; Harbor's command hash matches the ERP's record |

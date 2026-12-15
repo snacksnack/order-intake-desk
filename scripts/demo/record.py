@@ -4,8 +4,10 @@
 
 Each scene drives the real screen with the session saved by scripts/demo/login.py, on the cases seeded by
 scripts/demo/seed_cases.py (.demo/cases.json; seed with --reset before re-recording, because the scenes approve
-cases). It writes docs/demo/NN-scene.mp4 and docs/demo/NN-scene.md, the transcript: every caption with its time and
-the facts read from the API at that moment (revisions, statuses, hashes, counts).
+cases). It writes docs/demo/NN-scene.mp4, docs/demo/NN-scene.vtt (the captions as WebVTT subtitles, also muxed into
+the mp4 as a subtitle track) and docs/demo/NN-scene.md, the transcript: every caption with its time and the facts read
+from the API at that moment (revisions, statuses, hashes, counts). The on-screen caption is drawn into the page in the
+desk's style (ADR 0048), so it shows wherever the subtitle track is off.
 
 Scenes, in order (exception, lost and the stale approval share DG-02, so record them in that order):
 
@@ -51,9 +53,10 @@ CAPTION_JS = """text => {
   if (!el) {
     el = document.createElement('div');
     el.id = 'demo-caption';
-    el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:1500px;z-index:99999;'
-      + 'background:rgba(16,24,40,0.92);color:#fff;font:500 24px/1.4 system-ui,sans-serif;padding:14px 22px;'
-      + 'border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.3);pointer-events:none;text-align:center';
+    el.style.cssText = 'position:fixed;left:50%;bottom:32px;transform:translateX(-50%);max-width:1500px;z-index:99999;'
+      + 'background:#ffffff;color:#16150f;border:1.5px solid #16150f;border-radius:2px;'
+      + 'font:500 24px/1.45 "Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px 24px;'
+      + 'box-shadow:0 0 0 6px rgba(250,250,247,0.85);pointer-events:none;text-align:left';
     document.body.appendChild(el);
   }
   el.textContent = text;
@@ -61,7 +64,7 @@ CAPTION_JS = """text => {
 }"""
 RING_JS = """el => {
   el.scrollIntoView({block: 'center', inline: 'nearest'});
-  el.style.outline = '4px solid #f5a623';
+  el.style.outline = '3px solid #2f6bff';
   el.style.outlineOffset = '2px';
   setTimeout(() => { el.style.outline = ''; el.style.outlineOffset = ''; }, 1400);
 }"""
@@ -75,11 +78,13 @@ class Scene:
     caption_text: str = ""
     sandbox_token: str = ""
     lines: list[str] = field(default_factory=list)
+    cues: list[tuple[float, str]] = field(default_factory=list)
     facts: list[str] = field(default_factory=list)
 
     def say(self, text: str, hold: float = 3.5) -> None:
         self.caption_text = text
         self.page.evaluate(CAPTION_JS, text)
+        self.cues.append((time.monotonic() - self.started, text))
         if text:
             self.lines.append(f"- **{self.clock()}** {text}")
         self.page.wait_for_timeout(int(hold * 1000))
@@ -218,7 +223,7 @@ def clean(s: Scene, cases: dict, sandbox: str) -> None:
     s.click(s.page.get_by_role("button", name="Confirm approval"))
     s.page.locator(".approved").wait_for(timeout=30000)
     s.say("Approved. The approval, the submission intent and its idempotency key commit in one transaction.", 4)
-    _poll_submission(s, c["case_id"], {"submitted": "The worker sent it. Status: submitted, and the intent is "
+    _poll_submission(s, c["case_id"], {"submitted": "The worker sent it. Status: Submitted, and the intent is "
                                                     "confirmed."})
     _submission_events(s, c["case_id"])
     _destination(s, sandbox, c["case_id"])
@@ -334,7 +339,7 @@ def lost(s: Scene, cases: dict, sandbox: str) -> None:
     s.say("Approved. The worker sends the order with its idempotency key. (The screen does not follow a "
           "submission live, so it is reloaded at each change.)", 5)
     _poll_submission(s, c["case_id"], {
-        "outcome_unknown": "Status: outcome_unknown. The ERP's reply was lost, so Harbor does not know whether the "
+        "outcome_unknown": "Status: Outcome unknown. The ERP's reply was lost, so Harbor does not know whether the "
                            "order exists, and it does not show the order as done."})
     events = _submission_events(s, c["case_id"])
     by_lookup = [e for e in events if e["kind"] == "case.status_changed"
@@ -386,6 +391,22 @@ def declining(s: Scene, cases: dict, sandbox: str) -> None:
 RUN = {"clean": clean, "exception": exception, "lost": lost, "declining": declining}
 
 
+def _stamp(t: float) -> str:
+    ms = int(round(t * 1000))
+    return f"{ms // 3_600_000:02d}:{ms // 60_000 % 60:02d}:{ms // 1000 % 60:02d}.{ms % 1000:03d}"
+
+
+def _vtt(s: Scene, end: float) -> str:
+    """WebVTT from the captions: each runs until the next one starts (an empty caption clears the screen)."""
+    out = ["WEBVTT", ""]
+    cues = s.cues + [(end, "")]
+    for n, ((start, text), (nxt, _)) in enumerate(zip(cues, cues[1:], strict=False), 1):
+        if text and nxt > start:
+            cue = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            out += [str(n), f"{_stamp(start)} --> {_stamp(nxt)}", cue, ""]
+    return "\n".join(out)
+
+
 def _transcript(name: str, s: Scene, mp4: Path) -> str:
     return "\n".join([
         f"# Demo {NUMBER[name]}: {TITLES[name]}", "",
@@ -410,11 +431,12 @@ def record(name: str, args, cases: dict, token: str) -> None:
 
         ctx.route(lambda url: url.split("://", 1)[-1].split("/", 1)[0] == sandbox_host, with_token)
         page = ctx.new_page()
+        scene = Scene(page, args.origin, sandbox_token=token)   # the video starts with the page: so does the clock
         page.request.get(args.origin + "/healthz")   # wake the machine before the first frame
-        scene = Scene(page, args.origin, sandbox_token=token)
         try:
             RUN[name](scene, cases, args.sandbox)
             scene.say("", 1.5)
+            ended = time.monotonic() - scene.started
         finally:
             video = page.video
             ctx.close()
@@ -422,8 +444,12 @@ def record(name: str, args, cases: dict, token: str) -> None:
         webm = Path(video.path())
     OUT.mkdir(parents=True, exist_ok=True)
     mp4 = OUT / f"{NUMBER[name]:02d}-{name}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-c:v", "libx264", "-preset", "slow",
-                    "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)], check=True)
+    vtt = mp4.with_suffix(".vtt")
+    vtt.write_text(_vtt(scene, ended))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-i", str(vtt), "-map", "0:v", "-map", "1:s",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p",
+                    "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-metadata:s:s:0", "title=English",
+                    "-movflags", "+faststart", str(mp4)], check=True)
     (OUT / f"{NUMBER[name]:02d}-{name}.md").write_text(_transcript(name, scene, mp4))
     print(f"{name}: {mp4.relative_to(ROOT)} ({mp4.stat().st_size // 1024} KiB), {scene.clock()}")
 
