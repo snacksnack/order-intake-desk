@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:02.241 --> 00:00:10.949
+Revision 4 of the emailed order, ready to approve. For this run the sandbox ERP is armed with a fault: it will create the order, then drop its reply.
+
+2
+00:00:10.949 --> 00:00:19.445
+Approved. The worker sends the order with its idempotency key. (The screen does not follow a submission live, so it is reloaded at each change.)
+
+3
+00:00:19.445 --> 00:00:26.896
+Status: Outcome unknown. The ERP's reply was lost, so Harbor does not know whether the order exists, and it does not show the order as done.
+
+4
+00:00:26.896 --> 00:00:33.097
+Before sending anything again, Harbor looked the order up by its external reference, found SO-10008, and confirmed it: submitted.
+
+5
+00:00:33.097 --> 00:00:38.799
+Harbor keeps the hash of the exact command it sends: the approved payload plus traceability (case, revision, approval).
+
+6
+00:00:38.799 --> 00:00:45.804
+The sandbox ERP's own record (an admin view of the destination): 1 order(s) for this external reference and 1 create request(s). The accepted hash matches Harbor's command hash.

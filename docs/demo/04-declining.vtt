@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:01.908 --> 00:00:10.346
+Another Whitlock &amp; Marsh PO (synthetic). It reads cleanly, but it adds $12.50 freight and asks for a date that has passed.
+
+2
+00:00:10.346 --> 00:00:16.357
+Only the merchandise subtotal can be sent. Freight is a term the ERP contract cannot carry, so the desk blocks it instead of dropping it silently.
+
+3
+00:00:16.357 --> 00:00:21.666
+Approve stays disabled, and the panel says why. A reviewer can reject the case or get a revised PO.
+
+4
+00:00:21.666 --> 00:00:28.668
+A scanned copy of the same PO, uploaded just now: HTTP 422 NO_TEXT_LAYER. "This PDF has no text layer (it looks scanned). Export a text PDF from the source system or paste the order text."
+
+5
+00:00:28.668 --> 00:00:34.672
+Refused before storage: no case, no model call, no spend. Scans need OCR, which this desk does not do.

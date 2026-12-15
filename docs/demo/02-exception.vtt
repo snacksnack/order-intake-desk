@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:01.898 --> 00:00:06.915
+An order pasted from email (synthetic): no account number, "the usual blue pens", "two cases", "the Westside office".
+
+2
+00:00:06.915 --> 00:00:18.422
+Four blockers. The desk does not guess: no customer, five pens that could match, a unit that most of them are not sold in, and no PO identity until the customer is known.
+
+3
+00:00:18.422 --> 00:00:29.558
+The reviewer picks the customer and cites the sender line as evidence. Pasted text carries no trusted sender, so a person makes this call.
+
+4
+00:00:29.558 --> 00:00:35.489
+Revision 2, revalidated. One choice cleared three blockers: the customer, the Westside ship-to, and the PO identity.
+
+5
+00:00:35.489 --> 00:00:50.235
+Five candidate pens, each with the reason it is listed. Only PEN-2001 is sold by the case.
+
+6
+00:00:50.235 --> 00:00:55.675
+Revision 3: no blockers. Prices are derived from the customer's price list, and flagged as such.
+
+7
+00:00:55.675 --> 00:00:59.186
+The approver opens the confirm step for revision 3 ...
+
+8
+00:00:59.186 --> 00:01:05.404
+... while a colleague, in another session, saves revision 4: the customer phoned to make the gloves 4 boxes.
+
+9
+00:01:05.404 --> 00:01:12.013
+Refused: STALE_REVISION. Nothing was written. The approver confirmed revision 3, and revision 3 is not what would be sent.
+
+10
+00:01:12.013 --> 00:01:17.017
+The screen reloads revision 4 with the new quantity, revalidated, for a fresh review.
