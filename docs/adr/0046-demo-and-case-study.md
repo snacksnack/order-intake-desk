@@ -179,3 +179,8 @@ Reid took every recommendation:
   restore rehearsal) has not run.
 - **Q4, re-recording.** Reid (2026-12-14): the recordings will be redone after the screens are restyled. The case
   study points at `docs/demo/` and is updated with the new set.
+- **The deployment stays up, at its own domain.** Reid (2026-12-14, RC1-822): the desk is linked from
+  hihelloreid.com/work, so it runs indefinitely (about 5-10 USD a month: the worker and the sandbox stay on, the API
+  scales to zero) at `https://orders.hihelloreid.com`. The fly.dev name answers 308 to it (`HARBOR_REDIRECT_HOSTS`),
+  the bucket's CORS names only the new origin, and both Neon passwords are rotated after the move. Re-recorded
+  (2026-12-14, PR #100) on the restyled screens, with WebVTT subtitles.

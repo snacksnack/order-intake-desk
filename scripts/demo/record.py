@@ -457,7 +457,7 @@ def record(name: str, args, cases: dict, token: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--scene", choices=SCENES + ["all"], default="all")
-    ap.add_argument("--origin", default="https://order-intake-desk.fly.dev")
+    ap.add_argument("--origin", default="https://orders.hihelloreid.com")
     ap.add_argument("--sandbox", default="https://order-intake-sandbox-erp.fly.dev")
     args = ap.parse_args()
     if not (DEMO / "state.json").exists():

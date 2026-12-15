@@ -1,6 +1,7 @@
 """The review screen served from the API's origin, and the headers every response carries (RC1-760, ADR 0026).
 No services needed: nothing here reaches the database or the store (presigning is local)."""
 
+import dataclasses
 import os
 
 import pytest
@@ -87,3 +88,14 @@ def test_the_link_origin_is_where_presigned_urls_actually_point(endpoint, origin
     store = ObjectStore(s)
     url = store.presign_get("originals/sha256/ab/x", "application/pdf", "case-1.pdf").url
     assert url.startswith(store.link_origin() + "/") and store.link_origin() == origin
+
+
+def test_an_old_hostname_redirects_to_the_public_origin_and_others_are_served():
+    # RC1-822: the desk moved to its own domain; the fly.dev name answers 308 to the same path and query.
+    s = dataclasses.replace(settings(), public_origin="https://orders.example",
+                            redirect_hosts=("order-intake-desk.fly.dev",))
+    c = TestClient(create_app(s, ObjectStore(s)), follow_redirects=False)
+    r = c.post("/api/cases?state=draft_ready", headers={"host": "order-intake-desk.fly.dev:443"})
+    assert r.status_code == 308 and r.headers["location"] == "https://orders.example/api/cases?state=draft_ready"
+    assert c.get("/healthz", headers={"host": "orders.example"}).status_code == 200
+    assert c.get("/healthz", headers={"host": "10.0.0.5:8080"}).status_code == 200

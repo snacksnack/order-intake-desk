@@ -6,7 +6,7 @@ from typing import Annotated
 import psycopg
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -192,6 +192,17 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         app.add_middleware(SessionMiddleware, secret_key=settings.session_secret, session_cookie=TXN_COOKIE,
                            max_age=TXN_SECONDS, path="/auth", same_site="lax",
                            https_only=settings.public_origin.startswith("https://"))
+
+    if settings.redirect_hosts and settings.public_origin:
+        # RC1-822: added last, so it runs first. Only the listed hosts redirect; Fly's health checks reach the machine
+        # by address, not by these names. 308 keeps the method, so nothing is replayed as a GET.
+        @app.middleware("http")
+        async def moved(request: Request, call_next):
+            host = (request.headers.get("host") or "").split(":")[0].lower()
+            if host in settings.redirect_hosts:
+                query = f"?{request.url.query}" if request.url.query else ""
+                return RedirectResponse(f"{settings.public_origin}{request.url.path}{query}", status_code=308)
+            return await call_next(request)
 
     @app.exception_handler(IntakeRejected)
     async def rejected(request: Request, exc: IntakeRejected):
