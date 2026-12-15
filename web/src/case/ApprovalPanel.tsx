@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/endpoints";
 import { ApiError, serverNow } from "../api/http";
 import type { ApproveResult, BusinessPayload, ReferenceDisplay } from "../api/types";
+import { duration, intentStatus, shortTime } from "../format";
 import { type CaseState, type CaseStore, approvable } from "../state/caseStore";
 import { customerName, productName } from "./model";
 
@@ -52,7 +53,7 @@ function Payload({ payload, reference }: { payload: BusinessPayload; reference: 
           {payload.lines.map((l) => (
             <tr key={l.line_ref}>
               <td>{l.line_ref}</td>
-              <td>{l.sku} <span className="muted">{productName(reference, l.sku) ?? ""}</span></td>
+              <td>{l.sku} <span className="muted product-name">{productName(reference, l.sku) ?? ""}</span></td>
               <td>{l.quantity} {l.unit} <span className="muted">({l.base_quantity} base)</span></td>
               <td>{l.unit_price} per {l.price_unit}</td>
               <td>{l.amount}</td>
@@ -61,6 +62,29 @@ function Payload({ payload, reference }: { payload: BusinessPayload; reference: 
         </tbody>
         <tfoot><tr><th scope="row" colSpan={4}>Subtotal</th><td>{payload.subtotal} {payload.currency}</td></tr></tfoot>
       </table>
+    </div>
+  );
+}
+
+/** A full hash or key, with a button that copies it. The value is always on screen in full. */
+function Hash({ label, value, testId }: { label: string; value: string; testId?: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);   // no clipboard access: the value stays selectable on screen
+    }
+  }
+  return (
+    <div className="hash-row">
+      <span className="label">{label}</span>
+      <button type="button" className="copy" aria-label={`Copy ${label}`} onClick={() => void copy()}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+      <code className="hash" data-testid={testId}>{value}</code>
     </div>
   );
 }
@@ -87,6 +111,9 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
   if (!preview) return <section className="pane approval-pane"><h2>Approval</h2><p className="muted">Loading.</p></section>;
   const expires = seconds(preview.report?.facts_expire_at);
   const existing = outcome?.kind === "done" ? outcome.result : preview.approval;
+  const observed = preview.report?.facts_observed_at ?? null;
+  const refusals = !preview.readiness.ready && !existing ? preview.readiness.refusals : [];
+  const whyListed = refusals.some((r) => r.message === gate.why);   // say why once: the list is the description
 
   async function send(body: { revision: number; report_id: number; payload_sha256: string; client_request_id: string }) {
     setSending(true);
@@ -135,9 +162,12 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
           {preview.report ? ` · validation report ${preview.report.id} (${preview.report.ruleset_version})` : " · not validated yet"}</p>
       )}
       {preview.report && (
-        <p className="muted">
-          Facts from {preview.report.facts_source ?? "unknown"} observed {preview.report.facts_observed_at ?? "never"};
-          {expires === null ? " no freshness window." : expires > 0 ? ` fresh for about ${expires} s more.` : " too old to approve: revalidate."}
+        <p className="freshness" data-fresh={existing ? undefined : expires !== null && expires > 0}>
+          Facts from {preview.report.facts_source ?? "unknown"} read{" "}
+          {observed ? <time dateTime={observed}>{shortTime(observed, true)}</time> : "never"}
+          {existing ? "." : expires === null ? "; no freshness window."
+            : expires > 0 ? `; fresh for ${duration(expires)} more.`
+              : `${observed ? `, ${duration((serverNow() - Date.parse(observed)) / 1000)} ago` : ""}; too old to approve: revalidate.`}
         </p>
       )}
       {preview.payload ? <Payload payload={preview.payload} reference={reference} />
@@ -145,34 +175,37 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
       {preview.warnings.length > 0 && (
         <ul className="warnings" aria-label="Warnings">{preview.warnings.map((w, i) => <li key={i}><span className="badge warn">Warning</span> {w.message}</li>)}</ul>
       )}
-      {!preview.readiness.ready && preview.readiness.refusals.length > 0 && !existing && (
-        <ul className="refusals" aria-label="Why approval is not available">
-          {preview.readiness.refusals.map((r, i) => <li key={i}><span className="badge block">{r.code}</span> {r.message}</li>)}
-        </ul>
+      {refusals.length > 0 && (
+        <div className="refusals">
+          <p className="label">Approve is off because</p>
+          <ul id={whyListed ? "approve-why" : undefined} aria-label="Why approval is not available">
+            {refusals.map((r, i) => <li key={i}><span className="badge block">{r.code}</span> {r.message}</li>)}
+          </ul>
+        </div>
       )}
 
       {existing && (
-        <div className="approved" role="status">
+        <div className="approved" role="status" data-status={existing.intent.status}>
           <p><strong>Approved</strong> revision {existing.approval.revision} by {existing.approval.approved_by}
             {existing.replayed ? " (this request was already recorded)" : ""}.</p>
-          <p>Submission intent {existing.intent.external_ref}: <span className="badge info">{existing.intent.status}</span>
+          <p>Submission intent <code className="hash">{existing.intent.external_ref}</code>:{" "}
+            <span className="badge info status-chip" data-status={existing.intent.status}>{intentStatus(existing.intent.status)}</span>
             {existing.job ? ` · job ${existing.job.state}` : ""}</p>
-          <p>Payload SHA-256 <code className="hash" data-testid="approved-hash">{existing.approval.payload_sha256}</code></p>
-          <p>Command SHA-256, as sent to the ERP with traceability{" "}
-            <code className="hash" data-testid="command-hash">{existing.approval.command_sha256}</code></p>
-          <p>Idempotency key <code className="hash">{existing.intent.idempotency_key}</code></p>
+          <Hash label="Payload SHA-256" value={existing.approval.payload_sha256} testId="approved-hash" />
+          <Hash label="Command SHA-256, as sent to the ERP with traceability" value={existing.approval.command_sha256} testId="command-hash" />
+          <Hash label="Idempotency key" value={existing.intent.idempotency_key} />
         </div>
       )}
 
       {outcome?.kind === "uncertain" && (
-        <div className="conflict" role="alert">
+        <div className="conflict uncertain" role="alert">
           <p>The approval could not be confirmed: the answer was lost. Retrying sends the same request, which is safe:
             the server returns the approval if it was recorded.</p>
           <button type="button" disabled={sending} onClick={retry}>Retry the same approval</button>
         </div>
       )}
       {outcome?.kind === "refused" && (
-        <div className="conflict" role="alert">
+        <div className="conflict error" role="alert">
           <p><strong>Not approved ({outcome.code}).</strong> {outcome.message}</p>
           {outcome.refusals.length > 0 && <ul>{outcome.refusals.map((r, i) => <li key={i}>{r.code}: {r.message}</li>)}</ul>}
           {outcome.payload && (<><p>The order Harbor would send now:</p><Payload payload={outcome.payload} reference={reference} /></>)}
@@ -182,8 +215,8 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
       {!existing && capabilities.includes("case.approve") && (
         confirming ? (
           <div className="confirm">
-            <p>This exact order will be sent to the ERP: revision {preview.revision?.number}, report {preview.report?.id}.</p>
-            <p>Payload SHA-256 <code className="hash" data-testid="confirm-hash">{preview.payload_sha256}</code></p>
+            <p className="confirm-head">This exact order will be sent to the ERP: revision {preview.revision?.number}, report {preview.report?.id}.</p>
+            <Hash label="Payload SHA-256" value={preview.payload_sha256 ?? ""} testId="confirm-hash" />
             <button type="button" className="primary" disabled={!gate.enabled || sending} onClick={approve}>
               {sending ? "Approving..." : "Confirm approval"}
             </button>
@@ -193,7 +226,7 @@ export function ApprovalPanel({ caseId, state, store, capabilities, reference, n
           <>
             <button type="button" className="primary" disabled={!gate.enabled || sending || outcome?.kind === "uncertain"}
                     aria-describedby="approve-why" onClick={() => setConfirming(true)}>Approve</button>
-            <p id="approve-why" className="muted">{gate.why ?? "Ready to approve."}</p>
+            {!whyListed && <p id="approve-why" className={gate.enabled ? "ready" : "muted"}>{gate.why ?? "Ready to approve."}</p>}
           </>
         )
       )}

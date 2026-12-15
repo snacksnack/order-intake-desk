@@ -54,7 +54,8 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1><a href="/" onClick={(e) => { e.preventDefault(); go("/"); }}>Harbor review desk</a></h1>
+        <h1><a href="/" onClick={(e) => { e.preventDefault(); go("/"); }}><span className="dot" aria-hidden="true" />Harbor review desk</a></h1>
+        <span className="synthetic">Synthetic data: Harbor Office Supply is fictional</span>
         {session.state === "in" && (
           <span className="who">
             {session.me.name ?? session.me.actor} · {session.me.roles.join(", ")}

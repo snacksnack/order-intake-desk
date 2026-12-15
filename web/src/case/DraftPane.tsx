@@ -86,7 +86,7 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
     ?.addresses.find((a) => a.id === (report?.order.ship_to_address_id ?? res.customer.ship_to_address_id));
 
   const cell = (line: number | null, field: string, raw: DraftField | undefined) => (
-    <td className={same(selected, line, field) ? "cell selected" : "cell"}>
+    <td className={same(selected, line, field) ? "cell selected" : "cell"} data-field={field}>
       <button type="button" className="cell-button" aria-pressed={same(selected, line, field)}
               aria-label={`${FIELD_NAMES[field] ?? field}${line === null ? "" : ` on line ${line}`}: show source`}
               onClick={() => onSelect({ kind: "field", line, field })}>
@@ -112,7 +112,7 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
           ))}
           <tr>
             <th scope="row">Customer <span className="badge info">Interpreted</span></th>
-            <td>
+            <td className="interpreted">
               {res.customer.customer_id
                 ? <span>{customer ?? res.customer.customer_id} <span className="muted">({res.customer.status})</span></span>
                 : <span className="badge block">Unresolved</span>}
@@ -124,7 +124,7 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
           </tr>
           <tr>
             <th scope="row">Ship-to address <span className="badge info">Interpreted</span></th>
-            <td>{address
+            <td className="interpreted">{address
               ? <span>{address.label}: {[...address.lines, `${address.city}, ${address.state} ${address.postal_code}`].join(", ")}</span>
               : <span className="badge block">Unresolved</span>}</td>
           </tr>
@@ -156,8 +156,8 @@ export function DraftPane({ view, evidence, reference, selected, canCorrect, onS
                   <span className="badge info">Added: {row.added.basis}@r{row.added.revision}</span>
                 )}</th>
                 {LINE_FIELDS.map((f) => <Fragment key={f}>{cell(id, f, row.fields[f] as DraftField | undefined)}</Fragment>)}
-                <td>
-                  {sku ? <span>{sku} <span className="muted">{productName(reference, sku) ?? ""}</span></span>
+                <td className="interpreted">
+                  {sku ? <span>{sku} <span className="muted product-name">{productName(reference, sku) ?? ""}</span></span>
                     : <span className="badge block">{r?.status === "ambiguous" ? "Ambiguous" : "Unresolved"}</span>}
                   {r?.status === "selected" && <span className="badge info">Selected</span>}
                   {(r?.candidates.length ?? 0) > 0 && (

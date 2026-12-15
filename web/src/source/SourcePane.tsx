@@ -56,7 +56,7 @@ export function QuoteText({ text, quote }: { text: string; quote: string | null 
 }
 
 function ReferenceList({ refs, segments }: { refs: EvidenceReference[]; segments: Record<string, EvidenceSegment> }) {
-  if (!refs.length) return <p className="muted">No source reference for this item.</p>;
+  if (!refs.length) return <p className="muted no-refs">No source reference for this item.</p>;
   return (
     <ul className="ref-list" aria-label="Evidence">
       {refs.map((r, i) => {
@@ -224,9 +224,11 @@ export function SourcePane({ caseId, evidence, sources, refs, selectionLabel, pi
     return seg.artifact === sha && kind === "pdf" && !seg.locator.bbox;
   });
   const waiting = load.state === "error" && load.retryAt !== null && now < load.retryAt;
+  // Nothing selected, nothing being picked, nothing opened: the pane folds to one line above the order.
+  const empty = !selectionLabel && !pick && load.state === "idle";
 
   return (
-    <section className="pane source-pane" aria-labelledby="source-title">
+    <section className="pane source-pane" aria-labelledby="source-title" data-empty={empty}>
       <h2 id="source-title">Source</h2>
       <p className="muted">{selectionLabel ? `Showing: ${selectionLabel}` : "Select a field or an exception."}</p>
       {pick && (
