@@ -1,6 +1,6 @@
 """Preload the deployed demo with the eight dev fixtures, through the real API (RC1-757).
 
-    uv run python scripts/demo/seed_cases.py [--origin https://order-intake-desk.fly.dev] [--reset]
+    uv run python scripts/demo/seed_cases.py [--origin https://orders.hihelloreid.com] [--reset]
 
 Uses the session saved by scripts/demo/login.py (.demo/state.json): every case is submitted by that signed-in person,
 exactly as a client would, and extracted by the deployed worker with the real model (about $0.002 a case). PDFs go
@@ -80,7 +80,7 @@ def _wait(api: APIRequestContext, case_id: str, timeout: float = 240) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--origin", default="https://order-intake-desk.fly.dev")
+    parser.add_argument("--origin", default="https://orders.hihelloreid.com")
     parser.add_argument("--reset", action="store_true", help="reset the demo dataset first (new epoch)")
     args = parser.parse_args()
     if not STATE.exists():

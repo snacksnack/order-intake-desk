@@ -181,6 +181,7 @@ deployed. "Secret" means it is never committed, logged or pasted anywhere but th
 | `HARBOR_AUTH_MODE` | API | no | `okta` deployed; `dev-local` only on loopback, refused on Fly (ADR 0013) |
 | `HARBOR_DEV_ROLES` | API | no | roles of the local user in `dev-local` |
 | `HARBOR_PUBLIC_ORIGIN` | API | no | the site's origin; Okta redirect and write `Origin` check |
+| `HARBOR_REDIRECT_HOSTS` | API | no | comma-separated old hostnames answered with a 308 to `HARBOR_PUBLIC_ORIGIN` |
 | `HARBOR_OIDC_ISSUER`, `HARBOR_OIDC_CLIENT_ID` | API | no | Okta org URL and app client ID |
 | `HARBOR_OIDC_CLIENT_SECRET` | API | yes | Okta app client secret |
 | `HARBOR_SESSION_SECRET` | API | yes | session signing key, 32+ characters |
@@ -233,7 +234,7 @@ restore drill need a session. The app's AWS key can put and get objects and list
 ```sh
 fly deploy -c sandbox.fly.toml --local-only --ha=false   # release step: migrate the sandbox, seed if none current
 fly deploy --local-only --ha=false                       # release step: python -m harbor.db, once (RC1-816)
-uv run python scripts/bucket_cors.py apply --origin https://order-intake-desk.fly.dev   # operator, once
+uv run python scripts/bucket_cors.py apply --origin https://orders.hihelloreid.com   # operator, once
 uv run python scripts/check_s3_links.py                  # operator: ADR 0025 checks against the real bucket
 ```
 

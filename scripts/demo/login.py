@@ -1,6 +1,6 @@
 """Sign in to the deployed demo once and keep the browser session for the recorder (RC1-757, ADR 0046 Q4).
 
-    uv run python scripts/demo/login.py [--origin https://order-intake-desk.fly.dev] [--channel chrome]
+    uv run python scripts/demo/login.py [--origin https://orders.hihelloreid.com] [--channel chrome]
 
 Opens a visible Google Chrome at the site's sign-in, in a fresh temporary profile (not your everyday one, so saved
 passwords and extensions are not there). The person running it signs in to Okta themselves; nothing here sees the
@@ -51,7 +51,7 @@ def from_cookie(origin: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--origin", default="https://order-intake-desk.fly.dev")
+    parser.add_argument("--origin", default="https://orders.hihelloreid.com")
     parser.add_argument("--channel", default="chrome", help="installed browser to use: chrome, msedge, or chromium")
     parser.add_argument("--from-cookie", action="store_true", help=f"use the cookie value in {COOKIE_FILE.name}")
     args = parser.parse_args()

@@ -19,6 +19,8 @@ class Settings:
     auth_mode: str                # "okta", "dev-local", or anything else (refuse every API call)
     scope: str = "harbor"         # the distributor every case and session belongs to (PRD section 4)
     public_origin: str | None = None          # e.g. https://orders.example; the OIDC redirect URI is built on it
+    # Old hostnames that answer with a permanent redirect to public_origin (RC1-822): the site moved, links still work.
+    redirect_hosts: tuple[str, ...] = ()
     oidc_issuer: str | None = None
     oidc_client_id: str | None = None
     oidc_client_secret: str | None = field(default=None, repr=False)
@@ -47,6 +49,8 @@ class Settings:
             auth_mode=env.get("HARBOR_AUTH_MODE", ""),
             scope=env.get("HARBOR_SCOPE", "harbor"),
             public_origin=(env.get("HARBOR_PUBLIC_ORIGIN") or "").rstrip("/") or None,
+            redirect_hosts=tuple(h.strip().lower() for h in env.get("HARBOR_REDIRECT_HOSTS", "").split(",")
+                                 if h.strip()),
             oidc_issuer=(env.get("HARBOR_OIDC_ISSUER") or "").rstrip("/") or None,
             oidc_client_id=env.get("HARBOR_OIDC_CLIENT_ID") or None,
             oidc_client_secret=env.get("HARBOR_OIDC_CLIENT_SECRET") or None,

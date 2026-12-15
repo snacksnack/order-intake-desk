@@ -14,7 +14,8 @@ primary_region = "iad"
 
 [env]
   HARBOR_AUTH_MODE = "okta"
-  HARBOR_PUBLIC_ORIGIN = "https://order-intake-desk.fly.dev"
+  HARBOR_PUBLIC_ORIGIN = "https://orders.hihelloreid.com"
+  HARBOR_REDIRECT_HOSTS = "order-intake-desk.fly.dev"   # RC1-822: the old name answers 308 to the new one
   HARBOR_S3_BUCKET = "order-intake-desk-originals-6dd62b"
   HARBOR_S3_REGION = "us-east-1"
   HARBOR_ERP_URL = "https://order-intake-sandbox-erp.fly.dev"
