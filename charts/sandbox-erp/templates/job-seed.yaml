@@ -1,0 +1,53 @@
+{{- if .Values.seed.enabled }}
+# Migrate, and seed a dataset if none is current (`python -m sandbox_erp.seed`, the Fly release_command's
+# equivalent). Repeatable by construction: an existing current dataset is left exactly as it is, and with
+# config.resetOwner set the tool refuses --reset outright (ADR 0031). Concurrent migrators serialize on the
+# session advisory lock (RC1-862); backoffLimit 0 fails the install loudly instead of retrying into the error.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "sandbox-erp.fullname" . }}-seed
+  labels:
+    {{- include "sandbox-erp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: seed
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ .Values.seed.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "sandbox-erp.selector" . | nindent 8 }}
+        app.kubernetes.io/component: seed
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "sandbox-erp.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: seed
+          image: {{ include "sandbox-erp.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/app/.venv/bin/python", "-m", "sandbox_erp.seed"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            {{- include "sandbox-erp.env" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.seed.resources | nindent 12 }}
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.sizeLimit }}
+{{- end }}

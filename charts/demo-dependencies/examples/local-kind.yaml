@@ -1,0 +1,16 @@
+# Local kind profile. The operator creates the Secrets first; no secret value appears here:
+#   kubectl create secret generic demo-harbor-db --from-literal=password=...
+#   kubectl create secret generic demo-sandbox-db --from-literal=password=...
+#   kubectl create secret generic demo-versitygw \
+#     --from-literal=root-access-key=... --from-literal=root-secret-key=...
+# Database URLs for the application and sandbox Secrets then read (with `helm install demo ...`):
+#   postgresql://harbor:<password>@demo-harbor-db:5432/harbor
+#   postgresql://sandbox:<password>@demo-sandbox-db:5432/sandbox
+postgres:
+  instances:
+    harbor:
+      existingSecret: demo-harbor-db
+    sandbox:
+      existingSecret: demo-sandbox-db
+versitygw:
+  existingSecret: demo-versitygw

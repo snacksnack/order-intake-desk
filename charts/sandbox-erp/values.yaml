@@ -1,0 +1,68 @@
+# Sandbox ERP configuration (RC1-868). Credentials are operator-owned Secret references; the chart creates none.
+
+image:
+  repository: sandbox-erp
+  digest: ""           # deployed: immutable digest
+  tag: ""              # local kind: commit tag; exactly one of digest/tag
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+config:
+  faultsEnabled: true          # SANDBOX_FAULTS_ENABLED: deterministic fault injection for the demo
+  # The one scope allowed to retire the current dataset (RC1-774, ADR 0031). With an owner set, the seed hook and
+  # POST /admin/reset never reset an existing dataset; redeploys are repeatable.
+  resetOwner: "harbor:harbor"
+
+existingSecret: ""             # REQUIRED: the operator-owned Secret holding the four tokens below
+secretKeys:
+  databaseUrl: database-url    # SANDBOX_DATABASE_URL (direct endpoint: the seed migrator's session lock, RC1-862)
+  apiToken: api-token
+  adminToken: admin-token
+  resetToken: reset-token
+
+replicas: 1
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 512Mi}
+terminationGracePeriodSeconds: 30
+strategy:
+  type: RollingUpdate
+  rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+
+probes:
+  startup: {path: /healthz, periodSeconds: 2, failureThreshold: 30, timeoutSeconds: 2}
+  liveness: {path: /healthz, periodSeconds: 10, failureThreshold: 3, timeoutSeconds: 2}
+  readiness: {path: /readyz, periodSeconds: 10, failureThreshold: 3, timeoutSeconds: 7}
+
+seed:
+  # pre-install/pre-upgrade hook: `python -m sandbox_erp.seed` migrates, then seeds a dataset only if none is
+  # current. Concurrent migrators serialize on the session advisory lock (RC1-862).
+  enabled: true
+  activeDeadlineSeconds: 300
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 256Mi}
+
+service:
+  port: 8100                   # the ERP URL's conventional port; the container listens on 8080
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001             # the image's `sandbox` user
+  runAsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}
+  readOnlyRootFilesystem: false
+scratch:
+  sizeLimit: 128Mi
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

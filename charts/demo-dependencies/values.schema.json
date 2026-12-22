@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "demo-dependencies values",
+  "type": "object",
+  "properties": {
+    "postgres": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "object",
+          "properties": {
+            "repository": {"type": "string", "minLength": 1},
+            "tag": {"type": "string", "minLength": 1},
+            "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
+          }
+        },
+        "instances": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "enabled": {"type": "boolean"},
+              "database": {"type": "string", "minLength": 1},
+              "user": {"type": "string", "minLength": 1},
+              "existingSecret": {"type": "string"},
+              "passwordKey": {"type": "string", "minLength": 1},
+              "storage": {
+                "type": "object",
+                "properties": {
+                  "className": {"type": "string"},
+                  "size": {"type": "string", "pattern": "^[0-9]+(Ki|Mi|Gi|Ti)$"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "versitygw": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "existingSecret": {"type": "string"},
+        "secretKeys": {
+          "type": "object",
+          "properties": {
+            "rootAccessKey": {"type": "string", "minLength": 1},
+            "rootSecretKey": {"type": "string", "minLength": 1}
+          },
+          "required": ["rootAccessKey", "rootSecretKey"]
+        },
+        "buckets": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"}
+        },
+        "initImage": {"type": "string", "minLength": 1},
+        "storage": {
+          "type": "object",
+          "properties": {
+            "className": {"type": "string"},
+            "size": {"type": "string", "pattern": "^[0-9]+(Ki|Mi|Gi|Ti)$"}
+          }
+        },
+        "service": {
+          "type": "object",
+          "properties": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}
+        }
+      }
+    }
+  }
+}

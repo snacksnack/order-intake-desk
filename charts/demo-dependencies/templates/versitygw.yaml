@@ -1,0 +1,114 @@
+{{- if .Values.versitygw.enabled }}
+{{- $component := include "demo-dependencies.component" (dict "root" $ "component" "versitygw") }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $component }}
+  labels:
+    {{- include "demo-dependencies.labels" . | nindent 4 }}
+    app.kubernetes.io/component: versitygw
+spec:
+  type: ClusterIP
+  ports:
+    - name: s3
+      port: {{ .Values.versitygw.service.port }}
+      targetPort: s3
+  selector:
+    {{- include "demo-dependencies.selector" . | nindent 4 }}
+    app.kubernetes.io/component: versitygw
+---
+# The S3 stand-in (compose.yaml's `s3` service, same pin). Root credentials come from the operator-owned Secret
+# as ROOT_ACCESS_KEY / ROOT_SECRET_KEY, never as command-line flags: flags are readable in the Pod spec.
+# In the posix backend a bucket is a directory, so the init container creates the configured buckets.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $component }}
+  labels:
+    {{- include "demo-dependencies.labels" . | nindent 4 }}
+    app.kubernetes.io/component: versitygw
+spec:
+  serviceName: {{ $component }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "demo-dependencies.selector" . | nindent 6 }}
+      app.kubernetes.io/component: versitygw
+  template:
+    metadata:
+      labels:
+        {{- include "demo-dependencies.selector" . | nindent 8 }}
+        app.kubernetes.io/component: versitygw
+    spec:
+      serviceAccountName: {{ include "demo-dependencies.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.versitygw.securityContext | nindent 8 }}
+      initContainers:
+        - name: buckets
+          image: {{ .Values.versitygw.initImage }}
+          command: ["mkdir", "-p"]
+          args:
+            {{- range .Values.versitygw.buckets }}
+            - {{ printf "/data/%s" . | quote }}
+            {{- end }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: versitygw
+          image: "{{ .Values.versitygw.image.repository }}:{{ .Values.versitygw.image.tag }}"
+          imagePullPolicy: {{ .Values.versitygw.image.pullPolicy }}
+          args: ["--port", ":{{ .Values.versitygw.service.port }}", "posix", "/data"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: s3
+              containerPort: {{ .Values.versitygw.service.port }}
+          env:
+            - name: ROOT_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "versitygw.existingSecret is required" .Values.versitygw.existingSecret | quote }}
+                  key: {{ .Values.versitygw.secretKeys.rootAccessKey | quote }}
+            - name: ROOT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.versitygw.existingSecret | quote }}
+                  key: {{ .Values.versitygw.secretKeys.rootSecretKey | quote }}
+          readinessProbe:
+            tcpSocket: {port: s3}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: s3}
+            periodSeconds: 10
+            failureThreshold: 6
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml .Values.versitygw.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.versitygw.storage.className }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.versitygw.storage.size }}
+{{- end }}

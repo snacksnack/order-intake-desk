@@ -1,0 +1,87 @@
+# Demo dependencies (RC1-868): non-HA stand-ins with persistent data. Credentials are operator-owned Secret
+# references; the chart creates none. Resource names derive from the release: with `helm install demo ...` the
+# Services are demo-harbor-db, demo-sandbox-db and demo-versitygw.
+
+postgres:
+  image:
+    repository: postgres
+    tag: 17-alpine           # the compose stand-in's line
+    pullPolicy: IfNotPresent
+  # Two separate servers, as in production (ADR 0005): the sandbox ERP's database is never a schema in the
+  # application's. Each instance owns a PVC via volumeClaimTemplates; `helm uninstall` leaves those PVCs behind.
+  instances:
+    harbor:
+      enabled: true
+      database: harbor
+      user: harbor
+      existingSecret: ""     # REQUIRED: holds the server password
+      passwordKey: password
+      storage:
+        className: ""        # cluster default when empty
+        size: 1Gi
+      resources:
+        requests: {cpu: 100m, memory: 128Mi}
+        limits: {memory: 512Mi}
+    sandbox:
+      enabled: true
+      database: sandbox
+      user: sandbox
+      existingSecret: ""     # REQUIRED
+      passwordKey: password
+      storage:
+        className: ""
+        size: 1Gi
+      resources:
+        requests: {cpu: 100m, memory: 128Mi}
+        limits: {memory: 512Mi}
+  # postgres:17-alpine's postgres user
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    seccompProfile: {type: RuntimeDefault}
+
+versitygw:
+  enabled: true
+  image:
+    repository: versity/versitygw
+    tag: v1.12.0             # the compose stand-in's pin
+    pullPolicy: IfNotPresent
+  existingSecret: ""         # REQUIRED: the gateway's root credential pair (never CLI flags: those are readable
+                             # in the Pod spec; the env form was verified against v1.12.0)
+  secretKeys:
+    rootAccessKey: root-access-key
+    rootSecretKey: root-secret-key
+  # In the posix backend a bucket is a directory: an init container creates these under /data, so the
+  # application's originals bucket exists before the first PUT.
+  buckets:
+    - harbor-originals
+  initImage: busybox:1.37
+  storage:
+    className: ""
+    size: 2Gi
+  service:
+    port: 7070
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile: {type: RuntimeDefault}
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
