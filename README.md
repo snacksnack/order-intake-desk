@@ -267,4 +267,6 @@ idempotently: rerunning preserves the dataset and every order, and nothing in it
 default, rolling only with recorded compatibility evidence, code-only rollback refused across schema changes.
 Cluster tests (`tests/kubernetes`, RC1-860) run in their own workflow against a kind deployment of the images
 built from the tested commit; extraction is stubbed by the external runner, never inside a Pod, and CI carries
-no paid model credentials. The operator handbook lands with RC1-861.
+no paid model credentials. The suite also provisions a second installation in a sibling namespace and proves
+naming and data independence between the two — which is not a hostile-tenant isolation claim; that distinction
+and the remaining checks are Phase 2 (vCluster) material. The operator handbook lands with RC1-861.

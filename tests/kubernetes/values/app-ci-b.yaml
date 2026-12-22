@@ -1,0 +1,10 @@
+# Second-installation overlay (RC1-876), applied over charts/order-intake-desk/examples/local-kind.yaml in
+# namespace B. Everything that names the outside world differs from A: its own origin and its own public store
+# address (the suite's B-side versitygw forward). Credentials differ by generation, not by configuration.
+image:
+  tag: ci
+config:
+  publicOrigin: http://localhost:8081
+  devRoles: reviewer,approver,administrator
+  s3:
+    publicEndpointUrl: http://localhost:56543

@@ -94,7 +94,7 @@ HELM=(helm --kube-context "$CONTEXT" --namespace "$NAMESPACE")
 
 target() { say "target: context=$CONTEXT namespace=$NAMESPACE $*"; }
 cleanup() {
-  [ -n "$PF_PID" ] && kill "$PF_PID" 2>/dev/null
+  { [ -n "$PF_PID" ] && kill "$PF_PID" 2>/dev/null; } || true   # an already-dead forward must not trip set -e
   if [ -n "$LEASE" ]; then  # release only a lease we hold
     local holder
     holder=$("${KUBECTL[@]}" get lease "$LEASE" -o go-template='{{.spec.holderIdentity}}' 2>/dev/null) || holder=""
@@ -150,6 +150,11 @@ require_secret_keys() {  # require_secret_keys SECRET key...
 
 port_forward() {  # port_forward SERVICE LOCAL:REMOTE -> waits until the local port answers
   local svc=$1 ports=$2 local_port=${2%%:*}
+  # A busy local port means some other process answers there: our forward would die and every request would
+  # silently go through that stranger's tunnel - possibly to another namespace. Refuse instead.
+  if python3 -c "import socket;s=socket.socket();s.settimeout(0.2);s.connect(('127.0.0.1',$local_port));s.close()" 2>/dev/null; then
+    die "local port $local_port is already in use: refusing to reach $svc through another process's listener"
+  fi
   "${KUBECTL[@]}" port-forward "svc/$svc" "$ports" >/dev/null 2>&1 &
   PF_PID=$!
   disown "$PF_PID"   # quiet job control when the forward is killed on cleanup

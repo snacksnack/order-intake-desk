@@ -47,14 +47,14 @@ def intake_pdf(api, *, quantity_2: bool = True) -> dict:
     return {"case_id": r.json()["case"]["case_id"], "po": po, "pdf": pdf, "quantity_2": quantity_2}
 
 
-def stub_extract_all(settings, cases: dict[str, dict]) -> list[tuple[str, str]]:
+def stub_extract_all(settings, cases: dict[str, dict], store=None) -> list[tuple[str, str]]:
     """Claim and process every queued extract job with the canned client, directly against the deployed
     database and object store. Only extract claims exist here (worker.claim claims nothing else); validation
     and submission stay with the real Pods. Returns [(case_id, outcome)].
 
     A claim for a case not in `cases` fails the test AFTER the loop finishes: aborting mid-loop would leave
     this test's own jobs queued for a Pod's dummy model key, cascading one failure into the whole session."""
-    store = ObjectStore(settings)
+    store = store or ObjectStore(settings)
     ran, foreign = [], []
     with connect(settings.database_url) as conn:
         conn.autocommit = True
@@ -129,11 +129,11 @@ def approve(api, case_id: str, preview: dict) -> dict:
 
 
 # --- recovery scenarios (RC1-874) ----------------------------------------------------------------------------
-def prepare_cases(cluster, api, settings, harbor_dsn, n: int) -> list[dict]:
+def prepare_cases(cluster, api, settings, harbor_dsn, n: int, store=None) -> list[dict]:
     """Intake and stub-extract n cases with the workers down, leaving nothing extractable for a Pod."""
     cluster.scale_workers(0)
     cases = [intake_pdf(api) for _ in range(n)]
-    ran = dict(stub_extract_all(settings, {c["case_id"]: c for c in cases}))
+    ran = dict(stub_extract_all(settings, {c["case_id"]: c for c in cases}, store=store))
     assert all(ran.get(c["case_id"]) == "draft" for c in cases), ran
     claimable = [j for j in extract_jobs(harbor_dsn) if j["state"] in ("queued", "running")]
     assert not claimable, f"extract jobs left claimable for a Pod: {claimable}"
