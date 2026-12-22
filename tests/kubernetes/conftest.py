@@ -20,6 +20,7 @@ read from the operator Secrets in the namespace - this runner IS the operator - 
 port-forwards. Secret values never appear in test output or diagnostics.
 """
 
+import json
 import os
 import socket
 import subprocess
@@ -37,6 +38,7 @@ GATED = os.environ.get("HARBOR_KUBERNETES") == "1"
 HARBOR_DB_PORT = 56441
 SANDBOX_DB_PORT = 56442
 S3_PORT = 56443
+ERP_ADMIN_PORT = 56444
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -49,6 +51,27 @@ def pytest_sessionfinish(session, exitstatus):
         session.exitstatus = 1
         if reporter:
             reporter.write_line("kubernetes tests: none passed or some were skipped; this job requires them all")
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """Record what ran and against which versions (RC1-874): scenario count, images, chart, Kubernetes."""
+    if not GATED:
+        return
+    try:
+        c = Cluster()
+        image = c.kubectl("get", f"deployment/{c.app_fullname()}-api", "-o",
+                          "go-template={{(index .spec.template.spec.containers 0).image}}").stdout
+        chart = c.kubectl("get", f"deployment/{c.app_fullname()}-api", "-o",
+                          "go-template={{index .metadata.labels \"helm.sh/chart\"}}").stdout
+        server = subprocess.run(["kubectl", "--context", c.context, "version", "-o", "json"],
+                                capture_output=True, text=True, check=True).stdout
+        version = json.loads(server)["serverVersion"]["gitVersion"]
+    except Exception as exc:  # versions are a record, not a gate; the guard above decides pass or fail
+        terminalreporter.write_line(f"kubernetes suite record: versions unavailable ({exc})")
+        return
+    passed = len(terminalreporter.stats.get("passed", []))
+    terminalreporter.write_line(
+        f"kubernetes suite record: {passed} scenario(s) passed; image {image}; chart {chart}; kubernetes {version}")
 
 
 class Cluster:
@@ -104,6 +127,19 @@ class Cluster:
     def app_fullname(self) -> str:
         chart = "order-intake-desk"
         return self.app_release if chart in self.app_release else f"{self.app_release}-{chart}"
+
+    def erp_fullname(self) -> str:
+        chart = "sandbox-erp"
+        return self.erp_release if chart in self.erp_release else f"{self.erp_release}-{chart}"
+
+    def worker_pods(self) -> list[str]:
+        selector = f"app.kubernetes.io/instance={self.app_release},app.kubernetes.io/component=worker"
+        return self.kubectl("get", "pods", "-l", selector, "-o",
+                            "go-template={{range .items}}{{.metadata.name}} {{end}}").stdout.split()
+
+    def force_kill_pod(self, name: str) -> None:
+        """An abrupt loss: no SIGTERM grace, the Pod is gone now (a normal delete is a graceful drain)."""
+        self.kubectl("delete", "pod", name, "--grace-period=0", "--force", "--wait=false")
 
     def scale_workers(self, replicas: int, timeout: int = 540) -> None:
         """Scale the worker deployment; scaling to zero waits for the Pods to finish terminating (420s grace)."""
@@ -170,6 +206,17 @@ def runner_settings(cluster, harbor_dsn):
     finally:
         for k, v in saved.items():
             os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
+
+
+@pytest.fixture(scope="session")
+def erp_admin(cluster):
+    """The sandbox ERP's fault-injection admin API (RC1-874): deterministic faults and their ground-truth
+    events. Admin bearer token from the operator Secret; never printed."""
+    cluster.forward(cluster.erp_fullname(), ERP_ADMIN_PORT, 8100)
+    token = cluster.secret_value("sandbox-credentials", "admin-token")
+    with httpx.Client(base_url=f"http://127.0.0.1:{ERP_ADMIN_PORT}",
+                      headers={"Authorization": f"Bearer {token}"}, timeout=30) as client:
+        yield client
 
 
 @pytest.fixture(scope="session")
