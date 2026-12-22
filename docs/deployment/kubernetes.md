@@ -172,7 +172,8 @@ emission is an outbox row. The runbook section "Worker lost with unsent cost tel
 Automated acceptance is `tests/kubernetes` (18 scenarios against real Pods; `HARBOR_KUBERNETES=1`, see
 `tests/kubernetes/conftest.py` for the environment contract) plus the manual okta sign-in check (README
 "Kubernetes interactive access"). CI runs the whole suite on a throwaway kind cluster per push with no paid or
-Datadog credentials.
+Datadog credentials. The recorded outcomes, measured times and known failures are in
+[phase1-acceptance.md](phase1-acceptance.md).
 
 Claims are deliberately narrow (RC1-854): in the recorded scenarios, one destination order per approved intent,
 under worker loss, duplicate delivery and upgrade windows. **Not claimed:** exactly-once processing (the
