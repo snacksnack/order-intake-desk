@@ -1,0 +1,3 @@
+# CI overlay for the kubernetes workflow (RC1-873), applied over charts/sandbox-erp/examples/local-kind.yaml.
+image:
+  tag: ci
