@@ -1,0 +1,16 @@
+# Nonsecret settings shared by the API and the worker. Deployments carry a checksum of this file, so a config
+# change rolls the Pods.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "order-intake-desk.fullname" . }}-config
+  labels:
+    {{- include "order-intake-desk.labels" . | nindent 4 }}
+data:
+  HARBOR_S3_BUCKET: {{ required "config.s3.bucket is required" .Values.config.s3.bucket | quote }}
+  HARBOR_S3_REGION: {{ .Values.config.s3.region | quote }}
+  HARBOR_ERP_URL: {{ required "config.erpUrl is required (the worker refuses to start without it, ADR 0016)" .Values.config.erpUrl | quote }}
+  HARBOR_SCOPE: {{ .Values.config.scope | quote }}
+  {{- with .Values.config.s3.endpointUrl }}
+  HARBOR_S3_ENDPOINT_URL: {{ . | quote }}
+  {{- end }}

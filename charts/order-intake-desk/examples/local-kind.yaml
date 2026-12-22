@@ -1,0 +1,31 @@
+# Local kind profile (RC1-867): commit-tagged image loaded with `kind load docker-image`, in-cluster demo
+# services from the demo-dependencies and sandbox-erp charts, dev-local auth through a port-forward.
+# The operator creates the Secret first; no secret value appears here:
+#   kubectl create secret generic harbor-credentials \
+#     --from-literal=database-url=... --from-literal=aws-access-key-id=... \
+#     --from-literal=aws-secret-access-key=... --from-literal=oidc-client-secret=unused \
+#     --from-literal=session-secret=... --from-literal=erp-token=... \
+#     --from-literal=erp-reset-token=... --from-literal=anthropic-api-key=...
+image:
+  repository: order-intake-desk
+  tag: local
+  pullPolicy: Never          # the image is loaded into kind, never pulled
+
+config:
+  publicOrigin: http://localhost:8080
+  # dev-local, deliberately: a kubectl port-forward reaches the Pod as loopback, so it authenticates as the one
+  # local user. Interactive acceptance of the real sign-in flow uses authMode okta (README, RC1-866).
+  authMode: dev-local
+  devRoles: reviewer,approver
+  s3:
+    bucket: harbor-originals
+    endpointUrl: http://demo-versitygw:7070            # demo-dependencies Service DNS (helm install demo ...)
+    publicEndpointUrl: http://localhost:30070          # the browser's address for the same store (RC1-865)
+  erpUrl: http://erp-sandbox-erp:8100                  # sandbox-erp Service DNS (helm install erp ...)
+
+api:
+  existingSecret: harbor-credentials
+worker:
+  existingSecret: harbor-credentials
+migrator:
+  existingSecret: harbor-credentials

@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "order-intake-desk.fullname" . }}-api
+  labels:
+    {{- include "order-intake-desk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: {{ .Values.api.replicas }}
+  strategy:
+    {{- toYaml .Values.api.strategy | nindent 4 }}
+  selector:
+    matchLabels:
+      {{- include "order-intake-desk.selector" . | nindent 6 }}
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        {{- include "order-intake-desk.selector" . | nindent 8 }}
+        app.kubernetes.io/component: api
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: {{ include "order-intake-desk.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ .Values.api.terminationGracePeriodSeconds }}
+      containers:
+        - name: api
+          image: {{ include "order-intake-desk.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: {{ include "order-intake-desk.fullname" . }}-config
+          env:
+            - name: HARBOR_AUTH_MODE
+              value: {{ .Values.config.authMode | quote }}
+            - name: HARBOR_PUBLIC_ORIGIN
+              value: {{ required "config.publicOrigin is required (the Okta redirect and Origin check are built on it)" .Values.config.publicOrigin | quote }}
+            {{- with .Values.config.devRoles }}
+            - name: HARBOR_DEV_ROLES
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.oidcIssuer }}
+            - name: HARBOR_OIDC_ISSUER
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.oidcClientId }}
+            - name: HARBOR_OIDC_CLIENT_ID
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.sessionHours }}
+            - name: HARBOR_SESSION_HOURS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.s3.publicEndpointUrl }}
+            - name: HARBOR_S3_PUBLIC_ENDPOINT_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.redirectHosts }}
+            - name: HARBOR_REDIRECT_HOSTS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.config.lineEdits }}
+            - name: HARBOR_LINE_EDITS
+              value: "1"
+            {{- end }}
+            {{- $secret := required "api.existingSecret is required (an operator-owned Secret; the chart never creates one)" .Values.api.existingSecret }}
+            {{- range $env, $key := dict "HARBOR_DATABASE_URL" .Values.api.secretKeys.databaseUrl "AWS_ACCESS_KEY_ID" .Values.api.secretKeys.awsAccessKeyId "AWS_SECRET_ACCESS_KEY" .Values.api.secretKeys.awsSecretAccessKey "HARBOR_SESSION_SECRET" .Values.api.secretKeys.sessionSecret "HARBOR_ERP_TOKEN" .Values.api.secretKeys.erpToken "HARBOR_ERP_RESET_TOKEN" .Values.api.secretKeys.erpResetToken }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" $env "secret" $secret "key" $key) | nindent 12 }}
+            {{- end }}
+            {{- if eq .Values.config.authMode "okta" }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" "HARBOR_OIDC_CLIENT_SECRET" "secret" $secret "key" .Values.api.secretKeys.oidcClientSecret) | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: {{ .Values.api.probes.startup.path }}, port: http}
+            periodSeconds: {{ .Values.api.probes.startup.periodSeconds }}
+            failureThreshold: {{ .Values.api.probes.startup.failureThreshold }}
+            timeoutSeconds: {{ .Values.api.probes.startup.timeoutSeconds }}
+          livenessProbe:
+            httpGet: {path: {{ .Values.api.probes.liveness.path }}, port: http}
+            periodSeconds: {{ .Values.api.probes.liveness.periodSeconds }}
+            failureThreshold: {{ .Values.api.probes.liveness.failureThreshold }}
+            timeoutSeconds: {{ .Values.api.probes.liveness.timeoutSeconds }}
+          readinessProbe:
+            httpGet: {path: {{ .Values.api.probes.readiness.path }}, port: http}
+            periodSeconds: {{ .Values.api.probes.readiness.periodSeconds }}
+            failureThreshold: {{ .Values.api.probes.readiness.failureThreshold }}
+            timeoutSeconds: {{ .Values.api.probes.readiness.timeoutSeconds }}
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.sizeLimit }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

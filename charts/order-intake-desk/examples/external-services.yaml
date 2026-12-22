@@ -1,0 +1,33 @@
+# External-services profile (RC1-867): digest-pinned image, managed Postgres (direct endpoint, not a transaction
+# pooler: the migrator's session lock needs it, README), AWS S3 (no endpoint override), Okta, HTTPS ingress.
+# Secrets are operator-owned; each process names its own Secret (they may differ, e.g. a migration-only
+# database role for the migrator).
+image:
+  repository: registry.example.com/order-intake-desk
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+config:
+  publicOrigin: https://orders.example.com
+  authMode: okta
+  oidcIssuer: https://tenant.okta.com
+  oidcClientId: 0oaexampleclientid
+  s3:
+    bucket: orders-originals-example
+    region: us-east-1
+  erpUrl: https://erp.example.com
+
+api:
+  replicas: 2
+  existingSecret: orders-api-credentials
+worker:
+  existingSecret: orders-worker-credentials
+migrator:
+  existingSecret: orders-migrator-credentials
+
+ingress:
+  enabled: true
+  className: nginx
+  host: orders.example.com
+  tls:
+    enabled: true
+    secretName: orders-example-tls
