@@ -16,6 +16,23 @@
 #   enable-workers   upgrade the app release back to the values file's worker replica count
 #   smoke            helm test + dataset identity + readiness; exits nonzero on any failure
 #
+# Release procedure (RC1-871):
+#   upgrade          maintenance-window upgrade, the default and always-safe path: record the previous
+#                    chart/image/migration/dataset state, pause dispatch, stop API writes and drain the workers
+#                    (the 420s grace is honored), migrate via the candidate image's hook, roll out, verify
+#                    readiness and dataset identity, then resume dispatch. The sandbox ERP is never touched and
+#                    its availability is checked during the window. If verification fails, dispatch STAYS paused.
+#     --rolling      app-only rolling update instead; refused without --compatibility-evidence TEXT, the
+#                    operator's explicit old/new schema and queued-work compatibility statement (recorded).
+#   rollback         code-only rollback to the recorded previous revision. Refused when any migration was
+#                    applied since that revision: there is no automatic rollback across schema changes, no
+#                    schema restore, and no ERP reversal, ever - roll forward instead (ADR 0049).
+#
+# Two different locks, deliberately: the migrator's session advisory lock (RC1-816) serializes migrators for
+# correctness inside the database; a Kubernetes Lease (deploy-lock-<release>) serializes whole release
+# operations per environment, so two upgrades never interleave their pause/drain/verify steps. upgrade and
+# rollback take the Lease; a holder crash leaves it behind - the error names the holder and how to clear it.
+#
 # Options (the target is always explicit; there are no defaults for context or namespace):
 #   --context CTX           kube-context, required
 #   --namespace NS          namespace, required
@@ -27,6 +44,8 @@
 #   --app-values FILE       values for order-intake-desk     (required by app/bucket; repeatable, later wins)
 #   --workers N             `app` only: override worker replicas (fresh installs use 0 until bind)
 #   --timeout SECONDS       bound for every wait             (default 300)
+#   --rolling               `upgrade` only: rolling app-only update (needs --compatibility-evidence)
+#   --compatibility-evidence TEXT   the recorded compatibility statement a rolling upgrade requires
 #
 # Authentication for bind/smoke: the API is reached through a port-forward on the exact host:port of the
 # release's config.publicOrigin (the Origin check and cookies depend on it). In dev-local the forwarded
@@ -37,12 +56,13 @@ set -euo pipefail
 CONTEXT="" NAMESPACE="" TIMEOUT=300
 DEPS_RELEASE=demo ERP_RELEASE=erp APP_RELEASE=orders
 DEPS_VALUES="" ERP_VALUES="" APP_VALUES=() WORKERS=""
+ROLLING=0 EVIDENCE=""
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-PF_PID="" PUBLIC_ORIGIN="" API_OUT=""
+PF_PID="" PUBLIC_ORIGIN="" API_OUT="" LEASE="" LEASE_HOLDER=""
 # boto3 lives in the repository's environment, not the system python.
 PY_BOTO="$REPO/.venv/bin/python"; [ -x "$PY_BOTO" ] || PY_BOTO="uv run --project $REPO python"
 
-usage() { sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 2; }
 say()   { printf '>>> %s\n' "$*"; }
 die()   { printf 'deploy.sh: %s\n' "$*" >&2; exit 1; }
 
@@ -60,6 +80,8 @@ while [ $# -gt 0 ]; do
     --app-values) APP_VALUES+=("$2"); shift 2;;
     --workers) WORKERS=$2; shift 2;;
     --timeout) TIMEOUT=$2; shift 2;;
+    --rolling) ROLLING=1; shift;;
+    --compatibility-evidence) EVIDENCE=$2; shift 2;;
     -h|--help) usage;;
     *) die "unknown option $1";;
   esac
@@ -71,7 +93,15 @@ KUBECTL=(kubectl --context "$CONTEXT" --namespace "$NAMESPACE")
 HELM=(helm --kube-context "$CONTEXT" --namespace "$NAMESPACE")
 
 target() { say "target: context=$CONTEXT namespace=$NAMESPACE $*"; }
-cleanup() { [ -n "$PF_PID" ] && kill "$PF_PID" 2>/dev/null || true; }
+cleanup() {
+  [ -n "$PF_PID" ] && kill "$PF_PID" 2>/dev/null
+  if [ -n "$LEASE" ]; then  # release only a lease we hold
+    local holder
+    holder=$("${KUBECTL[@]}" get lease "$LEASE" -o go-template='{{.spec.holderIdentity}}' 2>/dev/null) || holder=""
+    [ "$holder" = "$LEASE_HOLDER" ] && "${KUBECTL[@]}" delete lease "$LEASE" >/dev/null 2>&1
+  fi
+  true
+}
 trap cleanup EXIT
 
 # --- helpers ----------------------------------------------------------------------------------------------
@@ -150,6 +180,106 @@ forward_app() {
   svc_port=$(values_get service.port "${APP_VALUES[@]}"); svc_port=${svc_port:-8080}
   API_OUT=$(mktemp)
   port_forward "$(fullname "$APP_RELEASE" order-intake-desk)" "$port:$svc_port"
+}
+
+# --- release-procedure helpers (RC1-871) --------------------------------------------------------------------
+lease_acquire() {
+  LEASE="deploy-lock-$APP_RELEASE"
+  LEASE_HOLDER="$(whoami)@$(hostname)-$$"
+  if ! "${KUBECTL[@]}" create -f - >/dev/null 2>&1 <<EOF
+apiVersion: coordination.k8s.io/v1
+kind: Lease
+metadata:
+  name: $LEASE
+spec:
+  holderIdentity: "$LEASE_HOLDER"
+  acquireTime: "$(date -u +%Y-%m-%dT%H:%M:%S.000000Z)"
+EOF
+  then
+    local holder
+    holder=$("${KUBECTL[@]}" get lease "$LEASE" -o go-template='{{.spec.holderIdentity}} since {{.spec.acquireTime}}' 2>/dev/null || echo "unknown")
+    LEASE=""  # not ours: never delete it on exit
+    die "another release operation holds this environment ($holder). If that run crashed, clear it knowingly: kubectl --context $CONTEXT -n $NAMESPACE delete lease deploy-lock-$APP_RELEASE"
+  fi
+  say "environment lock acquired (lease deploy-lock-$APP_RELEASE, holder $LEASE_HOLDER)"
+}
+
+api_deploy() { printf '%s-api' "$(fullname "$APP_RELEASE" order-intake-desk)"; }
+
+applied_migrations() {
+  # The applied set, read through the running API pod's own connection: this script never reads Secret values.
+  "${KUBECTL[@]}" exec "deploy/$(api_deploy)" -c api -- /app/.venv/bin/python -c '
+import os, psycopg
+with psycopg.connect(os.environ["HARBOR_DATABASE_URL"], connect_timeout=5) as c:
+    for (n,) in c.execute("SELECT name FROM schema_migrations ORDER BY name"):
+        print(n)
+'
+}
+
+release_revision() {
+  "${HELM[@]}" status "$APP_RELEASE" -o json | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])'
+}
+
+release_image() {
+  "${HELM[@]}" get values "$APP_RELEASE" --all -o json | python3 -c 'import json, sys
+i = json.load(sys.stdin).get("image") or {}
+print(i.get("digest") or str(i.get("repository", "?")) + ":" + str(i.get("tag", "?")))'
+}
+
+dataset_identity() {  # needs forward_app active; prints the open epoch's dataset, or dies if none is bound
+  local code
+  code=$(api_curl GET /api/admin/dataset)
+  [ "$code" = 200 ] || { cat "$API_OUT" >&2; die "GET /api/admin/dataset answered $code"; }
+  python3 -c "import json;d=json.load(open('$API_OUT'));o=d.get('open') or {};print(o.get('dataset') or '')"
+}
+
+record_write() {  # record_write key=value...  -> the release's deploy record, one ConfigMap, apply-overwritten
+  local args=() kv
+  for kv in "$@"; do args+=(--from-literal "$kv"); done
+  "${KUBECTL[@]}" create configmap "$APP_RELEASE-deploy-record" "${args[@]}" \
+    --dry-run=client -o yaml | "${KUBECTL[@]}" apply -f - >/dev/null
+  say "deploy record written (configmap $APP_RELEASE-deploy-record)"
+}
+
+record_read() {  # record_read KEY
+  "${KUBECTL[@]}" get configmap "$APP_RELEASE-deploy-record" -o go-template="{{index .data \"$1\"}}" 2>/dev/null
+}
+
+dispatch_control() {  # dispatch_control pause|resume REQUEST-ID TOLERATED-409-CODE
+  local action=$1 req_id=$2 tolerated=$3 code body_code
+  code=$(api_curl POST "/api/admin/dispatch/$action" \
+    "{\"reason\": \"maintenance upgrade ($NAMESPACE/$APP_RELEASE)\", \"client_request_id\": \"$req_id\"}")
+  case $code in
+    201|200) say "dispatch $action: ok ($code)";;
+    409) body_code=$(python3 -c "import json;print((json.load(open('$API_OUT')).get('error') or {}).get('code',''))" 2>/dev/null || true)
+         if [ "$body_code" = "$tolerated" ]; then say "dispatch $action: $tolerated already - continuing"; else
+           cat "$API_OUT" >&2; die "dispatch $action refused (409 $body_code)"; fi;;
+    *) cat "$API_OUT" >&2; die "dispatch $action answered $code (the caller needs admin.operate; see the script header)";;
+  esac
+}
+
+scale_and_drain() {  # scale_and_drain COMPONENT REPLICAS WAIT-SECONDS
+  local component=$1 replicas=$2 wait_s=$3 deadline left
+  "${KUBECTL[@]}" scale "deployment/$(fullname "$APP_RELEASE" order-intake-desk)-$component" --replicas="$replicas" >/dev/null
+  [ "$replicas" = 0 ] || return 0
+  deadline=$(( $(date +%s) + wait_s ))
+  while :; do
+    left=$("${KUBECTL[@]}" get pods -l "app.kubernetes.io/instance=$APP_RELEASE,app.kubernetes.io/component=$component" -o name | grep -c . || true)
+    [ "$left" = 0 ] && { say "$component: drained"; return 0; }
+    [ "$(date +%s)" -lt "$deadline" ] || die "$component pods still terminating after ${wait_s}s"
+    sleep 3
+  done
+}
+
+verify_release() {  # readiness + dataset identity against EXPECTED-DATASET ($1)
+  local expected=$1 code now
+  forward_app
+  code=$(api_curl GET /readyz)
+  [ "$code" = 200 ] || { cat "$API_OUT" >&2; die "readiness is $code after the rollout"; }
+  now=$(dataset_identity)
+  [ "$now" = "$expected" ] || die "dataset identity changed: expected $expected, found $now - investigate before resuming"
+  stop_forward
+  say "verified: ready, dataset $expected unchanged"
 }
 
 # --- commands ---------------------------------------------------------------------------------------------
@@ -309,6 +439,78 @@ cmd_smoke() {
   say "smoke: ok"
 }
 
+cmd_upgrade() {
+  [ ${#APP_VALUES[@]} -gt 0 ] || die "upgrade needs --app-values (the candidate's values)"
+  local fargs=() v rev image migs dataset mode
+  for v in "${APP_VALUES[@]}"; do fargs+=(-f "$v"); done
+  mode=maintenance; [ "$ROLLING" = 1 ] && mode=rolling
+  if [ "$ROLLING" = 1 ] && [ -z "$EVIDENCE" ]; then
+    die "a rolling upgrade is refused without --compatibility-evidence: state why the old and new schema, and the work already queued, are compatible (NF-09, ADR 0049); or run the default maintenance upgrade"
+  fi
+  target "upgrade ($mode) release=$APP_RELEASE values=${APP_VALUES[*]}"
+  lease_acquire
+
+  # Previous state, recorded before anything moves: this is what rollback decides against.
+  rev=$(release_revision) || die "release $APP_RELEASE is not installed; use the install path"
+  image=$(release_image)
+  migs=$(applied_migrations) || die "cannot read the applied migrations through the API pod (is it running?)"
+  forward_app; dataset=$(dataset_identity); stop_forward
+  record_write "revision=$rev" "image=$image" "dataset=$dataset" \
+    "recorded_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" "mode=$mode" "evidence=${EVIDENCE:-maintenance window}" \
+    "migrations=$migs"
+  say "previous state: revision $rev, image $image, $(printf '%s\n' "$migs" | grep -c .) migrations, dataset $dataset"
+
+  if [ "$ROLLING" = 1 ]; then
+    # App-only rolling update on the operator's recorded compatibility evidence; dispatch keeps running.
+    "${HELM[@]}" upgrade "$APP_RELEASE" "$REPO/charts/order-intake-desk" "${fargs[@]}" --wait --timeout "${TIMEOUT}s"
+    verify_release "$dataset"
+    say "upgrade (rolling): complete"
+    return 0
+  fi
+
+  # Maintenance window (the default; required for schema/queue/submission changes, NF-09):
+  # pause dispatch -> stop API writes -> drain workers (420s grace honored) -> migrate+roll out -> verify -> resume.
+  forward_app
+  dispatch_control pause "deploy-pause-$NAMESPACE-$APP_RELEASE-rev$rev" ALREADY_PAUSED
+  stop_forward
+  scale_and_drain api 0 "$TIMEOUT"
+  scale_and_drain worker 0 $(( TIMEOUT + 480 ))
+  local erp_ready
+  erp_ready=$("${KUBECTL[@]}" get "deployment/$(fullname "$ERP_RELEASE" sandbox-erp)" -o go-template='{{.status.readyReplicas}}' 2>/dev/null || echo 0)
+  [ "${erp_ready:-0}" -ge 1 ] && say "destination: sandbox ERP stays available ($erp_ready ready)" \
+    || say "WARNING: sandbox ERP reports no ready replicas during the window"
+  # The candidate's pre-upgrade hook migrates first (advisory lock, RC1-816); then the new Pods roll out
+  # with the values file's replica counts, which also undoes the scale-to-zero above.
+  say "note: dispatch stays paused until the rollout verifies; on any failure below, diagnose (scripts/k8s/diagnose.sh report), then roll forward or run rollback - do not resume blind"
+  "${HELM[@]}" upgrade "$APP_RELEASE" "$REPO/charts/order-intake-desk" "${fargs[@]}" --wait --timeout "${TIMEOUT}s" \
+    || die "upgrade failed; dispatch STAYS paused and the previous revision $rev is recorded"
+  verify_release "$dataset"
+  forward_app
+  dispatch_control resume "deploy-resume-$NAMESPACE-$APP_RELEASE-rev$rev" NOT_PAUSED
+  stop_forward
+  say "upgrade (maintenance): complete - revision $(release_revision), dispatch resumed"
+}
+
+cmd_rollback() {
+  target "rollback release=$APP_RELEASE"
+  lease_acquire
+  local prev_rev prev_image prev_migs prev_dataset now_migs
+  prev_rev=$(record_read revision); prev_image=$(record_read image)
+  prev_migs=$(record_read migrations); prev_dataset=$(record_read dataset)
+  [ -n "$prev_rev" ] || die "no deploy record (configmap $APP_RELEASE-deploy-record): nothing recorded to roll back to"
+  now_migs=$(applied_migrations) || die "cannot read the applied migrations through the API pod (is it running?)"
+  if [ "$now_migs" != "$prev_migs" ]; then
+    say "migrations applied since revision $prev_rev:"
+    comm -13 <(printf '%s\n' "$prev_migs") <(printf '%s\n' "$now_migs") | sed 's/^/>>>   /'
+    die "rollback refused: the schema moved since revision $prev_rev. There is no automatic rollback across schema changes, no schema restore, and no ERP reversal - fix forward and run upgrade with a corrected candidate (ADR 0049)"
+  fi
+  say "compatible: the applied migrations are exactly revision $prev_rev's - code-only rollback to image $prev_image"
+  # helm rollback reruns no migrate hook (it is pre-install/pre-upgrade only): the database is not touched.
+  "${HELM[@]}" rollback "$APP_RELEASE" "$prev_rev" --wait --timeout "${TIMEOUT}s"
+  verify_release "$prev_dataset"
+  say "rollback: complete - revision $(release_revision) (chart state of revision $prev_rev)"
+}
+
 cmd_install() {
   cmd_preflight
   if [ -n "$DEPS_RELEASE" ] && [ -n "$DEPS_VALUES" ]; then
@@ -337,5 +539,7 @@ case $COMMAND in
   enable-workers) cmd_enable_workers;;
   smoke) cmd_smoke;;
   install) cmd_install;;
+  upgrade) cmd_upgrade;;
+  rollback) cmd_rollback;;
   *) die "unknown command $COMMAND (see --help)";;
 esac
