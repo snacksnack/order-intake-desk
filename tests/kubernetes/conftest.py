@@ -75,18 +75,19 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
 
 
 class Cluster:
-    """Names and plumbing for one deployed installation."""
+    """Names and plumbing for one deployed installation. The defaults describe the suite's primary target;
+    pass namespace/public_origin for a second installation in the same cluster (RC1-876)."""
 
-    def __init__(self):
+    def __init__(self, namespace: str | None = None, public_origin: str | None = None):
         for var in ("K8S_CONTEXT", "K8S_NAMESPACE"):
             if not os.environ.get(var):
                 pytest.fail(f"{var} is not set; the kubernetes suite fails rather than skips (RC1-873)")
         self.context = os.environ["K8S_CONTEXT"]
-        self.namespace = os.environ["K8S_NAMESPACE"]
+        self.namespace = namespace or os.environ["K8S_NAMESPACE"]
         self.app_release = os.environ.get("K8S_APP_RELEASE", "orders")
         self.erp_release = os.environ.get("K8S_ERP_RELEASE", "erp")
         self.deps_release = os.environ.get("K8S_DEPS_RELEASE", "demo")
-        self.public_origin = os.environ.get("K8S_PUBLIC_ORIGIN", "http://localhost:8080")
+        self.public_origin = public_origin or os.environ.get("K8S_PUBLIC_ORIGIN", "http://localhost:8080")
         self._forwards: dict[str, subprocess.Popen] = {}
 
     def kubectl(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
