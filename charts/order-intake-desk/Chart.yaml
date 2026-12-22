@@ -1,0 +1,11 @@
+apiVersion: v2
+name: order-intake-desk
+description: >-
+  Order Intake & Exception Desk: the API (serving the review screen) and the queue worker, from one image,
+  against external Postgres, S3-compatible object storage, an ERP order API and Okta (ADR 0049). The chart
+  carries no databases and no secrets: credentials are operator-owned Secret references.
+type: application
+version: 0.1.0
+# appVersion is informational; deployed environments pin the image by digest in values (ADR 0049).
+appVersion: "2026.12"
+kubeVersion: ">=1.29.0"

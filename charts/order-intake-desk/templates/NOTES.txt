@@ -1,0 +1,12 @@
+{{ .Chart.Name }} {{ .Chart.Version }} installed as {{ .Release.Name }} in {{ .Release.Namespace }}.
+
+API (ClusterIP only; the same origin serves the review screen):
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "order-intake-desk.fullname" . }} 8080:{{ .Values.service.port }}
+  open {{ .Values.config.publicOrigin }}
+
+The sign-in flow works only if config.publicOrigin is the EXACT origin the browser uses and, in okta mode,
+<origin>/auth/callback is among the Okta app's sign-in redirect URIs (README "Kubernetes interactive access").
+If the browser reaches the object store at a different address than the app, set config.s3.publicEndpointUrl to
+that exact address: presigned GETs are signed for it (RC1-865).
+
+Smoke test (DB + object store + schema through the Service):  helm test {{ .Release.Name }}

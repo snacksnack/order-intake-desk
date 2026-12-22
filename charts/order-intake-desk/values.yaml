@@ -1,0 +1,131 @@
+# Order Intake Desk configuration contract (RC1-867, ADR 0049). Nonsecret settings live here; every credential
+# is a reference into an operator-owned Secret in the release namespace. No secret value ever passes as a Helm
+# value, and the chart never creates a Secret.
+
+image:
+  repository: order-intake-desk
+  # Exactly one of digest/tag must be set. Deployed environments pin the digest (immutable); local kind installs
+  # use a commit tag loaded with `kind load docker-image` (ADR 0049).
+  digest: ""           # e.g. sha256:...
+  tag: ""              # e.g. git commit short SHA
+  pullPolicy: IfNotPresent
+imagePullSecrets: []   # e.g. [{name: regcred}]
+
+# Nonsecret application settings (README "Configuration names" documents each; .env.example mirrors them).
+config:
+  publicOrigin: ""             # REQUIRED: the exact origin the browser uses (ingress origin, or
+                               # http://localhost:<port> for a port-forward); Okta redirect + Origin check
+  authMode: okta               # "okta" (interactive profile, RC1-866) or "dev-local" (see README: a
+                               # port-forward reaches a Pod as loopback, so dev-local authenticates it)
+  devRoles: ""                 # dev-local only, e.g. "reviewer,approver"
+  oidcIssuer: ""               # okta mode: https://<tenant>.okta.com
+  oidcClientId: ""             # okta mode
+  sessionHours: ""             # default 8
+  scope: harbor
+  s3:
+    bucket: ""                 # REQUIRED
+    region: us-east-1
+    endpointUrl: ""            # unset for AWS S3; the in-cluster store URL otherwise
+                               # (demo-dependencies: http://<release>-versitygw.<ns>.svc:7070)
+    publicEndpointUrl: ""      # only when the browser reaches the store at a different address than the app
+                               # (RC1-865): presigned GETs are signed for this exact host
+  erpUrl: ""                   # REQUIRED: the sandbox ERP order API (ADR 0016)
+  redirectHosts: ""            # comma-separated old hostnames answered with a 308 to publicOrigin (RC1-822)
+  lineEdits: false             # RC1-763: leave off in every deployment until the screen shows added/removed lines
+
+api:
+  replicas: 1
+  # Operator-owned Secret holding the API's credentials, and the key inside it for each (RC1-867).
+  existingSecret: ""           # REQUIRED
+  secretKeys:
+    databaseUrl: database-url
+    awsAccessKeyId: aws-access-key-id
+    awsSecretAccessKey: aws-secret-access-key
+    oidcClientSecret: oidc-client-secret
+    sessionSecret: session-secret
+    erpToken: erp-token
+    erpResetToken: erp-reset-token
+  resources:
+    # Fly baseline: shared-cpu-1x, 512 MiB (RC1-858). RC1-869 measures observed peaks and adjusts.
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 512Mi}
+  # The API's in-flight requests are short; uvicorn finishes them on SIGTERM.
+  terminationGracePeriodSeconds: 30
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  probes:
+    # /healthz is dependency-free liveness; /readyz is bounded (connect 3s + statement 2s + S3 2s, RC1-863),
+    # so its timeout covers the worst case with headroom.
+    startup: {path: /healthz, periodSeconds: 2, failureThreshold: 30, timeoutSeconds: 2}
+    liveness: {path: /healthz, periodSeconds: 10, failureThreshold: 3, timeoutSeconds: 2}
+    readiness: {path: /readyz, periodSeconds: 10, failureThreshold: 3, timeoutSeconds: 9}
+
+worker:
+  replicas: 1
+  existingSecret: ""           # REQUIRED
+  secretKeys:
+    databaseUrl: database-url
+    awsAccessKeyId: aws-access-key-id
+    awsSecretAccessKey: aws-secret-access-key
+    erpToken: erp-token
+    anthropicApiKey: anthropic-api-key
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 512Mi}
+  # SHUTDOWN_GRACE_SECONDS (RC1-863): the worker finishes its in-flight job on SIGTERM; the budget covers the
+  # worst case (extraction retries + telemetry flush). Kubernetes honors the full value, unlike Fly's 300s cap.
+  terminationGracePeriodSeconds: 420
+  # One worker generation at a time (maintenance-first upgrades, ADR 0049). Lease fencing makes overlap safe,
+  # but Recreate keeps an upgrade's behavior single-generation and observable.
+  strategy:
+    type: Recreate
+  # No liveness probe initially (ADR 0049): a slow extraction is not a hang, and the worker exits on database or
+  # object-storage errors (runbook), which restartPolicy Always already covers.
+
+migrator:
+  # pre-install/pre-upgrade hook Job running `python -m harbor.db`. Concurrent migrators serialize on the
+  # session advisory lock (RC1-816); the deadline bounds the wait externally (runbook "Stopping").
+  enabled: true
+  existingSecret: ""           # REQUIRED when enabled; may name the same Secret with only database-url
+  secretKeys:
+    databaseUrl: database-url
+  activeDeadlineSeconds: 600
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 256Mi}
+
+service:
+  port: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tls:
+    enabled: false
+    secretName: ""             # operator-owned TLS Secret
+  annotations: {}
+
+# Nonroot, no privilege escalation, no capabilities, no Kubernetes API token (ADR 0049). readOnlyRootFilesystem
+# stays off by default until validated with writable scratch (RC1-869); /tmp is already an emptyDir either way.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}
+  readOnlyRootFilesystem: false
+scratch:
+  sizeLimit: 256Mi             # emptyDir mounted at /tmp in every container
+
+serviceAccount:
+  create: true
+  name: ""                     # defaults to the release fullname
+  annotations: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

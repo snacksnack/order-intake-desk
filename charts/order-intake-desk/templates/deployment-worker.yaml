@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "order-intake-desk.fullname" . }}-worker
+  labels:
+    {{- include "order-intake-desk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  strategy:
+    {{- toYaml .Values.worker.strategy | nindent 4 }}
+  selector:
+    matchLabels:
+      {{- include "order-intake-desk.selector" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        {{- include "order-intake-desk.selector" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: {{ include "order-intake-desk.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      # SHUTDOWN_GRACE_SECONDS: the worker finishes its in-flight job on SIGTERM (RC1-863). No liveness probe
+      # initially (ADR 0049); the worker exits on database/object-storage errors and restartPolicy covers it.
+      terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
+      containers:
+        - name: worker
+          image: {{ include "order-intake-desk.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/app/.venv/bin/python", "-m", "harbor.worker"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "order-intake-desk.fullname" . }}-config
+          env:
+            {{- $secret := required "worker.existingSecret is required (an operator-owned Secret; the chart never creates one)" .Values.worker.existingSecret }}
+            {{- range $env, $key := dict "HARBOR_DATABASE_URL" .Values.worker.secretKeys.databaseUrl "AWS_ACCESS_KEY_ID" .Values.worker.secretKeys.awsAccessKeyId "AWS_SECRET_ACCESS_KEY" .Values.worker.secretKeys.awsSecretAccessKey "HARBOR_ERP_TOKEN" .Values.worker.secretKeys.erpToken "ANTHROPIC_API_KEY" .Values.worker.secretKeys.anthropicApiKey }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" $env "secret" $secret "key" $key) | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.sizeLimit }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

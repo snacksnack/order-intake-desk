@@ -1,0 +1,54 @@
+{{- if .Values.migrator.enabled }}
+# Migrations before any new Pod starts (the Fly release_command's equivalent). Concurrent migrators serialize on
+# the session advisory lock (RC1-816); activeDeadlineSeconds bounds the wait externally (runbook "Stopping").
+# backoffLimit 0: a failed migration fails the install/upgrade loudly instead of retrying into the same error.
+# RC1-859 owns the surrounding lifecycle policy (deploy script, upgrade windows, rollback).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "order-intake-desk.fullname" . }}-migrate
+  labels:
+    {{- include "order-intake-desk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrator
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ .Values.migrator.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "order-intake-desk.selector" . | nindent 8 }}
+        app.kubernetes.io/component: migrator
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "order-intake-desk.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "order-intake-desk.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/app/.venv/bin/python", "-m", "harbor.db"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            {{- $secret := required "migrator.existingSecret is required when the migrator is enabled" .Values.migrator.existingSecret }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" "HARBOR_DATABASE_URL" "secret" $secret "key" .Values.migrator.secretKeys.databaseUrl) | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrator.resources | nindent 12 }}
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: {{ .Values.scratch.sizeLimit }}
+{{- end }}

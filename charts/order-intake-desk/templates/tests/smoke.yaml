@@ -1,0 +1,48 @@
+# `helm test <release>`: the API answers /readyz through the Service, so the database, object store and schema
+# checks all pass from inside the cluster. Uses the application image: no extra image to pull or trust.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "order-intake-desk.fullname" . }}-smoke
+  labels:
+    {{- include "order-intake-desk.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smoke-test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  serviceAccountName: {{ include "order-intake-desk.serviceAccountName" . }}
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: readyz
+      image: {{ include "order-intake-desk.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      securityContext:
+        {{- toYaml .Values.containerSecurityContext | nindent 8 }}
+      command:
+        - /app/.venv/bin/python
+        - -c
+        - |
+          import json, sys, urllib.request
+          url = "http://{{ include "order-intake-desk.fullname" . }}:{{ .Values.service.port }}/readyz"
+          with urllib.request.urlopen(url, timeout=10) as r:
+              body = json.load(r)
+          print(url, r.status, body)
+          sys.exit(0 if r.status == 200 and all(body.values()) else 1)
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {memory: 128Mi}
+      volumeMounts:
+        - name: scratch
+          mountPath: /tmp
+  volumes:
+    - name: scratch
+      emptyDir:
+        sizeLimit: 64Mi

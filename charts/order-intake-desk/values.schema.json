@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "order-intake-desk values",
+  "type": "object",
+  "properties": {
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$"},
+        "tag": {"type": "string"},
+        "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
+      },
+      "required": ["repository"]
+    },
+    "imagePullSecrets": {"type": "array"},
+    "config": {
+      "type": "object",
+      "properties": {
+        "publicOrigin": {"type": "string", "pattern": "^$|^https?://[^/]+$"},
+        "authMode": {"enum": ["okta", "dev-local"]},
+        "devRoles": {"type": "string"},
+        "oidcIssuer": {"type": "string"},
+        "oidcClientId": {"type": "string"},
+        "sessionHours": {"type": ["string", "integer"]},
+        "scope": {"type": "string", "minLength": 1},
+        "s3": {
+          "type": "object",
+          "properties": {
+            "bucket": {"type": "string"},
+            "region": {"type": "string", "minLength": 1},
+            "endpointUrl": {"type": "string"},
+            "publicEndpointUrl": {"type": "string"}
+          }
+        },
+        "erpUrl": {"type": "string"},
+        "redirectHosts": {"type": "string"},
+        "lineEdits": {"type": "boolean"}
+      }
+    },
+    "api": {
+      "type": "object",
+      "properties": {
+        "replicas": {"type": "integer", "minimum": 1},
+        "existingSecret": {"type": "string"},
+        "secretKeys": {
+          "type": "object",
+          "properties": {
+            "databaseUrl": {"type": "string", "minLength": 1},
+            "awsAccessKeyId": {"type": "string", "minLength": 1},
+            "awsSecretAccessKey": {"type": "string", "minLength": 1},
+            "oidcClientSecret": {"type": "string", "minLength": 1},
+            "sessionSecret": {"type": "string", "minLength": 1},
+            "erpToken": {"type": "string", "minLength": 1},
+            "erpResetToken": {"type": "string", "minLength": 1}
+          },
+          "required": ["databaseUrl", "awsAccessKeyId", "awsSecretAccessKey", "oidcClientSecret",
+                       "sessionSecret", "erpToken", "erpResetToken"]
+        },
+        "terminationGracePeriodSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "worker": {
+      "type": "object",
+      "properties": {
+        "replicas": {"type": "integer", "minimum": 0},
+        "existingSecret": {"type": "string"},
+        "secretKeys": {
+          "type": "object",
+          "properties": {
+            "databaseUrl": {"type": "string", "minLength": 1},
+            "awsAccessKeyId": {"type": "string", "minLength": 1},
+            "awsSecretAccessKey": {"type": "string", "minLength": 1},
+            "erpToken": {"type": "string", "minLength": 1},
+            "anthropicApiKey": {"type": "string", "minLength": 1}
+          },
+          "required": ["databaseUrl", "awsAccessKeyId", "awsSecretAccessKey", "erpToken", "anthropicApiKey"]
+        },
+        "terminationGracePeriodSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "migrator": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "existingSecret": {"type": "string"},
+        "secretKeys": {
+          "type": "object",
+          "properties": {"databaseUrl": {"type": "string", "minLength": 1}},
+          "required": ["databaseUrl"]
+        },
+        "activeDeadlineSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "service": {
+      "type": "object",
+      "properties": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "className": {"type": "string"},
+        "host": {"type": "string"},
+        "tls": {
+          "type": "object",
+          "properties": {"enabled": {"type": "boolean"}, "secretName": {"type": "string"}}
+        },
+        "annotations": {"type": "object"}
+      }
+    },
+    "scratch": {
+      "type": "object",
+      "properties": {"sizeLimit": {"type": "string", "pattern": "^[0-9]+(Ki|Mi|Gi)$"}}
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": {"type": "boolean"},
+        "name": {"type": "string"},
+        "annotations": {"type": "object"}
+      }
+    }
+  }
+}
