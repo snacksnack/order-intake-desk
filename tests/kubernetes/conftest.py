@@ -18,6 +18,12 @@ Environment contract (the workflow or a local operator sets these; the suite FAI
 The installation must already be deployed and bound (deploy.sh install). Database DSNs and S3 credentials are
 read from the operator Secrets in the namespace - this runner IS the operator - and hosts are rewritten to the
 port-forwards. Secret values never appear in test output or diagnostics.
+
+A REUSED namespace eventually runs the dataset out of stock: every case reserves 20 base units of PAP-1001 and
+36 of PEN-2001, reservations are never released, and the dataset never resets (ADR 0031). Exhaustion looks like
+`wait_approvable` timing out on a complete-but-unapprovable report. CI never sees this (fresh cluster per run);
+locally, replenish through the sandbox's admin facts API: POST /admin/faults-gated /admin/facts with
+{"sku": ..., "on_hand": ...} and the sandbox admin token.
 """
 
 import json

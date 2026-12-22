@@ -14,3 +14,13 @@ data:
   {{- with .Values.config.s3.endpointUrl }}
   HARBOR_S3_ENDPOINT_URL: {{ . | quote }}
   {{- end }}
+  {{- if .Values.datadog.enabled }}
+  DD_SITE: {{ .Values.datadog.site | quote }}
+  DD_ENV: {{ required "datadog.env is required when datadog.enabled (a NEW population name, e.g. k8s-demo: the RC1-754 views group by env)" .Values.datadog.env | quote }}
+  {{- with .Values.datadog.service }}
+  DD_SERVICE: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.datadog.version }}
+  DD_VERSION: {{ . | quote }}
+  {{- end }}
+  {{- end }}

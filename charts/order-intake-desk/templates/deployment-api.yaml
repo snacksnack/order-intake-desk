@@ -82,6 +82,9 @@ spec:
             {{- if eq .Values.config.authMode "okta" }}
             {{- include "order-intake-desk.secretEnv" (dict "name" "HARBOR_OIDC_CLIENT_SECRET" "secret" $secret "key" .Values.api.secretKeys.oidcClientSecret) | nindent 12 }}
             {{- end }}
+            {{- if .Values.datadog.enabled }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" "DD_API_KEY" "secret" (required "datadog.existingSecret is required when datadog.enabled" .Values.datadog.existingSecret) "key" .Values.datadog.secretKeys.apiKey) | nindent 12 }}
+            {{- end }}
           startupProbe:
             httpGet: {path: {{ .Values.api.probes.startup.path }}, port: http}
             periodSeconds: {{ .Values.api.probes.startup.periodSeconds }}

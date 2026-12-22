@@ -47,6 +47,9 @@ spec:
             {{- range $env, $key := dict "HARBOR_DATABASE_URL" .Values.worker.secretKeys.databaseUrl "AWS_ACCESS_KEY_ID" .Values.worker.secretKeys.awsAccessKeyId "AWS_SECRET_ACCESS_KEY" .Values.worker.secretKeys.awsSecretAccessKey "HARBOR_ERP_TOKEN" .Values.worker.secretKeys.erpToken "ANTHROPIC_API_KEY" .Values.worker.secretKeys.anthropicApiKey }}
             {{- include "order-intake-desk.secretEnv" (dict "name" $env "secret" $secret "key" $key) | nindent 12 }}
             {{- end }}
+            {{- if .Values.datadog.enabled }}
+            {{- include "order-intake-desk.secretEnv" (dict "name" "DD_API_KEY" "secret" (required "datadog.existingSecret is required when datadog.enabled" .Values.datadog.existingSecret) "key" .Values.datadog.secretKeys.apiKey) | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
           volumeMounts:
