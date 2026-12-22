@@ -19,9 +19,9 @@ config:
   devRoles: reviewer,approver
   s3:
     bucket: harbor-originals
-    endpointUrl: http://demo-versitygw:7070            # demo-dependencies Service DNS
+    endpointUrl: http://demo-versitygw:7070            # demo-dependencies Service DNS (helm install demo ...)
     publicEndpointUrl: http://localhost:30070          # the browser's address for the same store (RC1-865)
-  erpUrl: http://demo-sandbox-erp:8100                 # sandbox-erp Service DNS
+  erpUrl: http://erp-sandbox-erp:8100                  # sandbox-erp Service DNS (helm install erp ...)
 
 api:
   existingSecret: harbor-credentials
