@@ -24,7 +24,9 @@ spec:
         app.kubernetes.io/component: seed
     spec:
       restartPolicy: Never
-      serviceAccountName: {{ include "sandbox-erp.serviceAccountName" . }}
+      # No serviceAccountName: a pre-install hook runs before the release's ServiceAccount exists (found on the
+      # first kind install, RC1-869). The default account is used; the pod-level automount:false below still
+      # keeps any API token out of the Pod.
       automountServiceAccountToken: false
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
