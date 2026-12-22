@@ -87,7 +87,7 @@ jobs:
             --from-literal=anthropic-api-key="ci-dummy-model-key-never-used"
 
       - name: Install the runner's environment
-        run: uv sync
+        run: uv sync --locked --all-groups   # the fixtures group holds reportlab, which make_pdf needs
 
       - name: Deploy the ordered installation (scripts/k8s/deploy.sh)
         run: |
