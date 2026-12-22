@@ -69,6 +69,17 @@ class ObjectStore:
             "s3", region_name=settings.s3_region, endpoint_url=settings.s3_endpoint_url,
             config=Config(signature_version="s3v4", connect_timeout=READY_TIMEOUT_S,
                           read_timeout=READY_TIMEOUT_S, retries={"max_attempts": 0}))
+        # Signing is for the address the BROWSER will request (RC1-865): v4 signatures cover the Host header, so
+        # a URL must be signed for the exact external host/port and never rewritten afterward. With no public
+        # endpoint the browser uses the data endpoint and nothing changes. Signing is local: this client never
+        # sends a request, and data operations never use it. Path-style keeps the signed host exactly the
+        # configured one (virtual-hosted style would move the bucket into the hostname).
+        if settings.s3_public_endpoint_url and client is None:
+            self._signing_client = boto3.client(
+                "s3", region_name=settings.s3_region, endpoint_url=settings.s3_public_endpoint_url,
+                config=Config(signature_version="s3v4", s3={"addressing_style": "path"}))
+        else:
+            self._signing_client = self.client
 
     def put_original(self, data: bytes, sha256: str, media_type: str) -> str:
         """Store the bytes under their hash. Idempotent: an existing object with the same hash is kept."""
@@ -88,7 +99,7 @@ class ObjectStore:
     def presign_get(self, key: str, media_type: str, filename: str) -> SignedLink:
         """Sign a GET locally (no call to the store). The signature covers the key and both response overrides, so
         the stored content type and an attachment disposition are forced; changing either breaks the signature."""
-        url = self.client.generate_presigned_url(
+        url = self._signing_client.generate_presigned_url(
             "get_object", ExpiresIn=LINK_SECONDS,
             Params={"Bucket": self.bucket, "Key": key, "ResponseContentType": media_type,
                     "ResponseContentDisposition": f'attachment; filename="{filename}"'})
@@ -99,8 +110,8 @@ class ObjectStore:
     def link_origin(self) -> str:
         """The origin a presigned GET points at (RC1-760): the screen's CSP allows fetches to it and nothing else.
         Computed by signing a dummy key locally, so it is exact for a local endpoint and for AWS addressing alike."""
-        parts = urlsplit(self.client.generate_presigned_url("get_object", ExpiresIn=1,
-                                                            Params={"Bucket": self.bucket, "Key": "csp-probe"}))
+        parts = urlsplit(self._signing_client.generate_presigned_url(
+            "get_object", ExpiresIn=1, Params={"Bucket": self.bucket, "Key": "csp-probe"}))
         return f"{parts.scheme}://{parts.netloc}"
 
     def get(self, key: str) -> bytes:

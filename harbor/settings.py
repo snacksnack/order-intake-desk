@@ -17,6 +17,10 @@ class Settings:
     s3_region: str
     s3_endpoint_url: str | None   # unset in AWS; set for the local S3 stand-in
     auth_mode: str                # "okta", "dev-local", or anything else (refuse every API call)
+    # RC1-865: the endpoint presigned GETs are signed FOR when the browser reaches the store at a different
+    # address than the app does (kind port-forward). It names a reachable service, never a public bucket;
+    # unset, the browser uses s3_endpoint_url exactly as before. Data operations never use it.
+    s3_public_endpoint_url: str | None = None
     scope: str = "harbor"         # the distributor every case and session belongs to (PRD section 4)
     public_origin: str | None = None          # e.g. https://orders.example; the OIDC redirect URI is built on it
     # Old hostnames that answer with a permanent redirect to public_origin (RC1-822): the site moved, links still work.
@@ -46,6 +50,7 @@ class Settings:
             s3_bucket=env["HARBOR_S3_BUCKET"],
             s3_region=env.get("HARBOR_S3_REGION", "us-east-1"),
             s3_endpoint_url=env.get("HARBOR_S3_ENDPOINT_URL") or None,
+            s3_public_endpoint_url=env.get("HARBOR_S3_PUBLIC_ENDPOINT_URL") or None,
             auth_mode=env.get("HARBOR_AUTH_MODE", ""),
             scope=env.get("HARBOR_SCOPE", "harbor"),
             public_origin=(env.get("HARBOR_PUBLIC_ORIGIN") or "").rstrip("/") or None,

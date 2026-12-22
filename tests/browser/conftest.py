@@ -59,7 +59,7 @@ def pytest_runtest_makereport(item, call):
     rep = outcome.get_result()
     if not rep.failed:
         return
-    for name in ("screen", "viewer_screen"):
+    for name in ("screen", "viewer_screen", "public_screen"):
         w = item.funcargs.get(name) if hasattr(item, "funcargs") else None
         if isinstance(w, Watched):
             rep.sections.append((f"browser diagnostics: {name} ({rep.when})", w.report()))

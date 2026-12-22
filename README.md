@@ -175,6 +175,7 @@ deployed. "Secret" means it is never committed, logged or pasted anywhere but th
 |---|---|---|---|
 | `HARBOR_DATABASE_URL` | API, worker, migrations, restore, cost flush | yes | Harbor's Postgres |
 | `HARBOR_S3_ENDPOINT_URL` | API, worker | no | S3 endpoint; unset for AWS S3, the VersityGW URL locally |
+| `HARBOR_S3_PUBLIC_ENDPOINT_URL` | API | no | the exact host presigned GETs are signed for, when the browser reaches the store at a different address than the app (RC1-865); unset = the endpoint above |
 | `HARBOR_S3_REGION` | API, worker | no | bucket region |
 | `HARBOR_S3_BUCKET` | API, worker | no | originals bucket (private; ADR 0003, 0025) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | API, worker (boto3) | yes | credentials scoped to that one bucket |
