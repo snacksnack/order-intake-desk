@@ -1,0 +1,119 @@
+# Cluster tests (RC1-860, ADR 0049): build both runtime images from the tested commit, validate their contents,
+# load them into a kind cluster pinned to a tested Kubernetes version, deploy with the charts and
+# scripts/k8s/deploy.sh, and exercise the real Pods from an external test runner. No paid model credentials
+# exist here: the worker Pods carry a dummy key, extraction is stubbed by the runner outside the cluster, and
+# the suite fails if any extraction work reaches a Pod (tests/kubernetes). The unit/integration/browser/charts
+# jobs stay in ci.yml, untouched.
+name: kubernetes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # the fault-heavy scenarios (RC1-874/875) will hang longer runs off this trigger
+
+concurrency:
+  group: kubernetes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # One tested combination, pinned (RC1-860): bump deliberately, with a green run, never by tracking latest.
+  KIND_VERSION: v0.33.0
+  KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+  NODE_IMAGE: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  HELM_VERSION: v4.3.3
+  KUBECTL_VERSION: v1.34.1
+  CLUSTER: oid-ci
+  NAMESPACE: oid
+
+jobs:
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Install pinned kind and kubectl
+        run: |
+          curl -fsSLo kind "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  kind" | sha256sum -c
+          curl -fsSLo kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          curl -fsSLo kubectl.sha256 "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl.sha256"
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c
+          chmod +x kind kubectl && sudo mv kind kubectl /usr/local/bin/
+
+      - name: Build both runtime images from this commit
+        run: |
+          docker build -t order-intake-desk:ci .
+          docker build -t sandbox-erp:ci -f sandbox.Dockerfile .
+
+      - name: Validate image contents (ADR 0008; no tests, stubs or fixtures in either image)
+        run: |
+          uv run --no-project python scripts/check_image.py order-intake-desk:ci
+          uv run --no-project python scripts/check_image.py sandbox-erp:ci --sandbox
+
+      - name: Create the pinned kind cluster and load the images
+        run: |
+          kind create cluster --name "${CLUSTER}" --image "${NODE_IMAGE}" --wait 120s
+          kind load docker-image order-intake-desk:ci sandbox-erp:ci --name "${CLUSTER}"
+          kubectl --context "kind-${CLUSTER}" create namespace "${NAMESPACE}"
+
+      - name: Create the operator Secrets (throwaway, generated here; never printed)
+        run: |
+          set -euo pipefail
+          PW_H=$(openssl rand -hex 16); PW_S=$(openssl rand -hex 16)
+          AK="harbor-ci"; SK=$(openssl rand -hex 16); SESS=$(openssl rand -hex 32)
+          T_API=$(openssl rand -hex 16); T_ADM=$(openssl rand -hex 16); T_RST=$(openssl rand -hex 16)
+          K() { kubectl --context "kind-${CLUSTER}" -n "${NAMESPACE}" "$@"; }
+          K create secret generic demo-harbor-db --from-literal=password="$PW_H"
+          K create secret generic demo-sandbox-db --from-literal=password="$PW_S"
+          K create secret generic demo-versitygw \
+            --from-literal=root-access-key="$AK" --from-literal=root-secret-key="$SK"
+          K create secret generic sandbox-credentials \
+            --from-literal=database-url="postgresql://sandbox:$PW_S@demo-sandbox-db:5432/sandbox" \
+            --from-literal=api-token="$T_API" --from-literal=admin-token="$T_ADM" \
+            --from-literal=reset-token="$T_RST"
+          # The model key is a non-empty dummy: a worker asked to extract would fail visibly (and the suite
+          # asserts none ever is). No paid credential exists in this workflow.
+          K create secret generic harbor-credentials \
+            --from-literal=database-url="postgresql://harbor:$PW_H@demo-harbor-db:5432/harbor" \
+            --from-literal=aws-access-key-id="$AK" --from-literal=aws-secret-access-key="$SK" \
+            --from-literal=oidc-client-secret=unused --from-literal=session-secret="$SESS" \
+            --from-literal=erp-token="$T_API" --from-literal=erp-reset-token="$T_RST" \
+            --from-literal=anthropic-api-key="ci-dummy-model-key-never-used"
+
+      - name: Install the runner's environment
+        run: uv sync
+
+      - name: Deploy the ordered installation (scripts/k8s/deploy.sh)
+        run: |
+          scripts/k8s/deploy.sh install --context "kind-${CLUSTER}" --namespace "${NAMESPACE}" \
+            --deps-values charts/demo-dependencies/examples/local-kind.yaml \
+            --erp-values charts/sandbox-erp/examples/local-kind.yaml --erp-values tests/kubernetes/values/erp-ci.yaml \
+            --app-values charts/order-intake-desk/examples/local-kind.yaml \
+            --app-values tests/kubernetes/values/app-ci.yaml
+
+      - name: Run the cluster suite against the deployed Pods
+        env:
+          HARBOR_KUBERNETES: "1"
+          K8S_CONTEXT: kind-${{ env.CLUSTER }}
+          K8S_NAMESPACE: ${{ env.NAMESPACE }}
+        run: uv run pytest tests/kubernetes -q
+
+      - name: Collect sanitized diagnostics
+        if: failure()
+        run: |
+          scripts/k8s/diagnose.sh report --context "kind-${CLUSTER}" --namespace "${NAMESPACE}" \
+            > diagnostics.txt 2>&1 || true
+          helm --kube-context "kind-${CLUSTER}" -n "${NAMESPACE}" list >> diagnostics.txt 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: kubernetes-diagnostics
+          path: diagnostics.txt
+          if-no-files-found: ignore

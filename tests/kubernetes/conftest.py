@@ -1,0 +1,184 @@
+"""Cluster test harness (RC1-873, RC1-860): drives a DEPLOYED installation from outside the cluster.
+
+These tests never import an application server: the API, workers and sandbox under test are real Pods, deployed
+with the charts and scripts/k8s/deploy.sh, and the suite talks to them through port-forwards. The runner holds
+the only extraction stub (ADR 0008 keeps stubs out of the runtime images): it claims extract jobs directly
+against the Harbor database with a canned model client, so the deployed workers - which carry a dummy
+ANTHROPIC_API_KEY and no paid credentials - are never asked to extract. Any extraction work reaching a Pod is a
+suite failure (tests assert it), visible as a technical_hold case.
+
+Environment contract (the workflow or a local operator sets these; the suite FAILS - never skips - without them):
+  HARBOR_KUBERNETES=1   the collection gate (tests/conftest.py)
+  K8S_CONTEXT           kube-context of the target cluster (e.g. kind-oid-ci)
+  K8S_NAMESPACE         namespace holding the three releases
+  K8S_APP_RELEASE / K8S_ERP_RELEASE / K8S_DEPS_RELEASE   release names (default orders / erp / demo)
+  K8S_PUBLIC_ORIGIN     the app's config.publicOrigin (default http://localhost:8080); the app port-forward
+                        binds this exact host:port, because the Origin check and cookies depend on it
+
+The installation must already be deployed and bound (deploy.sh install). Database DSNs and S3 credentials are
+read from the operator Secrets in the namespace - this runner IS the operator - and hosts are rewritten to the
+port-forwards. Secret values never appear in test output or diagnostics.
+"""
+
+import os
+import socket
+import subprocess
+import time
+import urllib.parse
+from pathlib import Path
+
+import httpx
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+GATED = os.environ.get("HARBOR_KUBERNETES") == "1"
+
+# Fixed local ports for the forwards this suite owns (the app forward uses K8S_PUBLIC_ORIGIN's port).
+HARBOR_DB_PORT = 56441
+SANDBOX_DB_PORT = 56442
+S3_PORT = 56443
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Required tests cannot pass by skipping or by collecting nothing (RC1-873)."""
+    if not GATED:
+        return
+    reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+    stats = reporter.stats if reporter else {}
+    if not stats.get("passed") or stats.get("skipped"):
+        session.exitstatus = 1
+        if reporter:
+            reporter.write_line("kubernetes tests: none passed or some were skipped; this job requires them all")
+
+
+class Cluster:
+    """Names and plumbing for one deployed installation."""
+
+    def __init__(self):
+        for var in ("K8S_CONTEXT", "K8S_NAMESPACE"):
+            if not os.environ.get(var):
+                pytest.fail(f"{var} is not set; the kubernetes suite fails rather than skips (RC1-873)")
+        self.context = os.environ["K8S_CONTEXT"]
+        self.namespace = os.environ["K8S_NAMESPACE"]
+        self.app_release = os.environ.get("K8S_APP_RELEASE", "orders")
+        self.erp_release = os.environ.get("K8S_ERP_RELEASE", "erp")
+        self.deps_release = os.environ.get("K8S_DEPS_RELEASE", "demo")
+        self.public_origin = os.environ.get("K8S_PUBLIC_ORIGIN", "http://localhost:8080")
+        self._forwards: dict[str, subprocess.Popen] = {}
+
+    def kubectl(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+        return subprocess.run(["kubectl", "--context", self.context, "--namespace", self.namespace, *args],
+                              check=check, capture_output=True, text=True)
+
+    def secret_value(self, secret: str, key: str) -> str:
+        out = self.kubectl("get", "secret", secret, "-o",
+                           f"go-template={{{{index .data \"{key}\" | base64decode}}}}")
+        return out.stdout
+
+    def forward(self, service: str, local_port: int, remote_port: int) -> None:
+        """Start (once) a port-forward and wait until it answers."""
+        key = f"{service}:{local_port}"
+        proc = self._forwards.get(key)
+        if proc is not None and proc.poll() is None:
+            return
+        self._forwards[key] = subprocess.Popen(
+            ["kubectl", "--context", self.context, "--namespace", self.namespace,
+             "port-forward", f"svc/{service}", f"{local_port}:{remote_port}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            try:
+                socket.create_connection(("127.0.0.1", local_port), timeout=0.2).close()
+                return
+            except OSError:
+                if self._forwards[key].poll() is not None:
+                    pytest.fail(f"port-forward to svc/{service} exited")
+                time.sleep(0.2)
+        pytest.fail(f"port-forward to svc/{service} never answered on 127.0.0.1:{local_port}")
+
+    def close(self) -> None:
+        for proc in self._forwards.values():
+            proc.terminate()
+
+    # --- workload control -------------------------------------------------------------------------------
+    def app_fullname(self) -> str:
+        chart = "order-intake-desk"
+        return self.app_release if chart in self.app_release else f"{self.app_release}-{chart}"
+
+    def scale_workers(self, replicas: int, timeout: int = 540) -> None:
+        """Scale the worker deployment; scaling to zero waits for the Pods to finish terminating (420s grace)."""
+        name = f"deployment/{self.app_fullname()}-worker"
+        self.kubectl("scale", name, f"--replicas={replicas}")
+        deadline = time.monotonic() + timeout
+        selector = (f"app.kubernetes.io/instance={self.app_release},app.kubernetes.io/component=worker")
+        while time.monotonic() < deadline:
+            out = self.kubectl("get", "pods", "-l", selector, "-o",
+                               "go-template={{range .items}}{{.metadata.name}} {{end}}").stdout.split()
+            ready = self.kubectl("get", name, "-o", "go-template={{.status.readyReplicas}}",
+                                 check=False).stdout.strip()
+            if replicas == 0 and not out:
+                return
+            if replicas > 0 and ready == str(replicas):
+                return
+            time.sleep(2)
+        pytest.fail(f"worker did not reach {replicas} replicas within {timeout}s")
+
+
+@pytest.fixture(scope="session")
+def cluster():
+    c = Cluster()
+    yield c
+    c.close()
+
+
+def _rewrite(dsn: str, local_port: int) -> str:
+    """The in-cluster DSN, pointed at a port-forward. Never printed: it embeds a password."""
+    parts = urllib.parse.urlsplit(dsn)
+    auth = parts.netloc.rsplit("@", 1)[0]
+    return urllib.parse.urlunsplit(parts._replace(netloc=f"{auth}@127.0.0.1:{local_port}"))
+
+
+@pytest.fixture(scope="session")
+def harbor_dsn(cluster) -> str:
+    cluster.forward(f"{cluster.deps_release}-harbor-db", HARBOR_DB_PORT, 5432)
+    return _rewrite(cluster.secret_value("harbor-credentials", "database-url"), HARBOR_DB_PORT)
+
+
+@pytest.fixture(scope="session")
+def sandbox_dsn(cluster) -> str:
+    cluster.forward(f"{cluster.deps_release}-sandbox-db", SANDBOX_DB_PORT, 5432)
+    return _rewrite(cluster.secret_value("sandbox-credentials", "database-url"), SANDBOX_DB_PORT)
+
+
+@pytest.fixture(scope="session")
+def runner_settings(cluster, harbor_dsn):
+    """Settings for the external stub-extraction runner: the deployed database and object store, through
+    forwards, with the same bucket the Pods use. The runner never needs ERP or model credentials."""
+    from harbor.settings import Settings
+    cluster.forward(f"{cluster.deps_release}-versitygw", S3_PORT, 7070)
+    config = cluster.kubectl("get", "configmap", f"{cluster.app_fullname()}-config", "-o",
+                             "go-template={{index .data \"HARBOR_S3_BUCKET\"}} "
+                             "{{index .data \"HARBOR_S3_REGION\"}}").stdout.split()
+    os.environ["AWS_ACCESS_KEY_ID"] = cluster.secret_value("harbor-credentials", "aws-access-key-id")
+    os.environ["AWS_SECRET_ACCESS_KEY"] = cluster.secret_value("harbor-credentials", "aws-secret-access-key")
+    env = {"HARBOR_DATABASE_URL": harbor_dsn, "HARBOR_S3_BUCKET": config[0], "HARBOR_S3_REGION": config[1],
+           "HARBOR_S3_ENDPOINT_URL": f"http://127.0.0.1:{S3_PORT}"}
+    saved = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        yield Settings.from_env()
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
+
+
+@pytest.fixture(scope="session")
+def api(cluster):
+    """An authenticated client against the deployed API, on the exact public origin (Origin check, cookies).
+    dev-local: the forwarded requests arrive as loopback and act as the chart's HARBOR_DEV_ROLES."""
+    parts = urllib.parse.urlsplit(cluster.public_origin)
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    cluster.forward(cluster.app_fullname(), port, 8080)
+    with httpx.Client(base_url=cluster.public_origin, headers={"Origin": cluster.public_origin},
+                      timeout=30) as client:
+        yield client

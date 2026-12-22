@@ -1,0 +1,10 @@
+# CI overlay for the kubernetes workflow (RC1-873), applied over charts/order-intake-desk/examples/local-kind.yaml.
+# Test-only values live under tests/ (never in the chart examples or the images, ADR 0008).
+image:
+  tag: ci          # built in the workflow from the tested commit, loaded with `kind load docker-image`
+config:
+  # The suite is the operator: binding the dataset and pausing dispatch need the administrator role, and the
+  # public S3 endpoint must match the test runner's versitygw port-forward (tests/kubernetes/conftest.py).
+  devRoles: reviewer,approver,administrator
+  s3:
+    publicEndpointUrl: http://localhost:56443

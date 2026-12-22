@@ -29,6 +29,10 @@ def pytest_ignore_collect(collection_path, config):
     if collection_path.name == "perf" and collection_path.parent == ROOT / "tests" / "integration":
         # NF-02 profiles (RC1-751): timing measures the machine, so never in CI or a routine run.
         return os.environ.get("HARBOR_PERF") != "1"
+    if collection_path.name == "kubernetes" and collection_path.parent == ROOT / "tests":
+        # Cluster tests (RC1-860) run only in their own workflow against a deployed installation, with
+        # HARBOR_KUBERNETES=1; that job fails if any are skipped or none run (tests/kubernetes/conftest.py).
+        return os.environ.get("HARBOR_KUBERNETES") != "1"
     return None
 
 

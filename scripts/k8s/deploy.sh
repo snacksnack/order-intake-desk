@@ -39,8 +39,8 @@
 #   --deps-release NAME     demo-dependencies release        (default demo;   "" skips deps+bucket in `install`)
 #   --erp-release NAME      sandbox-erp release              (default erp)
 #   --app-release NAME      order-intake-desk release        (default orders)
-#   --deps-values FILE      values for demo-dependencies     (required by deps and bucket)
-#   --erp-values FILE       values for sandbox-erp           (required by erp)
+#   --deps-values FILE      values for demo-dependencies     (required by deps and bucket; repeatable, later wins)
+#   --erp-values FILE       values for sandbox-erp           (required by erp; repeatable, later wins)
 #   --app-values FILE       values for order-intake-desk     (required by app/bucket; repeatable, later wins)
 #   --workers N             `app` only: override worker replicas (fresh installs use 0 until bind)
 #   --timeout SECONDS       bound for every wait             (default 300)
@@ -55,7 +55,7 @@ set -euo pipefail
 
 CONTEXT="" NAMESPACE="" TIMEOUT=300
 DEPS_RELEASE=demo ERP_RELEASE=erp APP_RELEASE=orders
-DEPS_VALUES="" ERP_VALUES="" APP_VALUES=() WORKERS=""
+DEPS_VALUES=() ERP_VALUES=() APP_VALUES=() WORKERS=""
 ROLLING=0 EVIDENCE=""
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 PF_PID="" PUBLIC_ORIGIN="" API_OUT="" LEASE="" LEASE_HOLDER=""
@@ -75,8 +75,8 @@ while [ $# -gt 0 ]; do
     --deps-release) DEPS_RELEASE=$2; shift 2;;
     --erp-release) ERP_RELEASE=$2; shift 2;;
     --app-release) APP_RELEASE=$2; shift 2;;
-    --deps-values) DEPS_VALUES=$2; shift 2;;
-    --erp-values) ERP_VALUES=$2; shift 2;;
+    --deps-values) DEPS_VALUES+=("$2"); shift 2;;
+    --erp-values) ERP_VALUES+=("$2"); shift 2;;
     --app-values) APP_VALUES+=("$2"); shift 2;;
     --workers) WORKERS=$2; shift 2;;
     --timeout) TIMEOUT=$2; shift 2;;
@@ -291,16 +291,16 @@ cmd_preflight() {
   "${KUBECTL[@]}" get namespace "$NAMESPACE" >/dev/null || die "namespace $NAMESPACE not found (create it first)"
   kubectl --context "$CONTEXT" get storageclass >/dev/null || die "cannot list storage classes"
   say "tools, context, namespace, storage classes: ok"
-  if [ -n "$DEPS_VALUES" ]; then
-    secret=$(values_get postgres.instances.harbor.existingSecret "$DEPS_VALUES")
+  if [ ${#DEPS_VALUES[@]} -gt 0 ]; then
+    secret=$(values_get postgres.instances.harbor.existingSecret "${DEPS_VALUES[@]}")
     [ -n "$secret" ] && require_secret_keys "$secret" password
-    secret=$(values_get postgres.instances.sandbox.existingSecret "$DEPS_VALUES")
+    secret=$(values_get postgres.instances.sandbox.existingSecret "${DEPS_VALUES[@]}")
     [ -n "$secret" ] && require_secret_keys "$secret" password
-    secret=$(values_get versitygw.existingSecret "$DEPS_VALUES")
+    secret=$(values_get versitygw.existingSecret "${DEPS_VALUES[@]}")
     [ -n "$secret" ] && require_secret_keys "$secret" root-access-key root-secret-key
   fi
-  if [ -n "$ERP_VALUES" ]; then
-    secret=$(values_get existingSecret "$ERP_VALUES")
+  if [ ${#ERP_VALUES[@]} -gt 0 ]; then
+    secret=$(values_get existingSecret "${ERP_VALUES[@]}")
     [ -n "$secret" ] && require_secret_keys "$secret" database-url api-token admin-token reset-token
   fi
   if [ ${#APP_VALUES[@]} -gt 0 ]; then
@@ -320,9 +320,11 @@ cmd_preflight() {
 }
 
 cmd_deps() {
-  [ -n "$DEPS_VALUES" ] || die "deps needs --deps-values"
-  target "release=$DEPS_RELEASE chart=charts/demo-dependencies values=$DEPS_VALUES"
-  "${HELM[@]}" upgrade --install "$DEPS_RELEASE" "$REPO/charts/demo-dependencies" -f "$DEPS_VALUES" \
+  [ ${#DEPS_VALUES[@]} -gt 0 ] || die "deps needs --deps-values"
+  local fargs=() v
+  for v in "${DEPS_VALUES[@]}"; do fargs+=(-f "$v"); done
+  target "release=$DEPS_RELEASE chart=charts/demo-dependencies values=${DEPS_VALUES[*]}"
+  "${HELM[@]}" upgrade --install "$DEPS_RELEASE" "$REPO/charts/demo-dependencies" "${fargs[@]}" \
     --wait --timeout "${TIMEOUT}s"
   "${KUBECTL[@]}" rollout status "statefulset/$DEPS_RELEASE-harbor-db" "statefulset/$DEPS_RELEASE-sandbox-db" \
     "statefulset/$DEPS_RELEASE-versitygw" --timeout="${TIMEOUT}s"
@@ -333,11 +335,11 @@ cmd_bucket() {
   # Idempotent setup, separate from installs (RC1-859): create the private bucket if missing, apply its CORS
   # rules (RC1-762). Runs before `app`: the API's readiness heads this bucket. Credentials go from the
   # operator's Secret straight into the two python calls' environment; they are never echoed.
-  [ -n "$DEPS_VALUES" ] || die "bucket needs --deps-values (to name the credentials Secret)"
+  [ ${#DEPS_VALUES[@]} -gt 0 ] || die "bucket needs --deps-values (to name the credentials Secret)"
   [ ${#APP_VALUES[@]} -gt 0 ] || die "bucket needs --app-values (for the bucket name and public origin)"
   local secret bucket origin
-  secret=$(values_get versitygw.existingSecret "$DEPS_VALUES")
-  [ -n "$secret" ] || die "versitygw.existingSecret not found in $DEPS_VALUES"
+  secret=$(values_get versitygw.existingSecret "${DEPS_VALUES[@]}")
+  [ -n "$secret" ] || die "versitygw.existingSecret not found in ${DEPS_VALUES[*]}"
   bucket=$(values_get config.s3.bucket "${APP_VALUES[@]}")
   origin=$(values_get config.publicOrigin "${APP_VALUES[@]}")
   [ -n "$bucket" ] && [ -n "$origin" ] || die "config.s3.bucket / config.publicOrigin not found in ${APP_VALUES[*]}"
@@ -367,11 +369,13 @@ PY
 }
 
 cmd_erp() {
-  [ -n "$ERP_VALUES" ] || die "erp needs --erp-values"
-  target "release=$ERP_RELEASE chart=charts/sandbox-erp values=$ERP_VALUES"
+  [ ${#ERP_VALUES[@]} -gt 0 ] || die "erp needs --erp-values"
+  local fargs=() v
+  for v in "${ERP_VALUES[@]}"; do fargs+=(-f "$v"); done
+  target "release=$ERP_RELEASE chart=charts/sandbox-erp values=${ERP_VALUES[*]}"
   # The pre-install/pre-upgrade hook migrates and seeds only when nothing is current (ADR 0031): this command
   # never resets a dataset, and there is no flag here that could.
-  "${HELM[@]}" upgrade --install "$ERP_RELEASE" "$REPO/charts/sandbox-erp" -f "$ERP_VALUES" \
+  "${HELM[@]}" upgrade --install "$ERP_RELEASE" "$REPO/charts/sandbox-erp" "${fargs[@]}" \
     --wait --timeout "${TIMEOUT}s"
   say "erp: ready (seed hook ran in seed-only-if-absent mode)"
 }
@@ -513,7 +517,7 @@ cmd_rollback() {
 
 cmd_install() {
   cmd_preflight
-  if [ -n "$DEPS_RELEASE" ] && [ -n "$DEPS_VALUES" ]; then
+  if [ -n "$DEPS_RELEASE" ] && [ ${#DEPS_VALUES[@]} -gt 0 ]; then
     cmd_deps
     cmd_bucket
   fi

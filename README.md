@@ -263,4 +263,8 @@ The same services deploy to Kubernetes from `charts/` (RC1-858, ADR 0049; each c
 `scripts/k8s/deploy.sh` runs the ordered fresh install — prerequisites, dependencies, bucket + CORS, sandbox seed,
 migrations, the one-time dataset bind, workers, smoke checks — against an explicit `--context` and `--namespace`,
 idempotently: rerunning preserves the dataset and every order, and nothing in it can reset or delete anything
-(RC1-870). Upgrade and rollback policy is RC1-859; the operator handbook lands with RC1-861.
+(RC1-870). `deploy.sh upgrade` and `rollback` enforce the release policy (RC1-871, NF-09): maintenance windows by
+default, rolling only with recorded compatibility evidence, code-only rollback refused across schema changes.
+Cluster tests (`tests/kubernetes`, RC1-860) run in their own workflow against a kind deployment of the images
+built from the tested commit; extraction is stubbed by the external runner, never inside a Pod, and CI carries
+no paid model credentials. The operator handbook lands with RC1-861.
