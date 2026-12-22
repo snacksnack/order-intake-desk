@@ -1,0 +1,106 @@
+{{- /* One StatefulSet + Service per enabled Postgres instance: the application's and the sandbox ERP's own
+server (ADR 0005). volumeClaimTemplates own the data: `helm uninstall` leaves the PVCs behind. */ -}}
+{{- range $name, $pg := .Values.postgres.instances }}
+{{- if $pg.enabled }}
+{{- $component := include "demo-dependencies.component" (dict "root" $ "component" (printf "%s-db" $name)) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $component }}
+  labels:
+    {{- include "demo-dependencies.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}-db
+spec:
+  type: ClusterIP
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+  selector:
+    {{- include "demo-dependencies.selector" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}-db
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $component }}
+  labels:
+    {{- include "demo-dependencies.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}-db
+spec:
+  serviceName: {{ $component }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "demo-dependencies.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $name }}-db
+  template:
+    metadata:
+      labels:
+        {{- include "demo-dependencies.selector" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $name }}-db
+    spec:
+      serviceAccountName: {{ include "demo-dependencies.serviceAccountName" $ }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml $.Values.postgres.securityContext | nindent 8 }}
+      containers:
+        - name: postgres
+          image: "{{ $.Values.postgres.image.repository }}:{{ $.Values.postgres.image.tag }}"
+          imagePullPolicy: {{ $.Values.postgres.image.pullPolicy }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: {{ $pg.database | quote }}
+            - name: POSTGRES_USER
+              value: {{ $pg.user | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required (printf "postgres.instances.%s.existingSecret is required" $name) $pg.existingSecret | quote }}
+                  key: {{ $pg.passwordKey | quote }}
+            # A subdirectory keeps initdb away from the volume root (lost+found on some provisioners).
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ $pg.user | quote }}, "-d", {{ $pg.database | quote }}]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ $pg.user | quote }}, "-d", {{ $pg.database | quote }}]
+            periodSeconds: 10
+            failureThreshold: 6
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml $pg.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with $pg.storage.className }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $pg.storage.size }}
+{{- end }}
+{{- end }}

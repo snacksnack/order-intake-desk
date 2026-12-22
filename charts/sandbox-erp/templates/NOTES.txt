@@ -1,0 +1,7 @@
+{{ .Chart.Name }} {{ .Chart.Version }} installed as {{ .Release.Name }} in {{ .Release.Namespace }}.
+
+ERP order API (ClusterIP; every route needs a token):
+  http://{{ include "sandbox-erp.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+
+The seed hook migrated the database and seeded a dataset only if none was current; an existing dataset is never
+reset during deployment (ADR 0031{{ if .Values.config.resetOwner }}; reset owner: {{ .Values.config.resetOwner }}{{ end }}).

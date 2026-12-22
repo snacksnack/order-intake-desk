@@ -1,0 +1,14 @@
+{{ .Chart.Name }} {{ .Chart.Version }} installed as {{ .Release.Name }} in {{ .Release.Namespace }}.
+
+Services in this namespace:
+{{- range $name, $pg := .Values.postgres.instances }}{{ if $pg.enabled }}
+  {{ include "demo-dependencies.component" (dict "root" $ "component" (printf "%s-db" $name)) }}:5432  (database {{ $pg.database }}, user {{ $pg.user }})
+{{- end }}{{ end }}
+{{- if .Values.versitygw.enabled }}
+  {{ include "demo-dependencies.component" (dict "root" $ "component" "versitygw") }}:{{ .Values.versitygw.service.port }}  (S3; buckets: {{ join ", " .Values.versitygw.buckets }})
+{{- end }}
+
+Data outlives releases, not the cluster (demo scope, non-HA):
+  - `helm uninstall {{ .Release.Name }}` keeps the PVCs (volumeClaimTemplates are never deleted by Helm).
+  - Deleting the namespace deletes the PVCs, and the default storage class then deletes the volumes.
+  - Deleting the kind cluster destroys its local storage outright.

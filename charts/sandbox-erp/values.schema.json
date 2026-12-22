@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sandbox-erp values",
+  "type": "object",
+  "properties": {
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$"},
+        "tag": {"type": "string"},
+        "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
+      },
+      "required": ["repository"]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "faultsEnabled": {"type": "boolean"},
+        "resetOwner": {"type": "string"}
+      }
+    },
+    "existingSecret": {"type": "string"},
+    "secretKeys": {
+      "type": "object",
+      "properties": {
+        "databaseUrl": {"type": "string", "minLength": 1},
+        "apiToken": {"type": "string", "minLength": 1},
+        "adminToken": {"type": "string", "minLength": 1},
+        "resetToken": {"type": "string", "minLength": 1}
+      },
+      "required": ["databaseUrl", "apiToken", "adminToken", "resetToken"]
+    },
+    "replicas": {"type": "integer", "minimum": 1},
+    "terminationGracePeriodSeconds": {"type": "integer", "minimum": 1},
+    "seed": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "activeDeadlineSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "service": {
+      "type": "object",
+      "properties": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}
+    },
+    "scratch": {
+      "type": "object",
+      "properties": {"sizeLimit": {"type": "string", "pattern": "^[0-9]+(Ki|Mi|Gi)$"}}
+    }
+  }
+}

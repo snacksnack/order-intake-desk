@@ -1,0 +1,10 @@
+# Local kind profile: commit-tagged image loaded with `kind load docker-image`, database from demo-dependencies.
+# The operator creates the Secret first; no secret value appears here:
+#   kubectl create secret generic sandbox-credentials \
+#     --from-literal=database-url=... --from-literal=api-token=... \
+#     --from-literal=admin-token=... --from-literal=reset-token=...
+image:
+  repository: sandbox-erp
+  tag: local
+  pullPolicy: Never
+existingSecret: sandbox-credentials

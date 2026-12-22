@@ -1,0 +1,10 @@
+apiVersion: v2
+name: sandbox-erp
+description: >-
+  The sandbox ERP (ADR 0005): its own service from its own image against its own Postgres, never a schema in the
+  application's database. Fictional data only. Installable independently of the application chart; a seed hook
+  migrates and seeds a dataset only when none is current, and with a reset owner set it never resets one.
+type: application
+version: 0.1.0
+appVersion: "2026.12"
+kubeVersion: ">=1.29.0"

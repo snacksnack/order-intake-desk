@@ -1,0 +1,11 @@
+apiVersion: v2
+name: demo-dependencies
+description: >-
+  The demo's stand-in services (RC1-868): two separate Postgres servers (the application's and the sandbox
+  ERP's own, ADR 0005) and VersityGW as the S3 stand-in, each on its own PersistentVolumeClaim. Demo scope,
+  deliberately non-HA: one replica of everything, no backups, no failover. Deployed environments use managed
+  Postgres and AWS S3 instead of this chart.
+type: application
+version: 0.1.0
+appVersion: "2026.12"
+kubeVersion: ">=1.29.0"
