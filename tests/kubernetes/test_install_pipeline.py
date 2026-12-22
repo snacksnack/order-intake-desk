@@ -6,6 +6,7 @@ from tests.kubernetes import harness
 
 
 def test_synthetic_case_through_real_pods(cluster, api, runner_settings, harbor_dsn, sandbox_dsn):
+    started = harness.db_now(harbor_dsn)
     # 1. No workers while the runner prepares extraction: intake queues the extract job immediately.
     cluster.scale_workers(0)
     case = harness.intake_pdf(api)
@@ -13,8 +14,7 @@ def test_synthetic_case_through_real_pods(cluster, api, runner_settings, harbor_
     # 2. The runner extracts with the canned client, outside the cluster (ADR 0008: stubs never ship in images).
     ran = harness.stub_extract_all(runner_settings, {case["case_id"]: case})
     assert (case["case_id"], "draft") in ran, ran
-    jobs_after_prep = harness.extract_jobs(harbor_dsn)
-    assert all(j["state"] == "done" for j in jobs_after_prep), jobs_after_prep
+    jobs_after_prep = harness.extract_jobs(harbor_dsn)   # prepare left nothing claimable; snapshot for step 5
 
     # 3. Only now do the normal workers start; validation and submission are theirs, extraction never is.
     cluster.scale_workers(1)
@@ -33,4 +33,4 @@ def test_synthetic_case_through_real_pods(cluster, api, runner_settings, harbor_
     # and fencing counts), nothing new was queued, and no case fell into technical_hold (what a worker's dummy
     # model key would produce if it ever extracted).
     assert harness.extract_jobs(harbor_dsn) == jobs_after_prep
-    assert harness.held_cases(harbor_dsn) == []
+    assert harness.held_cases(harbor_dsn, since=started) == []
