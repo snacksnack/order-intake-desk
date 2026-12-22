@@ -256,3 +256,11 @@ Then, signed in as a `harbor-administrator`, bind the dataset once (`POST /api/a
 The `app` machines stop when idle and start on the next request. The worker has no HTTP service and runs until
 scaled down. To stop spending: `fly scale count 0 -a order-intake-desk --process-group worker -y` and
 `fly scale count 0 -a order-intake-sandbox-erp -y`; scale back to 1 to resume.
+
+### Kubernetes
+
+The same services deploy to Kubernetes from `charts/` (RC1-858, ADR 0049; each chart's README has its contract).
+`scripts/k8s/deploy.sh` runs the ordered fresh install — prerequisites, dependencies, bucket + CORS, sandbox seed,
+migrations, the one-time dataset bind, workers, smoke checks — against an explicit `--context` and `--namespace`,
+idempotently: rerunning preserves the dataset and every order, and nothing in it can reset or delete anything
+(RC1-870). Upgrade and rollback policy is RC1-859; the operator handbook lands with RC1-861.
