@@ -1,8 +1,10 @@
 """Helpers for driving a deployed installation (RC1-873). Imports from tests/ stay in the runner: the runtime
 images exclude tests/ (ADR 0008, scripts/check_image.py), so nothing here can leak into a Pod."""
 
+import subprocess
 import time
 import uuid
+from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
@@ -15,6 +17,18 @@ from tests.integration.test_worker import stub
 from tests.test_extraction import response
 
 BUDGET = load_budget()
+REPO = Path(__file__).resolve().parent.parent.parent
+
+
+def run_deploy(cluster, command: str, *args: str, needs_api_port: bool = False) -> subprocess.CompletedProcess:
+    """Run a scripts/k8s/deploy.sh command against the test target (the operator's own release procedure,
+    RC1-870/871). Commands that verify through the API take their own forward on the publicOrigin port, so the
+    suite's forward is released first and the caller re-ensures it after."""
+    if needs_api_port:
+        cluster.release_api_forward()
+    return subprocess.run([str(REPO / "scripts" / "k8s" / "deploy.sh"), command,
+                           "--context", cluster.context, "--namespace", cluster.namespace, *args],
+                          capture_output=True, text=True, cwd=REPO)
 
 
 def connect(dsn: str) -> psycopg.Connection:
@@ -36,16 +50,25 @@ def intake_pdf(api, *, quantity_2: bool = True) -> dict:
 def stub_extract_all(settings, cases: dict[str, dict]) -> list[tuple[str, str]]:
     """Claim and process every queued extract job with the canned client, directly against the deployed
     database and object store. Only extract claims exist here (worker.claim claims nothing else); validation
-    and submission stay with the real Pods. Returns [(case_id, outcome)]."""
+    and submission stay with the real Pods. Returns [(case_id, outcome)].
+
+    A claim for a case not in `cases` fails the test AFTER the loop finishes: aborting mid-loop would leave
+    this test's own jobs queued for a Pod's dummy model key, cascading one failure into the whole session."""
     store = ObjectStore(settings)
-    ran = []
+    ran, foreign = [], []
     with connect(settings.database_url) as conn:
         conn.autocommit = True
         while (claim := worker.claim(conn)) is not None:
             case = cases.get(claim.case_id)
-            assert case is not None, f"an extract job exists for a case this test did not create: {claim.case_id}"
+            if case is None:
+                # Not ours: extract it with a plainly-wrong draft so nothing stays claimable, then report it.
+                foreign.append(claim.case_id)
+                client = stub(response(extraction(po_number())))
+                worker.process(conn, store, client, BUDGET, claim)
+                continue
             client = stub(response(extraction(case["po"], quantity_2=case["quantity_2"])))
             ran.append((claim.case_id, worker.process(conn, store, client, BUDGET, claim)))
+    assert not foreign, f"extract jobs existed for cases this test did not create: {foreign}"
     return ran
 
 
@@ -55,9 +78,19 @@ def extract_jobs(dsn: str) -> list[dict]:
                             "WHERE kind = 'extract' ORDER BY id").fetchall()
 
 
-def held_cases(dsn: str) -> list[dict]:
+def held_cases(dsn: str, since=None) -> list[dict]:
+    """Cases in technical_hold, optionally only those that moved since a DB timestamp (db_now at test start):
+    a reused namespace may carry residue from an earlier failed session, which is not this run's evidence."""
     with connect(dsn) as conn:
-        return conn.execute("SELECT id, status FROM cases WHERE status = 'technical_hold'").fetchall()
+        if since is None:
+            return conn.execute("SELECT id, status FROM cases WHERE status = 'technical_hold'").fetchall()
+        return conn.execute("SELECT id, status FROM cases WHERE status = 'technical_hold' "
+                            "AND received_at >= %s", (since,)).fetchall()
+
+
+def db_now(dsn: str):
+    with connect(dsn) as conn:
+        return conn.execute("SELECT now() AS t").fetchone()["t"]
 
 
 # --- the deployed Pods' half --------------------------------------------------------------------------------
@@ -102,7 +135,8 @@ def prepare_cases(cluster, api, settings, harbor_dsn, n: int) -> list[dict]:
     cases = [intake_pdf(api) for _ in range(n)]
     ran = dict(stub_extract_all(settings, {c["case_id"]: c for c in cases}))
     assert all(ran.get(c["case_id"]) == "draft" for c in cases), ran
-    assert all(j["state"] == "done" for j in extract_jobs(harbor_dsn))
+    claimable = [j for j in extract_jobs(harbor_dsn) if j["state"] in ("queued", "running")]
+    assert not claimable, f"extract jobs left claimable for a Pod: {claimable}"
     return cases
 
 

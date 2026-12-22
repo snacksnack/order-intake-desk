@@ -141,6 +141,50 @@ class Cluster:
         """An abrupt loss: no SIGTERM grace, the Pod is gone now (a normal delete is a graceful drain)."""
         self.kubectl("delete", "pod", name, "--grace-period=0", "--force", "--wait=false")
 
+    def stop_forward(self, service: str, local_port: int) -> None:
+        proc = self._forwards.pop(f"{service}:{local_port}", None)
+        if proc is not None:
+            proc.terminate()
+            proc.wait()
+
+    def refresh_forward(self, service: str, local_port: int, remote_port: int) -> None:
+        """A kubectl port-forward follows ONE Pod and can outlive it as a broken tunnel: after restarting a
+        Pod, always stop and re-take the forward instead of trusting a live-looking process."""
+        self.stop_forward(service, local_port)
+        self.forward(service, local_port, remote_port)
+
+    def app_port(self) -> int:
+        parts = urllib.parse.urlsplit(self.public_origin)
+        return parts.port or (443 if parts.scheme == "https" else 80)
+
+    def ensure_api_forward(self) -> None:
+        """(Re)start the app forward; call after anything that replaced the API Pod (a forward follows one Pod)."""
+        self.forward(self.app_fullname(), self.app_port(), 8080)
+
+    def release_api_forward(self) -> None:
+        """Free the publicOrigin port, e.g. before scripts/k8s/deploy.sh takes its own forward on it."""
+        self.stop_forward(self.app_fullname(), self.app_port())
+
+    def api_restart_count(self) -> int:
+        selector = f"app.kubernetes.io/instance={self.app_release},app.kubernetes.io/component=api"
+        out = self.kubectl("get", "pods", "-l", selector, "-o",
+                           "go-template={{range .items}}{{range .status.containerStatuses}}{{.restartCount}} "
+                           "{{end}}{{end}}").stdout.split()
+        return sum(int(n) for n in out)
+
+    def scale_statefulset(self, name: str, replicas: int, timeout: int = 180) -> None:
+        """A StatefulSet's one Pod is NAME-0: down waits for it to vanish, up waits for the rollout."""
+        self.kubectl("scale", f"statefulset/{name}", f"--replicas={replicas}")
+        if replicas > 0:
+            self.kubectl("rollout", "status", f"statefulset/{name}", f"--timeout={timeout}s")
+            return
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self.kubectl("get", "pod", f"{name}-0", check=False).returncode != 0:
+                return
+            time.sleep(2)
+        pytest.fail(f"statefulset {name} still has a Pod after {timeout}s")
+
     def scale_workers(self, replicas: int, timeout: int = 540) -> None:
         """Scale the worker deployment; scaling to zero waits for the Pods to finish terminating (420s grace)."""
         name = f"deployment/{self.app_fullname()}-worker"
@@ -223,9 +267,7 @@ def erp_admin(cluster):
 def api(cluster):
     """An authenticated client against the deployed API, on the exact public origin (Origin check, cookies).
     dev-local: the forwarded requests arrive as loopback and act as the chart's HARBOR_DEV_ROLES."""
-    parts = urllib.parse.urlsplit(cluster.public_origin)
-    port = parts.port or (443 if parts.scheme == "https" else 80)
-    cluster.forward(cluster.app_fullname(), port, 8080)
+    cluster.ensure_api_forward()
     with httpx.Client(base_url=cluster.public_origin, headers={"Origin": cluster.public_origin},
                       timeout=30) as client:
         yield client
