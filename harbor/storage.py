@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from harbor import diagnostics, logging_policy
 from harbor.settings import Settings
@@ -54,12 +54,21 @@ class SignedLink:
     expires_at: datetime
 
 
+READY_TIMEOUT_S = 2.0   # each readiness probe call is bounded: this connect/read timeout, no retries (RC1-863)
+
+
 class ObjectStore:
     def __init__(self, settings: Settings, client=None):
         self.bucket = settings.s3_bucket
         self.client = client or boto3.client(
             "s3", region_name=settings.s3_region, endpoint_url=settings.s3_endpoint_url,
             config=Config(signature_version="s3v4", retries={"max_attempts": 3, "mode": "standard"}))
+        # Readiness never shares the data client: with the data client's defaults (60 s timeouts, 3 retries)
+        # an unreachable store would stall every /readyz for minutes instead of failing it promptly.
+        self._ready_client = client or boto3.client(
+            "s3", region_name=settings.s3_region, endpoint_url=settings.s3_endpoint_url,
+            config=Config(signature_version="s3v4", connect_timeout=READY_TIMEOUT_S,
+                          read_timeout=READY_TIMEOUT_S, retries={"max_attempts": 0}))
 
     def put_original(self, data: bytes, sha256: str, media_type: str) -> str:
         """Store the bytes under their hash. Idempotent: an existing object with the same hash is kept."""
@@ -98,8 +107,10 @@ class ObjectStore:
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 
     def ready(self) -> bool:
+        """Bounded and silent: a transport failure (not a ClientError) must become False, never an exception,
+        so a readiness response carries no endpoint or credential detail (RC1-863, ADR 0032)."""
         try:
-            self.client.head_bucket(Bucket=self.bucket)
+            self._ready_client.head_bucket(Bucket=self.bucket)
             return True
-        except ClientError:
+        except (BotoCoreError, ClientError):
             return False

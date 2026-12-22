@@ -59,6 +59,10 @@ CLIENT_TIMEOUT_S = 120
 MAX_CLAIMS = 3           # claims without a finished outcome before the job is held as WORKER_LOST
 MAX_RESUMES = 3          # resumes of one technical hold; then it needs technical intervention
 POLL_SECONDS = 2
+# The deployment's termination grace (Fly kill_timeout, Kubernetes terminationGracePeriodSeconds) must cover
+# the worst bounded in-flight step plus the sender's drain; tests/test_worker_shutdown.py pins this value
+# against the real bounds, so changing any of them forces this number to be re-derived (RC1-863).
+SHUTDOWN_GRACE_SECONDS = 420
 
 # How an outcome moves the job and the case. Over-budget and refused are final for the model: a person completes
 # the draft. A technical hold waits for a resume.
@@ -357,6 +361,22 @@ def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, fac
     return True
 
 
+def run_until_stopped(stop: threading.Event, step: Callable[[], bool], *, once: bool = False,
+                      poll_seconds: float = POLL_SECONDS) -> int:
+    """The worker loop: one bounded step at a time, stopping only between steps. A stop set during a step lets
+    that step settle and prevents any further one, so a terminating worker claims no new work (RC1-863); an
+    idle wait is interrupted the moment stop is set. Returns the number of steps taken."""
+    steps = 0
+    while not stop.is_set():
+        did = step()
+        steps += 1
+        if once:
+            break
+        if not did:
+            stop.wait(poll_seconds)
+    return steps
+
+
 def submit_adapter(settings: Settings) -> ErpAdapter:
     """The destination for submit jobs. Refuses one that does not declare the guarantees ADR 0012 relies on
     (durable idempotency, authoritative lookup, atomic acceptance, structured no-create rejection)."""
@@ -392,12 +412,8 @@ def main() -> None:
     stop = threading.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
-    while not stop.is_set():
-        did = work_one(settings, store, client, budget, facts, orders=orders, notify=sender.notify)
-        if args.once:
-            break
-        if not did:
-            stop.wait(POLL_SECONDS)
+    run_until_stopped(stop, lambda: work_one(settings, store, client, budget, facts,
+                                             orders=orders, notify=sender.notify), once=args.once)
     sender.stop()
 
 

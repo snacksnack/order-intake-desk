@@ -12,9 +12,35 @@ diagnostics.install()
 
 MIGRATIONS = Path(__file__).resolve().parent.parent.parent / "migrations"
 
+# Readiness probes must answer within a known bound even when the database hangs (RC1-863): the connect and
+# every statement are capped, so one probe is never slower than READY_CONNECT_SECONDS + its statements.
+READY_CONNECT_SECONDS = 3
+READY_STATEMENT_MS = 2000
+
 
 def connect(database_url: str) -> psycopg.Connection:
     return psycopg.connect(database_url, row_factory=dict_row)
+
+
+def readiness(database_url: str, migrations: Path) -> tuple[bool, bool]:
+    """(database reachable, required schema applied), each within the bounds above; failures become booleans,
+    never an exception, so a readiness response carries no connection detail (ADR 0032).
+
+    Required = every migration file this build ships is recorded as applied. A database that is NEWER than the
+    build stays ready: that is the rollback window, governed by the compatibility policy (deployment ADR)."""
+    required = {p.name for p in migrations.glob("*.sql")}
+    try:
+        with psycopg.connect(database_url, connect_timeout=READY_CONNECT_SECONDS,
+                             options=f"-c statement_timeout={READY_STATEMENT_MS}") as conn:
+            conn.execute("SELECT 1")
+            try:
+                applied = {name for (name,) in conn.execute("SELECT name FROM schema_migrations")}
+            except psycopg.Error:
+                conn.rollback()      # the failed statement aborted the transaction; clear it before leaving
+                return True, False   # reachable, but the migrations table is missing or unreadable
+            return True, required <= applied
+    except psycopg.Error:
+        return False, False
 
 
 def migrate(database_url: str) -> list[str]:
