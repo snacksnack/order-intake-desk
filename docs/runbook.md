@@ -262,6 +262,37 @@ events). A restore makes it less complete, as below.
 - Running the migrator through a transaction-pooled connection (the session lock does not survive it).
 - Expecting a rollback to cancel or change an order already created at the destination.
 
+## Worker lost with unsent cost telemetry
+
+Design: ADR 0033 (RC1-754, RC1-884). The cost emission is an outbox row, written inside the outcome transaction;
+the send to Datadog happens after commit, off the job path. A worker lost between the two - a Kubernetes Pod kill
+is the usual way - loses nothing: the row waits, and nothing about the case depends on it.
+
+### What is known
+
+- `cost_emissions` holds every recorded case; `cost_emission_sends` holds each send attempt's result (`sent`,
+  `failed`, `disabled`). A case with no `sent` row is unsent; `disabled` and `failed` rows do not block a later
+  flush.
+- Without `DD_API_KEY` the app records every send as `disabled` and sends nothing; `flush` refuses to run.
+
+### Safe
+
+- `python -m harbor.cost_telemetry flush` from any environment that carries `HARBOR_DATABASE_URL` and the
+  Datadog variables. On Kubernetes, the worker Pod already does (chart `datadog.*` values):
+
+      kubectl -n <namespace> exec deploy/<release>-order-intake-desk-worker -c worker -- \
+        /app/.venv/bin/python -m harbor.cost_telemetry flush
+
+  It prints a count per result and is safe to rerun: a case with a `sent` row is never sent again.
+- Running flush while workers are up: the sender and flush both go through the same send-once record.
+
+### Prohibited
+
+- Flushing emissions older than a database restore (they may already have been sent in the window, RC1-793; the
+  restore procedure below covers this).
+- Setting `DD_ENV` to a population Fly or dev already uses: the RC1-754 views and the over-budget monitor group
+  by `env`/`service`, and a mixed population cannot be ungrouped afterward.
+
 ## Harbor's database restored from a backup
 
 Design: [ADR 0035](adr/0035-restoring-harbor-from-backup.md). Drill: `tests/integration/test_restore_drill.py`

@@ -95,6 +95,20 @@ migrator:
     requests: {cpu: 100m, memory: 128Mi}
     limits: {memory: 256Mi}
 
+# Cost telemetry to Datadog (RC1-884, ADR 0033): agentless and app-emitted - no Datadog Agent, no new billable
+# hosts, no in-cluster APM. Off by default: without a key the app writes its outbox rows and records every send
+# as `disabled`. The env below must be a NEW population name (for example k8s-demo), never one Fly or dev
+# already uses, so the RC1-754 views and monitor keep grouping cleanly by env/service.
+datadog:
+  enabled: false
+  site: datadoghq.com
+  env: ""                      # REQUIRED when enabled, e.g. k8s-demo
+  service: ""                  # optional; the app defaults to order-intake-desk
+  version: ""                  # optional; the app defaults to its package version
+  existingSecret: ""           # REQUIRED when enabled; operator-owned, like every other Secret here
+  secretKeys:
+    apiKey: dd-api-key
+
 service:
   port: 8080
 
