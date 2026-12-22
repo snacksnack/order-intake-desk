@@ -7,8 +7,8 @@ primary_region = "iad"
   dockerfile = "Dockerfile"
 
 [deploy]
-  # Exactly one migrator (RC1-816: the migration lock does not hold): Fly runs this once, on one machine,
-  # before any new process starts. A failed migration stops the deploy.
+  # Fly runs this once, on one machine, before any new process starts; concurrent migrators would also
+  # serialize on the session lock (RC1-816). A failed migration stops the deploy.
   release_command = "/app/.venv/bin/python -m harbor.db"
   strategy = "rolling"
 

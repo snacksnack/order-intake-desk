@@ -113,7 +113,8 @@ attempt. Its result is quoted under "Supporting figures".
 - Presigned links and CORS had only been checked against an S3 stand-in. All 14 checks were run on the real bucket
   and pass (ADR 0025).
 - The migration runner's advisory lock was released by the first commit inside it, so two runners could interleave.
-  The deploy runs migrations once, in Fly's release step, and the bug is filed (RC1-816).
+  The deploy runs migrations once, in Fly's release step, and the bug is filed (RC1-816, since fixed: the lock is
+  now session-level and held across the run).
 - The default access log printed the Okta callback's code and state. Filed (RC1-817).
 - An idle API machine takes about 10 seconds to start, longer than Fly's proxy waits.
 

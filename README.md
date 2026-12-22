@@ -233,7 +233,7 @@ restore drill need a session. The app's AWS key can put and get objects and list
 
 ```sh
 fly deploy -c sandbox.fly.toml --local-only --ha=false   # release step: migrate the sandbox, seed if none current
-fly deploy --local-only --ha=false                       # release step: python -m harbor.db, once (RC1-816)
+fly deploy --local-only --ha=false                       # release step: python -m harbor.db (migrators serialize)
 uv run python scripts/bucket_cors.py apply --origin https://orders.hihelloreid.com   # operator, once
 uv run python scripts/check_s3_links.py                  # operator: ADR 0025 checks against the real bucket
 ```

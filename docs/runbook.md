@@ -232,13 +232,15 @@ events). A restore makes it less complete, as below.
     capabilities;
   - the API refuses `dev-local` on Fly, incomplete Okta settings, a session secret under 32 characters, and
     non-https origins.
-- Known defect: the migrator's advisory lock is released before the migrations run, so two migrators at once are not
-  serialized. Run exactly one.
+- Concurrent migrators serialize on a session advisory lock held for the whole run (RC1-816): the second waits, then
+  re-reads the applied set and applies only what is still pending. The migrator's connection must be direct
+  (session-preserving); a transaction pooler silently breaks session advisory locks.
 - A rollback cannot undo an ERP order. A restore is never a rollback tool.
 
 ### Safe
 - Before a deploy that changes job or submission data, pause dispatch. Lookups keep reconciling.
-- Run migrations once, from one process, before starting the new code.
+- Run migrations before starting the new code. One process is enough; a second migrator waits and applies nothing
+  already applied.
 - Roll back only to code that reads the current schema, which is any release at or after the last migration. Then
   resume dispatch.
 - Check the image before deploying (`scripts/check_image.py`).
@@ -246,7 +248,7 @@ events). A restore makes it less complete, as below.
 ### Prohibited
 - Rolling the schema back by hand, or restoring a backup to undo a deploy.
 - Rolling back to code older than the applied migrations while workers run.
-- Running two migrators at once.
+- Running the migrator through a transaction-pooled connection (the session lock does not survive it).
 - Expecting a rollback to cancel or change an order already created at the destination.
 
 ## Harbor's database restored from a backup
