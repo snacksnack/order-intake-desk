@@ -232,9 +232,11 @@ events). A restore makes it less complete, as below.
     capabilities;
   - the API refuses `dev-local` on Fly, incomplete Okta settings, a session secret under 32 characters, and
     non-https origins.
-- Concurrent migrators serialize on a session advisory lock held for the whole run (RC1-816): the second waits, then
-  re-reads the applied set and applies only what is still pending. The migrator's connection must be direct
-  (session-preserving); a transaction pooler silently breaks session advisory locks.
+- Concurrent migrators serialize on a session advisory lock held for the whole run (Harbor RC1-816, sandbox
+  RC1-862): the second waits, then re-reads the applied set and applies only what is still pending. A failed
+  migration is rolled back and stays unrecorded; rerunning the migrator after a fix applies only what is pending.
+  The migrator's connection must be direct (session-preserving); a transaction pooler silently breaks session
+  advisory locks.
 - Probes (RC1-863): `/healthz` is liveness and never touches a dependency; an idle queue or a dead ERP must never
   restart a worker or the API. `/readyz` checks the database, the object store and the schema, each bounded
   (connect 3 s, statement 2 s, object store 2 s with no retries), and answers 503 with booleans only. A database
