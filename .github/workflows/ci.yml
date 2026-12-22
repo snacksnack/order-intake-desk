@@ -115,3 +115,37 @@ jobs:
       - run: docker build -t order-intake-desk:ci .
       # ADR 0008: the image must not contain eval/, scripts/, tests/ or fixtures/.
       - run: uv run --no-project python scripts/check_image.py order-intake-desk:ci
+  # Chart packaging (RC1-869, ADR 0049): lint, values schema and rendered-manifest validation for every chart,
+  # against each of its example profiles. Defaults alone do not render: the required Secret references fail with
+  # named errors, so each chart is checked with its examples. Cluster-level tests (kind) are the RC1-860 workflow.
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KUBECONFORM_VERSION: v0.8.0   # Helm 4 and kind pins live in ADR 0049; this job pins its own tools
+      HELM_VERSION: v4.3.3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install kubeconform
+        run: |
+          curl -fsSLo /tmp/kubeconform.tar.gz \
+            "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          curl -fsSLo /tmp/CHECKSUMS \
+            "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/CHECKSUMS"
+          (cd /tmp && grep "kubeconform-linux-amd64.tar.gz" CHECKSUMS | sha256sum -c -)
+          tar -C /usr/local/bin -xzf /tmp/kubeconform.tar.gz kubeconform
+      - name: Lint and validate every chart against its example profiles
+        run: |
+          set -eu
+          failed=0
+          for chart in charts/*/; do
+            for example in "$chart"examples/*.yaml; do
+              echo "=== $chart with $example"
+              helm lint "$chart" -f "$example" || failed=1
+              helm template ci-check "$chart" -f "$example" | kubeconform -strict -summary || failed=1
+            done
+          done
+          exit $failed
