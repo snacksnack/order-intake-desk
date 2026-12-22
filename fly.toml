@@ -2,6 +2,9 @@
 # Secrets are set with `fly secrets set`, never here; README "Configuration names" lists them.
 app = "order-intake-desk"
 primary_region = "iad"
+# Fly's default is 5 s, which would cut a worker off mid-extraction. 300 s is Fly's maximum; the derived budget
+# is SHUTDOWN_GRACE_SECONDS (420 s, runbook "Stopping"), so an abrupt cut stays possible and lease reclaim covers it.
+kill_timeout = "5m"
 
 [build]
   dockerfile = "Dockerfile"

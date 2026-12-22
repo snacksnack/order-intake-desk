@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from typing import Annotated
 
+import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
@@ -18,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from sandbox_erp import destination, faults
 from sandbox_erp.contract import CAPABILITIES, OrderPayload
-from sandbox_erp.db import connect
+from sandbox_erp.db import MIGRATIONS, connect
 from sandbox_erp.orders import Result, create_order, lookup_by_external_ref, lookup_by_key
 from sandbox_erp.seed import SEEDED, current_dataset, sandbox_id, seed_named, seed_new_dataset
 from sandbox_erp.settings import SandboxSettings
@@ -182,7 +183,27 @@ def create_app(settings: SandboxSettings | None = None) -> FastAPI:
 
     @app.get("/healthz")
     def healthz():
-        return {"ok": True}
+        return {"ok": True}   # liveness: never touches a dependency (RC1-863)
+
+    @app.get("/readyz")
+    def readyz():
+        # Deliberately a local twin of harbor.db.readiness, not an import: the sandbox deploys as its own
+        # service from its own image and must not depend on the application package (ADR 0005).
+        required = {p.name for p in MIGRATIONS.glob("*.sql")}
+        database = schema = False
+        try:
+            with psycopg.connect(db, connect_timeout=3, options="-c statement_timeout=2000") as conn:
+                conn.execute("SELECT 1")
+                database = True
+                try:
+                    applied = {name for (name,) in conn.execute("SELECT name FROM schema_migrations")}
+                    schema = required <= applied
+                except psycopg.Error:
+                    conn.rollback()   # reachable, but the migrations table is missing or unreadable
+        except psycopg.Error:
+            pass
+        return JSONResponse(status_code=200 if database and schema else 503,
+                            content={"database": database, "schema": schema})
 
     # --- admin --------------------------------------------------------------------------------------------------
     @app.post("/admin/reset")

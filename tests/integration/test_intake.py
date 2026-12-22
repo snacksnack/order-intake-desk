@@ -225,4 +225,4 @@ def test_originals_are_append_only_in_the_database(client, settings):
 
 
 def test_readiness_checks_both_stores(client):
-    assert client.get("/readyz").json() == {"database": True, "object_store": True}
+    assert client.get("/readyz").json() == {"database": True, "object_store": True, "schema": True}
