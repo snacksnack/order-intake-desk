@@ -95,6 +95,83 @@ def approve(api, case_id: str, preview: dict) -> dict:
     return r.json()
 
 
+# --- recovery scenarios (RC1-874) ----------------------------------------------------------------------------
+def prepare_cases(cluster, api, settings, harbor_dsn, n: int) -> list[dict]:
+    """Intake and stub-extract n cases with the workers down, leaving nothing extractable for a Pod."""
+    cluster.scale_workers(0)
+    cases = [intake_pdf(api) for _ in range(n)]
+    ran = dict(stub_extract_all(settings, {c["case_id"]: c for c in cases}))
+    assert all(ran.get(c["case_id"]) == "draft" for c in cases), ran
+    assert all(j["state"] == "done" for j in extract_jobs(harbor_dsn))
+    return cases
+
+
+def make_approvable(api, case: dict) -> dict:
+    """Wait for the deployed workers' validation, read the preview into the case, return it."""
+    preview = wait_approvable(api, case["case_id"])
+    case["preview"] = preview
+    case["external_ref"] = preview["payload"]["external_ref"]
+    return case
+
+
+def arm_fault(erp_admin, kind: str, external_ref: str, params: dict, times: int = 1) -> int:
+    r = erp_admin.post("/admin/faults", json={"kind": kind, "external_ref": external_ref,
+                                              "params": params, "times": times})
+    assert r.status_code == 200, r.text
+    return r.json()["fault_id"]
+
+
+def wait_fault_event(erp_admin, external_ref: str, timeout: int = 30) -> dict:
+    """The destination's own ground truth for the armed fault: the order WAS committed (RC1-874)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        events = erp_admin.get("/admin/fault-events").json()["events"]
+        hit = [e for e in events if e["external_ref"] == external_ref and e["ground_truth"].get("order_created")]
+        if hit:
+            return hit[0]
+        time.sleep(0.3)
+    raise AssertionError(f"no order_created fault event for {external_ref} within {timeout}s")
+
+
+def submission_evidence(harbor_dsn: str, case_id: str) -> dict:
+    """Harbor's own record for the case's intent: attempts and lookups in order, each with its outcome (or
+    None). A lost attempt keeps no outcome; a later claimant confirms by lookup (submission_lookups), and the
+    intent then names its confirming evidence (confirmed_attempt_id or confirmed_lookup_id)."""
+    with connect(harbor_dsn) as conn:
+        intent = conn.execute("SELECT id, status, external_ref, idempotency_key, confirmed_attempt_id, "
+                              "confirmed_lookup_id FROM submission_intents WHERE case_id = %s",
+                              (case_id,)).fetchone()
+        if intent is None:
+            return {"intent": None, "attempts": [], "lookups": []}
+        attempts = conn.execute(
+            "SELECT a.attempt_no, a.fencing_token, a.idempotency_key, a.started_at, "
+            "o.classification, o.verified, o.replayed FROM submission_attempts a "
+            "LEFT JOIN submission_attempt_outcomes o ON o.attempt_id = a.id "
+            "WHERE a.intent_id = %s ORDER BY a.attempt_no", (intent["id"],)).fetchall()
+        lookups = conn.execute(
+            "SELECT l.id, l.fencing_token, o.classification, o.verified, o.order_id FROM submission_lookups l "
+            "LEFT JOIN submission_lookup_outcomes o ON o.lookup_id = l.id "
+            "WHERE l.intent_id = %s ORDER BY l.id", (intent["id"],)).fetchall()
+    return {"intent": intent, "attempts": attempts, "lookups": lookups}
+
+
+def wait_attempt(harbor_dsn: str, case_id: str, attempt_no: int, timeout: int = 60) -> dict:
+    """Wait until attempt attempt_no exists (committed before any bytes are sent, so it is visible mid-flight)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        ev = submission_evidence(harbor_dsn, case_id)
+        if len(ev["attempts"]) >= attempt_no:
+            return ev
+        time.sleep(0.3)
+    raise AssertionError(f"case {case_id} never reached submission attempt {attempt_no} in {timeout}s")
+
+
+def submit_job(harbor_dsn: str, case_id: str) -> dict | None:
+    with connect(harbor_dsn) as conn:
+        return conn.execute("SELECT id, state, attempts, fencing_token FROM jobs "
+                            "WHERE kind = 'submit' AND case_id = %s", (case_id,)).fetchone()
+
+
 # --- destination evidence (the sandbox database is the ground truth) ----------------------------------------
 def destination(sandbox_dsn: str, external_ref: str) -> dict:
     with connect(sandbox_dsn) as conn:
@@ -102,7 +179,10 @@ def destination(sandbox_dsn: str, external_ref: str) -> dict:
                               (external_ref,)).fetchall()
         received = conn.execute("SELECT idempotency_key, body_sha256 FROM received_requests "
                                 "WHERE external_ref = %s ORDER BY id", (external_ref,)).fetchall()
-    return {"orders": orders, "received": received}
+        reserved = conn.execute("SELECT coalesce(sum(r.base_quantity), 0) AS n FROM reservations r "
+                                "JOIN orders o ON o.id = r.order_id WHERE o.external_ref = %s",
+                                (external_ref,)).fetchone()["n"]
+    return {"orders": orders, "received": received, "reserved": reserved}
 
 
 def wait_order(sandbox_dsn: str, external_ref: str, timeout: int = 180) -> dict:
