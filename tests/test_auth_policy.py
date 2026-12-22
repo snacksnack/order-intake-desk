@@ -3,7 +3,7 @@
 import pytest
 from starlette.requests import Request
 
-from harbor.api.auth import AuthConfigError, check_config, cross_site_refusal
+from harbor.api.auth import LOOPBACK, AuthConfigError, check_config, cross_site_refusal
 from harbor.api.policy import Capability, capabilities, roles_from_groups
 from harbor.settings import DEFAULT_GROUPS, Settings
 
@@ -79,6 +79,13 @@ def test_dev_local_is_refused_on_fly(monkeypatch):
     monkeypatch.setenv("FLY_APP_NAME", "order-intake-desk")
     with pytest.raises(AuthConfigError, match="refused on Fly"):
         check_config(okta(auth_mode="dev-local"))
+
+
+def test_loopback_is_true_loopback_only():
+    # dev-local is a developer-machine mode. In a cluster, in-Pod requests come from Pod IPs; adding those here
+    # would turn every neighbor on the Pod network into the dev identity (RC1-866). Interactive cluster access is
+    # the okta profile; CI seeds sessions externally (tests/session_fixtures.py). This set must not grow.
+    assert LOOPBACK == {"127.0.0.1", "::1", "testclient"}
 
 
 class _App:

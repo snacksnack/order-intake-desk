@@ -113,6 +113,16 @@ Okta app (created by the tenant owner in the Okta admin console):
   check), client ID and client secret in `.env`, set `HARBOR_AUTH_MODE=okta`,
   `HARBOR_PUBLIC_ORIGIN=http://localhost:8000` and `HARBOR_SESSION_SECRET`, then start the API on port 8000.
 
+Kubernetes interactive access (RC1-866) is the same `okta` profile reached through a port-forward (or an HTTPS
+ingress): set `HARBOR_PUBLIC_ORIGIN` to the exact origin the browser uses — `http://localhost:<forwarded port>`,
+or the ingress origin — and list `<that origin>/auth/callback` among the Okta app's sign-in redirect URIs. Missing
+or unsafe configuration refuses to start (`check_config`); an unreachable issuer fails sign-in closed. `dev-local`
+stays what it is — true loopback only; Pod and node IPs are never added to it. The manual acceptance check is
+sign-in, `/api/me` showing the mapped roles, a write, and `POST /auth/logout`, all through the forwarded origin.
+CI never signs in interactively: it seeds short-lived synthetic sessions straight into its **disposable** database
+with `tests/session_fixtures.py` and exercises normal cookie and `Origin` authorization — the app ships no seeding
+endpoint or bypass flag.
+
 ## Review screen
 
 The reviewer's desk (RC1-760, ADR 0026): source, normalized order and blockers side by side, the correction tray and
