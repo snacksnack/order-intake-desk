@@ -237,6 +237,15 @@ events). A restore makes it less complete, as below.
   migration is rolled back and stays unrecorded; rerunning the migrator after a fix applies only what is pending.
   The migrator's connection must be direct (session-preserving); a transaction pooler silently breaks session
   advisory locks.
+- Probes (RC1-863): `/healthz` is liveness and never touches a dependency; an idle queue or a dead ERP must never
+  restart a worker or the API. `/readyz` checks the database, the object store and the schema, each bounded
+  (connect 3 s, statement 2 s, object store 2 s with no retries), and answers 503 with booleans only. A database
+  migrated further than the build stays ready (that is the rollback window); a build whose own migrations are not
+  all applied does not become ready.
+- Stopping (RC1-863): SIGTERM lets the in-flight step settle and prevents any further claim. The platform's
+  termination grace must be at least `SHUTDOWN_GRACE_SECONDS` (420 s, derived and pinned in
+  `tests/test_worker_shutdown.py`). Fly caps `kill_timeout` at 300 s, so on Fly a second extraction attempt can
+  still be cut short; the lease reclaim and WORKER_LOST hold cover that, as for any abrupt loss.
 - A rollback cannot undo an ERP order. A restore is never a rollback tool.
 
 ### Safe

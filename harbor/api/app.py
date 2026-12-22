@@ -3,7 +3,6 @@
 import uuid
 from typing import Annotated
 
-import psycopg
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -26,6 +25,7 @@ from harbor.datasets import bind as bind_dataset
 from harbor.datasets import complete as complete_dataset_reset
 from harbor.datasets import reset as reset_dataset
 from harbor.datasets import state as dataset_state
+from harbor.db import MIGRATIONS, readiness
 from harbor.diagnostics import field_path
 from harbor.dispatch_control import DispatchControlRefused
 from harbor.dispatch_control import control as dispatch_control
@@ -587,17 +587,13 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
 
     @app.get("/healthz")
     def healthz():
-        return {"ok": True}
+        return {"ok": True}   # liveness: never touches a dependency (RC1-863)
 
     @app.get("/readyz")
     def readyz():
-        try:
-            with psycopg.connect(settings.database_url, connect_timeout=3) as conn:
-                conn.execute("SELECT 1")
-            db = True
-        except psycopg.Error:
-            db = False
+        db, schema = readiness(settings.database_url, MIGRATIONS)
         s3 = app.state.store.ready()
-        return JSONResponse(status_code=200 if db and s3 else 503, content={"database": db, "object_store": s3})
+        return JSONResponse(status_code=200 if db and s3 and schema else 503,
+                            content={"database": db, "object_store": s3, "schema": schema})
 
     return app
