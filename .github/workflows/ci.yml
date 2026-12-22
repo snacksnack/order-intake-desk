@@ -131,12 +131,12 @@ jobs:
           version: ${{ env.HELM_VERSION }}
       - name: Install kubeconform
         run: |
-          curl -fsSLo /tmp/kubeconform.tar.gz \
+          curl -fsSLo /tmp/kubeconform-linux-amd64.tar.gz \
             "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
           curl -fsSLo /tmp/CHECKSUMS \
             "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/CHECKSUMS"
           (cd /tmp && grep "kubeconform-linux-amd64.tar.gz" CHECKSUMS | sha256sum -c -)
-          tar -C /usr/local/bin -xzf /tmp/kubeconform.tar.gz kubeconform
+          sudo tar -C /usr/local/bin -xzf /tmp/kubeconform-linux-amd64.tar.gz kubeconform
       - name: Lint and validate every chart against its example profiles
         run: |
           set -eu
