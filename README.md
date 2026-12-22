@@ -269,4 +269,6 @@ Cluster tests (`tests/kubernetes`, RC1-860) run in their own workflow against a 
 built from the tested commit; extraction is stubbed by the external runner, never inside a Pod, and CI carries
 no paid model credentials. The suite also provisions a second installation in a sibling namespace and proves
 naming and data independence between the two — which is not a hostile-tenant isolation claim; that distinction
-and the remaining checks are Phase 2 (vCluster) material. The operator handbook lands with RC1-861.
+and the remaining checks are Phase 2 (vCluster) material. The operator handbook —
+prerequisites, Secrets, profiles, install, upgrade and rollback policy, persistence, cleanup and
+troubleshooting — is [docs/deployment/kubernetes.md](docs/deployment/kubernetes.md) (RC1-861).
