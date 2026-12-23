@@ -41,9 +41,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 GATED = os.environ.get("HARBOR_KUBERNETES") == "1"
 
 # Fixed local ports for the forwards this suite owns (the app forward uses K8S_PUBLIC_ORIGIN's port).
+# S3_PORT is browser-facing (presigned URLs, CORS, CSP), so it must equal the port in the target's
+# s3.publicEndpointUrl; K8S_S3_PORT overrides it for environments with their own port (RC1-880).
 HARBOR_DB_PORT = 56441
 SANDBOX_DB_PORT = 56442
-S3_PORT = 56443
+S3_PORT = int(os.environ.get("K8S_S3_PORT", "56443"))
 ERP_ADMIN_PORT = 56444
 
 
