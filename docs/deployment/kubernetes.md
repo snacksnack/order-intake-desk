@@ -13,7 +13,9 @@ storage class (`tests/kubernetes/test_independent_installations.py` enforces thi
 
 ## What gets deployed
 
-Three Helm releases per environment, in one namespace (defaults in parentheses):
+Diagrams of both views - one environment's anatomy, and what environments share - are in
+[architecture.md](architecture.md). Three Helm releases per environment, in one namespace (defaults in
+parentheses):
 
 | Release | Chart | Holds |
 |---|---|---|
