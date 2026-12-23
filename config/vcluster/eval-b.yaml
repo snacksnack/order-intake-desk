@@ -1,0 +1,16 @@
+# vCluster chart values for evaluation environment eval-b (RC1-880, ADR 0050).
+# Identical to eval-a except for the names and the forwarded API port; see eval-a.yaml for the rationale.
+controlPlane:
+  statefulSet:
+    image:
+      repository: loft-sh/vcluster-oss
+  distro:
+    k8s:
+      enabled: true
+      image:
+        tag: v1.36.8
+telemetry:
+  enabled: false
+exportKubeConfig:
+  context: eval-b
+  server: https://localhost:58540

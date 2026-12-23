@@ -1,8 +1,9 @@
-# Deployment architecture - Phase 1 baseline (Kubernetes/Helm)
+# Deployment architecture - Phase 1 baseline and Phase 2 (vCluster)
 
-The Phase 1 (RC1-854) deployment as it is, drawn so the Phase 2 change (vCluster, RC1-855) can be compared
-against it. Two views: the anatomy of one environment, and what environments share today. The Phase 2 diagram
-is added by RC1-880 once the virtual clusters exist; the contrast to watch is the second diagram.
+The Phase 1 (RC1-854) deployment as it was built, drawn so the Phase 2 change (vCluster, RC1-855) can be
+compared against it. Three views: the anatomy of one environment (unchanged by Phase 2), what environments
+shared in Phase 1, and what the Phase 2 virtual clusters change (added by RC1-880). The contrast to watch is
+between the last two.
 
 Companion pages: the [operator handbook](kubernetes.md) (procedures), [ADR 0049](../adr/0049-kubernetes-deployment-boundaries.md)
 (Phase 1 boundaries), [ADR 0050](../adr/0050-vcluster-environment-architecture.md) (Phase 2 architecture),
@@ -109,3 +110,39 @@ What Phase 1 proves, and what it deliberately does not (from the
 
 The honest-claims language carries over: a separate control plane per environment adds a real, testable
 boundary (its own API server and RBAC), and Phase 2 will not present it as more than that.
+
+## Phase 2: one control plane per environment (RC1-880)
+
+The provisioned reality ([vcluster.md](vcluster.md), `scripts/k8s/vcluster.sh`): each evaluation
+environment is a vCluster in its own host namespace. The operator holding `eval-a`'s kubeconfig talks to
+`eval-a`'s API server and can see nothing else; inside, the application namespace is `orders` in **both**
+environments - a name collision Phase 1 could never allow, which is the boundary made visible. The
+workload Pods still run on the host node (shared-nodes model), synced into the environment's host
+namespace with rewritten names.
+
+```mermaid
+flowchart TB
+    opa(["Operator with eval-a kubeconfig<br/>(sees only eval-a's API)"])
+    opb(["Operator with eval-b kubeconfig"])
+    subgraph host ["kind cluster: oid - one node: kernel, runtime, scheduler still shared"]
+        subgraph hnsa ["Host namespace: vcluster-eval-a"]
+            cpa["eval-a control plane Pod<br/>own API server · RBAC · CRDs · CoreDNS<br/>virtual Kubernetes v1.36.8 (vcluster-oss 0.38.1)"]
+            sa["synced workload Pods + PVCs<br/>demo-harbor-db-0-x-orders-x-eval-a, ...<br/>(3 releases, Secrets inside the virtual cluster)"]
+        end
+        subgraph hnsb ["Host namespace: vcluster-eval-b"]
+            cpb["eval-b control plane Pod<br/>own API server · RBAC · CRDs · CoreDNS"]
+            sb["synced workload Pods + PVCs<br/>...-x-orders-x-eval-b"]
+        end
+    end
+    opa -- "port-forward :58440" --> cpa
+    opb -- "port-forward :58540" --> cpb
+    cpa -- syncs --> sa
+    cpb -- syncs --> sb
+```
+
+What changed against the Phase 1 view above: the per-environment API surface (and with it RBAC, CRDs and
+Kubernetes version) moved inside the environment. What did not change: the node, kernel, container runtime
+and image cache stay shared (vCluster's shared-nodes model - still not hostile-tenant isolation), kindnet
+still does not enforce NetworkPolicy, and the application charts, Secrets model and deploy.sh procedures
+are byte-identical to Phase 1 - the environment's anatomy is exactly the first diagram, now behind its own
+API server.
