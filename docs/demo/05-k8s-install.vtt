@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.107 --> 00:00:09.116
+Order Intake Desk, deployed to Kubernetes. One commit, two images, three Helm releases - and an operator procedure that is scripted, bounded and never destructive.
+
+2
+00:00:09.116 --> 00:00:16.386
+The namespace is empty. The only thing that exists is the operator's Secrets - created outside the charts, referenced by name, never carried as Helm values.
+
+3
+00:00:16.386 --> 00:00:57.181
+One command installs everything in order: preflight, databases and object store, bucket and CORS, the sandbox ERP and its seed, migrations, the app, the one-time dataset bind, workers, smoke.
+
+4
+00:00:57.181 --> 00:01:03.839
+Installed and verified in 34 seconds: migrations applied under the advisory lock, dataset bound exactly once, smoke checks green.
+
+5
+00:01:03.839 --> 00:01:09.842
+Preflight checked the Secrets by key NAME only; nothing in this procedure can print a secret, reset a dataset, or delete storage.

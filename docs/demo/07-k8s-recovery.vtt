@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.001 --> 00:00:09.268
+The hard case: the ERP commits the order and the reply never arrives, because the worker dies at that exact moment. The sandbox can arm that fault deterministically.
+
+2
+00:00:09.268 --> 00:00:13.015
+Approved. The worker claims the submission, sends the create - and the sandbox holds the reply.
+
+3
+00:00:13.015 --> 00:00:19.677
+The sandbox's ground truth says the order EXISTS - and the worker just died holding the reply. No grace period, no goodbye.
+
+4
+00:00:19.677 --> 00:00:28.311
+The job is still leased to the dead worker. Nobody shortens a lease by hand - the runbook forbids it - so the replacement must wait the full two minutes out. Meanwhile, the evidence so far:
+
+5
+00:00:28.311 --> 00:00:35.926
+One attempt, no outcome: Harbor knows it sent something and never learned what happened. It will not guess, and it will not resend blindly.
+
+6
+00:00:35.926 --> 00:02:12.238
+The destination already has the order. Resending would duplicate it; doing nothing would lose the confirmation. The protocol does neither: it waits, then looks.
+
+7
+00:02:12.238 --> 00:02:21.439
+119 seconds after the kill: the lease expired, a replacement worker reclaimed the SAME job with a higher fencing token, and confirmed by LOOKUP - it asked the ERP what happened instead of resending.
+
+8
+00:02:21.439 --> 00:02:30.455
+One order, one create request, one confirmed intent - in THIS recorded scenario. That is the claim: fenced at-least-once work with verified-once evidence, not "exactly-once".
