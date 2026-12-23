@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.001 --> 00:00:10.249
+Two installations of the same charts share this cluster: different namespaces, credentials, databases and datasets. First, B's identity - we will read it again after operating on A.
+
+2
+00:00:10.249 --> 00:00:32.848
+Now A is upgraded through the default maintenance window: record the previous state, pause dispatch, drain the workers, migrate under the advisory lock, roll out, verify, resume.
+
+3
+00:00:32.848 --> 00:00:41.051
+The window closed, dispatch resumed, and the data came across: the case approved on camera earlier is still submitted. Same databases, same dataset, nothing reseeded.
+
+4
+00:00:41.051 --> 00:00:50.062
+And B never moved: same dataset identity, same counts, reachable throughout. Independent in naming and data - which is NOT a hostile-tenant isolation claim. Separate control planes are Phase 2: vCluster.

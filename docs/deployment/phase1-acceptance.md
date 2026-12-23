@@ -77,11 +77,15 @@ rotated in with the handbook's documented Secret-rotation procedure, and rotated
 
 - **Real Okta sign-in through a port-forward** (README "Kubernetes interactive access"): sign-in, `/api/me`
   roles, a write, `POST /auth/logout`, all through the forwarded origin. Manual by design - CI seeds synthetic
-  sessions and never signs in interactively.
-- **Recorded demonstration** (scene list; each scene is a command already proven above): fresh install (32 s);
-  authenticated review and approval in the browser; deliberate worker kill mid-submission and the lookup
-  recovery at the destination; `deploy.sh upgrade` with data carried across; the second installation unmoved
-  throughout. Include this page's identity table on the title card.
+  sessions and never signs in interactively. **Done 2026-12-22** (demo2, okta profile on `localhost:8001`):
+  mapped roles shown, a case approved through the real session and submitted by the deployed worker, logout
+  ended the Harbor session; the Okta org session's silent SSO re-sign-in is expected. The namespace was
+  reverted to dev-local and the real secrets rotated out afterward.
+- **Recorded demonstration**: the four Kubernetes demos in [docs/demo](../demo/README.md#kubernetes-operator-demos-rc1-878)
+  (05 install, 06 review and approval, 07 worker kill and lookup recovery with the lease waited out on camera,
+  08 upgrade with the second installation unmoved), each with a transcript carrying the commands run and the
+  evidence tables read during the recording, and the identity table on the title card. Made by
+  `scripts/demo/record_k8s.py` on fresh `demo-k8s` namespaces; every command shown was run during the take.
 
 ## What is claimed, and what is not
 

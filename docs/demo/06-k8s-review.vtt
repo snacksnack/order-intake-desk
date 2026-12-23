@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.001 --> 00:00:07.758
+A purchase order arrived through the intake API and was extracted by the test runner's stub: the cluster carries no model credential, so extraction work reaching a Pod would fail visibly.
+
+2
+00:00:07.758 --> 00:00:17.252
+The review desk, through a kubectl port-forward on the exact configured origin - the Origin check, cookies and CSP all depend on it being exact.
+
+3
+00:00:17.252 --> 00:00:24.293
+The original renders from private object storage through a presigned link, signed for the one public store address the browser can reach. A different host - even the same listener - is a 403.
+
+4
+00:00:24.293 --> 00:00:30.240
+Validation ran in the cluster against the live sandbox ERP - facts_source says erp, and the facts expire after five minutes.
+
+5
+00:00:30.240 --> 00:00:36.355
+The confirm step names the revision, the report and the SHA-256 of the exact payload.
+
+6
+00:00:36.355 --> 00:00:43.005
+Approved: the approval, the submission intent and its idempotency key commit in one transaction. A worker Pod picks it up from here.
+
+7
+00:00:43.005 --> 00:00:47.587
+Submitted. The sandbox ERP's own record, read from its admin view:
+
+8
+00:00:47.587 --> 00:00:54.590
+One order, one create request, for this external reference. Created once - shown at the destination, never assumed from a reply.
