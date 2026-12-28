@@ -33,6 +33,11 @@ def pytest_ignore_collect(collection_path, config):
         # Cluster tests (RC1-860) run only in their own workflow against a deployed installation, with
         # HARBOR_KUBERNETES=1; that job fails if any are skipped or none run (tests/kubernetes/conftest.py).
         return os.environ.get("HARBOR_KUBERNETES") != "1"
+    if collection_path.name == "vcluster" and collection_path.parent == ROOT / "tests":
+        # Virtual-cluster boundary and lifecycle tests (RC1-881) run only against two provisioned vCluster
+        # evaluation environments on a local host cluster, with HARBOR_VCLUSTER=1; the job fails if any are
+        # skipped or none run (tests/vcluster/conftest.py). Not in CI: docs/deployment/vcluster.md.
+        return os.environ.get("HARBOR_VCLUSTER") != "1"
     return None
 
 

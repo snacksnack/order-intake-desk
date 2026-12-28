@@ -1,0 +1,10 @@
+# Datadog cost telemetry for evaluation environment eval-a (RC1-885), applied ON TOP of the environment's
+# base overlay by the operator (docs/deployment/vcluster.md): agentless per ADR 0033, per-environment
+# DD_ENV and a per-environment Secret per ADR 0050, so each environment's telemetry is its own population
+# and operating one environment can never attribute to the other. The datadog-credentials Secret is created
+# inside the environment by the operator; it is not part of provisioning.
+datadog:
+  enabled: true
+  site: datadoghq.com
+  env: eval-a
+  existingSecret: datadog-credentials

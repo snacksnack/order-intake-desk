@@ -48,6 +48,14 @@ SANDBOX_DB_PORT = 56442
 S3_PORT = int(os.environ.get("K8S_S3_PORT", "56443"))
 ERP_ADMIN_PORT = 56444
 
+# K8S_SYNCED_FORWARDS (RC1-881): "host-context:host-namespace:env-name", set only when the target is a
+# virtual cluster (vCluster). Every data-plane port-forward (databases, object store, app, ERP admin) then
+# goes from the HOST to the synced Service (<name>-x-<namespace>-x-<env>) instead of through the virtual
+# API server's own port-forward tunnel. Without it, all of the suite's data traffic multiplexes through
+# that one kubectl tunnel, and one broken stream tears the tunnel - and every forward - down (kubectl
+# port-forward exits on the first error). Control-plane kubectl calls still go to the virtual API.
+SYNCED = os.environ.get("K8S_SYNCED_FORWARDS", "")
+
 
 def pytest_sessionfinish(session, exitstatus):
     """Required tests cannot pass by skipping or by collecting nothing (RC1-873)."""
@@ -84,13 +92,17 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
 
 class Cluster:
     """Names and plumbing for one deployed installation. The defaults describe the suite's primary target;
-    pass namespace/public_origin for a second installation in the same cluster (RC1-876)."""
+    pass namespace/public_origin for a second installation in the same cluster (RC1-876), and context plus
+    synced for an installation inside a virtual cluster (RC1-881; synced is K8S_SYNCED_FORWARDS's shape)."""
 
-    def __init__(self, namespace: str | None = None, public_origin: str | None = None):
-        for var in ("K8S_CONTEXT", "K8S_NAMESPACE"):
-            if not os.environ.get(var):
-                pytest.fail(f"{var} is not set; the kubernetes suite fails rather than skips (RC1-873)")
-        self.context = os.environ["K8S_CONTEXT"]
+    def __init__(self, namespace: str | None = None, public_origin: str | None = None,
+                 context: str | None = None, synced: str | None = None):
+        if context is None:
+            for var in ("K8S_CONTEXT", "K8S_NAMESPACE"):
+                if not os.environ.get(var):
+                    pytest.fail(f"{var} is not set; the kubernetes suite fails rather than skips (RC1-873)")
+        self.context = context or os.environ["K8S_CONTEXT"]
+        self.synced = SYNCED if synced is None else synced
         self.namespace = namespace or os.environ["K8S_NAMESPACE"]
         self.app_release = os.environ.get("K8S_APP_RELEASE", "orders")
         self.erp_release = os.environ.get("K8S_ERP_RELEASE", "erp")
@@ -108,13 +120,19 @@ class Cluster:
         return out.stdout
 
     def forward(self, service: str, local_port: int, remote_port: int) -> None:
-        """Start (once) a port-forward and wait until it answers."""
+        """Start (once) a port-forward and wait until it answers. With K8S_SYNCED_FORWARDS, the forward
+        targets the synced Service on the host cluster (same endpoints, no virtual-API tunnel)."""
         key = f"{service}:{local_port}"
         proc = self._forwards.get(key)
         if proc is not None and proc.poll() is None:
             return
+        context, namespace = self.context, self.namespace
+        if SYNCED:
+            host_context, host_namespace, env = SYNCED.split(":")
+            context, namespace = host_context, host_namespace
+            service = f"{service}-x-{self.namespace}-x-{env}"
         self._forwards[key] = subprocess.Popen(
-            ["kubectl", "--context", self.context, "--namespace", self.namespace,
+            ["kubectl", "--context", context, "--namespace", namespace,
              "port-forward", f"svc/{service}", f"{local_port}:{remote_port}"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.monotonic() + 20
