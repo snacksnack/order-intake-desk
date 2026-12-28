@@ -1,0 +1,10 @@
+# order-intake-desk overlay for environment eval-a (RC1-880), applied over
+# charts/order-intake-desk/examples/local-kind.yaml by scripts/k8s/vcluster.sh.
+# Each environment gets its own public origin and public S3 endpoint (distinct local ports, ADR 0050 §4).
+image:
+  tag: ci
+config:
+  publicOrigin: http://localhost:8090
+  devRoles: reviewer,approver,administrator
+  s3:
+    publicEndpointUrl: http://localhost:58443

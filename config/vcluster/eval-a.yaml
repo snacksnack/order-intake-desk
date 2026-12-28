@@ -1,0 +1,19 @@
+# vCluster chart values for evaluation environment eval-a (RC1-880, ADR 0050).
+# Chart: vcluster 0.38.1 from https://charts.loft.sh - the version is pinned in scripts/k8s/vcluster.sh.
+# Pure OSS: explicit OSS image (the chart defaults to the pro image), vendor usage telemetry off,
+# virtual Kubernetes pinned. No license, no Platform connection (ADR 0050 §3).
+controlPlane:
+  statefulSet:
+    image:
+      repository: loft-sh/vcluster-oss
+  distro:
+    k8s:
+      enabled: true
+      image:
+        tag: v1.36.8
+telemetry:
+  enabled: false
+exportKubeConfig:
+  context: eval-a
+  # The port scripts/k8s/vcluster.sh forwards this environment's API server on (one port per environment).
+  server: https://localhost:58440

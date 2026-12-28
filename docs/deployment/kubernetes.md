@@ -14,8 +14,9 @@ storage class (`tests/kubernetes/test_independent_installations.py` enforces thi
 ## What gets deployed
 
 Diagrams of both views - one environment's anatomy, and what environments share - are in
-[architecture.md](architecture.md). Three Helm releases per environment, in one namespace (defaults in
-parentheses):
+[architecture.md](architecture.md); the vCluster evaluation environments that wrap this procedure in a
+virtual cluster per environment are in [vcluster.md](vcluster.md). Three Helm releases per environment, in
+one namespace (defaults in parentheses):
 
 | Release | Chart | Holds |
 |---|---|---|

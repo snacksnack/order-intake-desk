@@ -1,0 +1,8 @@
+# order-intake-desk overlay for environment eval-b (RC1-880); see eval-a-app.yaml.
+image:
+  tag: ci
+config:
+  publicOrigin: http://localhost:8091
+  devRoles: reviewer,approver,administrator
+  s3:
+    publicEndpointUrl: http://localhost:58543
