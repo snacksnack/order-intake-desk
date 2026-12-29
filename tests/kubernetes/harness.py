@@ -1,6 +1,7 @@
 """Helpers for driving a deployed installation (RC1-873). Imports from tests/ stay in the runner: the runtime
 images exclude tests/ (ADR 0008, scripts/check_image.py), so nothing here can leak into a Pod."""
 
+import os
 import subprocess
 import time
 import uuid
@@ -23,11 +24,23 @@ REPO = Path(__file__).resolve().parent.parent.parent
 def run_deploy(cluster, command: str, *args: str, needs_api_port: bool = False) -> subprocess.CompletedProcess:
     """Run a scripts/k8s/deploy.sh command against the test target (the operator's own release procedure,
     RC1-870/871). Commands that verify through the API take their own forward on the publicOrigin port, so the
-    suite's forward is released first and the caller re-ensures it after."""
+    suite's forward is released first and the caller re-ensures it after.
+
+    K8S_EXTRA_APP_VALUES (RC1-881): the target environment's own app overlay file(s), space-separated,
+    appended after the caller's --app-values whenever the call deploys the SUITE'S PRIMARY installation.
+    Without it, a test's upgrade would strip an environment's overlay (its publicOrigin, its endpoints) and
+    every later request would fail the app's Origin check. Secondary installations a test provisions for
+    itself (RC1-876's environment B) carry their own values and are left alone."""
     if needs_api_port:
         cluster.release_api_forward()
+    deploy_args = list(args)
+    primary = (cluster.context == os.environ.get("K8S_CONTEXT")
+               and cluster.namespace == os.environ.get("K8S_NAMESPACE"))
+    if "--app-values" in deploy_args and primary:
+        for path in os.environ.get("K8S_EXTRA_APP_VALUES", "").split():
+            deploy_args += ["--app-values", path]
     return subprocess.run([str(REPO / "scripts" / "k8s" / "deploy.sh"), command,
-                           "--context", cluster.context, "--namespace", cluster.namespace, *args],
+                           "--context", cluster.context, "--namespace", cluster.namespace, *deploy_args],
                           capture_output=True, text=True, cwd=REPO)
 
 

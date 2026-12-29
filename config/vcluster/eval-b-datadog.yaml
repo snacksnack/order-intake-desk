@@ -1,0 +1,6 @@
+# Datadog cost telemetry for evaluation environment eval-b (RC1-885); see eval-a-datadog.yaml.
+datadog:
+  enabled: true
+  site: datadoghq.com
+  env: eval-b
+  existingSecret: datadog-credentials
