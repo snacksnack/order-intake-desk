@@ -1,0 +1,264 @@
+# vCluster Platform Apps wrapping the unchanged Phase 1 charts (RC1-882, ADR 0050).
+#
+# Applied against the platform's management API by scripts/k8s/platform.sh apply. The template
+# in template.yaml deploys these into a virtual cluster in list order with the release names the
+# Phase 1 examples use (demo, erp, orders), so every in-cluster Service DNS name - demo-harbor-db,
+# demo-sandbox-db, demo-versitygw, erp-sandbox-erp - matches the CLI-provisioned environments.
+#
+# The {{ }} expressions are rendered by the platform when an App is deployed, with the parameters
+# passed by the template (they are not rendered by kubectl apply).
+#
+# oid-env-secrets replaces the `vcluster.sh secrets` step declaratively: it generates a coherent
+# credential set on first deploy and re-emits the existing Secrets unchanged on every reconcile
+# (helm `lookup`), so reconciliation never rotates credentials under a running environment. A
+# partial set fails the deploy with instructions instead of silently mixing generations.
+apiVersion: management.loft.sh/v1
+kind: App
+metadata:
+  name: oid-env-secrets
+spec:
+  displayName: "Order Intake 0: environment credentials"
+  description: >-
+    Generates the per-environment application Secrets (database passwords, object store keys,
+    service tokens) inside the virtual cluster. Idempotent: existing Secrets are kept as they are;
+    a partial set is refused with remediation instructions. No credential leaves the environment.
+  access:
+    - users: ["*"]
+      verbs: ["get"]
+  defaultNamespace: orders
+  parameters:
+    - variable: envName
+      label: Environment name
+      description: Names the environment's object store access key and dummy model key.
+      required: true
+      type: string
+      validation: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+  config:
+    chart: {}
+    manifests: |
+      {{- $ns := .Release.Namespace | default "orders" }}
+      {{- $envName := required "oid-env-secrets: the envName parameter is required" .Values.envName }}
+      {{- $names := list "demo-harbor-db" "demo-sandbox-db" "demo-versitygw" "sandbox-credentials" "harbor-credentials" }}
+      {{- $existing := dict }}
+      {{- range $n := $names }}
+      {{- $s := lookup "v1" "Secret" $ns $n }}
+      {{- if $s }}{{- $_ := set $existing $n ($s.data | default dict) }}{{- end }}
+      {{- end }}
+      {{- $have := len (keys $existing) }}
+      {{- if and (gt $have 0) (lt $have 5) }}
+      {{- fail (printf "oid-env-secrets: %d of 5 credential Secrets exist in namespace %s (%s); a partial set would mix credential generations. Delete those Secrets and redeploy this app to generate a coherent set." $have $ns (keys $existing | sortAlpha | join ", ")) }}
+      {{- end }}
+      {{- if eq $have 5 }}
+      {{- if ne (get (get $existing "sandbox-credentials") "reset-token") (get (get $existing "harbor-credentials") "erp-reset-token") }}
+      {{- fail "oid-env-secrets: sandbox-credentials reset-token and harbor-credentials erp-reset-token disagree; delete all five oid credential Secrets and redeploy this app." }}
+      {{- end }}
+      {{- end }}
+      {{- /* Generated values are used only when no Secrets exist yet; a render generates one coherent set. */}}
+      {{- $pwH := randAlphaNum 32 }}
+      {{- $pwS := randAlphaNum 32 }}
+      {{- $ak := printf "harbor-%s" $envName }}
+      {{- $sk := randAlphaNum 32 }}
+      {{- $tApi := randAlphaNum 32 }}
+      {{- $tAdmin := randAlphaNum 32 }}
+      {{- $tRst := randAlphaNum 32 }}
+      {{- $session := randAlphaNum 64 }}
+      {{- /* The namespace is NOT emitted here: the platform installs every app with
+             helm --create-namespace, so emitting it races that and fails with
+             "namespaces orders already exists" (helm will not adopt an object). */}}
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: demo-harbor-db
+        namespace: {{ $ns }}
+      {{- with (get $existing "demo-harbor-db") }}
+      data:
+      {{- range $k, $v := . }}
+        {{ $k }}: {{ $v }}
+      {{- end }}
+      {{- else }}
+      stringData:
+        password: {{ $pwH }}
+      {{- end }}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: demo-sandbox-db
+        namespace: {{ $ns }}
+      {{- with (get $existing "demo-sandbox-db") }}
+      data:
+      {{- range $k, $v := . }}
+        {{ $k }}: {{ $v }}
+      {{- end }}
+      {{- else }}
+      stringData:
+        password: {{ $pwS }}
+      {{- end }}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: demo-versitygw
+        namespace: {{ $ns }}
+      {{- with (get $existing "demo-versitygw") }}
+      data:
+      {{- range $k, $v := . }}
+        {{ $k }}: {{ $v }}
+      {{- end }}
+      {{- else }}
+      stringData:
+        root-access-key: {{ $ak }}
+        root-secret-key: {{ $sk }}
+      {{- end }}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: sandbox-credentials
+        namespace: {{ $ns }}
+      {{- with (get $existing "sandbox-credentials") }}
+      data:
+      {{- range $k, $v := . }}
+        {{ $k }}: {{ $v }}
+      {{- end }}
+      {{- else }}
+      stringData:
+        database-url: postgresql://sandbox:{{ $pwS }}@demo-sandbox-db:5432/sandbox
+        api-token: {{ $tApi }}
+        admin-token: {{ $tAdmin }}
+        reset-token: {{ $tRst }}
+      {{- end }}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: harbor-credentials
+        namespace: {{ $ns }}
+      {{- with (get $existing "harbor-credentials") }}
+      data:
+      {{- range $k, $v := . }}
+        {{ $k }}: {{ $v }}
+      {{- end }}
+      {{- else }}
+      stringData:
+        database-url: postgresql://harbor:{{ $pwH }}@demo-harbor-db:5432/harbor
+        aws-access-key-id: {{ $ak }}
+        aws-secret-access-key: {{ $sk }}
+        oidc-client-secret: unused
+        session-secret: {{ $session }}
+        erp-token: {{ $tApi }}
+        erp-reset-token: {{ $tRst }}
+        anthropic-api-key: {{ $envName }}-dummy-model-key-never-used
+      {{- end }}
+---
+apiVersion: management.loft.sh/v1
+kind: App
+metadata:
+  name: oid-demo-dependencies
+spec:
+  displayName: "Order Intake 1: demo dependencies"
+  description: >-
+    The demo-dependencies chart (two PostgreSQL instances and the VersityGW object store) with the
+    local-kind profile. Deploy with release name "demo" so Service DNS names match the examples.
+  access:
+    - users: ["*"]
+      verbs: ["get"]
+  defaultNamespace: orders
+  config:
+    chart:
+      name: demo-dependencies
+      repoURL: http://oid-charts.vcluster-platform.svc:8080
+      version: 0.1.0
+    values: |
+      postgres:
+        instances:
+          harbor:
+            existingSecret: demo-harbor-db
+          sandbox:
+            existingSecret: demo-sandbox-db
+      versitygw:
+        existingSecret: demo-versitygw
+---
+apiVersion: management.loft.sh/v1
+kind: App
+metadata:
+  name: oid-sandbox-erp
+spec:
+  displayName: "Order Intake 2: sandbox ERP"
+  description: >-
+    The sandbox-erp chart with the local-kind + CI image profile (image tag ci preloaded on the
+    node, never pulled). Deploy with release name "erp" so the Service is erp-sandbox-erp.
+  access:
+    - users: ["*"]
+      verbs: ["get"]
+  defaultNamespace: orders
+  config:
+    chart:
+      name: sandbox-erp
+      repoURL: http://oid-charts.vcluster-platform.svc:8080
+      version: 0.1.0
+    values: |
+      image:
+        repository: sandbox-erp
+        tag: ci
+        pullPolicy: Never
+      existingSecret: sandbox-credentials
+---
+apiVersion: management.loft.sh/v1
+kind: App
+metadata:
+  name: oid-order-intake-desk
+spec:
+  displayName: "Order Intake 3: application"
+  description: >-
+    The order-intake-desk chart with the local-kind + CI image profile and per-environment
+    endpoints. Deploy with release name "orders". The dataset bind and object store CORS are
+    day-1 operations that follow deployment: scripts/k8s/platform.sh bootstrap.
+  access:
+    - users: ["*"]
+      verbs: ["get"]
+  defaultNamespace: orders
+  parameters:
+    - variable: publicPort
+      label: Public origin port
+      description: Local port operators forward the API on; becomes http://localhost:<port>.
+      type: number
+      defaultValue: "8092"
+    - variable: s3PublicPort
+      label: Public object store port
+      description: Local port operators forward the object store on.
+      type: number
+      defaultValue: "58643"
+    - variable: workerReplicas
+      label: Worker replicas
+      description: Workers idle until the dataset bind (platform.sh bootstrap); 0 defers them.
+      type: number
+      defaultValue: "1"
+      min: 0
+      max: 2
+  config:
+    chart:
+      name: order-intake-desk
+      repoURL: http://oid-charts.vcluster-platform.svc:8080
+      version: 0.1.0
+    values: |
+      image:
+        repository: order-intake-desk
+        tag: ci
+        pullPolicy: Never
+      config:
+        publicOrigin: http://localhost:{{ .Values.publicPort }}
+        authMode: dev-local
+        devRoles: reviewer,approver,administrator
+        s3:
+          bucket: harbor-originals
+          endpointUrl: http://demo-versitygw:7070
+          publicEndpointUrl: http://localhost:{{ .Values.s3PublicPort }}
+        erpUrl: http://erp-sandbox-erp:8100
+      api:
+        existingSecret: harbor-credentials
+      worker:
+        existingSecret: harbor-credentials
+        replicas: {{ .Values.workerReplicas }}
+      migrator:
+        existingSecret: harbor-credentials
