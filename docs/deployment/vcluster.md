@@ -4,7 +4,10 @@ How to provision, inspect and remove the Phase 2 evaluation environments: each e
 cluster (vCluster, [ADR 0050](../adr/0050-vcluster-environment-architecture.md)) on the existing host
 cluster, running the unchanged Phase 1 charts through the unchanged
 [deploy.sh](../../scripts/k8s/deploy.sh) procedures. The [operator handbook](kubernetes.md) still governs
-everything inside an environment; this page only adds the virtual-cluster layer around it.
+everything inside an environment; this page only adds the virtual-cluster layer around it. The
+self-service path - the same charts wrapped as vCluster Platform Apps behind a template - is
+[vcluster-platform.md](vcluster-platform.md) (RC1-882); this CLI path stays the base, and the two never
+manage the same environment.
 
 Versions (pinned in `scripts/k8s/vcluster.sh` and `config/vcluster/*.yaml`; bump deliberately, with ADR 0050):
 vCluster chart **0.38.1** (`https://charts.loft.sh`), control plane image `ghcr.io/loft-sh/vcluster-oss`,

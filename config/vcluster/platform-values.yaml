@@ -1,0 +1,8 @@
+# vCluster Platform (chart loft/vcluster-platform) values for the local kind
+# install used by RC1-882. Applied by `vcluster platform start --values`.
+#
+# loftHost must name the origin operators actually reach the UI/API on. This
+# install is reached only through the CLI's localhost port-forward (no ingress,
+# no loft.host tunnel), so the host is the forwarded localhost port.
+config:
+  loftHost: localhost:59000

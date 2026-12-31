@@ -1,0 +1,91 @@
+# VirtualClusterTemplate packaging an Order Intake Desk evaluation environment (RC1-882).
+#
+# Applied against the platform's management API by scripts/k8s/platform.sh apply; consumers
+# instantiate it from the platform UI (Create Virtual Cluster, pick this template, fill the
+# parameter form) or the CLI (scripts/k8s/platform.sh create). The template deploys the vCluster
+# control plane and then the Apps from apps.yaml in order, with the release names the Phase 1
+# examples use. Day-1 operations (object store CORS, dataset bind, smoke) follow instantiation:
+# scripts/k8s/platform.sh bootstrap.
+#
+# The vCluster chart version matches the CLI-provisioned environments (ADR 0050 pins 0.38.1; the
+# image here is the platform's default distribution, licensed by the free tier, where the
+# standalone path pins the OSS image). Virtual Kubernetes stays pinned to the tested v1.36.8.
+apiVersion: management.loft.sh/v1
+kind: VirtualClusterTemplate
+metadata:
+  name: oid-eval-env
+spec:
+  displayName: Order Intake Desk evaluation environment
+  description: >-
+    A complete, self-contained Order Intake Desk evaluation environment in its own virtual
+    cluster: dedicated databases, object store, sandbox ERP and application, with generated
+    per-environment credentials. Environments are independent; data survives reconciliation.
+    After creation run scripts/k8s/platform.sh bootstrap to bind the dataset.
+  access:
+    - users: ["*"]
+      verbs: ["get"]
+  parameters:
+    - variable: envName
+      label: Environment name
+      description: Short name for this environment (also names its object store access key). Use the virtual cluster's name.
+      required: true
+      type: string
+      validation: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+    - variable: publicPort
+      label: Public origin port
+      description: Local port operators forward this environment's API on (unique per environment).
+      type: number
+      defaultValue: "8092"
+    - variable: s3PublicPort
+      label: Public object store port
+      description: Local port operators forward this environment's object store on (unique per environment).
+      type: number
+      defaultValue: "58643"
+    - variable: workerReplicas
+      label: Worker replicas
+      description: Workers idle until the dataset bind (platform.sh bootstrap); 0 defers them.
+      type: number
+      defaultValue: "1"
+      min: 0
+      max: 2
+  template:
+    accessPoint:
+      ingress: {}
+    forwardTokenMode: "Off"
+    metadata: {}
+    instanceTemplate:
+      metadata: {}
+    spaceTemplate:
+      metadata: {}
+    pro: {}
+    helmRelease:
+      chart:
+        # Same vCluster chart version as the CLI-provisioned environments (ADR 0050).
+        version: 0.38.1
+      values: |
+        controlPlane:
+          distro:
+            k8s:
+              enabled: true
+              image:
+                tag: v1.36.8
+        telemetry:
+          enabled: false
+    apps:
+      - name: oid-env-secrets
+        namespace: orders
+        parameters: |
+          envName: {{ .Values.envName }}
+      - name: oid-demo-dependencies
+        releaseName: demo
+        namespace: orders
+      - name: oid-sandbox-erp
+        releaseName: erp
+        namespace: orders
+      - name: oid-order-intake-desk
+        releaseName: orders
+        namespace: orders
+        parameters: |
+          publicPort: {{ .Values.publicPort }}
+          s3PublicPort: {{ .Values.s3PublicPort }}
+          workerReplicas: {{ .Values.workerReplicas }}

@@ -1,0 +1,69 @@
+# In-cluster Helm chart repository for the vCluster Platform Apps (RC1-882).
+#
+# Platform Apps install charts by repository URL; the repository must be reachable from the
+# platform Pod, which performs the install. The project's charts are not published to any
+# external registry, so a minimal nginx serves them from inside the cluster instead:
+# scripts/k8s/platform.sh charts packages charts/* and writes them, with a helm repo index,
+# into the oid-charts ConfigMap this Deployment mounts. Nothing here leaves the cluster.
+#
+# Served at http://oid-charts.vcluster-platform.svc:8080 (the URL baked into the repo index
+# and referenced by config/vcluster/platform/apps.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oid-charts
+  namespace: vcluster-platform
+  labels:
+    app: oid-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oid-charts
+  template:
+    metadata:
+      labels:
+        app: oid-charts
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: nginx
+          # Unprivileged variant: listens on 8080 and runs as the image's non-root user.
+          image: nginxinc/nginx-unprivileged:1.29-alpine
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /index.yaml
+              port: 8080
+            periodSeconds: 5
+          volumeMounts:
+            - name: charts
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        - name: charts
+          configMap:
+            name: oid-charts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oid-charts
+  namespace: vcluster-platform
+  labels:
+    app: oid-charts
+spec:
+  selector:
+    app: oid-charts
+  ports:
+    - port: 8080
+      targetPort: 8080
