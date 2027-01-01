@@ -12,4 +12,4 @@ gives that without an outbox relay.
 
 ## Consequences
 - Call it atomic only once a failure-injection test kills the process between commit and claim (RC1-747).
-- Workers poll as well as listen, so a missed wakeup cannot strand an approved order.
+- Workers poll as well as listen, so a missed wakeup cannot strand an approved order. (How they listen: ADR 0052.)

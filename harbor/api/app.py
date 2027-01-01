@@ -54,6 +54,7 @@ from harbor.submission_resume import SubmissionResumeRefused
 from harbor.submission_resume import resume as resume_submission
 from harbor.timeline import TimelineRefused
 from harbor.timeline import page as timeline_page
+from harbor.wake import ring_soon
 from harbor.worker import ResumeRefused, resume
 
 Creator = Annotated[Principal, Depends(require(Capability.INTAKE_CREATE))]
@@ -163,6 +164,21 @@ def create_app(settings: Settings | None = None, store: ObjectStore | None = Non
         response = await call_next(request)
         response.headers["X-Request-Id"] = request.state.request_id
         return response
+
+    if settings.worker_wake_url:
+        @app.middleware("http")
+        async def wake_worker(request: Request, call_next):
+            # RC1-887: any write may have queued work, and it has committed by now. An error still rings: the failure
+            # may have come after the commit. Only a caller refused by auth cannot wake the worker.
+            status = 500
+            try:
+                response = await call_next(request)
+                status = response.status_code
+                return response
+            finally:
+                if (request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/api/")
+                        and status not in (401, 403)):
+                    ring_soon(settings.worker_wake_url)
 
     @app.middleware("http")
     async def data_not_markup(request: Request, call_next):

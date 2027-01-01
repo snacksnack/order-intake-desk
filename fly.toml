@@ -22,6 +22,10 @@ kill_timeout = "5m"
   HARBOR_S3_BUCKET = "order-intake-desk-originals-6dd62b"
   HARBOR_S3_REGION = "us-east-1"
   HARBOR_ERP_URL = "https://order-intake-sandbox-erp.fly.dev"
+  # RC1-887, ADR 0052: the worker stops polling when idle so Neon can suspend; the API wakes it over Fly's private
+  # network. Set both or neither. The port has no public service.
+  HARBOR_WORKER_WAKE_URL = "http://worker.process.order-intake-desk.internal:8081/wake"
+  HARBOR_WORKER_WAKE_PORT = "8081"
 
 [processes]
   app = "/app/.venv/bin/uvicorn --factory harbor.api.app:create_app --host 0.0.0.0 --port 8080"
@@ -35,11 +39,13 @@ kill_timeout = "5m"
   min_machines_running = 0
   processes = ["app"]
 
+  # /healthz, not /readyz: a check that queries the database every 30 s would keep Neon awake (ADR 0052).
+  # Check /readyz by hand after a deploy.
   [[http_service.checks]]
     grace_period = "10s"
     interval = "30s"
     method = "GET"
-    path = "/readyz"
+    path = "/healthz"
     timeout = "5s"
 
 # The worker exits on a database or object-storage error (docs/runbook.md); Fly restarts it.

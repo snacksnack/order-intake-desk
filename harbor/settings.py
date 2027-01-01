@@ -41,6 +41,10 @@ class Settings:
     # Adding and removing lines (RC1-763, ADR 0027). Off until the review screen shows added and removed lines:
     # a writable API must not run beside a screen that hides added lines or shows removed ones as active.
     line_edits: bool = False
+    # Waking an idle worker (RC1-887, ADR 0052). The API posts to the URL after a write; the worker listens on the port
+    # and stops polling when idle. Set both or neither: unset, the worker polls every POLL_SECONDS.
+    worker_wake_url: str | None = None
+    worker_wake_port: int | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -69,4 +73,6 @@ class Settings:
             erp_reset_token=env.get("HARBOR_ERP_RESET_TOKEN") or None,
             web_dir=env.get("HARBOR_WEB_DIR") or str(DEFAULT_WEB_DIR),
             line_edits=env.get("HARBOR_LINE_EDITS", "") == "1",
+            worker_wake_url=env.get("HARBOR_WORKER_WAKE_URL") or None,
+            worker_wake_port=int(env.get("HARBOR_WORKER_WAKE_PORT") or 0) or None,
         )

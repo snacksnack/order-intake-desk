@@ -73,6 +73,10 @@ events). A restore makes it less complete, as below.
   validate 60 s. Writes from the old claim are refused.
 - A submit attempt is committed before any byte is sent. If the database drops after the POST and before the outcome
   is written, the answer is lost. The reclaim looks it up first, with no second POST (AT-21).
+- On Fly the database suspends when idle (ADR 0052). The first request after that is slower; it is not an outage.
+  Fly's own check is `/healthz`, so Fly does not notice a database outage: check `/readyz`.
+- `WORKER_WAKE_FAILED` in the API log: the worker did not answer. Queued work waits for its next scheduled wake, at
+  most 30 minutes. Restarting the worker makes it poll at once.
 - A lost or corrupt database is not an outage: see "Harbor's database restored from a backup".
 
 ### Safe

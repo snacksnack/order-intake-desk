@@ -201,6 +201,8 @@ deployed. "Secret" means it is never committed, logged or pasted anywhere but th
 | `HARBOR_SCOPE` | API, worker | no | scope name (default `harbor`) |
 | `HARBOR_WEB_DIR` | API | no | built screen directory (default `web/dist`) |
 | `HARBOR_LINE_EDITS` | API | no | adding and removing lines; unset (off) in every deployment |
+| `HARBOR_WORKER_WAKE_URL` | API | no | the worker's wake address, called after a write (ADR 0052); set with the port or not at all |
+| `HARBOR_WORKER_WAKE_PORT` | worker | no | private port for that signal; unset, the worker polls every 2 s and never goes idle |
 | `HARBOR_ERP_URL` | worker, API (dataset admin), restore | no | sandbox ERP base URL |
 | `HARBOR_ERP_TOKEN` | worker, API, restore | yes | Harbor's ERP service token |
 | `HARBOR_ERP_RESET_TOKEN` | API, restore | yes | the reset-only credential (ADR 0031) |

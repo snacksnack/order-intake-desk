@@ -30,7 +30,7 @@ from harbor import submit_worker
 from harbor.api.app import create_app
 from harbor.db import connect
 from harbor.submit_worker import Env, utc_now
-from harbor.worker import work_one
+from harbor.worker import next_due_seconds, work_one
 from tests.integration.conftest import SAME_ORIGIN
 from tests.integration.test_approval import approver_settings, case, client  # noqa: F401
 from tests.integration.test_corrections import order, text_for
@@ -392,6 +392,34 @@ def test_a_parked_job_is_resumed_only_by_resuming_dispatch(client, admin_client,
     assert go(settings, erp).detail["reason"] == dc.PARKED
     r = resume(admin_client, intent)
     assert r.status_code == 409 and r.json()["error"]["code"] == "DISPATCH_PAUSED"
+
+
+# --- an idle worker's next wake (RC1-887, ADR 0052): it must match what is claimable --------------------------------
+
+def test_an_idle_worker_wakes_for_a_scheduled_retry_and_a_parked_jobs_waits(client, admin_client, settings, erp, case):
+    def due_in():
+        return next_due_seconds(settings.database_url)
+
+    def set_job(sql):
+        force(settings, f"UPDATE jobs SET {sql} WHERE case_id = %s AND kind = 'submit'", case)
+
+    approve(client, settings, case, erp)
+    assert due_in() == 0                                # queued
+    set_job("state = 'retry_scheduled', not_before = now() + interval '200 seconds'")
+    assert 190 < due_in() <= 200
+    set_job("state = 'queued', not_before = NULL")
+
+    assert pause(admin_client).status_code == 201
+    assert go(settings, erp).detail["reason"] == dc.PARKED
+    assert due_in() is None                             # only the resume, a write that rings, can release it
+    assert unpause(admin_client).status_code == 201
+    set_job("not_before = now() + interval '100 seconds', remote_not_before = now() + interval '300 seconds'")
+    assert 290 < due_in() <= 300                        # the later of its two waits
+    set_job("remote_wait_unresolved = true")
+    assert due_in() is None                             # not claimable until an operator settles it
+    set_job("remote_wait_unresolved = false, remote_not_before = now(), not_before = NULL")
+    assert go(settings, erp).action == "submitted"
+    assert due_in() is None
 
 
 # --- the lost-worker count: window- and claim-specific ----------------------------------------------------------------
