@@ -3,6 +3,9 @@
     python -m harbor.worker          # poll until stopped (SIGTERM/SIGINT finish the current job first)
     python -m harbor.worker --once   # process at most one job
 
+- **Idle.** With HARBOR_WORKER_WAKE_PORT set, an idle worker stops querying and waits for the API's signal, the next
+  scheduled retry or lease expiry, or a safety poll (ADR 0052). Unset, it polls every POLL_SECONDS.
+
 - **Claim.** `FOR UPDATE SKIP LOCKED`, with a lease and a fencing token. A job whose lease expires is reclaimed
   with a new token; the old worker can then neither reserve spend nor write a result. A job claimed
   MAX_CLAIMS times without finishing is held (WORKER_LOST) instead of being retried forever.
@@ -23,6 +26,7 @@ import argparse
 import logging
 import signal
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -31,12 +35,13 @@ import anthropic
 import psycopg
 from psycopg.types.json import Jsonb
 
-from harbor import conflict_verify, diagnostics, submit_worker, validation_jobs
+from harbor import conflict_verify, diagnostics, submit_worker, validation_jobs, wake
 from harbor.cost import Budget, load_budget
 from harbor.cost_kpi import FINAL_OUTCOMES
 from harbor.cost_telemetry import Config, Notify, Sender, record_emission, writer_from_env
 from harbor.dates import delivery_cues
 from harbor.db import connect
+from harbor.dispatch_control import PARKED
 from harbor.erp import CapabilityError, ErpAdapter
 from harbor.erp_facts import READ_TIMEOUT_SECONDS, ErpFacts
 from harbor.extraction.extract import AttemptRecord, ExtractionOutcome, extract
@@ -59,6 +64,10 @@ CLIENT_TIMEOUT_S = 120
 MAX_CLAIMS = 3           # claims without a finished outcome before the job is held as WORKER_LOST
 MAX_RESUMES = 3          # resumes of one technical hold; then it needs technical intervention
 POLL_SECONDS = 2
+ACTIVE_SECONDS = 30      # with a wake listener: keep polling this long after the last job or signal, then go idle
+IDLE_SECONDS = 1800      # the longest idle wait: how late a job can start if its signal was lost
+BELL_SECONDS = 0.5       # how often an idle worker looks at its stop flag and bell (in memory, no query)
+DUE_GRACE_SECONDS = 60   # work that came due this recently may not have been polled for yet
 # The deployment's termination grace (Fly kill_timeout, Kubernetes terminationGracePeriodSeconds) must cover
 # the worst bounded in-flight step plus the sender's drain; tests/test_worker_shutdown.py pins this value
 # against the real bounds, so changing any of them forces this number to be re-derived (RC1-863).
@@ -361,19 +370,55 @@ def work_one(settings: Settings, store: ObjectStore, client, budget: Budget, fac
     return True
 
 
+def next_due_seconds(database_url: str) -> float | None:
+    """Seconds until queued work can next be claimed without a new signal; None when nothing is scheduled. Queued jobs
+    are due now. A parked job whose time passed long ago waits on a dispatch resume, which is a write that rings."""
+    with connect(database_url) as conn:
+        due = conn.execute(
+            "SELECT EXTRACT(EPOCH FROM min(due) - now())::float8 AS seconds FROM ("
+            "  SELECT CASE WHEN state = 'queued' THEN now() "
+            "              WHEN state = 'running' THEN lease_until "
+            "              WHEN state = 'retry_scheduled' THEN not_before "
+            "              WHEN state = 'held' AND hold_reason = %s AND NOT remote_wait_unresolved "
+            "                   THEN GREATEST(not_before, remote_not_before) END AS due FROM jobs) d "
+            "WHERE due > now() - make_interval(secs => %s)", (PARKED, DUE_GRACE_SECONDS)).fetchone()["seconds"]
+    return None if due is None else max(0.0, due)
+
+
+def _idle_wait(stop: threading.Event, bell: threading.Event, seconds: float) -> None:
+    until = time.monotonic() + seconds
+    while not bell.is_set() and (left := until - time.monotonic()) > 0:
+        if stop.wait(min(left, BELL_SECONDS)):
+            return
+
+
 def run_until_stopped(stop: threading.Event, step: Callable[[], bool], *, once: bool = False,
-                      poll_seconds: float = POLL_SECONDS) -> int:
+                      poll_seconds: float = POLL_SECONDS, bell: threading.Event | None = None,
+                      next_due: Callable[[], float | None] = lambda: None, active_seconds: float = ACTIVE_SECONDS,
+                      idle_seconds: float = IDLE_SECONDS) -> int:
     """The worker loop: one bounded step at a time, stopping only between steps. A stop set during a step lets
     that step settle and prevents any further one, so a terminating worker claims no new work (RC1-863); an
-    idle wait is interrupted the moment stop is set. Returns the number of steps taken."""
+    idle wait is interrupted the moment stop is set. Returns the number of steps taken.
+
+    With a `bell`, a worker with nothing to do for `active_seconds` stops stepping until the bell rings, `next_due`
+    passes, or `idle_seconds` pass (ADR 0052)."""
     steps = 0
+    active_until = time.monotonic() + active_seconds
     while not stop.is_set():
+        if bell is not None and bell.is_set():
+            bell.clear()   # before the step: a ring during the step is kept for the next one
+            active_until = time.monotonic() + active_seconds
         did = step()
         steps += 1
         if once:
             break
-        if not did:
+        if did:
+            active_until = time.monotonic() + active_seconds
+        elif bell is None or time.monotonic() < active_until:
             stop.wait(poll_seconds)
+        else:
+            due = next_due()
+            _idle_wait(stop, bell, idle_seconds if due is None else min(idle_seconds, max(poll_seconds, due)))
     return steps
 
 
@@ -412,8 +457,13 @@ def main() -> None:
     stop = threading.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
+    bell = None
+    if settings.worker_wake_port and not args.once:
+        bell = threading.Event()
+        wake.listen(settings.worker_wake_port, bell)
     run_until_stopped(stop, lambda: work_one(settings, store, client, budget, facts,
-                                             orders=orders, notify=sender.notify), once=args.once)
+                                             orders=orders, notify=sender.notify), once=args.once,
+                      bell=bell, next_due=lambda: next_due_seconds(settings.database_url))
     sender.stop()
 
 
