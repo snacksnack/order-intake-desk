@@ -273,4 +273,8 @@ and the remaining checks are Phase 2 (vCluster) material. The operator handbook 
 prerequisites, Secrets, profiles, install, upgrade and rollback policy, persistence, cleanup and
 troubleshooting — is [docs/deployment/kubernetes.md](docs/deployment/kubernetes.md), and the Phase 1
 acceptance evidence (scenario denominators, measured times, the bounded live-model check, failures found)
-is [docs/deployment/phase1-acceptance.md](docs/deployment/phase1-acceptance.md) (RC1-861).
+is [docs/deployment/phase1-acceptance.md](docs/deployment/phase1-acceptance.md) (RC1-861). Phase 2 runs
+complete, disposable copies of the installation as vCluster evaluation environments - CLI-provisioned
+([docs/deployment/vcluster.md](docs/deployment/vcluster.md)) or self-service from a vCluster Platform
+template ([docs/deployment/vcluster-platform.md](docs/deployment/vcluster-platform.md)) - with its own
+evidence in [docs/deployment/phase2-acceptance.md](docs/deployment/phase2-acceptance.md) (RC1-883).

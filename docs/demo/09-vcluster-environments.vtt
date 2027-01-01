@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.055 --> 00:00:09.068
+Phase 1 put Order Intake Desk on Kubernetes. Phase 2 runs complete, disposable copies of it - each evaluation environment a virtual cluster with its own API server on one shared host.
+
+2
+00:00:09.068 --> 00:00:15.818
+The host sees three environments as namespaces. Two were provisioned by script, one by a platform template - same charts either way.
+
+3
+00:00:15.818 --> 00:00:22.992
+Each environment answers on its own API server, running its own Kubernetes - one minor version behind the host, which no namespace could do.
+
+4
+00:00:22.992 --> 00:00:31.908
+Inside every environment: the same namespace, the same three releases, the same Service and Secret names. Nothing is renamed to avoid collisions, because there is nothing to collide with.
+
+5
+00:00:31.908 --> 00:00:38.847
+And each owns its data: a different dataset identity in every environment, read from each environment's own database.
+
+6
+00:00:38.847 --> 00:00:46.870
+Three complete installations, one host, zero shared state. Disposable by design - an environment is deleted whole, and the others never notice. That is the Phase 2 boundary.
