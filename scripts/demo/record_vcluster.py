@@ -39,7 +39,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from scripts.demo.record_k8s import (  # noqa: E402
-    CAPTION_JS, SIZE, TERMINAL_HTML, KScene, _vtt, sh,
+    CAPTION_JS,
+    SIZE,
+    TERMINAL_HTML,
+    KScene,
+    _vtt,
+    sh,
 )
 
 DEMO = ROOT / ".demo"
@@ -142,13 +147,15 @@ def outage(s: KScene, args) -> None:
         s.run(["curl", "-s", f"http://localhost:{READYZ_PORT_A}/readyz"],
               display=f"curl -s localhost:{READYZ_PORT_A}/readyz   # eval-a's API, before")
         restarts_before = s.run(vkubectl("eval-a", "get", "pods", "-l",
-                                         "app.kubernetes.io/name=order-intake-desk,app.kubernetes.io/component=api", "-o",
+                                         "app.kubernetes.io/name=order-intake-desk,app.kubernetes.io/component=api",
+                                         "-o",
                                          "custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[0].restartCount"),
                                 display="kubectl -n orders get pods -o custom-columns=NAME,RESTARTS  # eval-a")
         s.say("Scale the database StatefulSet to zero - through eval-a's own API server. The host cluster "
               "is not touched.", 5)
         s.run(vkubectl("eval-a", "scale", "sts/demo-harbor-db", "--replicas=0"),
-              display="kubectl --kubeconfig .vcluster/eval-a.kubeconfig -n orders scale sts/demo-harbor-db --replicas=0")
+              display="kubectl --kubeconfig .vcluster/eval-a.kubeconfig -n orders "
+                      "scale sts/demo-harbor-db --replicas=0")
         time.sleep(12)
         s.say("Readiness fails and says why. The API Pod itself keeps running: liveness is process-only, "
               "so a dependency outage never becomes a restart storm.", 6)
@@ -173,7 +180,8 @@ def outage(s: KScene, args) -> None:
         if code != "200":
             raise SystemExit("eval-a readiness did not recover - not publishing this take")
         restarts_after = s.run(vkubectl("eval-a", "get", "pods", "-l",
-                                        "app.kubernetes.io/name=order-intake-desk,app.kubernetes.io/component=api", "-o",
+                                        "app.kubernetes.io/name=order-intake-desk,app.kubernetes.io/component=api",
+                                        "-o",
                                         "custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[0].restartCount"),
                                display="kubectl -n orders get pods -o custom-columns=NAME,RESTARTS  # unchanged")
         if restarts_before.strip() != restarts_after.strip():
