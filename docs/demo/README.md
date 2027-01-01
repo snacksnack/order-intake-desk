@@ -1,7 +1,8 @@
 # Demo recordings
 
-Two sets: the product demos (1-4, RC1-757) on the deployed desk, and the Kubernetes operator demos (5-8,
-RC1-878) on a real local cluster.
+Three sets: the product demos (1-4, RC1-757) on the deployed desk, the Kubernetes operator demos (5-8,
+RC1-878) on a real local cluster, and the vCluster evaluation-environment demos (9-12, RC1-883) on the
+live Phase 2 environments.
 
 ## Product demos (RC1-757)
 
@@ -50,3 +51,25 @@ To re-record: `uv run python scripts/demo/record_k8s.py` (images loaded in the c
 installation and run in order; the script recreates the `demo-k8s` namespaces each full run). The claims are the
 narrow ones from docs/deployment/phase1-acceptance.md: one order per approved intent in the recorded scenarios,
 not "exactly-once", and namespace independence is not a hostile-tenant isolation claim.
+
+## vCluster evaluation-environment demos (RC1-883)
+
+Four recordings of the Phase 2 virtual-cluster environments (docs/deployment/phase2-acceptance.md), made by
+`scripts/demo/record_vcluster.py` against the LIVE environments - eval-a/eval-b (provisioned by
+`scripts/k8s/vcluster.sh`) and eval-c (provisioned from the vCluster Platform template, free tier). Same
+terminal-pane and caption treatment as the Phase 1 set; every command shown runs during the recording, database
+evidence is read on camera with `kubectl exec ... psql` against each environment's own database, and the last
+scene ends in the platform UI. Takes that fail their own claim (a moved environment, a restarted API Pod, an
+unrecovered readiness check) refuse to publish.
+
+| # | Video | Transcript | Shows |
+|---|---|---|---|
+| 9 | [09-vcluster-environments.mp4](09-vcluster-environments.mp4) | [09-vcluster-environments.md](09-vcluster-environments.md) | Three complete installations on one host: same release and Secret names everywhere, each behind its own API server (virtual v1.36.8 on a v1.37.0 host), three distinct dataset identities |
+| 10 | [10-vcluster-outage.mp4](10-vcluster-outage.mp4) | [10-vcluster-outage.md](10-vcluster-outage.md) | eval-a's database scaled to zero through its own API server: `/readyz` names the dependency, the API Pod never restarts, recovery is the scale back |
+| 11 | [11-vcluster-independence.mp4](11-vcluster-independence.mp4) | [11-vcluster-independence.md](11-vcluster-independence.md) | A full maintenance-window `deploy.sh upgrade` of eval-a (76 s) while eval-b's dataset identity and counts stay byte-identical |
+| 12 | [12-vcluster-platform.mp4](12-vcluster-platform.mp4) | [12-vcluster-platform.md](12-vcluster-platform.md) | The platform environment deleted whole and reprovisioned from the `oid-eval-env` template in 77 s - create, four Apps, bind, smoke - then shown running in the platform UI |
+
+To re-record: `uv run python scripts/demo/record_vcluster.py` (all three environments provisioned and healthy,
+the platform port-forward up on localhost:59000; scenes are independent takes). The claims are
+docs/deployment/phase2-acceptance.md's: independent control planes and disjoint data, not hostile-tenant
+isolation.

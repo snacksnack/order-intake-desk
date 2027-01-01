@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.003 --> 00:00:11.737
+A dependency fails inside one environment: eval-a's Harbor database goes away. The claim to check is not that nothing breaks - it is that the breakage is named, contained and undone.
+
+2
+00:00:11.737 --> 00:00:29.360
+Scale the database StatefulSet to zero - through eval-a's own API server. The host cluster is not touched.
+
+3
+00:00:29.360 --> 00:00:35.984
+Readiness fails and says why. The API Pod itself keeps running: liveness is process-only, so a dependency outage never becomes a restart storm.
+
+4
+00:00:35.984 --> 00:00:45.444
+Recovery is the reverse, and nothing needed repair in between.
+
+5
+00:00:45.444 --> 00:00:52.470
+Ready again, restart counts unchanged. The same behavior the Phase 1 acceptance suite pins down - here, inside a virtual cluster.

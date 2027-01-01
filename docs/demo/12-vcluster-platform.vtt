@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.003 --> 00:00:09.028
+Provisioning an environment was a script. With vCluster Platform it is a template: the same charts wrapped as platform Apps, parameters for the rest - on the free tier.
+
+2
+00:00:09.028 --> 00:00:40.165
+Environments are disposable, so prove it: delete the platform environment entirely - control plane, databases, object store, dataset - and reprovision it from the template.
+
+3
+00:00:40.165 --> 00:02:02.644
+Gone. Now one command: create from the template, let the platform converge the four Apps, then bind the dataset and run the smoke checks.
+
+4
+00:02:02.644 --> 00:02:10.308
+A complete environment - virtual cluster, three application releases, generated credentials, bound dataset, smoke-tested - in 77 seconds.
+
+5
+00:02:10.308 --> 00:02:21.185
+The platform's view of the same thing - the template, its parameters, and the environment it produced.
+
+6
+00:02:21.185 --> 00:02:29.217
+eval-c, running, in project default - created from the oid-eval-env template. The form asks for an environment name and ports; the Apps do what the runbook used to.
+
+7
+00:02:29.217 --> 00:02:38.230
+Templates, Apps and reconciliation on the free tier; day-1 operations stay with the same deploy.sh as every other path. Phase 2 complete - evidence in phase2-acceptance.md.

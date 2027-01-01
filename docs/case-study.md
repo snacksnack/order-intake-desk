@@ -151,6 +151,41 @@ $0.0030 max, and none above the $0.25 ceiling.
 **Acceptance** (`docs/acceptance.md`, one full run at `4f413cc`): 13 of 13 must-pass scenarios pass. Coverage
 against the PRD's wording: 23 covered, 12 partial, 1 none.
 
+## The infrastructure engagement: one deployment, then disposable copies of it
+
+The desk's first deployment was a hosted one (Fly and Neon). The engagement's second act answered the
+question a real prospect's platform team would ask next: *can we run this ourselves, and can we give
+every evaluating team its own copy?* Same fiction, same rules - synthetic data, figures only from
+recorded runs in this repository.
+
+**Phase 1 (Kubernetes).** The application was packaged as three Helm charts with a scripted, bounded
+operator procedure: preflight that checks Secrets by name and never prints a value, installs and
+maintenance-window upgrades that pause dispatch and drain workers before migrating, rollbacks refused
+when the database has moved past them, and diagnostics that redact credentials from everything they
+collect. 18 acceptance scenarios run against real Pods on every push - worker loss with a real 120 s
+lease waited out, dependency outages that fail readiness without restart storms, upgrade and rollback
+lifecycles, two installations proven independent. Evidence:
+[docs/deployment/phase1-acceptance.md](deployment/phase1-acceptance.md); install measured at 32 s,
+abrupt-kill recovery ~130 s including the full lease.
+
+**Phase 2 (vCluster evaluation environments).** Each evaluating team gets a complete, disposable copy -
+its own API server, databases, object store, dataset and credentials - as a virtual cluster on shared
+hardware, provisioned by script in 303 s cold, or from a **vCluster Platform template in 55-77 s**
+(free tier, activated instance; the same charts wrapped as platform Apps, generated credentials that
+reconciliation provably never rotates, one Helm writer per release). The full Phase 1 acceptance bar
+runs unchanged inside an environment: 18/18 on both provisioning paths. Destroying and reprovisioning
+one environment while another served requests moved the survivor not at all (9.1 s workflow during vs
+9.3 s baseline). Per-environment cost telemetry stayed disjoint in Datadog ($0.0399 and $0.0128 for the
+two environments' measured runs). Evidence:
+[docs/deployment/phase2-acceptance.md](deployment/phase2-acceptance.md); recordings 9-12 in
+[docs/demo/](demo/) show the environments, an outage named and recovered, an upgrade with a bystander
+measured, and the platform delete-and-reprovision on camera.
+
+What is **not** claimed, in both phases: exactly-once delivery (one order per approved intent, read at
+the destination), and security isolation between environments (independent control planes and disjoint
+data; the demo host enforces no NetworkPolicy). The recurring infrastructure cost of the whole second
+act was $0: a local kind cluster, a free-tier platform license, and CI that adds no billable hosts.
+
 ## Versions and sample sizes
 
 | What | Value |
@@ -166,9 +201,11 @@ against the PRD's wording: 23 covered, 12 partial, 1 none.
 
 ## See it and reproduce it
 
-**Recordings.** `docs/demo/` holds four screen recordings with transcripts: a clean PDF order, an emailed order with
-four blockers and a stale approval refused, the lost response, and what the desk declines. They are being re-recorded
-after the screens are restyled, and the links here will point at the new set.
+**Recordings.** `docs/demo/` holds twelve screen recordings with transcripts, in three sets: the product
+(1-4: a clean PDF order, an emailed order with four blockers and a stale approval refused, the lost
+response, and what the desk declines), the Kubernetes operator procedure (5-8), and the vCluster
+evaluation environments (9-12). The product set is being re-recorded after the screens are restyled, and
+the links here will point at the new takes.
 
 **The deployment** (Fly, Neon, AWS S3, Okta) exists for the recordings. Reviewers cannot sign in to it: sign-in is
 Okta, for named users.

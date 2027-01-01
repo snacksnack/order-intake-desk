@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.003 --> 00:00:09.473
+The change-isolation claim: operate on one environment while another is measured. eval-a gets a full maintenance-window upgrade; eval-b is read before and after.
+
+2
+00:00:09.473 --> 00:01:32.305
+Now the upgrade, through eval-a's own API server: record state, pause dispatch, drain the workers, migrate under the advisory lock, roll out, verify, resume.
+
+3
+00:01:32.305 --> 00:01:39.740
+The window closed and eval-a verified itself: same dataset, migrations recorded, dispatch resumed.
+
+4
+00:01:39.740 --> 00:01:47.760
+eval-b never moved: same dataset identity, same counts. An operator mistake in one environment has one environment's blast radius.
